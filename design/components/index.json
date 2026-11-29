@@ -1,0 +1,826 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "documentRevision": 167,
+ "componentCount": 81,
+ "note": "Masters from section 02 · Design System and the States/ variants from handoff board 2. Component to code names and props: ../handoff/2-components.md. Screens are drawings that match these masters; they are not linked instances.",
+ "components": [
+  {
+   "name": "Button",
+   "variants": [
+    {
+     "name": "Break Hero",
+     "nodeId": "1:1385",
+     "file": "button-break-hero.json",
+     "size": [
+      300,
+      72
+     ]
+    },
+    {
+     "name": "Destructive",
+     "nodeId": "1:1393",
+     "file": "button-destructive.json",
+     "size": [
+      300,
+      56
+     ]
+    },
+    {
+     "name": "Destructive Outline",
+     "nodeId": "1:1399",
+     "file": "button-destructive-outline.json",
+     "size": [
+      300,
+      56
+     ]
+    },
+    {
+     "name": "Destructive Tonal",
+     "nodeId": "1:12880",
+     "file": "button-destructive-tonal.json",
+     "size": [
+      300,
+      56
+     ]
+    },
+    {
+     "name": "Disabled",
+     "nodeId": "1:1413",
+     "file": "button-disabled.json",
+     "size": [
+      300,
+      56
+     ]
+    },
+    {
+     "name": "Loading",
+     "nodeId": "1:1417",
+     "file": "button-loading.json",
+     "size": [
+      300,
+      56
+     ]
+    },
+    {
+     "name": "Primary",
+     "nodeId": "1:1403",
+     "file": "button-primary.json",
+     "size": [
+      300,
+      56
+     ]
+    },
+    {
+     "name": "Secondary",
+     "nodeId": "1:1407",
+     "file": "button-secondary.json",
+     "size": [
+      300,
+      56
+     ]
+    },
+    {
+     "name": "Success Hero",
+     "nodeId": "1:1379",
+     "file": "button-success-hero.json",
+     "size": [
+      300,
+      72
+     ]
+    },
+    {
+     "name": "Text",
+     "nodeId": "1:1424",
+     "file": "button-text.json",
+     "size": [
+      300,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Card",
+   "variants": [
+    {
+     "name": "Job site",
+     "nodeId": "1:1696",
+     "file": "card-job-site.json",
+     "size": [
+      350,
+      74
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chip",
+   "variants": [
+    {
+     "name": "Day/Annual leave",
+     "nodeId": "1:1592",
+     "file": "chip-day-annual-leave.json",
+     "size": [
+      122,
+      28
+     ]
+    },
+    {
+     "name": "Day/Correction pending",
+     "nodeId": "1:1588",
+     "file": "chip-day-correction-pending.json",
+     "size": [
+      162,
+      28
+     ]
+    },
+    {
+     "name": "Day/Missing clock-out",
+     "nodeId": "1:1583",
+     "file": "chip-day-missing-clock-out.json",
+     "size": [
+      153,
+      28
+     ]
+    },
+    {
+     "name": "Request/Approved",
+     "nodeId": "1:1543",
+     "file": "chip-request-approved.json",
+     "size": [
+      102,
+      28
+     ]
+    },
+    {
+     "name": "Request/Cancelled",
+     "nodeId": "1:1553",
+     "file": "chip-request-cancelled.json",
+     "size": [
+      103,
+      28
+     ]
+    },
+    {
+     "name": "Request/Pending",
+     "nodeId": "1:1538",
+     "file": "chip-request-pending.json",
+     "size": [
+      92,
+      28
+     ]
+    },
+    {
+     "name": "Request/Rejected",
+     "nodeId": "1:1548",
+     "file": "chip-request-rejected.json",
+     "size": [
+      95,
+      28
+     ]
+    },
+    {
+     "name": "Sync/Saved on device",
+     "nodeId": "1:1566",
+     "file": "chip-sync-saved-on-device.json",
+     "size": [
+      144,
+      28
+     ]
+    },
+    {
+     "name": "Sync/Sync failed",
+     "nodeId": "1:1575",
+     "file": "chip-sync-sync-failed.json",
+     "size": [
+      110,
+      28
+     ]
+    },
+    {
+     "name": "Sync/Synced",
+     "nodeId": "1:1561",
+     "file": "chip-sync-synced.json",
+     "size": [
+      88,
+      28
+     ]
+    },
+    {
+     "name": "Sync/Waiting to sync",
+     "nodeId": "1:1571",
+     "file": "chip-sync-waiting-to-sync.json",
+     "size": [
+      137,
+      28
+     ]
+    },
+    {
+     "name": "Work/Completed",
+     "nodeId": "1:1531",
+     "file": "chip-work-completed.json",
+     "size": [
+      109,
+      28
+     ]
+    },
+    {
+     "name": "Work/Not working",
+     "nodeId": "1:1518",
+     "file": "chip-work-not-working.json",
+     "size": [
+      117,
+      28
+     ]
+    },
+    {
+     "name": "Work/On break",
+     "nodeId": "1:1526",
+     "file": "chip-work-on-break.json",
+     "size": [
+      97,
+      28
+     ]
+    },
+    {
+     "name": "Work/Working",
+     "nodeId": "1:1522",
+     "file": "chip-work-working.json",
+     "size": [
+      93,
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Control",
+   "variants": [
+    {
+     "name": "Segmented",
+     "nodeId": "1:1604",
+     "file": "control-segmented.json",
+     "size": [
+      350,
+      48
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hero",
+   "variants": [
+    {
+     "name": "Break",
+     "nodeId": "1:12866",
+     "file": "hero-break.json",
+     "size": [
+      260,
+      140
+     ]
+    },
+    {
+     "name": "Idle",
+     "nodeId": "1:12848",
+     "file": "hero-idle.json",
+     "size": [
+      260,
+      140
+     ]
+    },
+    {
+     "name": "Live",
+     "nodeId": "1:12857",
+     "file": "hero-live.json",
+     "size": [
+      260,
+      140
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Input",
+   "variants": [
+    {
+     "name": "Default",
+     "nodeId": "1:1455",
+     "file": "input-default.json",
+     "size": [
+      440,
+      56
+     ]
+    },
+    {
+     "name": "Error",
+     "nodeId": "1:1486",
+     "file": "input-error.json",
+     "size": [
+      440,
+      56
+     ]
+    },
+    {
+     "name": "Password",
+     "nodeId": "1:1474",
+     "file": "input-password.json",
+     "size": [
+      440,
+      56
+     ]
+    },
+    {
+     "name": "Read-only",
+     "nodeId": "1:1505",
+     "file": "input-read-only.json",
+     "size": [
+      440,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "List",
+   "variants": [
+    {
+     "name": "Leave request",
+     "nodeId": "1:1733",
+     "file": "list-leave-request.json",
+     "size": [
+      350,
+      86
+     ]
+    },
+    {
+     "name": "Notification",
+     "nodeId": "1:1720",
+     "file": "list-notification.json",
+     "size": [
+      350,
+      96
+     ]
+    },
+    {
+     "name": "Settings row",
+     "nodeId": "1:1744",
+     "file": "list-settings-row.json",
+     "size": [
+      350,
+      64
+     ]
+    },
+    {
+     "name": "Timesheet day",
+     "nodeId": "1:1708",
+     "file": "list-timesheet-day.json",
+     "size": [
+      350,
+      78
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Navigation",
+   "variants": [
+    {
+     "name": "Bottom bar",
+     "nodeId": "1:1647",
+     "file": "navigation-bottom-bar.json",
+     "size": [
+      420,
+      72
+     ]
+    },
+    {
+     "name": "Home header",
+     "nodeId": "1:1673",
+     "file": "navigation-home-header.json",
+     "size": [
+      420,
+      64
+     ]
+    },
+    {
+     "name": "Title bar",
+     "nodeId": "1:1685",
+     "file": "navigation-title-bar.json",
+     "size": [
+      420,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "States",
+   "variants": [
+    {
+     "name": "Button/Danger tonal/Default",
+     "nodeId": "1:18914",
+     "file": "states-button-danger-tonal-default.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Danger tonal/Disabled",
+     "nodeId": "1:18922",
+     "file": "states-button-danger-tonal-disabled.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Danger tonal/Loading",
+     "nodeId": "1:18926",
+     "file": "states-button-danger-tonal-loading.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Danger tonal/Pressed",
+     "nodeId": "1:18918",
+     "file": "states-button-danger-tonal-pressed.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Danger/Default",
+     "nodeId": "1:18893",
+     "file": "states-button-danger-default.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Danger/Disabled",
+     "nodeId": "1:18901",
+     "file": "states-button-danger-disabled.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Danger/Loading",
+     "nodeId": "1:18905",
+     "file": "states-button-danger-loading.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Danger/Pressed",
+     "nodeId": "1:18897",
+     "file": "states-button-danger-pressed.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Primary/Default",
+     "nodeId": "1:18833",
+     "file": "states-button-primary-default.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Primary/Disabled",
+     "nodeId": "1:18837",
+     "file": "states-button-primary-disabled.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Primary/Loading",
+     "nodeId": "1:18839",
+     "file": "states-button-primary-loading.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Primary/Pressed",
+     "nodeId": "1:18835",
+     "file": "states-button-primary-pressed.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Secondary/Default",
+     "nodeId": "1:18935",
+     "file": "states-button-secondary-default.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Secondary/Disabled",
+     "nodeId": "1:18939",
+     "file": "states-button-secondary-disabled.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Secondary/Loading",
+     "nodeId": "1:18941",
+     "file": "states-button-secondary-loading.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Secondary/Pressed",
+     "nodeId": "1:18937",
+     "file": "states-button-secondary-pressed.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Success/Default",
+     "nodeId": "1:18848",
+     "file": "states-button-success-default.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Success/Disabled",
+     "nodeId": "1:18856",
+     "file": "states-button-success-disabled.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Success/Loading",
+     "nodeId": "1:18860",
+     "file": "states-button-success-loading.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Success/Pressed",
+     "nodeId": "1:18852",
+     "file": "states-button-success-pressed.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Text/Default",
+     "nodeId": "1:18950",
+     "file": "states-button-text-default.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Text/Disabled",
+     "nodeId": "1:18954",
+     "file": "states-button-text-disabled.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Text/Loading",
+     "nodeId": "1:18956",
+     "file": "states-button-text-loading.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Text/Pressed",
+     "nodeId": "1:18952",
+     "file": "states-button-text-pressed.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Warning/Default",
+     "nodeId": "1:18869",
+     "file": "states-button-warning-default.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Warning/Disabled",
+     "nodeId": "1:18879",
+     "file": "states-button-warning-disabled.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Warning/Loading",
+     "nodeId": "1:18884",
+     "file": "states-button-warning-loading.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Button/Warning/Pressed",
+     "nodeId": "1:18874",
+     "file": "states-button-warning-pressed.json",
+     "size": [
+      250,
+      56
+     ]
+    },
+    {
+     "name": "Choice chip/Default",
+     "nodeId": "1:19030",
+     "file": "states-choice-chip-default.json",
+     "size": [
+      171,
+      56
+     ]
+    },
+    {
+     "name": "Choice chip/Disabled",
+     "nodeId": "1:19046",
+     "file": "states-choice-chip-disabled.json",
+     "size": [
+      171,
+      56
+     ]
+    },
+    {
+     "name": "Choice chip/Selected",
+     "nodeId": "1:19034",
+     "file": "states-choice-chip-selected.json",
+     "size": [
+      171,
+      56
+     ]
+    },
+    {
+     "name": "Choice chip/Selected two lines",
+     "nodeId": "1:19040",
+     "file": "states-choice-chip-selected-two-lines.json",
+     "size": [
+      171,
+      56
+     ]
+    },
+    {
+     "name": "Text field/Default",
+     "nodeId": "1:18993",
+     "file": "states-text-field-default.json",
+     "size": [
+      330,
+      56
+     ]
+    },
+    {
+     "name": "Text field/Disabled",
+     "nodeId": "1:19014",
+     "file": "states-text-field-disabled.json",
+     "size": [
+      330,
+      56
+     ]
+    },
+    {
+     "name": "Text field/Error",
+     "nodeId": "1:19005",
+     "file": "states-text-field-error.json",
+     "size": [
+      330,
+      56
+     ]
+    },
+    {
+     "name": "Text field/Filled",
+     "nodeId": "1:19001",
+     "file": "states-text-field-filled.json",
+     "size": [
+      330,
+      56
+     ]
+    },
+    {
+     "name": "Text field/Focused",
+     "nodeId": "1:18997",
+     "file": "states-text-field-focused.json",
+     "size": [
+      330,
+      56
+     ]
+    },
+    {
+     "name": "Text field/Read-only",
+     "nodeId": "1:19018",
+     "file": "states-text-field-read-only.json",
+     "size": [
+      330,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Strand",
+   "variants": [
+    {
+     "name": "Progress",
+     "nodeId": "1:12816",
+     "file": "strand-progress.json",
+     "size": [
+      316,
+      14
+     ]
+    },
+    {
+     "name": "Week",
+     "nodeId": "1:12779",
+     "file": "strand-week.json",
+     "size": [
+      350,
+      125
+     ]
+    }
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "name": "Radio, toggle, segmented control, choice chips",
+   "nodeId": "1:1601",
+   "file": "section-selection-controls.json"
+  },
+  {
+   "name": "Cards, list rows and stat tiles",
+   "nodeId": "1:1692",
+   "file": "section-cards-and-lists.json"
+  },
+  {
+   "name": "Input fields including multi-line and validation",
+   "nodeId": "1:1450",
+   "file": "section-input-fields.json"
+  },
+  {
+   "name": "Week strand, progress strand, hero states, two-step stop",
+   "nodeId": "1:12768",
+   "file": "section-signature-elements.json"
+  },
+  {
+   "name": "Button variants by state, and the three sizes",
+   "nodeId": "1:18821",
+   "file": "section-button-states.json"
+  },
+  {
+   "name": "Text field states, choice chips, status chips, tab bar",
+   "nodeId": "1:18987",
+   "file": "section-field-chip-tabbar-states.json"
+  }
+ ],
+ "boards": [
+  "boards/brand-identity.jpg",
+  "boards/components.jpg",
+  "boards/feedback-and-overlays.jpg",
+  "boards/foundations.jpg",
+  "boards/signature-elements.jpg"
+ ]
+}

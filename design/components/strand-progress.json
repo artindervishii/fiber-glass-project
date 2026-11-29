@@ -1,0 +1,14 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:12816",
+ "name": "Strand/Progress",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:12816","name":"Strand/Progress","type":"COMPONENT","box":[0,0,316,14],"children":[
+  {"id":"1:12817","name":"Rectangle","type":"FRAME","box":[0,5,316,4],"fill":{"hex":"#EDF1F6","token":"Surface/Sunken","or":["Status/Neutral Subtle","Surface/Pressed"]},"radius":2},
+  {"id":"1:12818","name":"Rectangle","type":"FRAME","box":[0,5,199,4],"fill":{"hex":"#007A99","token":"Accent/Default","or":["Border/Focus","Text/Accent"]},"radius":2},
+  {"id":"1:12819","name":"Ellipse","type":"FRAME","box":[192,0,14,14],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#007A99","token":"Border/Focus","or":["Accent/Default","Text/Accent"]},"radius":7}
+ ]}
+}
