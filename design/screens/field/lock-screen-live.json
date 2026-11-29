@@ -1,0 +1,64 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:14326",
+ "name": "Field · Lock screen live activity",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "en",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:14326","name":"Field · Lock screen live activity","type":"FRAME","box":[0,0,390,844],"fill":{"hex":"#0B1120"},"children":[
+  {"id":"1:14327","name":"Status bar","type":"FRAME","box":[0,0,390,50],"layout":{"dir":"row","gap":242.05,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+   {"id":"1:14328","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"11:44","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+   {"id":"1:14329","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+    {"id":"1:14330","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+    {"id":"1:14331","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+    {"id":"1:14332","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+    {"id":"1:14333","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+    {"id":"1:14334","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#FFFFFF","token":"Status/On Success","or":["Action/On Primary","Text/On Brand","Surface/Default"]},"radius":3.5},
+    {"id":"1:14335","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":2},
+    {"id":"1:14336","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1}
+   ]}
+  ]},
+  {"id":"1:14337","name":"Clock","type":"FRAME","box":[0,94,390,130],"sizing":["FIXED","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:14338","type":"TEXT","box":[0,0,390,26],"fill":{"hex":"#C7D0DE","token":"Text/On Brand Secondary"},"text":"Friday, 27 November","font":{"family":"Inter","weight":600,"size":20,"lineHeight":26,"align":"CENTER","fixedBox":true}},
+   {"id":"1:14339","type":"TEXT","box":[0,26,390,104],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"11:44","font":{"family":"Manrope","weight":800,"size":96,"lineHeight":104,"letterSpacing":-3,"align":"CENTER","fixedBox":true}}
+  ]},
+  {"id":"1:14340","name":"Spacer","type":"FRAME","box":[0,224,390,230]},
+  {"id":"1:14341","name":"Live activity card","type":"FRAME","box":[12,454,366,210],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":12,"pad":[16,16,16,16]},"fill":{"hex":"#18223A"},"stroke":{"hex":"#2A3654"},"radius":24,"children":[
+   {"id":"1:14342","name":"Row","type":"FRAME","box":[17,17,332,28],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:14343","name":"Icon","type":"FRAME","box":[0,0,28,28],"icon":{"color":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"filled":true}},
+    {"id":"1:14352","type":"TEXT","box":[40,3,187,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"fiberglass-aa","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Strong"},
+    {"id":"1:14353","name":"Working","type":"FRAME","box":[239,0,93,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#FFFFFF24","token":"Overlay/On Brand Chip"},"radius":8,"children":[
+     {"id":"1:14354","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#4ADE80","token":"Status/Live Dot"},"filled":true}},
+     {"id":"1:14356","type":"TEXT","box":[30,5,51,18],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Working","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+    ]}
+   ]},
+   {"id":"1:14357","name":"Column","type":"FRAME","box":[17,57,332,72],"sizing":["FILL","HUG"],"layout":{"dir":"column","gap":2},"children":[
+    {"id":"1:14358","type":"TEXT","box":[0,0,205,52],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"04:02:18","font":{"family":"Manrope","weight":800,"size":48,"lineHeight":52,"letterSpacing":-1}},
+    {"id":"1:14359","type":"TEXT","box":[0,54,258,18],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Since 07:12 · Leipzig-Gohlis · Lot 3","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+   ]},
+   {"id":"1:14360","name":"Row","type":"FRAME","box":[17,141,332,52],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:14361","name":"Break","type":"FRAME","box":[0,0,160,52],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":8,"pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FF8A00","token":"Status/Warning","or":["Brand/Safety Orange"]},"radius":12,"children":[
+     {"id":"1:14362","name":"Icon","type":"FRAME","box":[40.5,14,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}},
+     {"id":"1:14365","type":"TEXT","box":[72.5,14,47,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Break","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+    ]},
+    {"id":"1:14366","name":"Stop","type":"FRAME","box":[172,0,160,52],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":8,"pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#2D1215"},"radius":12,"children":[
+     {"id":"1:14367","name":"Icon","type":"FRAME","box":[45,14,24,24],"icon":{"color":{"hex":"#F87171"},"filled":true}},
+     {"id":"1:14369","type":"TEXT","box":[77,14,38,24],"sizing":["HUG","HUG"],"fill":{"hex":"#F87171"},"text":"Stop","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+    ]}
+   ]}
+  ]},
+  {"id":"1:14370","name":"Notification card","type":"FRAME","box":[12,676,366,96],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":4,"pad":[16,16,16,16]},"fill":{"hex":"#18223A"},"stroke":{"hex":"#2A3654"},"radius":24,"children":[
+   {"id":"1:14371","name":"Row","type":"FRAME","box":[17,17,332,22],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:14372","type":"TEXT","box":[0,0,284,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Leave request approved","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Strong"},
+    {"id":"1:14373","type":"TEXT","box":[296,2,36,18],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"09:14","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+   ]},
+   {"id":"1:14374","type":"TEXT","box":[17,43,372,36],"fill":{"hex":"#C7D0DE","token":"Text/On Brand Secondary"},"text":"23 – 31 Dec · 6 working days. Approved by Markus\nVogel.","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"fixedBox":true},"textStyle":"FG/Label/Caption"}
+  ]},
+  {"id":"1:14375","type":"TEXT","box":[0,792,390,18],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Break starts from here. Stop opens the app to confirm.","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"align":"CENTER","fixedBox":true},"textStyle":"FG/Label/Caption"},
+  {"id":"1:14376","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":2.5}
+ ]}
+}
