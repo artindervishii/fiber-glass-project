@@ -1,0 +1,84 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:14609",
+ "name": "Field · Stop work without GPS",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "en",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:14609","name":"Field · Stop work without GPS","type":"FRAME","box":[0,0,390,844],"layout":{"dir":"column"},"fill":{"hex":"#F5F7FA","token":"Background/App"},"children":[
+  {"id":"1:14610","name":"Status bar","type":"FRAME","box":[0,0,390,50],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":239.52,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+   {"id":"1:14611","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"16:24","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+   {"id":"1:14612","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+    {"id":"1:14613","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:14614","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:14615","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:14616","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:14617","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#0B1426","token":"Brand/Navy","or":["Action/Primary","Text/Primary","Surface/Brand"]},"radius":3.5},
+    {"id":"1:14618","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2},
+    {"id":"1:14619","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1}
+   ]}
+  ]},
+  {"id":"1:14620","name":"Header","type":"FRAME","box":[0,50,390,64],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,14,10,20],"align":"CENTER"},"children":[
+   {"id":"1:14621","name":"Greeting","type":"FRAME","box":[20,7,296,46],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+    {"id":"1:14622","type":"TEXT","box":[0,0,136,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Friday, 27 November","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+    {"id":"1:14623","type":"TEXT","box":[0,18,251,28],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Good afternoon, Arben","font":{"family":"Manrope","weight":700,"size":22,"lineHeight":28,"letterSpacing":-0.2},"textStyle":"FG/Heading/H2"}
+   ]},
+   {"id":"1:14624","name":"Notifications button","type":"FRAME","box":[328,6,48,48],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":12,"children":[
+    {"id":"1:14625","name":"Icon","type":"FRAME","box":[12,12,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+   ]}
+  ]},
+  {"id":"1:14628","name":"Main","type":"FRAME","box":[0,114,390,730],"sizing":["FILL","FILL"],"layout":{"dir":"column","pad":[4,20,16,20]},"children":[
+   {"id":"1:14629","name":"Hero card","type":"FRAME","box":[20,4,350,170],"sizing":["FILL","FIXED"],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":24,"children":[
+    {"id":"1:14630","name":"Row","type":"FRAME","box":[20,20,310,28],"sizing":["FIXED","HUG"],"layout":{"dir":"row","align":"CENTER"},"children":[
+     {"id":"1:14631","name":"Working","type":"FRAME","box":[0,0,93,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#FFFFFF24","token":"Overlay/On Brand Chip"},"radius":8,"children":[
+      {"id":"1:14632","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#4ADE80","token":"Status/Live Dot"},"filled":true}},
+      {"id":"1:14634","type":"TEXT","box":[30,5,51,18],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Working","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]},
+    {"id":"1:14635","type":"TEXT","box":[20,64,86,18],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Working time","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+    {"id":"1:14636","type":"TEXT","box":[20,82,254,68],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"08:27:06","font":{"family":"Manrope","weight":800,"size":60,"lineHeight":68,"letterSpacing":-1.5},"textStyle":"FG/Display/Timer"}
+   ]}
+  ]},
+  {"id":"1:14637","name":"Scrim","type":"FRAME","box":[0,0,390,844],"absolute":true,"fill":{"hex":"#060B1699","token":"Overlay/Scrim"}},
+  {"id":"1:14638","name":"Bottom sheet","type":"FRAME","box":[0,322,390,522],"absolute":true,"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":24,"children":[
+   {"id":"1:14639","name":"Rectangle","type":"FRAME","box":[175,10,40,4],"fill":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":2},
+   {"id":"1:14640","name":"Column","type":"FRAME","box":[20,30,350,48],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":2},"children":[
+    {"id":"1:14641","type":"TEXT","box":[0,0,239,28],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Stop work for today?","font":{"family":"Manrope","weight":700,"size":22,"lineHeight":28,"letterSpacing":-0.2},"textStyle":"FG/Heading/H2"},
+    {"id":"1:14642","type":"TEXT","box":[0,30,244,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Check your day before you confirm.","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+   ]},
+   {"id":"1:14643","name":"Worked 8:27 h Start – End 07:12 card","type":"FRAME","box":[20,90,350,166],"sizing":["FIXED","HUG"],"layout":{"dir":"column","pad":[4,16,4,16]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:14644","name":"Row","type":"FRAME","box":[17,5,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"children":[
+     {"id":"1:14645","type":"TEXT","box":[0,15,224,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Worked","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+     {"id":"1:14646","type":"TEXT","box":[236,11,80,30],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"8:27 h","font":{"family":"Manrope","weight":800,"size":24,"lineHeight":30}}
+    ]},
+    {"id":"1:14647","name":"Row","type":"FRAME","box":[17,57,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:14648","type":"TEXT","box":[0,15.5,196,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Start – End","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+     {"id":"1:14649","type":"TEXT","box":[208,15.5,108,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"07:12 – 16:24","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+    ]},
+    {"id":"1:14650","name":"Row","type":"FRAME","box":[17,109,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:14651","type":"TEXT","box":[0,15.5,254,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Break","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+     {"id":"1:14652","type":"TEXT","box":[266,15.5,50,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"0:45 h","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+    ]}
+   ]},
+   {"id":"1:14653","name":"You can still stop. The time is card","type":"FRAME","box":[20,268,350,84],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[12,16,12,16]},"fill":{"hex":"#FFF1DD","token":"Status/Warning Subtle"},"radius":12,"children":[
+    {"id":"1:14654","name":"Icon","type":"FRAME","box":[16,12,24,24],"icon":{"color":{"hex":"#B45309","token":"Status/Warning Text"}}},
+    {"id":"1:14657","name":"You can still stop. The ","type":"FRAME","box":[52,12,282,60],"sizing":["FILL","FIXED"],"layout":{"dir":"column"},"children":[
+     {"id":"1:14658","type":"TEXT","box":[0,19.5,315.84,40],"absolute":true,"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"You can still stop. The time is saved and\nyour supervisor confirms the location.","font":{"family":"Inter","weight":500,"size":14,"lineHeight":20,"fixedBox":true},"textStyle":"FG/Body/Small"},
+     {"id":"1:14659","type":"TEXT","box":[0,0,178,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"No GPS signal right now","font":{"family":"Inter","weight":700,"size":14,"lineHeight":20}}
+    ]}
+   ]},
+   {"id":"1:14660","name":"Confirm Stop Work","type":"FRAME","box":[20,364,350,56],"layout":{"dir":"row","gap":8,"pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#DC2626","token":"Status/Danger"},"radius":12,"children":[
+    {"id":"1:14661","name":"Icon","type":"FRAME","box":[79.5,16,24,24],"icon":{"color":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"filled":true}},
+    {"id":"1:14663","type":"TEXT","box":[111.5,16,159,24],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Confirm Stop Work","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]},
+   {"id":"1:14664","name":"Keep working","type":"FRAME","box":[20,432,350,56],"layout":{"dir":"row","pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+    {"id":"1:14665","type":"TEXT","box":[118.5,16,113,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Keep working","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]}
+  ]},
+  {"id":"1:14666","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"absolute":true,"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2.5}
+ ]}
+}

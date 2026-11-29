@@ -1,0 +1,85 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:20484",
+ "name": "SQ · Përfundo punën",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "sq",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:20484","name":"SQ · Përfundo punën","type":"FRAME","box":[0,0,390,844],"layout":{"dir":"column"},"fill":{"hex":"#F5F7FA","token":"Background/App"},"children":[
+  {"id":"1:20485","name":"Status bar","type":"FRAME","box":[0,0,390,50],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":239.52,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+   {"id":"1:20486","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"16:24","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+   {"id":"1:20487","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+    {"id":"1:20488","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:20489","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:20490","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:20491","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:20492","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#0B1426","token":"Brand/Navy","or":["Action/Primary","Text/Primary","Surface/Brand"]},"radius":3.5},
+    {"id":"1:20493","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2},
+    {"id":"1:20494","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1}
+   ]}
+  ]},
+  {"id":"1:20495","name":"Header","type":"FRAME","box":[0,50,390,64],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,14,10,20],"align":"CENTER"},"children":[
+   {"id":"1:20496","name":"Column","type":"FRAME","box":[20,7,296,46],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+    {"id":"1:20497","type":"TEXT","box":[0,0,136,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"E premte, 27 nëntor","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+    {"id":"1:20498","type":"TEXT","box":[0,18,179,28],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Mirëdita, Arben","font":{"family":"Manrope","weight":700,"size":22,"lineHeight":28,"letterSpacing":-0.2},"textStyle":"FG/Heading/H2"}
+   ]},
+   {"id":"1:20499","name":"Icon","type":"FRAME","box":[328,6,48,48],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":12,"children":[
+    {"id":"1:20500","name":"Icon","type":"FRAME","box":[12,12,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+   ]}
+  ]},
+  {"id":"1:20503","name":"Main","type":"FRAME","box":[0,114,390,730],"sizing":["FILL","FILL"],"layout":{"dir":"column","pad":[4,20,16,20]},"children":[
+   {"id":"1:20504","name":"Në punë Koha e punës 08:27:06 card","type":"FRAME","box":[20,4,350,170],"sizing":["FILL","FIXED"],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":24,"children":[
+    {"id":"1:20505","name":"Row","type":"FRAME","box":[20,20,310,28],"sizing":["FIXED","HUG"],"layout":{"dir":"row","align":"CENTER"},"children":[
+     {"id":"1:20506","name":"Në punë","type":"FRAME","box":[0,0,93,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#FFFFFF24","token":"Overlay/On Brand Chip"},"radius":8,"children":[
+      {"id":"1:20507","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#4ADE80","token":"Status/Live Dot"},"filled":true}},
+      {"id":"1:20509","type":"TEXT","box":[30,5,51,18],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Në punë","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]},
+    {"id":"1:20510","type":"TEXT","box":[20,64,86,18],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Koha e punës","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+    {"id":"1:20511","type":"TEXT","box":[20,82,254,68],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"08:27:06","font":{"family":"Manrope","weight":800,"size":60,"lineHeight":68,"letterSpacing":-1.5},"textStyle":"FG/Display/Timer"}
+   ]}
+  ]},
+  {"id":"1:20512","name":"Scrim","type":"FRAME","box":[0,0,390,844],"absolute":true,"fill":{"hex":"#060B1699","token":"Overlay/Scrim"}},
+  {"id":"1:20513","name":"Bottom sheet","type":"FRAME","box":[0,333,390,511],"absolute":true,"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":24,"children":[
+   {"id":"1:20514","name":"Rectangle","type":"FRAME","box":[175,10,40,4],"fill":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":2},
+   {"id":"1:20515","name":"Column","type":"FRAME","box":[20,30,350,48],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":2},"children":[
+    {"id":"1:20516","type":"TEXT","box":[0,0,286,28],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Përfundon punën për sot?","font":{"family":"Manrope","weight":700,"size":22,"lineHeight":28,"letterSpacing":-0.2},"textStyle":"FG/Heading/H2"},
+    {"id":"1:20517","type":"TEXT","box":[0,30,272,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Kontrollo ditën para se të konfirmosh.","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+   ]},
+   {"id":"1:20518","name":"Punuar 8:27 orë Fillimi – card","type":"FRAME","box":[20,90,350,218],"sizing":["FIXED","HUG"],"layout":{"dir":"column","pad":[4,16,4,16]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:20519","name":"Row","type":"FRAME","box":[17,5,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"children":[
+     {"id":"1:20520","type":"TEXT","box":[0,15,198,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Punuar","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+     {"id":"1:20521","type":"TEXT","box":[210,11,106,30],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"8:27 orë","font":{"family":"Manrope","weight":800,"size":24,"lineHeight":30}}
+    ]},
+    {"id":"1:20522","name":"Row","type":"FRAME","box":[17,57,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:20523","type":"TEXT","box":[0,15.5,196,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Fillimi – Mbarimi","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+     {"id":"1:20524","type":"TEXT","box":[208,15.5,108,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"07:12 – 16:24","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+    ]},
+    {"id":"1:20525","name":"Row","type":"FRAME","box":[17,109,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:20526","type":"TEXT","box":[0,15.5,238,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Pushim","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+     {"id":"1:20527","type":"TEXT","box":[250,15.5,66,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"0:45 orë","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+    ]},
+    {"id":"1:20528","name":"Row","type":"FRAME","box":[17,161,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:20529","type":"TEXT","box":[0,15.5,114,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Vendi i punës","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+     {"id":"1:20530","type":"TEXT","box":[126,15.5,190,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Leipzig-Gohlis · Loti 3","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+    ]}
+   ]},
+   {"id":"1:20531","name":"Row","type":"FRAME","box":[20,320,350,20],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12},"children":[
+    {"id":"1:20532","name":"Icon","type":"FRAME","box":[0,0,20,20],"icon":{"color":{"hex":"#007A99","token":"Text/Accent","or":["Accent/Default","Border/Focus"]}}},
+    {"id":"1:20535","type":"TEXT","box":[32,0,318,18],"sizing":["FILL","FIXED"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Vendndodhja ruhet një herë kur konfirmon.","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"fixedBox":true},"textStyle":"FG/Label/Caption"}
+   ]},
+   {"id":"1:20536","name":"Konfirmo përfundimin","type":"FRAME","box":[20,353,350,56],"layout":{"dir":"row","gap":8,"pad":[0,16,0,16],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#DC2626","token":"Status/Danger"},"radius":12,"children":[
+    {"id":"1:20537","name":"Icon","type":"FRAME","box":[65.5,16,24,24],"icon":{"color":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"filled":true}},
+    {"id":"1:20539","type":"TEXT","box":[97.5,16,187,24],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Konfirmo përfundimin","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]},
+   {"id":"1:20540","name":"Vazhdo punën","type":"FRAME","box":[20,421,350,56],"layout":{"dir":"row","pad":[0,16,0,16],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+    {"id":"1:20541","type":"TEXT","box":[118.5,16,113,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Vazhdo punën","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]}
+  ]},
+  {"id":"1:20542","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"absolute":true,"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2.5}
+ ]}
+}

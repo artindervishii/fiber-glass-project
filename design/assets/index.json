@@ -1,0 +1,91 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "documentRevision": 167,
+ "note": "Colours inside the SVGs are the light-theme token values; in app code map them to theme tokens. Every other icon in the design follows a Lucide icon (see handoff/3-layout.md). Empty states have no illustrations: they use a Lucide icon in a circle, or the empty week strand (hours/empty-timesheet).",
+ "assets": [
+  {
+   "file": "logo-lockup-on-light.svg",
+   "nodeId": "1:217",
+   "source": "Lindi SVG export",
+   "use": "App-icon mark and 'fiberglass-aa' wordmark for light backgrounds. The wordmark is live text (Manrope 800, 30 px, letter spacing -0.8, '-aa' in Accent/Default): load Manrope or draw the text natively."
+  },
+  {
+   "file": "logo-lockup-on-navy.svg",
+   "nodeId": "1:231",
+   "source": "Lindi SVG export",
+   "use": "White mark and wordmark for Surface/Brand; '-aa' in Brand/Fiber Cyan. Live text, as above."
+  },
+  {
+   "file": "logo-mark.svg",
+   "nodeId": "1:256",
+   "source": "Lindi SVG export",
+   "use": "Cable cross-section mark alone (navy with Accent/Default centre)."
+  },
+  {
+   "file": "logo-app-icon.svg",
+   "nodeId": "1:244",
+   "source": "Lindi SVG export",
+   "use": "App icon artwork: navy rounded square, white ring, cyan centre, one orange fibre."
+  },
+  {
+   "file": "strand-login-header.svg",
+   "nodeId": "1:2648",
+   "source": "Lindi SVG export",
+   "use": "Fibre strands behind the login brand header (header 390x276). The SVG origin sits 10.75 px left of the header's left edge and aligns with its top."
+  },
+  {
+   "file": "strand-hero-card.svg",
+   "nodeId": "1:11358",
+   "source": "Lindi SVG export",
+   "use": "Fibre strands and node on the home hero card. 350x250, placed at x=36, y=1 inside the hero card; clip to the card."
+  },
+  {
+   "file": "strand-week-example.svg",
+   "nodeId": "1:12779",
+   "source": "Lindi SVG export",
+   "use": "Whole week strand component, for reference only: build it from components."
+  },
+  {
+   "file": "strand-legend.svg",
+   "nodeId": "1:12821",
+   "source": "Lindi SVG export",
+   "use": "Legend of the six strand markers, for reference only."
+  },
+  {
+   "file": "strand-marker-recorded.svg",
+   "nodeId": "1:12823",
+   "source": "redrawn 1:1 from the legend export (1:12821)",
+   "use": "Recorded day: Surface/Brand disc, 2 px Surface/Default ring."
+  },
+  {
+   "file": "strand-marker-today.svg",
+   "nodeId": "1:12826",
+   "source": "redrawn 1:1 from the legend export (1:12821)",
+   "use": "Today: 3 px Accent/Default ring."
+  },
+  {
+   "file": "strand-marker-break.svg",
+   "nodeId": "1:12829",
+   "source": "redrawn 1:1 from the legend export (1:12821)",
+   "use": "Break: 3 px Status/Warning ring."
+  },
+  {
+   "file": "strand-marker-leave.svg",
+   "nodeId": "1:12832",
+   "source": "redrawn 1:1 from the legend export (1:12821)",
+   "use": "Leave: Accent/Default diamond."
+  },
+  {
+   "file": "strand-marker-attention.svg",
+   "nodeId": "1:12836",
+   "source": "redrawn 1:1 from the legend export (1:12821)",
+   "use": "Needs attention (open or missing clock-out): Status/Danger triangle."
+  },
+  {
+   "file": "strand-marker-day-off.svg",
+   "nodeId": "1:12840",
+   "source": "redrawn 1:1 from the legend export (1:12821)",
+   "use": "Day off or future: Border/Strong disc, 2 px Surface/Default ring."
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:12880",
+ "name": "Button/Destructive Tonal",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:12880","name":"Button/Destructive Tonal","type":"COMPONENT","box":[0,0,300,56],"layout":{"dir":"row","gap":8,"pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Status/Danger Subtle"},"radius":12,"children":[
+  {"id":"1:12881","name":"Icon","type":"FRAME","box":[91.5,16,24,24],"icon":{"color":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]},"filled":true}},
+  {"id":"1:12883","type":"TEXT","box":[123.5,16,85,24],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]},"text":"Stop Work","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+ ]}
+}

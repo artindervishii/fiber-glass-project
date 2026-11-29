@@ -1,0 +1,23 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:1708",
+ "name": "List/Timesheet day",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:1708","name":"List/Timesheet day","type":"COMPONENT","box":[0,0,350,78],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"pad":[16,16,16,16],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+  {"id":"1:1709","name":"Column","type":"FRAME","box":[17,17,44,44],"sizing":["HUG","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:1710","type":"TEXT","box":[0,0,44,18],"fill":{"hex":"#5A6A80"},"text":"Tue","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"align":"CENTER","fixedBox":true},"textStyle":"FG/Label/Caption"},
+   {"id":"1:1711","type":"TEXT","box":[0,18,44,26],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"24","font":{"family":"Manrope","weight":800,"size":22,"lineHeight":26,"align":"CENTER","fixedBox":true}}
+  ]},
+  {"id":"1:1712","name":"Column","type":"FRAME","box":[73,19,204,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:1713","type":"TEXT","box":[0,0,108,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"06:58 – 16:35","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+   {"id":"1:1714","type":"TEXT","box":[0,22,72,18],"sizing":["HUG","HUG"],"fill":{"hex":"#5A6A80"},"text":"Break 0:45","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+  ]},
+  {"id":"1:1715","name":"Column","type":"FRAME","box":[289,18,44,42],"sizing":["HUG","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:1716","type":"TEXT","box":[0,0,44,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"8:52","font":{"family":"Manrope","weight":800,"size":20,"lineHeight":24,"align":"RIGHT"}},
+   {"id":"1:1717","type":"TEXT","box":[0,24,43,18],"fill":{"hex":"#5A6A80"},"text":"hours","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"align":"RIGHT","fixedBox":true},"textStyle":"FG/Label/Caption"}
+  ]}
+ ]}
+}

@@ -1,0 +1,77 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:2843",
+ "name": "Login · Signing in",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "en",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:2843","name":"Login · Signing in","type":"FRAME","box":[0,0,390,844],"layout":{"dir":"column"},"fill":{"hex":"#F5F7FA","token":"Background/App"},"children":[
+  {"id":"1:2844","name":"Brand header","type":"FRAME","box":[0,0,390,276],"sizing":["FILL","FIXED"],"layout":{"dir":"column"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"children":[
+   {"id":"1:2845","name":"Row","type":"FRAME","box":[0,0,390,50],"layout":{"dir":"row","gap":236.52,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+    {"id":"1:2846","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"06:55","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+    {"id":"1:2847","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+     {"id":"1:2848","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+     {"id":"1:2849","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+     {"id":"1:2850","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+     {"id":"1:2851","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1},
+     {"id":"1:2852","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#FFFFFF","token":"Status/On Success","or":["Action/On Primary","Text/On Brand","Surface/Default"]},"radius":3.5},
+     {"id":"1:2853","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":2},
+     {"id":"1:2854","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":1}
+    ]}
+   ]},
+   {"id":"1:2855","name":"Icon","type":"FRAME","box":[0,0,390,276],"absolute":true,"children":[
+    {"id":"1:2856","name":"Vector","type":"VECTOR","box":[-10,60,410,202],"stroke":{"hex":"#00C2E873"}},
+    {"id":"1:2857","name":"Vector","type":"VECTOR","box":[-10,92,410,194],"stroke":{"hex":"#FFFFFF1F"}},
+    {"id":"1:2858","name":"Ellipse","type":"ELLIPSE","box":[216,154,8,8],"fill":{"hex":"#00C2E8","token":"Navigation/Active Icon","or":["Brand/Fiber Cyan"]}}
+   ]},
+   {"id":"1:2859","name":"Row","type":"FRAME","box":[24,128,241,44],"absolute":true,"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:2860","name":"Icon","type":"FRAME","box":[0,0,44,44],"children":[
+     {"id":"1:2861","name":"Ellipse","type":"ELLIPSE","box":[2.75,2.75,38.5,38.5],"stroke":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]}},
+     {"id":"1:2862","name":"Ellipse","type":"ELLIPSE","box":[17.42,17.42,9.17,9.17],"fill":{"hex":"#00C2E8","token":"Navigation/Active Icon","or":["Brand/Fiber Cyan"]}},
+     {"id":"1:2863","name":"Ellipse","type":"ELLIPSE","box":[29.15,18.15,7.7,7.7],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]}},
+     {"id":"1:2864","name":"Ellipse","type":"ELLIPSE","box":[23.65,27.68,7.7,7.7],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]}},
+     {"id":"1:2865","name":"Ellipse","type":"ELLIPSE","box":[12.65,27.68,7.7,7.7],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]}},
+     {"id":"1:2866","name":"Ellipse","type":"ELLIPSE","box":[7.15,18.15,7.7,7.7],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]}},
+     {"id":"1:2867","name":"Ellipse","type":"ELLIPSE","box":[12.65,8.62,7.7,7.7],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]}},
+     {"id":"1:2868","name":"Ellipse","type":"ELLIPSE","box":[23.65,8.62,7.7,7.7],"fill":{"hex":"#FF8A00","token":"Status/Warning","or":["Brand/Safety Orange"]}}
+    ]},
+    {"id":"1:2869","type":"TEXT","box":[56,4,205,36],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"fiberglass-aa","font":{"family":"Manrope","weight":800,"size":30,"lineHeight":36,"letterSpacing":-0.8}}
+   ]},
+   {"id":"1:2870","type":"TEXT","box":[24,187.5,289,22],"absolute":true,"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Time, hours and leave for the crew.","font":{"family":"Inter","weight":500,"size":15,"lineHeight":22}}
+  ]},
+  {"id":"1:2871","name":"Sign-in form","type":"FRAME","box":[0,276,390,568],"sizing":["FILL","FILL"],"layout":{"dir":"row"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"children":[
+   {"id":"1:2872","name":"Welcome back Sign in with your card","type":"FRAME","box":[0,0,390,568],"sizing":["FILL","FILL"],"fill":{"hex":"#F5F7FA","token":"Background/App"},"radius":24,"children":[
+    {"id":"1:2873","type":"TEXT","box":[24,26,182,34],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Welcome back","font":{"family":"Manrope","weight":800,"size":28,"lineHeight":34,"letterSpacing":-0.3},"textStyle":"FG/Heading/H1"},
+    {"id":"1:2874","type":"TEXT","box":[24,63.5,281,22],"sizing":["HUG","HUG"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Sign in with your company account.","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22},"textStyle":"FG/Body/Default"},
+    {"id":"1:2875","name":"Employee ID or email field group","type":"FRAME","box":[24,108,342,82],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":6},"children":[
+     {"id":"1:2876","type":"TEXT","box":[0,0,154,20],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Employee ID or email","font":{"family":"Inter","weight":600,"size":14,"lineHeight":20},"textStyle":"FG/Label/Field"},
+     {"id":"1:2877","name":"Employee ID or email field","type":"FRAME","box":[0,26,342,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,14,0,14],"align":"CENTER"},"fill":{"hex":"#EDF1F6","token":"Surface/Sunken","or":["Status/Neutral Subtle","Surface/Pressed"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":12,"children":[
+      {"id":"1:2878","name":"Icon","type":"FRAME","box":[15,18,20,20],"icon":{"color":{"hex":"#4B5B70","token":"Text/Tertiary"}}},
+      {"id":"1:2881","type":"TEXT","box":[45,17,62,22],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"FG-2041","font":{"family":"Inter","weight":500,"size":16,"lineHeight":22},"textStyle":"FG/Body/Input"}
+     ]}
+    ]},
+    {"id":"1:2882","name":"Password field group","type":"FRAME","box":[24,206,342,82],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":6},"children":[
+     {"id":"1:2883","type":"TEXT","box":[0,0,62,20],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Password","font":{"family":"Inter","weight":600,"size":14,"lineHeight":20},"textStyle":"FG/Label/Field"},
+     {"id":"1:2884","name":"Password field","type":"FRAME","box":[0,26,342,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,14,0,14],"align":"CENTER"},"fill":{"hex":"#EDF1F6","token":"Surface/Sunken","or":["Status/Neutral Subtle","Surface/Pressed"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":12,"children":[
+      {"id":"1:2885","name":"Show password icon","type":"FRAME","box":[15,18,20,20],"icon":{"color":{"hex":"#4B5B70","token":"Text/Tertiary"}}},
+      {"id":"1:2888","type":"TEXT","box":[45,17,88,22],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"••••••••••","font":{"family":"Inter","weight":500,"size":16,"lineHeight":22},"textStyle":"FG/Body/Input"}
+     ]}
+    ]},
+    {"id":"1:2889","name":"Signing in…","type":"FRAME","box":[24,310,342,56],"layout":{"dir":"row","gap":10,"pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":12,"children":[
+     {"id":"1:2890","name":"Icon","type":"FRAME","box":[102.5,16,24,24],"icon":{"color":{"hex":"#FFFFFF4C"},"moreColors":["#FFFFFF"]}},
+     {"id":"1:2893","type":"TEXT","box":[136.5,16,103,24],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Signing in…","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+    ]},
+    {"id":"1:2894","name":"Use Face ID","type":"FRAME","box":[24,378,342,56],"layout":{"dir":"row","pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#E2E8F0","token":"Action/Disabled"},"radius":12,"children":[
+     {"id":"1:2895","type":"TEXT","box":[119.5,16,103,24],"sizing":["HUG","HUG"],"fill":{"hex":"#94A3B8","token":"Text/Disabled"},"text":"Use Face ID","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+    ]},
+    {"id":"1:2896","name":"Spacer","type":"FRAME","box":[24,434,342,70]},
+    {"id":"1:2897","type":"TEXT","box":[24,504,342,18],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Checking your account with fiberglass-aa…","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"align":"CENTER","fixedBox":true},"textStyle":"FG/Label/Caption"}
+   ]}
+  ]},
+  {"id":"1:2898","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"absolute":true,"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2.5}
+ ]}
+}

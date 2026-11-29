@@ -1,0 +1,150 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:15734",
+ "name": "DE · Urlaub · Übersicht",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "de",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:15734","name":"DE · Urlaub · Übersicht","type":"FRAME","box":[0,0,390,844],"layout":{"dir":"column"},"fill":{"hex":"#F5F7FA","token":"Background/App"},"children":[
+  {"id":"1:15735","name":"Status bar","type":"FRAME","box":[0,0,390,50],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":239.64,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+   {"id":"1:15736","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"12:20","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+   {"id":"1:15737","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+    {"id":"1:15738","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:15739","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:15740","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:15741","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:15742","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#0B1426","token":"Brand/Navy","or":["Action/Primary","Text/Primary","Surface/Brand"]},"radius":3.5},
+    {"id":"1:15743","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2},
+    {"id":"1:15744","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1}
+   ]}
+  ]},
+  {"id":"1:15745","name":"Header","type":"FRAME","box":[0,50,390,56],"sizing":["FILL","FIXED"],"children":[
+   {"id":"1:15746","type":"TEXT","box":[20,13,358,30],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Urlaub","font":{"family":"Manrope","weight":700,"size":24,"lineHeight":30,"fixedBox":true}}
+  ]},
+  {"id":"1:15747","name":"Main","type":"FRAME","box":[0,106,390,650],"sizing":["FILL","FILL"],"children":[
+   {"id":"1:15748","name":"Jahresurlaub 2026 · verbleibend card","type":"FRAME","box":[20,4,350,204],"layout":{"dir":"column","gap":10,"pad":[18,20,18,20]},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":24,"children":[
+    {"id":"1:15749","name":"Column","type":"FRAME","box":[20,18,310,94],"sizing":["FILL","FIXED"],"layout":{"dir":"column"},"children":[
+     {"id":"1:15750","type":"TEXT","box":[0,0,222,18],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Jahresurlaub 2026 · verbleibend","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+     {"id":"1:15751","name":"Row","type":"FRAME","box":[0,18,310,76],"children":[
+      {"id":"1:15752","type":"TEXT","box":[0,-0.5,40,76],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"6","font":{"family":"Manrope","weight":800,"size":72,"lineHeight":76,"letterSpacing":-2},"textStyle":"FG/Display/Hero"},
+      {"id":"1:15753","type":"TEXT","box":[50.8,47,103,24],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Tage von 28","font":{"family":"Inter","weight":600,"size":17,"lineHeight":24}}
+     ]}
+    ]},
+    {"id":"1:15754","name":"Card","type":"FRAME","box":[20,122,310,10],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":2},"fill":{"hex":"#FFFFFF29","token":"Overlay/On Brand Divider"},"radius":5,"children":[
+     {"id":"1:15755","name":"Rectangle","type":"FRAME","box":[0,0,164,10],"sizing":["FIXED","FILL"],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]}},
+     {"id":"1:15756","name":"Rectangle","type":"FRAME","box":[166,0,65,10],"sizing":["FIXED","FILL"],"fill":{"hex":"#00C2E8","token":"Navigation/Active Icon","or":["Brand/Fiber Cyan"]}},
+     {"id":"1:15757","name":"Rectangle","type":"FRAME","box":[233,0,12,10],"sizing":["FIXED","FILL"],"fill":{"hex":"#FF8A00","token":"Status/Warning","or":["Brand/Safety Orange"]}}
+    ]},
+    {"id":"1:15758","name":"Row","type":"FRAME","box":[20,142,310,44],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":8},"children":[
+     {"id":"1:15759","name":"Column","type":"FRAME","box":[0,0,88,44],"sizing":["FIXED","FILL"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15760","type":"TEXT","box":[0,0,58,18],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Genommen","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+      {"id":"1:15761","type":"TEXT","box":[0,18,22,26],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"15","font":{"family":"Manrope","weight":800,"size":20,"lineHeight":26}}
+     ]},
+     {"id":"1:15762","name":"Column","type":"FRAME","box":[96,0,72,44],"sizing":["FIXED","FILL"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15763","type":"TEXT","box":[0,0,51,18],"sizing":["HUG","HUG"],"fill":{"hex":"#00C2E8","token":"Navigation/Active Icon","or":["Brand/Fiber Cyan"]},"text":"Geplant","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+      {"id":"1:15764","type":"TEXT","box":[0,18,11,26],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"6","font":{"family":"Manrope","weight":800,"size":20,"lineHeight":26}}
+     ]},
+     {"id":"1:15765","name":"Column","type":"FRAME","box":[176,0,60,44],"sizing":["FIXED","FILL"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15766","type":"TEXT","box":[0,0,36,18],"sizing":["HUG","HUG"],"fill":{"hex":"#FFB155"},"text":"Offen","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+      {"id":"1:15767","type":"TEXT","box":[0,18,11,26],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"1","font":{"family":"Manrope","weight":800,"size":20,"lineHeight":26}}
+     ]},
+     {"id":"1:15768","name":"Column","type":"FRAME","box":[244,0,66,44],"sizing":["FIXED","FILL"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15769","type":"TEXT","box":[0,0,29,18],"sizing":["HUG","HUG"],"fill":{"hex":"#A8B3C7","token":"Text/On Brand Muted"},"text":"Rest","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+      {"id":"1:15770","type":"TEXT","box":[0,18,11,26],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"6","font":{"family":"Manrope","weight":800,"size":20,"lineHeight":26}}
+     ]}
+    ]}
+   ]},
+   {"id":"1:15771","name":"Neuer Antrag","type":"FRAME","box":[20,220,350,56],"layout":{"dir":"row","gap":8,"pad":[0,16,0,16],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":12,"children":[
+    {"id":"1:15772","name":"Icon","type":"FRAME","box":[102.5,16,24,24],"icon":{"color":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]}}},
+    {"id":"1:15774","type":"TEXT","box":[134.5,16,113,24],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Neuer Antrag","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]},
+   {"id":"1:15775","type":"TEXT","box":[24,294,65,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Anstehend","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"},
+   {"id":"1:15776","name":"Jahresurlaub 23. – 31. Dez. · 6 card","type":"FRAME","box":[20,324,350,111],"sizing":["FIXED","HUG"],"layout":{"dir":"column","pad":[2,16,2,16]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:15777","name":"Row","type":"FRAME","box":[17,3,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"children":[
+     {"id":"1:15778","name":"Column","type":"FRAME","box":[0,6,197,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15779","type":"TEXT","box":[0,0,100,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Jahresurlaub","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:15780","type":"TEXT","box":[0,22,165,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"23. – 31. Dez. · 6 Tage","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:15781","name":"Genehmigt","type":"FRAME","box":[209,12,107,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#DCFCE7","token":"Status/Success Subtle"},"radius":8,"children":[
+      {"id":"1:15782","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#166534","token":"Status/Success Text","or":["Status/Success Pressed"]}}},
+      {"id":"1:15785","type":"TEXT","box":[30,5,65,18],"sizing":["HUG","HUG"],"fill":{"hex":"#166534","token":"Status/Success Text","or":["Status/Success Pressed"]},"text":"Genehmigt","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]},
+    {"id":"1:15786","name":"Row","type":"FRAME","box":[17,55,316,53],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:15787","name":"Column","type":"FRAME","box":[0,7,190,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15788","type":"TEXT","box":[0,0,100,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Jahresurlaub","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:15789","type":"TEXT","box":[0,22,144,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Fr., 4. Dez. · 1 Tag","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:15790","name":"Ausstehend","type":"FRAME","box":[202,13,114,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#FFF1DD","token":"Status/Warning Subtle"},"radius":8,"children":[
+      {"id":"1:15791","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#B45309","token":"Status/Warning Text"}}},
+      {"id":"1:15794","type":"TEXT","box":[30,5,72,18],"sizing":["HUG","HUG"],"fill":{"hex":"#B45309","token":"Status/Warning Text"},"text":"Ausstehend","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]}
+   ]},
+   {"id":"1:15795","type":"TEXT","box":[24,453,51,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Verlauf","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"},
+   {"id":"1:15796","name":"Jahresurlaub 3. – 14. Aug. · 10 card","type":"FRAME","box":[20,483,350,164],"sizing":["FIXED","HUG"],"layout":{"dir":"column","pad":[2,16,2,16]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:15797","name":"Row","type":"FRAME","box":[17,3,316,52],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"children":[
+     {"id":"1:15798","name":"Column","type":"FRAME","box":[0,6,197,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15799","type":"TEXT","box":[0,0,100,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Jahresurlaub","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:15800","type":"TEXT","box":[0,22,165,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"3. – 14. Aug. · 10 Tage","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:15801","name":"Genehmigt","type":"FRAME","box":[209,12,107,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#DCFCE7","token":"Status/Success Subtle"},"radius":8,"children":[
+      {"id":"1:15802","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#166534","token":"Status/Success Text","or":["Status/Success Pressed"]}}},
+      {"id":"1:15805","type":"TEXT","box":[30,5,65,18],"sizing":["HUG","HUG"],"fill":{"hex":"#166534","token":"Status/Success Text","or":["Status/Success Pressed"]},"text":"Genehmigt","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]},
+    {"id":"1:15806","name":"Row","type":"FRAME","box":[17,55,316,53],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:15807","name":"Column","type":"FRAME","box":[0,7,197,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15808","type":"TEXT","box":[0,0,149,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Unbezahlter Urlaub","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:15809","type":"TEXT","box":[0,22,151,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Fr., 19. Juni · 1 Tag","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:15810","name":"Abgelehnt","type":"FRAME","box":[209,13,107,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Status/Danger Subtle"},"radius":8,"children":[
+      {"id":"1:15811","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]}}},
+      {"id":"1:15814","type":"TEXT","box":[30,5,65,18],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]},"text":"Abgelehnt","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]},
+    {"id":"1:15815","name":"Row","type":"FRAME","box":[17,108,316,53],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[6,0,6,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:15816","name":"Column","type":"FRAME","box":[0,7,197,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:15817","type":"TEXT","box":[0,0,100,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Jahresurlaub","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:15818","type":"TEXT","box":[0,22,151,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Mo., 12. Okt. · 1 Tag","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:15819","name":"Storniert","type":"FRAME","box":[209,13,107,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,8],"align":"CENTER"},"fill":{"hex":"#EDF1F6","token":"Surface/Sunken","or":["Status/Neutral Subtle","Surface/Pressed"]},"radius":8,"children":[
+      {"id":"1:15820","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#475569","token":"Text/Secondary"}}},
+      {"id":"1:15823","type":"TEXT","box":[30,5,65,18],"sizing":["HUG","HUG"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Storniert","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]}
+   ]}
+  ]},
+  {"id":"1:15824","name":"Tab bar","type":"FRAME","box":[0,756,390,88],"sizing":["FILL","FIXED"],"layout":{"dir":"row","pad":[8,8,0,8]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+   {"id":"1:15825","name":"Start","type":"FRAME","box":[8,9,93.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+    {"id":"1:15826","name":"Icon","type":"FRAME","box":[16.75,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":10,"children":[
+     {"id":"1:15827","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#4B5B70","token":"Text/Tertiary"}}}
+    ]},
+    {"id":"1:15829","type":"TEXT","box":[30.25,34,33,16],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Start","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}
+   ]},
+   {"id":"1:15830","name":"Stunden","type":"FRAME","box":[101.5,9,93.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+    {"id":"1:15831","name":"Icon","type":"FRAME","box":[16.75,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":10,"children":[
+     {"id":"1:15832","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#4B5B70","token":"Text/Tertiary"}}}
+    ]},
+    {"id":"1:15835","type":"TEXT","box":[23.25,34,47,16],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Stunden","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}
+   ]},
+   {"id":"1:15836","name":"Urlaub","type":"FRAME","box":[195,9,93.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+    {"id":"1:15837","name":"Icon","type":"FRAME","box":[16.75,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":10,"children":[
+     {"id":"1:15838","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#00C2E8","token":"Navigation/Active Icon","or":["Brand/Fiber Cyan"]}}}
+    ]},
+    {"id":"1:15841","type":"TEXT","box":[26.75,34,40,16],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Urlaub","font":{"family":"Inter","weight":700,"size":12,"lineHeight":16}}
+   ]},
+   {"id":"1:15842","name":"Profil","type":"FRAME","box":[288.5,9,93.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+    {"id":"1:15843","name":"Icon","type":"FRAME","box":[16.75,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":10,"children":[
+     {"id":"1:15844","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#4B5B70","token":"Text/Tertiary"}}}
+    ]},
+    {"id":"1:15847","type":"TEXT","box":[26.75,34,40,16],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Profil","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}
+   ]}
+  ]},
+  {"id":"1:15848","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"absolute":true,"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2.5}
+ ]}
+}
