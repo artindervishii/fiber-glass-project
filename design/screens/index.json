@@ -1,0 +1,10 @@
+{
+  "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+  "note": "Partial index written during planning. The design-export session replaces it with the full list.",
+  "screens": [
+    { "nodeId": "1:2636", "name": "Login · Default", "area": "login", "file": "login/default.png", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 158 },
+    { "nodeId": "1:3388", "name": "Home · A Not working", "area": "home", "file": "home/a-not-working.png", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 158 },
+    { "nodeId": "1:3637", "name": "Home · C Working", "area": "home", "file": "home/c-working.png", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 158 },
+    { "nodeId": "1:3726", "name": "Home · D On break", "area": "home", "file": "home/d-on-break.png", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 158 }
+  ]
+}

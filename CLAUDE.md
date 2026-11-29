@@ -1,0 +1,96 @@
+# fiberglass-aa — shared rules for every session
+
+Workforce app for a fibre-optic construction company: an Expo employee app (`mobile/`) and a Spring Boot modular monolith (`backend/`) that the future admin dashboard will reuse. Full requirements: `.claude/requirements.md`. Do **not** create `web-admin/`, `website/`, temporary admin pages, extra Markdown docs or reports.
+
+## Working in this repo
+- Each session works in its own git worktree and branch, and commits only to that branch. Do not push. Only the orchestrator merges into `main`.
+- Stay inside the files your brief says you own. Need a change elsewhere (a shared file, a dependency, the API contract, a migration outside your range)? Stop and ask the orchestrator; don't make it yourself.
+- Ask the user nothing directly: questions go to the orchestrator.
+- Before reporting done, the build and your tests must pass, and you must have checked your work against the design PNGs where your work has a UI.
+- No TODO comments, no swallowed exceptions, no `any` without a reason, no fake data outside dev-only mocks.
+
+## Design (source of truth for the UI)
+- `design/` is a read-only export of the Lindi file (doc `cmx0m3d9100c8rerm6puy7xqz`). Only the design-export session uses the Lindi MCP; everyone else reads `design/`.
+- `design/tokens.json`: colours (light and dark), spacing, radius, sizes, elevation. `design/text-styles.json`: the `FG/` text styles. `design/screens/<area>/<slug>.png` + `.json` outline, indexed in `design/screens/index.json`. `design/handoff/` has the developer handoff boards as text (component specs, states, behaviour). `design/assets/` has SVG artwork.
+- Screen PNGs were rendered with fallback fonts: take typography from `FG/` styles, not from the pixels.
+- Screens are drawings: build them from tokens and shared components, never from screenshots or images of the design.
+- Dark mode is drawn for 11 screens and DE/SQ for 6 each. Every other screen still supports both themes and all three languages using the same tokens.
+
+## Business defaults (approved by the user; keep them configurable, never hardcoded)
+- Labour rules: German ArbZG. 30 min break after 6 h, 45 min after 9 h, 10 h daily maximum. Overtime chip after the employee's daily target. Warning at 9:30, "Still working?" check at 10:00. Breaks under 1 minute are discarded.
+- Default company time zone `Europe/Berlin`; default holiday region Germany/Saxony (`DE-SN`). Each employee has a time zone.
+- Contracted hours come from the employee's work schedule (default 40 h, Mon–Fri 8 h). Never assume 8 h/40 h in code.
+- Leave: default 26 days/year, carry-over expires 31 March, full days only. Sick leave expects a certificate (photo or PDF, ≤10 MB) that can be added later; required from day 1 (configurable).
+- A session that crosses midnight counts toward the day it started.
+- After an admin resets a password the employee must change it at next login.
+- Lock screen: Android ongoing notification with actions now; iOS Live Activity later.
+
+## Backend conventions (`backend/`)
+- Java 25 (Gradle toolchain), Spring Boot 4.2.x, Gradle Kotlin DSL, PostgreSQL 18, Flyway, springdoc-openapi. No Lombok, no MapStruct, no Redis/Kafka/S3.
+- Root package `com.fiberglassaa`. One package per module: `common`, `auth`, `identity`, `organization`, `scheduling`, `attendance`, `timesheet`, `corrections`, `leave`, `documents`, `notifications`, `audit`.
+- Inside a module: `XController` → `XService` → `XRepository`/entities; request/response DTOs are Java records in `api/`; a small hand-written mapper. Entities never leave the module through REST.
+- Modules use each other's **services**, never each other's repositories or tables. Cross-module references are by UUID.
+- Cross-module side effects (e.g. "notify the employee") go through Spring application events in `common.events`, handled with `@TransactionalEventListener`.
+- Business calculations live in plain, unit-tested classes (e.g. `TimesheetCalculator`, `LeaveDayCalculator`).
+- Every protected operation checks permission **and** scope (self / own teams / all) in the service layer using `common.security` helpers. Never trust the client for the employee ID: self-service endpoints take it from the token.
+- Errors: throw `ApiException(ErrorCode, ...)`; the global handler returns RFC 9457 `application/problem+json` with `code`, `reference` and `fieldErrors`. Never return stack traces or exception messages.
+- Logging: structured, with the request ID. Never log passwords, tokens, document content, GPS coordinates or other personal data beyond IDs.
+
+## Database
+- UUID primary keys, `timestamptz` for instants (stored UTC), `date` for calendar days, `version bigint` on editable rows, FK + unique + check constraints, indexes on FKs and time ranges.
+- Migration version ranges (avoid clashes between parallel branches): backend-core `V1`–`V199`, attendance/timesheet/corrections `V300`–`V399`, leave/documents/notifications `V400`–`V499`, orchestrator `V900`+. `spring.flyway.out-of-order=true` in the `dev` profile only.
+- Never edit a migration that is already on `main`; add a new one.
+
+## API contract
+- Base path `/api/v1`. Employee self-service under `/me/...`; management under resource paths (`/employees`, `/leave-requests`, `/time-corrections`, …) for the future dashboard.
+- JSON: instants ISO-8601 UTC (`2026-11-29T07:12:00Z`), dates `YYYY-MM-DD`, durations as integer **minutes**, IDs UUID, enums UPPER_SNAKE. Lists: `page`, `size`, `sort`; response `{ items, page, size, totalItems, totalPages }`.
+- Errors (problem+json): `{ type, title, status, code, detail, reference, fieldErrors: [{ field, code }] }`. The mobile app maps `code` to localized text; never show `detail` to users.
+- Error codes (extend only through the orchestrator): `VALIDATION_FAILED`, `AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED`, `AUTH_ACCOUNT_DISABLED`, `AUTH_TOKEN_EXPIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_INVALID`, `AUTH_PASSWORD_CHANGE_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `ATTENDANCE_INVALID_TRANSITION`, `ATTENDANCE_SESSION_ALREADY_OPEN`, `ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE`, `CORRECTION_INVALID`, `CORRECTION_NOT_PENDING`, `LEAVE_INSUFFICIENT_BALANCE`, `LEAVE_OVERLAP`, `LEAVE_INVALID_RANGE`, `LEAVE_NOT_CANCELLABLE`, `DOCUMENT_TOO_LARGE`, `DOCUMENT_TYPE_NOT_ALLOWED`, `RATE_LIMITED`, `INTERNAL_ERROR`.
+- The source of truth is springdoc's output, exported to `mobile/src/api/openapi.json`; TypeScript types are generated from it into `mobile/src/api/schema.d.ts` (`npm run api:types`). Only the orchestrator changes the contract after gate G1.
+
+### Auth contract (fixed now so mobile can start)
+- `POST /api/v1/auth/login` `{ login, password, deviceId, deviceName }` → `200 { accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, mustChangePassword, user: { id, employeeId, displayName, language } }`. `login` is employee number or email.
+- `POST /api/v1/auth/refresh` `{ refreshToken, deviceId }` → same shape. Rotation: the old refresh token dies; reusing a dead one revokes that device's token family (`AUTH_REFRESH_INVALID`).
+- `POST /api/v1/auth/logout` `{ refreshToken }` → 204. `POST /api/v1/auth/password` (authenticated) `{ currentPassword, newPassword }` → 204.
+- Access token: JWT HS256, 15 min, `sub` = user ID, claims `emp` (employee ID), `roles`. Refresh token: opaque, 30 days, stored hashed. Header `Authorization: Bearer …`. Expired access → 401 `AUTH_TOKEN_EXPIRED`.
+
+### Self-service endpoints (DTO details live in the OpenAPI file)
+- `GET /me` profile (name, employee number, email, job title, team, supervisor, contracted weekly minutes, company, time zone). `PUT /me/preferences` `{ language, notificationPreferences }`.
+- `GET /me/job-sites` assigned job sites.
+- `GET /me/attendance/status` server snapshot: `state` (`NOT_WORKING`, `WORKING`, `ON_BREAK`), open session (start, job site, breaks), today's worked/break minutes, flags (`BREAK_DUE`, `OVERTIME`, `NEAR_LIMIT`, `LIMIT_CHECK`), open issues (`MISSING_CLOCK_OUT` with date), `serverTime`.
+- `POST /me/attendance/events/sync` batch upload, see Offline sync.
+- `GET /me/timesheets/week?date=` · `GET /me/timesheets/month?month=YYYY-MM` · `GET /me/timesheets/days/{date}` (sessions, breaks, start/stop locations, flags, pending corrections, suggested end time).
+- `GET|POST /me/time-corrections`, `GET /me/time-corrections/{id}`, `POST /me/time-corrections/{id}/cancel`.
+- `GET /me/leave/balance?year=` · `POST /me/leave-requests/preview` (working days, excluded dates, balance after, shortfall, overlaps) · `GET|POST /me/leave-requests` · `GET /me/leave-requests/{id}` · `POST /me/leave-requests/{id}/cancel` · `POST /me/leave-requests/{id}/documents`.
+- `POST /me/documents` (multipart; JPEG/PNG/HEIC/PDF ≤10 MB) · `GET /documents/{id}/content` (owner or explicitly permitted HR; every access audited).
+- `GET /me/notifications` · `GET /me/notifications/unread-count` · `GET /me/notifications/{id}` · `POST /me/notifications/{id}/read` · `POST /me/notifications/read-all` · `PUT /me/devices/{deviceId}` `{ platform, pushToken, appVersion }` · `DELETE /me/devices/{deviceId}`.
+
+## Offline sync contract
+- The app writes every attendance action to a SQLite outbox **before** anything else. Event: `{ clientEventId (UUID v4), type, occurredAt (UTC instant), timeZone, jobSiteId?, location: { status: CAPTURED|UNAVAILABLE|PERMISSION_DENIED, latitude?, longitude?, accuracyMeters?, address? }, voidsClientEventId? }`. Types: `WORK_START`, `BREAK_START`, `BREAK_END`, `WORK_STOP`, `VOID` (the 3-second undo of a start).
+- Outbox rows carry the local user's ID; they are only ever read or sent while that same user is signed in.
+- Local statuses: `SAVED` → `SENDING` → `SYNCED` | `FAILED` (after 3 attempts, user can retry) | `REJECTED` / `NEEDS_REVIEW` (server verdict, shown to the user).
+- `POST /me/attendance/events/sync` `{ deviceId, sentAt, events: [...] }`, events sorted by `occurredAt` → `200 { results: [{ clientEventId, status: ACCEPTED|DUPLICATE|REJECTED|NEEDS_REVIEW, code?, eventId }], status: <attendance status snapshot> }`. Per-event outcomes; the batch itself only fails on auth/validation.
+- Server: unique `(employee_id, client_event_id)` makes replays return the original result. A per-employee row lock serialises concurrent requests. Each event keeps `occurred_at`, `received_at`, `client_sent_at` and clock skew; large skew is flagged. Late or out-of-order events trigger recomputation of the affected day. Invalid events are stored with a reason and status, never dropped.
+- Hours are always computed from `occurred_at`, never from when the event arrived.
+- Location is captured only at `WORK_START` and `WORK_STOP`. No continuous tracking.
+
+## Mobile conventions (`mobile/`)
+- Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router, development builds (not Expo Go).
+- Server state: TanStack Query. Global client state: Zustand, only for session and preferences. Forms: react-hook-form + zod. Storage: expo-secure-store (refresh token), expo-sqlite (outbox and cached attendance). i18n: i18next + expo-localization. Icons: lucide-react-native. Fonts: Manrope + Inter via `@expo-google-fonts`.
+- Layout: `app/` holds thin route files only; `src/theme` (tokens generated from `design/tokens.json`, typography, ThemeProvider); `src/components` (shared components from the handoff map); `src/features/<feature>` (screens, hooks, API calls, feature-local components); `src/offline` (SQLite, outbox, sync engine); `src/api` (client, generated types, error mapping); `src/i18n/locales/{en,de,sq}/<namespace>.json`.
+- Never put hex colours, raw font sizes or magic spacing in components: use theme tokens and `FG/` text styles.
+- Every visible string goes through i18next. Each feature owns its namespace file in all three languages; keys must match across `en`, `de`, `sq`.
+- Screens render; hooks hold logic. Timers are derived from saved timestamps, never from a counter.
+- API base URL: `EXPO_PUBLIC_API_URL` if set; otherwise derived from the Expo dev server host, port 8080 (`10.0.2.2` on the Android emulator). Never hardcode an IP.
+- Dev-only mocks: allowed only behind `EXPO_PUBLIC_API_MOCKS=1`, in `src/features/<feature>/mocks.ts`. They are deleted before release.
+
+## Security rules (non-negotiable)
+- No secrets in the repo: use env vars (see `.env.example`). Dev seed accounts exist only in the `dev` profile.
+- Medical documents are stored outside any web root, served only through the authorised endpoint, and never put in push notification text.
+- Push notification text is generic ("Your leave request was updated"), never medical or personal details.
+- Unsynced attendance events of one user must never be visible to or sent by another user on the same device.
+
+## Testing
+- Backend: unit tests for calculators and services, MockMvc for controllers including 401/403 and cross-employee isolation, Testcontainers PostgreSQL for concurrency, idempotency and DB constraints. Run with `./gradlew test` (Docker must be running).
+- Mobile: jest-expo + React Native Testing Library for logic, hooks and key components; `npm test`, `npm run typecheck`, `npm run lint`.
+- Write meaningful tests, not tests that only raise the count.

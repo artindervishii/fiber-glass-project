@@ -1,0 +1,43 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+!debug.keystore
+google-services.json
+GoogleService-Info.plist
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# Backend (Gradle / Java)
+backend/.gradle/
+backend/build/
+backend/out/
+backend/bin/
+backend/data/
+*.class
+
+# Mobile (Node / Expo / native)
+node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/
+mobile/coverage/
+*.tsbuildinfo
+npm-debug.log*
+.metro-health-check*
+
+# Local data and logs
+data/
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json

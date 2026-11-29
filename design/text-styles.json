@@ -1,0 +1,168 @@
+{
+  "source": {
+    "tool": "Lindi",
+    "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+    "documentRevision": 158,
+    "kind": "text styles, FG/ only"
+  },
+  "styles": {
+    "FG/Display/Hero": {
+      "fontFamily": "Manrope",
+      "fontWeight": 800,
+      "fontSize": 72,
+      "lineHeight": 76,
+      "letterSpacing": -2,
+      "use": "Day total on the hero"
+    },
+    "FG/Display/Timer": {
+      "fontFamily": "Manrope",
+      "fontWeight": 800,
+      "fontSize": 60,
+      "lineHeight": 68,
+      "letterSpacing": -1.5,
+      "use": "Running timer hh:mm:ss"
+    },
+    "FG/Display/Numeral": {
+      "fontFamily": "Manrope",
+      "fontWeight": 800,
+      "fontSize": 36,
+      "lineHeight": 40,
+      "letterSpacing": -0.5,
+      "use": "Card totals"
+    },
+    "FG/Display/Stat": {
+      "fontFamily": "Manrope",
+      "fontWeight": 800,
+      "fontSize": 22,
+      "lineHeight": 28,
+      "letterSpacing": 0,
+      "use": "Start, end and break values"
+    },
+    "FG/Heading/H1": {
+      "fontFamily": "Manrope",
+      "fontWeight": 800,
+      "fontSize": 28,
+      "lineHeight": 34,
+      "letterSpacing": -0.3,
+      "use": "Result titles"
+    },
+    "FG/Heading/H2": {
+      "fontFamily": "Manrope",
+      "fontWeight": 700,
+      "fontSize": 22,
+      "lineHeight": 28,
+      "letterSpacing": -0.2,
+      "use": "Greeting, sheet titles"
+    },
+    "FG/Heading/Screen": {
+      "fontFamily": "Manrope",
+      "fontWeight": 700,
+      "fontSize": 19,
+      "lineHeight": 26,
+      "letterSpacing": 0,
+      "use": "Header title"
+    },
+    "FG/Heading/Title": {
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 18,
+      "lineHeight": 24,
+      "letterSpacing": 0,
+      "use": "Group titles"
+    },
+    "FG/Body/Large": {
+      "fontFamily": "Inter",
+      "fontWeight": 400,
+      "fontSize": 17,
+      "lineHeight": 24,
+      "letterSpacing": 0,
+      "use": "Long text"
+    },
+    "FG/Body/Default": {
+      "fontFamily": "Inter",
+      "fontWeight": 400,
+      "fontSize": 15,
+      "lineHeight": 22,
+      "letterSpacing": 0,
+      "use": "Body text"
+    },
+    "FG/Body/Strong": {
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 15,
+      "lineHeight": 22,
+      "letterSpacing": 0,
+      "use": "Row titles and values"
+    },
+    "FG/Body/Small": {
+      "fontFamily": "Inter",
+      "fontWeight": 500,
+      "fontSize": 14,
+      "lineHeight": 20,
+      "letterSpacing": 0,
+      "use": "Banners, hero sub line"
+    },
+    "FG/Body/Input": {
+      "fontFamily": "Inter",
+      "fontWeight": 500,
+      "fontSize": 16,
+      "lineHeight": 22,
+      "letterSpacing": 0,
+      "use": "Text inside inputs"
+    },
+    "FG/Label/Button Hero": {
+      "fontFamily": "Inter",
+      "fontWeight": 700,
+      "fontSize": 20,
+      "lineHeight": 24,
+      "letterSpacing": 0,
+      "use": "72px buttons"
+    },
+    "FG/Label/Button": {
+      "fontFamily": "Inter",
+      "fontWeight": 700,
+      "fontSize": 17,
+      "lineHeight": 24,
+      "letterSpacing": 0,
+      "use": "56px buttons"
+    },
+    "FG/Label/Field": {
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 14,
+      "lineHeight": 20,
+      "letterSpacing": 0,
+      "use": "Label above an input"
+    },
+    "FG/Label/Section": {
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 13,
+      "lineHeight": 18,
+      "letterSpacing": 0,
+      "use": "Section labels, chips"
+    },
+    "FG/Label/Caption": {
+      "fontFamily": "Inter",
+      "fontWeight": 500,
+      "fontSize": 13,
+      "lineHeight": 18,
+      "letterSpacing": 0,
+      "use": "Captions, helper and error text"
+    },
+    "FG/Label/Tab": {
+      "fontFamily": "Inter",
+      "fontWeight": 600,
+      "fontSize": 12,
+      "lineHeight": 16,
+      "letterSpacing": 0,
+      "use": "Tab labels (700 when active)"
+    }
+  },
+  "rules": [
+    "Numerals use tabular figures (fontVariant tabular-nums).",
+    "Honour system text size up to 130%; Display/* styles cap at 115%.",
+    "Sentence case everywhere.",
+    "Ignore ds:* text styles in the Lindi file."
+  ]
+}
