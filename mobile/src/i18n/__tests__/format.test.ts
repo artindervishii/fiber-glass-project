@@ -7,6 +7,7 @@ import {
   formatWeekRange,
   formatWeekdayDate,
   formatWeekdayShort,
+  formatWeekdayShortDate,
   parseLocalDate,
   toIsoDate,
 } from '../format';
@@ -57,22 +58,31 @@ describe('dates', () => {
   it('formats the home header date per language', () => {
     expect(formatWeekdayDate(friday, 'en')).toBe('Friday, 27 November');
     expect(formatWeekdayDate(friday, 'de')).toBe('Freitag, 27. November');
-    expect(formatWeekdayDate(friday, 'sq')).toBe('Premte, 27 Nëntor');
+    expect(formatWeekdayDate(friday, 'sq')).toBe('E premte, 27 nëntor');
   });
 
-  it('formats two-letter weekdays', () => {
+  it('formats short dates as drawn', () => {
+    expect(formatWeekdayShortDate(friday, 'en')).toBe('Fri, 27 Nov');
+    expect(formatWeekdayShortDate(friday, 'de')).toBe('Fr., 27. Nov.');
+    expect(formatWeekdayShortDate(friday, 'sq')).toBe('Pre, 27 nën');
+  });
+
+  it('formats weekday labels per language', () => {
     expect(formatWeekdayShort(parseLocalDate('2026-11-23'), 'en')).toBe('Mo');
     expect(formatWeekdayShort(parseLocalDate('2026-11-24'), 'de')).toBe('Di');
+    expect(formatWeekdayShort(parseLocalDate('2026-11-23'), 'sq')).toBe('Hën');
+    expect(formatWeekdayShort(parseLocalDate('2026-11-29'), 'sq')).toBe('Die');
   });
 
   it('labels the ISO week', () => {
     expect(formatWeekRange(friday, 'en')).toBe('23 – 29 Nov');
     expect(formatWeekRange(parseLocalDate('2026-12-01'), 'en')).toBe('30 Nov – 6 Dec');
-    expect(formatWeekLabel(friday, 'en')).toBe('Week 48 · 23 – 29 Nov');
+    expect(formatWeekLabel(friday, 'en')).toBe('KW 48 · 23 – 29 Nov');
+    expect(formatWeekLabel(friday, 'sq')).toBe('Java 48 · 23 – 29 nëntor');
     expect(formatWeekLabel(friday, 'de')).toMatch(/^KW 48 · 23\. – 29\. Nov\.?$/);
   });
 
   it('uses ISO week numbering at the year boundary', () => {
-    expect(formatWeekLabel(parseLocalDate('2027-01-01'), 'en')).toMatch(/^Week 53 /);
+    expect(formatWeekLabel(parseLocalDate('2027-01-01'), 'en')).toMatch(/^KW 53 /);
   });
 });

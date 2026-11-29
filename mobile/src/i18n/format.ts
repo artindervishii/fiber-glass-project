@@ -15,39 +15,62 @@ import { isLanguage, type Language } from './resources';
 
 const DATE_FNS_LOCALES: Record<Language, Locale> = { en: enGB, de, sq };
 
-/** date-fns patterns per language. English follows the design ("Friday, 27 November"). */
+/**
+ * date-fns patterns per language, matching the drawn screens:
+ * en "Friday, 27 November" · "Fri, 27 Nov" · "KW 48 · 23 – 29 Nov";
+ * de "Freitag, 27. November" · "Fr., 27. Nov." · "KW 48 · 23. – 29. Nov.";
+ * sq "E premte, 27 nëntor" · "Pre, 27 nën" · "Java 48 · 23 – 29 nëntor" (lower-case months, see `SQ`).
+ */
 const PATTERNS: Record<
   Language,
   {
     weekdayDayMonth: string;
+    weekdayShortDayMonth: string;
     dayMonth: string;
     dayMonthYear: string;
     dayShortMonth: string;
-    weekdayShort: string;
+    rangeDay: string;
+    rangeEnd: string;
   }
 > = {
   en: {
     weekdayDayMonth: 'EEEE, d MMMM',
+    weekdayShortDayMonth: 'EEE, d MMM',
     dayMonth: 'd MMMM',
     dayMonthYear: 'd MMMM yyyy',
     dayShortMonth: 'd MMM',
-    weekdayShort: 'EEEEEE',
+    rangeDay: 'd',
+    rangeEnd: 'd MMM',
   },
   de: {
     weekdayDayMonth: 'EEEE, d. MMMM',
+    weekdayShortDayMonth: 'EEE, d. MMM',
     dayMonth: 'd. MMMM',
     dayMonthYear: 'd. MMMM yyyy',
     dayShortMonth: 'd. MMM',
-    weekdayShort: 'EEEEEE',
+    rangeDay: 'd.',
+    rangeEnd: 'd. MMM',
   },
   sq: {
     weekdayDayMonth: 'EEEE, d MMMM',
+    weekdayShortDayMonth: 'EEE, d MMM',
     dayMonth: 'd MMMM',
     dayMonthYear: 'd MMMM yyyy',
     dayShortMonth: 'd MMM',
-    weekdayShort: 'EEEEEE',
+    rangeDay: 'd',
+    rangeEnd: 'd MMMM',
   },
 };
+
+/** Weekday labels on the week strand and timesheet rows, Monday first, as drawn per language. */
+const WEEKDAYS_SHORT: Record<Language, readonly string[]> = {
+  en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+  de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+  sq: ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'],
+};
+
+/** Albanian full weekday names as written in the design ("e premte"); date-fns omits the article. */
+const SQ_WEEKDAYS = ['e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë', 'e diel'];
 
 function lang(language?: Language): Language {
   if (language) return language;
@@ -56,6 +79,21 @@ function lang(language?: Language): Language {
 
 function toDate(value: Date | string | number): Date {
   return value instanceof Date ? value : new Date(value);
+}
+
+/** Monday = 0 … Sunday = 6. */
+function isoWeekdayIndex(date: Date): number {
+  return (date.getDay() + 6) % 7;
+}
+
+function capitalise(text: string): string {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+}
+
+function formatIn(date: Date, l: Language, pattern: string): string {
+  const text = formatDateFns(date, pattern, { locale: DATE_FNS_LOCALES[l] });
+  // Albanian month and day names are lower case in running text.
+  return l === 'sq' ? text.toLocaleLowerCase('sq') : text;
 }
 
 /** Calendar dates from the API ("2026-11-27") are local days, never instants. */
@@ -103,61 +141,69 @@ export function formatTimer(totalSeconds: number): string {
   return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`;
 }
 
-/** "Friday, 27 November" / "Freitag, 27. November" / "e premte, 27 nëntor". */
+/** Home header date: "Friday, 27 November" / "Freitag, 27. November" / "E premte, 27 nëntor". */
 export function formatWeekdayDate(value: Date | string | number, language?: Language): string {
   const l = lang(language);
-  const text = formatDateFns(toDate(value), PATTERNS[l].weekdayDayMonth, { locale: DATE_FNS_LOCALES[l] });
-  return capitalise(text);
+  const date = toDate(value);
+  if (l === 'sq') {
+    return capitalise(`${SQ_WEEKDAYS[isoWeekdayIndex(date)]}, ${formatIn(date, l, PATTERNS.sq.dayMonth)}`);
+  }
+  return capitalise(formatIn(date, l, PATTERNS[l].weekdayDayMonth));
 }
 
-/** "27 November" / "27. November". */
+/** Short weekday date: "Fri, 27 Nov" / "Fr., 27. Nov." / "Pre, 27 nën". */
+export function formatWeekdayShortDate(value: Date | string | number, language?: Language): string {
+  const l = lang(language);
+  const date = toDate(value);
+  if (l === 'sq')
+    return `${WEEKDAYS_SHORT.sq[isoWeekdayIndex(date)]}, ${formatIn(date, l, PATTERNS.sq.dayShortMonth)}`;
+  return formatIn(date, l, PATTERNS[l].weekdayShortDayMonth);
+}
+
+/** "27 November" / "27. November" / "27 nëntor". */
 export function formatDayMonth(value: Date | string | number, language?: Language): string {
   const l = lang(language);
-  return formatDateFns(toDate(value), PATTERNS[l].dayMonth, { locale: DATE_FNS_LOCALES[l] });
+  return formatIn(toDate(value), l, PATTERNS[l].dayMonth);
 }
 
 /** "27 November 2026". */
 export function formatDate(value: Date | string | number, language?: Language): string {
   const l = lang(language);
-  return formatDateFns(toDate(value), PATTERNS[l].dayMonthYear, { locale: DATE_FNS_LOCALES[l] });
+  return formatIn(toDate(value), l, PATTERNS[l].dayMonthYear);
 }
 
-/** "27 Nov". */
+/** "27 Nov" / "27. Nov." / "27 nën". */
 export function formatShortDate(value: Date | string | number, language?: Language): string {
   const l = lang(language);
-  return formatDateFns(toDate(value), PATTERNS[l].dayShortMonth, { locale: DATE_FNS_LOCALES[l] });
+  return formatIn(toDate(value), l, PATTERNS[l].dayShortMonth);
 }
 
-/** Two-letter weekday as used on the week strand ("Mo", "Tu" / "Mo", "Di" / "Hë", "Ma"). */
+/** Weekday label as drawn on the strand and rows ("Mo" / "Di" / "Hën"). */
 export function formatWeekdayShort(value: Date | string | number, language?: Language): string {
-  const l = lang(language);
-  return capitalise(formatDateFns(toDate(value), PATTERNS[l].weekdayShort, { locale: DATE_FNS_LOCALES[l] }));
+  return WEEKDAYS_SHORT[lang(language)][isoWeekdayIndex(toDate(value))] ?? '';
 }
 
-/** Month heading ("November 2026"). */
+/** Month heading ("November 2026" / "nëntor 2026" capitalised as a heading). */
 export function formatMonth(value: Date | string | number, language?: Language): string {
   const l = lang(language);
-  return capitalise(formatDateFns(toDate(value), 'LLLL yyyy', { locale: DATE_FNS_LOCALES[l] }));
+  return capitalise(formatIn(toDate(value), l, 'LLLL yyyy'));
 }
 
 export function isoWeekNumber(value: Date | string | number): number {
   return getISOWeek(toDate(value));
 }
 
-/** ISO week range ("23 – 29 Nov", or "30 Nov – 6 Dec" across months). */
+/** ISO week range: "23 – 29 Nov" / "23. – 29. Nov." / "23 – 29 nëntor"; across months "30 Nov – 6 Dec". */
 export function formatWeekRange(value: Date | string | number, language?: Language): string {
   const l = lang(language);
-  const locale = DATE_FNS_LOCALES[l];
   const start = startOfISOWeek(toDate(value));
   const end = endOfISOWeek(toDate(value));
-  const endText = formatDateFns(end, PATTERNS[l].dayShortMonth, { locale });
-  const startText = isSameMonth(start, end)
-    ? formatDateFns(start, l === 'de' ? 'd.' : 'd', { locale })
-    : formatDateFns(start, PATTERNS[l].dayShortMonth, { locale });
+  const endText = formatIn(end, l, PATTERNS[l].rangeEnd);
+  const startText = formatIn(start, l, isSameMonth(start, end) ? PATTERNS[l].rangeDay : PATTERNS[l].rangeEnd);
   return `${startText} – ${endText}`;
 }
 
-/** ISO week label ("Week 48 · 23 – 29 Nov" / "KW 48 · 23. – 29. Nov."). */
+/** ISO week label as on the Hours screen: "KW 48 · 23 – 29 Nov" / "Java 48 · 23 – 29 nëntor". */
 export function formatWeekLabel(value: Date | string | number, language?: Language): string {
   const l = lang(language);
   return translate('common:format.weekLabel', {
@@ -165,8 +211,4 @@ export function formatWeekLabel(value: Date | string | number, language?: Langua
     week: isoWeekNumber(value),
     range: formatWeekRange(value, l),
   });
-}
-
-function capitalise(text: string): string {
-  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }

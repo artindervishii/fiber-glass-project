@@ -69,8 +69,8 @@
     "pickEnd": "Now pick the last day"
   },
   "format": {
-    "weekNumber": "Week {{week}}",
-    "weekLabel": "Week {{week}} · {{range}}",
+    "weekNumber": "KW {{week}}",
+    "weekLabel": "KW {{week}} · {{range}}",
     "hoursValue": "{{value}} h",
     "ofTarget": "of {{value}} h"
   },
