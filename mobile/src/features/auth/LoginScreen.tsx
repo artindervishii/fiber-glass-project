@@ -124,7 +124,7 @@ export function LoginScreen() {
                 { paddingHorizontal: theme.space[24], gap: theme.space[16] },
               ]}
             >
-              <View style={{ gap: theme.space[4] }}>
+              <View style={{ gap: theme.space[4], marginBottom: theme.space[6] }}>
                 <Text variant="headingH1" accessibilityRole="header">
                   {t('auth:login.title')}
                 </Text>

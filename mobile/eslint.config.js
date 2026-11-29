@@ -12,6 +12,7 @@ module.exports = defineConfig([
     'dist/**',
     'coverage/**',
     'src/api/schema.d.ts',
+    'expo-env.d.ts',
   ]),
   expoConfig,
   prettierRecommended,
