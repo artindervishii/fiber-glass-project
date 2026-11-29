@@ -1,0 +1,86 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:8162",
+ "name": "Sync · Failed with retry",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "en",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:8162","name":"Sync · Failed with retry","type":"FRAME","box":[0,0,390,844],"layout":{"dir":"column"},"fill":{"hex":"#F5F7FA","token":"Background/App"},"children":[
+  {"id":"1:8163","name":"Status bar","type":"FRAME","box":[0,0,390,50],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":243.22,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+   {"id":"1:8164","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"12:31","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+   {"id":"1:8165","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+    {"id":"1:8166","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:8167","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:8168","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:8169","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:8170","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#0B1426","token":"Brand/Navy","or":["Action/Primary","Text/Primary","Surface/Brand"]},"radius":3.5},
+    {"id":"1:8171","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2},
+    {"id":"1:8172","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1}
+   ]}
+  ]},
+  {"id":"1:8173","name":"Header","type":"FRAME","box":[0,50,390,56],"sizing":["FILL","FIXED"],"children":[
+   {"id":"1:8174","name":"Back button","type":"FRAME","box":[8,4,48,48],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":12,"children":[
+    {"id":"1:8175","name":"Icon","type":"FRAME","box":[12,12,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+   ]},
+   {"id":"1:8177","type":"TEXT","box":[60,15,318,26],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Sync status","font":{"family":"Manrope","weight":700,"size":19,"lineHeight":26,"fixedBox":true},"textStyle":"FG/Heading/Screen"}
+  ]},
+  {"id":"1:8178","name":"Main","type":"FRAME","box":[0,106,390,738],"sizing":["FILL","FILL"],"children":[
+   {"id":"1:8179","name":"Row","type":"FRAME","box":[20,4,350,72],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12},"children":[
+    {"id":"1:8180","name":"Icon","type":"FRAME","box":[0,0,64,64],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Status/Danger Subtle"},"radius":16,"children":[
+     {"id":"1:8181","name":"Icon","type":"FRAME","box":[16,16,32,32],"icon":{"color":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]}}}
+    ]},
+    {"id":"1:8184","name":"Column","type":"FRAME","box":[76,0,274,72],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+     {"id":"1:8185","type":"TEXT","box":[0,0,132,28],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Sync failed","font":{"family":"Manrope","weight":700,"size":22,"lineHeight":28,"letterSpacing":-0.2},"textStyle":"FG/Heading/H2"},
+     {"id":"1:8186","type":"TEXT","box":[0,28,307,44],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"We couldn’t reach the server. Your\nentries are still safe on this device.","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"}
+    ]}
+   ]},
+   {"id":"1:8187","name":"NOT SENT YET","type":"TEXT","box":[24,93.5,80,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Not sent yet","font":{"family":"Inter","weight":600,"size":12,"lineHeight":18}},
+   {"id":"1:8188","name":"Start work · 07:12 Fri, 27 Nov · card","type":"FRAME","box":[20,124,350,186],"sizing":["FIXED","HUG"],"layout":{"dir":"column","pad":[2,16,2,16]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:8189","name":"Row","type":"FRAME","box":[17,3,316,60],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"children":[
+     {"id":"1:8190","name":"Column","type":"FRAME","box":[0,10,221,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:8191","type":"TEXT","box":[0,0,149,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Start work · 07:12","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:8192","type":"TEXT","box":[0,22,258,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Fri, 27 Nov · Leipzig-Gohlis · Lot 3","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:8193","name":"Failed","type":"FRAME","box":[233,16,83,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,10,0,8],"align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Status/Danger Subtle"},"radius":8,"children":[
+      {"id":"1:8194","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]}}},
+      {"id":"1:8197","type":"TEXT","box":[30,5,43,18],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]},"text":"Failed","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]},
+    {"id":"1:8198","name":"Row","type":"FRAME","box":[17,63,316,60],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:8199","name":"Column","type":"FRAME","box":[0,10.5,221,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:8200","type":"TEXT","box":[0,0,174,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Break · 09:30 – 09:45","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:8201","type":"TEXT","box":[0,22,79,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Fri, 27 Nov","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:8202","name":"Failed","type":"FRAME","box":[233,16.5,83,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,10,0,8],"align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Status/Danger Subtle"},"radius":8,"children":[
+      {"id":"1:8203","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]}}},
+      {"id":"1:8206","type":"TEXT","box":[30,5,43,18],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]},"text":"Failed","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]},
+    {"id":"1:8207","name":"Row","type":"FRAME","box":[17,123,316,60],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:8208","name":"Column","type":"FRAME","box":[0,10.5,221,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:8209","type":"TEXT","box":[0,0,174,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Break · 11:44 – 12:14","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:8210","type":"TEXT","box":[0,22,79,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Fri, 27 Nov","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:8211","name":"Failed","type":"FRAME","box":[233,16.5,83,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,10,0,8],"align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Status/Danger Subtle"},"radius":8,"children":[
+      {"id":"1:8212","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]}}},
+      {"id":"1:8215","type":"TEXT","box":[30,5,43,18],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]},"text":"Failed","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+     ]}
+    ]}
+   ]},
+   {"id":"1:8216","type":"TEXT","box":[24,324,358,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Tried 3 times · last attempt 12:31 · code SYNC-503","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+   {"id":"1:8217","name":"Spacer","type":"FRAME","box":[20,356,350,216]},
+   {"id":"1:8218","name":"Try again","type":"FRAME","box":[20,586,350,56],"layout":{"dir":"row","gap":10,"pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":12,"children":[
+    {"id":"1:8219","name":"Icon","type":"FRAME","box":[115.5,16,24,24],"icon":{"color":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]}}},
+    {"id":"1:8221","type":"TEXT","box":[149.5,16,85,24],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Try again","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]},
+   {"id":"1:8222","name":"Contact support","type":"FRAME","box":[20,656,350,48],"layout":{"dir":"row","pad":[0,20,0,20],"justify":"CENTER","align":"CENTER"},"radius":12,"children":[
+    {"id":"1:8223","type":"TEXT","box":[104.5,12,141,24],"sizing":["HUG","HUG"],"fill":{"hex":"#007A99","token":"Text/Accent","or":["Accent/Default","Border/Focus"]},"text":"Contact support","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]}
+  ]},
+  {"id":"1:8224","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"absolute":true,"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2.5}
+ ]}
+}

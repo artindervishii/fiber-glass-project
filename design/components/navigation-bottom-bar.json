@@ -1,0 +1,35 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:1647",
+ "name": "Navigation/Bottom bar",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:1647","name":"Navigation/Bottom bar","type":"COMPONENT","box":[0,0,420,72],"sizing":["FILL","FIXED"],"layout":{"dir":"row","pad":[8,8,0,8]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":12,"children":[
+  {"id":"1:1648","name":"Home","type":"FRAME","box":[9,9,100.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+   {"id":"1:1649","name":"Icon","type":"FRAME","box":[20.25,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":10,"children":[
+    {"id":"1:1650","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#00C2E8","token":"Navigation/Active Icon","or":["Brand/Fiber Cyan"]}}}
+   ]},
+   {"id":"1:1652","type":"TEXT","box":[36.75,34,27,16],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Home","font":{"family":"Inter","weight":700,"size":12,"lineHeight":16}}
+  ]},
+  {"id":"1:1653","name":"Hours","type":"FRAME","box":[109.5,9,100.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+   {"id":"1:1654","name":"Icon","type":"FRAME","box":[20.25,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":10,"children":[
+    {"id":"1:1655","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#5A6A80"}}}
+   ]},
+   {"id":"1:1658","type":"TEXT","box":[33.75,34,33,16],"sizing":["HUG","HUG"],"fill":{"hex":"#5A6A80"},"text":"Hours","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}
+  ]},
+  {"id":"1:1659","name":"Leave","type":"FRAME","box":[210,9,100.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+   {"id":"1:1660","name":"Icon","type":"FRAME","box":[20.25,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":10,"children":[
+    {"id":"1:1661","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#5A6A80"}}}
+   ]},
+   {"id":"1:1664","type":"TEXT","box":[33.75,34,33,16],"sizing":["HUG","HUG"],"fill":{"hex":"#5A6A80"},"text":"Leave","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}
+  ]},
+  {"id":"1:1665","name":"Profile","type":"FRAME","box":[310.5,9,100.5,54],"sizing":["FILL","FIXED"],"layout":{"dir":"column","gap":2,"align":"CENTER"},"children":[
+   {"id":"1:1666","name":"Icon","type":"FRAME","box":[20.25,0,60,32],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":10,"children":[
+    {"id":"1:1667","name":"Icon","type":"FRAME","box":[18,4,24,24],"icon":{"color":{"hex":"#5A6A80"}}}
+   ]},
+   {"id":"1:1670","type":"TEXT","box":[26.75,34,47,16],"sizing":["HUG","HUG"],"fill":{"hex":"#5A6A80"},"text":"Profile","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}
+  ]}
+ ]}
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="411.5" height="286.75" viewBox="0 0 411.5 286.75">
+<rect x="10.75" y="0" width="390" height="276" rx="0" ry="0" fill="none" />
+<path transform="translate(0.75,60) scale(4.1,2.02)" d="M 0 100 C 24.39 89.109 34.146 54.455 56.098 48.515 C 78.049 42.574 87.805 17.822 100 0" fill="none" stroke="rgba(0,194,232,1)" stroke-opacity="0.45" stroke-width="1.5" stroke-linejoin="miter" stroke-linecap="butt" vector-effect="non-scaling-stroke"/>
+<path transform="translate(0.75,92) scale(4.1,1.94)" d="M 0 100 C 26.829 88.66 38.049 52.577 60 46.392 C 81.951 40.206 90.244 15.464 100 0" fill="none" stroke="rgba(255,255,255,1)" stroke-opacity="0.12" stroke-width="1.5" stroke-linejoin="miter" stroke-linecap="butt" vector-effect="non-scaling-stroke"/>
+<path transform="translate(0.75,28) scale(4.1,2.1)" d="M 0 100 C 21.951 89.524 30.244 56.19 52.195 50.476 C 74.146 44.762 85.366 20 100 0" fill="none" stroke="rgba(255,255,255,1)" stroke-opacity="0.08" stroke-width="1.5" stroke-linejoin="miter" stroke-linecap="butt" vector-effect="non-scaling-stroke"/>
+<ellipse cx="230.75" cy="158" rx="4" ry="4" fill="rgba(0,194,232,1)" fill-opacity="1" />
+</svg>

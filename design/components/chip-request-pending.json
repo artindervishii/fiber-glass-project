@@ -1,0 +1,13 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:1538",
+ "name": "Chip/Request/Pending",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:1538","name":"Chip/Request/Pending","type":"COMPONENT","box":[0,0,91,28],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,10,0,8],"align":"CENTER"},"fill":{"hex":"#FFF1DD","token":"Status/Warning Subtle"},"radius":8,"children":[
+  {"id":"1:1539","name":"Icon","type":"FRAME","box":[8,6,16,16],"icon":{"color":{"hex":"#B45309","token":"Status/Warning Text"}}},
+  {"id":"1:1542","type":"TEXT","box":[30,5,51,18],"sizing":["HUG","HUG"],"fill":{"hex":"#B45309","token":"Status/Warning Text"},"text":"Pending","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18},"textStyle":"FG/Label/Section"}
+ ]}
+}

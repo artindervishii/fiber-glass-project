@@ -1,0 +1,12 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:18993",
+ "name": "States/Text field/Default",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:18993","name":"States/Text field/Default","type":"COMPONENT","box":[0,0,330,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","pad":[0,14,0,14],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+  {"id":"1:18994","type":"TEXT","box":[15,17,97,22],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Employee ID","font":{"family":"Inter","weight":500,"size":16,"lineHeight":22},"textStyle":"FG/Body/Input"}
+ ]}
+}

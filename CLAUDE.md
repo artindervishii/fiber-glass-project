@@ -43,10 +43,10 @@ Workforce app for a fibre-optic construction company: an Expo employee app (`mob
 
 ## API contract
 - Base path `/api/v1`. Employee self-service under `/me/...`; management under resource paths (`/employees`, `/leave-requests`, `/time-corrections`, …) for the future dashboard.
-- JSON: instants ISO-8601 UTC (`2026-11-29T07:12:00Z`), dates `YYYY-MM-DD`, durations as integer **minutes**, IDs UUID, enums UPPER_SNAKE. Lists: `page`, `size`, `sort`; response `{ items, page, size, totalItems, totalPages }`.
+- JSON: instants ISO-8601 UTC (`2026-11-29T07:12:00Z`), dates `YYYY-MM-DD`, durations as integer **minutes**, IDs UUID, enums UPPER_SNAKE (language codes are lowercase `en|de|sq`). Optional fields are absent, not `null`. Lists: `page`, `size`, `sort`; response `{ items, page, size, totalItems, totalPages }`.
 - Errors (problem+json): `{ type, title, status, code, detail, reference, fieldErrors: [{ field, code }] }`. The mobile app maps `code` to localized text; never show `detail` to users.
 - Error codes (extend only through the orchestrator): `VALIDATION_FAILED`, `AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED`, `AUTH_ACCOUNT_DISABLED`, `AUTH_TOKEN_EXPIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_INVALID`, `AUTH_PASSWORD_CHANGE_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `ATTENDANCE_INVALID_TRANSITION`, `ATTENDANCE_SESSION_ALREADY_OPEN`, `ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE`, `CORRECTION_INVALID`, `CORRECTION_NOT_PENDING`, `LEAVE_INSUFFICIENT_BALANCE`, `LEAVE_OVERLAP`, `LEAVE_INVALID_RANGE`, `LEAVE_NOT_CANCELLABLE`, `DOCUMENT_TOO_LARGE`, `DOCUMENT_TYPE_NOT_ALLOWED`, `RATE_LIMITED`, `INTERNAL_ERROR`.
-- The source of truth is springdoc's output, exported to `mobile/src/api/openapi.json`; TypeScript types are generated from it into `mobile/src/api/schema.d.ts` (`npm run api:types`). Only the orchestrator changes the contract after gate G1.
+- The source of truth is springdoc's output, exported to `mobile/src/api/openapi.json`; TypeScript types are generated from it into `mobile/src/api/schema.d.ts` (`npm run api:types`). Only the orchestrator changes the contract after gate G1: a brief names the additions a session may make. Backend sessions don't commit `openapi.json`; the orchestrator re-exports it (`./gradlew exportOpenApi`) and regenerates `schema.d.ts` after each merge.
 
 ### Auth contract (fixed now so mobile can start)
 - `POST /api/v1/auth/login` `{ login, password, deviceId, deviceName }` → `200 { accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, mustChangePassword, user: { id, employeeId, displayName, language } }`. `login` is employee number or email.
@@ -66,13 +66,25 @@ Workforce app for a fibre-optic construction company: an Expo employee app (`mob
 - `GET /me/notifications` · `GET /me/notifications/unread-count` · `GET /me/notifications/{id}` · `POST /me/notifications/{id}/read` · `POST /me/notifications/read-all` · `PUT /me/devices/{deviceId}` `{ platform, pushToken, appVersion }` · `DELETE /me/devices/{deviceId}`.
 
 ## Offline sync contract
-- The app writes every attendance action to a SQLite outbox **before** anything else. Event: `{ clientEventId (UUID v4), type, occurredAt (UTC instant), timeZone, jobSiteId?, location: { status: CAPTURED|UNAVAILABLE|PERMISSION_DENIED, latitude?, longitude?, accuracyMeters?, address? }, voidsClientEventId? }`. Types: `WORK_START`, `BREAK_START`, `BREAK_END`, `WORK_STOP`, `VOID` (the 3-second undo of a start).
+- The app writes every attendance action to a SQLite outbox **before** anything else. Event: `{ clientEventId (UUID v4), type, occurredAt (UTC instant), timeZone, jobSiteId?, location: { status: CAPTURED|UNAVAILABLE|PERMISSION_DENIED, latitude?, longitude?, accuracyMeters?, address? }, voidsClientEventId? }`. Types: `WORK_START`, `BREAK_START`, `BREAK_END`, `WORK_STOP`, `VOID` (the 3-second undo of a start), `LIMIT_CONFIRMED` (the "I'm still working" answer at the daily limit).
 - Outbox rows carry the local user's ID; they are only ever read or sent while that same user is signed in.
 - Local statuses: `SAVED` → `SENDING` → `SYNCED` | `FAILED` (after 3 attempts, user can retry) | `REJECTED` / `NEEDS_REVIEW` (server verdict, shown to the user).
 - `POST /me/attendance/events/sync` `{ deviceId, sentAt, events: [...] }`, events sorted by `occurredAt` → `200 { results: [{ clientEventId, status: ACCEPTED|DUPLICATE|REJECTED|NEEDS_REVIEW, code?, eventId }], status: <attendance status snapshot> }`. Per-event outcomes; the batch itself only fails on auth/validation.
 - Server: unique `(employee_id, client_event_id)` makes replays return the original result. A per-employee row lock serialises concurrent requests. Each event keeps `occurred_at`, `received_at`, `client_sent_at` and clock skew; large skew is flagged. Late or out-of-order events trigger recomputation of the affected day. Invalid events are stored with a reason and status, never dropped.
 - Hours are always computed from `occurred_at`, never from when the event arrived.
 - Location is captured only at `WORK_START` and `WORK_STOP`. No continuous tracking.
+
+## Design decisions (orchestrator, after the design export)
+Where the drawings and the rules disagree, this is what we build. Policy values live in company settings, never in code.
+- **Location.** Company policy `locationRequiredToStart` (default true, as drawn): with permission off, Start shows the permission sheet and does not start. No GPS fix at start: "Try again" or "Start and flag for review" (event with `UNAVAILABLE`, server marks it `NEEDS_REVIEW`). Stop is never blocked: without a location it is saved and flagged. `NEEDS_REVIEW` events count toward hours until a supervisor resolves them; `REJECTED` events don't.
+- **Daily limit.** At the limit the app shows "Still working?". "Stop work now" sends `WORK_STOP`. "I stopped earlier" sends `WORK_STOP` now and opens the correction form for that day with reason `FORGOT_TO_STOP`. "I'm still working" sends `LIMIT_CONFIRMED`. With no confirmation, the server ends the session at midnight of its start day (employee time zone) with a system stop flagged for review; the day shows as incomplete and a missing clock-out appears next morning. A later real `WORK_STOP` before midnight replaces the system stop, and a late `LIMIT_CONFIRMED` reopens the session. Policy `autoStopUnconfirmedAtMidnight` (default true).
+- **Overtime** is recorded and shown (chip past the daily target, totals in hours). There is no approval step until the user decides otherwise; the "goes to … for approval" line is not shown.
+- **Push text stays generic** (e.g. "Your leave request was updated"), even where the lock-screen drawing shows names and dates. Details appear only inside the app.
+- **Login attempts.** `AUTH_INVALID_CREDENTIALS` may carry an optional `remainingAttempts` (shown as "3 attempts left" when 3 or fewer remain). Failures are counted per normalised login whether or not the account exists, so responses don't reveal which accounts exist.
+- **Sick certificate deadline.** `certificateDueOn` = the Nth working day after the sick leave ends (policy `sickCertificateDueWorkingDays`, default 1). It is shown in the app; nothing changes automatically when it passes.
+- **Notification Undo.** `POST /me/notifications/{id}/unread` → 204 undoes "mark as read".
+- **Sync error reference.** Error screens show the problem `reference` when there is one; the drawn `SYNC-503` is only an example.
+- **Typography and colours.** `tokens.json`, `text-styles.json` and `design/handoff/` win over stale boards and component masters. Drawn sizes without an `FG/` style use the component text variants in `src/theme`.
 
 ## Mobile conventions (`mobile/`)
 - Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router, development builds (not Expo Go).

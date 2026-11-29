@@ -1,0 +1,13 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:1455",
+ "name": "Input/Default",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:1455","name":"Input/Default","type":"COMPONENT","box":[0,0,440,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,14,0,14],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+  {"id":"1:1456","name":"Icon","type":"FRAME","box":[15,18,20,20],"icon":{"color":{"hex":"#5A6A80"}}},
+  {"id":"1:1459","type":"TEXT","box":[45,17,106,22],"sizing":["HUG","HUG"],"fill":{"hex":"#5A6A80"},"text":"e.g. FG-2041","font":{"family":"Inter","weight":500,"size":16,"lineHeight":22},"textStyle":"FG/Body/Input"}
+ ]}
+}

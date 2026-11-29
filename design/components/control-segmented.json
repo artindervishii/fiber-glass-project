@@ -1,0 +1,17 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:1604",
+ "name": "Control/Segmented",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:1604","name":"Control/Segmented","type":"COMPONENT","box":[0,0,350,48],"layout":{"dir":"row","pad":[2,2,2,2]},"fill":{"hex":"#EDF1F6","token":"Surface/Sunken","or":["Status/Neutral Subtle","Surface/Pressed"]},"radius":12,"children":[
+  {"id":"1:1605","name":"Week","type":"FRAME","box":[2,2,173,44],"sizing":["FILL","FIXED"],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":9,"effects":[{"type":"DROP_SHADOW","x":0,"y":1,"blur":3,"color":"#0B142624"}],"children":[
+   {"id":"1:1606","type":"TEXT","box":[70,12,33,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Week","font":{"family":"Inter","weight":600,"size":15,"lineHeight":20}}
+  ]},
+  {"id":"1:1607","name":"Month","type":"FRAME","box":[175,2,173,44],"sizing":["FILL","FIXED"],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":9,"children":[
+   {"id":"1:1608","type":"TEXT","box":[65.5,12,42,20],"sizing":["HUG","HUG"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"Month","font":{"family":"Inter","weight":600,"size":15,"lineHeight":20}}
+  ]}
+ ]}
+}

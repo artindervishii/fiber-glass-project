@@ -1,0 +1,15 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:1685",
+ "name": "Navigation/Title bar",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:1685","name":"Navigation/Title bar","type":"COMPONENT","box":[0,0,420,56],"sizing":["FILL","FIXED"],"fill":{"hex":"#F5F7FA","token":"Background/App"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":12,"children":[
+  {"id":"1:1686","name":"Icon","type":"FRAME","box":[7,4,48,48],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":12,"children":[
+   {"id":"1:1687","name":"Icon","type":"FRAME","box":[12,12,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+  ]},
+  {"id":"1:1689","type":"TEXT","box":[59,15,350,26],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Request correction","font":{"family":"Manrope","weight":700,"size":19,"lineHeight":26,"fixedBox":true},"textStyle":"FG/Heading/Screen"}
+ ]}
+}

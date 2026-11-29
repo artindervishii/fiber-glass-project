@@ -1,0 +1,13 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:1505",
+ "name": "Input/Read-only",
+ "documentRevision": 167,
+ "theme": "light",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:1505","name":"Input/Read-only","type":"COMPONENT","box":[0,0,440,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,14,0,14],"align":"CENTER"},"fill":{"hex":"#EDF1F6","token":"Surface/Sunken","or":["Status/Neutral Subtle","Surface/Pressed"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":12,"children":[
+  {"id":"1:1506","name":"Icon","type":"FRAME","box":[15,18,20,20],"icon":{"color":{"hex":"#94A3B8","token":"Text/Disabled"}}},
+  {"id":"1:1509","type":"TEXT","box":[45,17,44,22],"sizing":["HUG","HUG"],"fill":{"hex":"#94A3B8","token":"Text/Disabled"},"text":"07:05","font":{"family":"Inter","weight":500,"size":16,"lineHeight":22},"textStyle":"FG/Body/Input"}
+ ]}
+}

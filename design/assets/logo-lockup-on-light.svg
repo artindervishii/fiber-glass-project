@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="269" height="52" viewBox="0 0 269 52">
+<rect x="0" y="0" width="249" height="52" rx="0" ry="0" fill="none" />
+<rect x="0" y="0" width="52" height="52" rx="0" ry="0" fill="none" />
+<rect x="0" y="0" width="52" height="52" rx="13" ry="13" fill="rgba(11,20,38,1)" fill-opacity="1" />
+<ellipse cx="26" cy="26" rx="16.25" ry="16.25" fill="none" stroke="rgba(255,255,255,1)" stroke-opacity="1" stroke-width="2.1666666666666665" stroke-linejoin="miter" stroke-linecap="butt"/>
+<ellipse cx="25.999999999999908" cy="26.00000000000002" rx="3.9" ry="3.9" fill="rgba(0,194,232,1)" fill-opacity="1" />
+<ellipse cx="35.316666666666606" cy="26" rx="3.25" ry="3.25" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="30.658333333333303" cy="34.070833333333326" rx="3.25" ry="3.25" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="21.341666666666697" cy="34.070833333333326" rx="3.25" ry="3.25" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="16.683333333333394" cy="26" rx="3.25" ry="3.25" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="21.341666666666697" cy="17.929166666666674" rx="3.25" ry="3.25" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="30.658333333333303" cy="17.929166666666674" rx="3.25" ry="3.25" fill="rgba(255,138,0,1)" fill-opacity="1" />
+<text x="64" y="37" font-family="Manrope" font-size="30" font-weight="800" font-style="normal" fill="rgba(11,20,38,1)" letter-spacing="-0.8"><tspan x="64" y="37">fiberglass</tspan><tspan x="221" y="37" fill="rgba(0,122,153,1)">-aa</tspan></text>
+</svg>

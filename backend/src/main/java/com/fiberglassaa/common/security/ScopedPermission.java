@@ -1,0 +1,36 @@
+package com.fiberglassaa.common.security;
+
+/**
+ * Permissions that apply to a specific employee's records. The stored codes carry a scope suffix,
+ * e.g. {@code leave.read.team}. Review permissions never apply to the caller's own records.
+ */
+public enum ScopedPermission {
+    EMPLOYEES_READ("employees.read", true),
+    ATTENDANCE_READ("attendance.read", true),
+    ATTENDANCE_RESOLVE("attendance.resolve", false),
+    TIMESHEETS_READ("timesheets.read", true),
+    CORRECTIONS_READ("corrections.read", true),
+    CORRECTIONS_APPROVE("corrections.approve", false),
+    LEAVE_READ("leave.read", true),
+    LEAVE_APPROVE("leave.approve", false),
+    LEAVE_BALANCES_MANAGE("leave.balances.manage", false),
+    /** Owners always see their own documents; this grants access to other employees' medical documents. */
+    DOCUMENTS_MEDICAL_READ("documents.medical.read", false);
+
+    private final String base;
+    private final boolean appliesToSelf;
+
+    ScopedPermission(String base, boolean appliesToSelf) {
+        this.base = base;
+        this.appliesToSelf = appliesToSelf;
+    }
+
+    public String code(Scope scope) {
+        return base + "." + scope.suffix();
+    }
+
+    /** False for review permissions: nobody approves their own requests. */
+    public boolean appliesToSelf() {
+        return appliesToSelf;
+    }
+}
