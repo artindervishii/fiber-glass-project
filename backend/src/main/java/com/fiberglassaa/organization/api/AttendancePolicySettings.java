@@ -15,5 +15,7 @@ public record AttendancePolicySettings(
         @Schema(description = "Daily maximum; the \"Still working?\" check fires here.", example = "600") @NotNull @Min(1) @Max(1440) Integer dailyLimitMinutes,
         @Schema(description = "Warning before the limit.", example = "570") @NotNull @Min(1) @Max(1440) Integer nearLimitMinutes,
         @NotNull OvertimeRule overtimeRule,
-        @Schema(description = "Device clock skew above this is flagged on synced events.", example = "10") @NotNull @Min(1) @Max(1440) Integer largeClockSkewMinutes) {
+        @Schema(description = "Device clock skew above this is flagged on synced events.", example = "10") @NotNull @Min(1) @Max(1440) Integer largeClockSkewMinutes,
+        @Schema(description = "Without location permission, Start Work shows the permission sheet and does not start.") @NotNull Boolean locationRequiredToStart,
+        @Schema(description = "An unconfirmed session past the daily limit ends at midnight of its start day (flagged for review).") @NotNull Boolean autoStopUnconfirmedAtMidnight) {
 }

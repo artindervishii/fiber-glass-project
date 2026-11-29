@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
+import org.jspecify.annotations.Nullable;
 
 /** A crew. Members and supervisors are employee IDs (owned by the identity module). */
 @Entity
@@ -27,7 +28,7 @@ public class Team {
     private String name;
 
     @Column(length = 500)
-    private String description;
+    private @Nullable String description;
 
     @Column(nullable = false)
     private boolean active = true;
@@ -54,6 +55,52 @@ public class Team {
     protected Team() {
     }
 
+    public Team(String name, @Nullable String description, Instant now) {
+        this.name = name;
+        this.description = description;
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    public void update(String name, @Nullable String description, boolean active, Instant now) {
+        this.name = name;
+        this.description = description;
+        this.active = active;
+        this.updatedAt = now;
+    }
+
+    public boolean addMember(UUID employeeId, Instant now) {
+        boolean added = memberIds.add(employeeId);
+        if (added) {
+            updatedAt = now;
+        }
+        return added;
+    }
+
+    public boolean removeMember(UUID employeeId, Instant now) {
+        boolean removed = memberIds.remove(employeeId);
+        if (removed) {
+            updatedAt = now;
+        }
+        return removed;
+    }
+
+    public boolean addSupervisor(UUID employeeId, Instant now) {
+        boolean added = supervisorIds.add(employeeId);
+        if (added) {
+            updatedAt = now;
+        }
+        return added;
+    }
+
+    public boolean removeSupervisor(UUID employeeId, Instant now) {
+        boolean removed = supervisorIds.remove(employeeId);
+        if (removed) {
+            updatedAt = now;
+        }
+        return removed;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -62,7 +109,7 @@ public class Team {
         return name;
     }
 
-    public String getDescription() {
+    public @Nullable String getDescription() {
         return description;
     }
 
