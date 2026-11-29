@@ -1,0 +1,51 @@
+package com.fiberglassaa.identity;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
+
+    Optional<Employee> findByUserId(UUID userId);
+
+    @Query("select e from Employee e where lower(e.employeeNumber) = :number")
+    Optional<Employee> findByEmployeeNumberIgnoreCase(@Param("number") String lowerCaseNumber);
+
+    boolean existsByEmployeeNumberIgnoreCase(String employeeNumber);
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    List<Employee> findAllByIdIn(Collection<UUID> ids);
+
+    @Query("select e.id from Employee e where e.active = true")
+    List<UUID> findActiveIds();
+
+    long countByWorkScheduleId(UUID workScheduleId);
+
+    /**
+     * Search for the management list. {@code restrictToIds} limits the result to the caller's scope
+     * (pass {@code allowAll = true} to ignore it); {@code memberIds} filters by team when not null.
+     */
+    @Query("""
+            select e from Employee e
+            where (:allowAll = true or e.id in :restrictToIds)
+              and (:filterByIds = false or e.id in :memberIds)
+              and (:active is null or e.active = :active)
+              and (:search is null
+                   or lower(e.firstName) like :search or lower(e.lastName) like :search
+                   or lower(concat(e.firstName, ' ', e.lastName)) like :search
+                   or lower(e.employeeNumber) like :search or lower(e.email) like :search)""")
+    Page<Employee> search(@Param("allowAll") boolean allowAll,
+                          @Param("restrictToIds") Collection<UUID> restrictToIds,
+                          @Param("filterByIds") boolean filterByIds,
+                          @Param("memberIds") Collection<UUID> memberIds,
+                          @Param("active") Boolean active,
+                          @Param("search") String search,
+                          Pageable pageable);
+}
