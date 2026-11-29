@@ -1,0 +1,95 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:7338",
+ "name": "Profile · Notification preferences",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "en",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:7338","name":"Profile · Notification preferences","type":"FRAME","box":[0,0,390,844],"layout":{"dir":"column"},"fill":{"hex":"#F5F7FA","token":"Background/App"},"children":[
+  {"id":"1:7339","name":"Status bar","type":"FRAME","box":[0,0,390,50],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":239.8,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+   {"id":"1:7340","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"12:33","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+   {"id":"1:7341","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+    {"id":"1:7342","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:7343","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:7344","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:7345","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:7346","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#0B1426","token":"Brand/Navy","or":["Action/Primary","Text/Primary","Surface/Brand"]},"radius":3.5},
+    {"id":"1:7347","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2},
+    {"id":"1:7348","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1}
+   ]}
+  ]},
+  {"id":"1:7349","name":"Header","type":"FRAME","box":[0,50,390,56],"sizing":["FILL","FIXED"],"children":[
+   {"id":"1:7350","name":"Back button","type":"FRAME","box":[8,4,48,48],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":12,"children":[
+    {"id":"1:7351","name":"Icon","type":"FRAME","box":[12,12,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+   ]},
+   {"id":"1:7353","type":"TEXT","box":[60,15,318,26],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Notifications","font":{"family":"Manrope","weight":700,"size":19,"lineHeight":26,"fixedBox":true},"textStyle":"FG/Heading/Screen"}
+  ]},
+  {"id":"1:7354","name":"Main","type":"FRAME","box":[0,106,390,738],"sizing":["FILL","FILL"],"children":[
+   {"id":"1:7355","name":"TELL ME ABOUT","type":"TEXT","box":[24,3.5,86,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Tell me about","font":{"family":"Inter","weight":600,"size":12,"lineHeight":18}},
+   {"id":"1:7356","name":"Leave decisions Approved or card","type":"FRAME","box":[20,32,350,326],"sizing":["FIXED","HUG"],"layout":{"dir":"column","pad":[2,16,2,16]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:7357","name":"Row","type":"FRAME","box":[17,3,316,64],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"children":[
+     {"id":"1:7358","name":"Column","type":"FRAME","box":[0,12,252,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:7359","type":"TEXT","box":[0,0,124,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Leave decisions","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:7360","type":"TEXT","box":[0,22,208,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Approved or rejected requests","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:7361","name":"Card","type":"FRAME","box":[264,16,52,32],"fill":{"hex":"#15803D","token":"Status/Success"},"radius":16,"children":[
+      {"id":"1:7362","name":"Ellipse","type":"FRAME","box":[23,3,26,26],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":13}
+     ]}
+    ]},
+    {"id":"1:7363","name":"Row","type":"FRAME","box":[17,67,316,64],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:7364","name":"Column","type":"FRAME","box":[0,12.5,252,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:7365","type":"TEXT","box":[0,0,165,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Correction decisions","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:7366","type":"TEXT","box":[0,22,215,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Changes to your recorded hours","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:7367","name":"Card","type":"FRAME","box":[264,16.5,52,32],"fill":{"hex":"#15803D","token":"Status/Success"},"radius":16,"children":[
+      {"id":"1:7368","name":"Ellipse","type":"FRAME","box":[23,3,26,26],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":13}
+     ]}
+    ]},
+    {"id":"1:7369","name":"Row","type":"FRAME","box":[17,131,316,64],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:7370","name":"Column","type":"FRAME","box":[0,12.5,252,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:7371","type":"TEXT","box":[0,0,149,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Clock-out reminder","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:7372","type":"TEXT","box":[0,22,272,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"If the timer still runs after 10 hours","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:7373","name":"Card","type":"FRAME","box":[264,16.5,52,32],"fill":{"hex":"#15803D","token":"Status/Success"},"radius":16,"children":[
+      {"id":"1:7374","name":"Ellipse","type":"FRAME","box":[23,3,26,26],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":13}
+     ]}
+    ]},
+    {"id":"1:7375","name":"Row","type":"FRAME","box":[17,195,316,64],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:7376","name":"Column","type":"FRAME","box":[0,12.5,252,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:7377","type":"TEXT","box":[0,0,100,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Company news","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:7378","type":"TEXT","box":[0,22,194,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Briefings and announcements","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:7379","name":"Card","type":"FRAME","box":[264,16.5,52,32],"fill":{"hex":"#15803D","token":"Status/Success"},"radius":16,"children":[
+      {"id":"1:7380","name":"Ellipse","type":"FRAME","box":[23,3,26,26],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":13}
+     ]}
+    ]},
+    {"id":"1:7381","name":"Row","type":"FRAME","box":[17,259,316,64],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"children":[
+     {"id":"1:7382","name":"Column","type":"FRAME","box":[0,12.5,252,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:7383","type":"TEXT","box":[0,0,108,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Sync problems","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:7384","type":"TEXT","box":[0,22,201,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"When an entry cannot be sent","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:7385","name":"Card","type":"FRAME","box":[264,16.5,52,32],"fill":{"hex":"#15803D","token":"Status/Success"},"radius":16,"children":[
+      {"id":"1:7386","name":"Ellipse","type":"FRAME","box":[23,3,26,26],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":13}
+     ]}
+    ]}
+   ]},
+   {"id":"1:7387","name":"QUIET HOURS","type":"TEXT","box":[24,375.5,73,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Quiet hours","font":{"family":"Inter","weight":600,"size":12,"lineHeight":18}},
+   {"id":"1:7388","name":"Mute from 20:00 to 05:30 Timer card","type":"FRAME","box":[20,404,350,70],"sizing":["FIXED","HUG"],"layout":{"dir":"column","pad":[2,16,2,16]},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:7389","name":"Row","type":"FRAME","box":[17,3,316,64],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"pad":[8,0,8,0],"align":"CENTER"},"children":[
+     {"id":"1:7390","name":"Column","type":"FRAME","box":[0,12,252,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:7391","type":"TEXT","box":[0,0,199,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Mute from 20:00 to 05:30","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"},
+      {"id":"1:7392","type":"TEXT","box":[0,22,244,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Timer reminders still come through","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"}
+     ]},
+     {"id":"1:7393","name":"Card","type":"FRAME","box":[264,16,52,32],"fill":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":16,"children":[
+      {"id":"1:7394","name":"Ellipse","type":"FRAME","box":[3,3,26,26],"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"radius":13}
+     ]}
+    ]}
+   ]}
+  ]},
+  {"id":"1:7395","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"absolute":true,"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2.5}
+ ]}
+}
