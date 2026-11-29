@@ -1,0 +1,10 @@
+{
+  "title": "Profile",
+  "logout": {
+    "action": "Log out",
+    "title": "Log out?",
+    "body": "You’ll need your employee ID and password to sign in again. Entries saved on this device stay safe.",
+    "confirm": "Log out",
+    "cancel": "Stay signed in"
+  }
+}

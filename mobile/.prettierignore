@@ -1,0 +1,9 @@
+node_modules
+android
+ios
+.expo
+coverage
+src/api/schema.d.ts
+src/api/openapi.json
+src/theme/tokens.ts
+package-lock.json

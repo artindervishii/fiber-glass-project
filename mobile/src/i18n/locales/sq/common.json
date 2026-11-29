@@ -1,0 +1,84 @@
+{
+  "appName": "fiberglass-aa",
+  "tabs": {
+    "home": "Kreu",
+    "hours": "Orët",
+    "leave": "Lejet",
+    "profile": "Profili"
+  },
+  "actions": {
+    "retry": "Provo përsëri",
+    "cancel": "Anulo",
+    "close": "Mbyll",
+    "save": "Ruaj",
+    "done": "Gati",
+    "confirm": "Konfirmo",
+    "back": "Kthehu",
+    "continue": "Vazhdo",
+    "change": "Ndrysho",
+    "apply": "Zbato",
+    "remove": "Hiq",
+    "replace": "Zëvendëso"
+  },
+  "language": {
+    "title": "Gjuha",
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "appearance": {
+    "system": "Sistemi",
+    "light": "E çelët",
+    "dark": "E errët"
+  },
+  "field": {
+    "showPassword": "Shfaq fjalëkalimin",
+    "hidePassword": "Fshih fjalëkalimin",
+    "readOnly": "Menaxhohet nga kompania jote"
+  },
+  "state": {
+    "loading": "Duke u ngarkuar…",
+    "offline": "Je jashtë linje. Ndryshimet ruhen në këtë telefon.",
+    "updated": "U përditësua"
+  },
+  "errorScreen": {
+    "title": "Diçka shkoi keq",
+    "body": "Të lutem provo përsëri. Nëse ndodh sërish, njofto përgjegjësin tënd.",
+    "reference": "Referenca {{reference}}"
+  },
+  "upload": {
+    "emptyTitle": "Shto vërtetimin",
+    "emptyHint": "Foto ose PDF · deri në 10 MB",
+    "uploading": "Duke u ngarkuar…",
+    "progress": "{{done}} nga {{total}} · {{percent}} %",
+    "uploaded": "U ngarkua",
+    "failed": "Ngarkimi dështoi",
+    "failedHint": "Kontrollo lidhjen dhe provo përsëri.",
+    "takePhoto": "Bëj foto",
+    "chooseFile": "Ngarko skedar",
+    "remove": "Hiq skedarin",
+    "cancelUpload": "Anulo ngarkimin"
+  },
+  "dateRange": {
+    "title": "Zgjidh datat",
+    "apply": "Zbato datat",
+    "previousMonth": "Muaji i kaluar",
+    "nextMonth": "Muaji tjetër",
+    "workingDays_one": "{{count}} ditë pune",
+    "workingDays_other": "{{count}} ditë pune",
+    "pickEnd": "Tani zgjidh ditën e fundit"
+  },
+  "format": {
+    "weekNumber": "Java {{week}}",
+    "weekLabel": "Java {{week}} · {{range}}",
+    "hoursValue": "{{value}} orë",
+    "ofTarget": "nga {{value}} orë"
+  },
+  "a11y": {
+    "notifications": "Njoftimet",
+    "unreadCount_one": "{{count}} njoftim i palexuar",
+    "unreadCount_other": "{{count}} njoftime të palexuara",
+    "selected": "E zgjedhur",
+    "dismiss": "Mbyll"
+  }
+}

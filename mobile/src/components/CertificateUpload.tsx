@@ -1,0 +1,217 @@
+import { Camera, Check, File, RefreshCw, Trash, TriangleAlert, Upload, X } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { useTheme } from '@/theme';
+
+import { AppButton } from './AppButton';
+import { Icon } from './icons';
+import { IconTile } from './IconTile';
+import { StatusChip } from './StatusChip';
+import { Text } from './Text';
+
+export type CertificateUploadState = 'empty' | 'uploading' | 'attached' | 'failed';
+
+export interface CertificateFile {
+  name: string;
+  /** Human-readable size ("1.8 MB"). */
+  sizeLabel: string;
+}
+
+export interface CertificateUploadProps {
+  state: CertificateUploadState;
+  file?: CertificateFile;
+  /** 0..1 while uploading. */
+  progress?: number;
+  /** Uploaded amount ("1.2 MB") while uploading. */
+  uploadedLabel?: string;
+  /** Title of the empty state; defaults to the common "Add certificate". */
+  title?: string;
+  onTakePhoto?: () => void;
+  onChooseFile?: () => void;
+  onCancel?: () => void;
+  onRemove?: () => void;
+  onRetry?: () => void;
+  testID?: string;
+}
+
+const PROGRESS_HEIGHT = 4;
+const DASHED = 1.5;
+
+/** Certificate upload (board "Upload"): empty, uploading (text + bar), attached, failed with retry. */
+export function CertificateUpload({
+  state,
+  file,
+  progress = 0,
+  uploadedLabel,
+  title,
+  onTakePhoto,
+  onChooseFile,
+  onCancel,
+  onRemove,
+  onRetry,
+  testID,
+}: CertificateUploadProps) {
+  const theme = useTheme();
+  const { t } = useTranslation('common');
+  const card = {
+    borderRadius: theme.radius.card,
+    padding: theme.space[16],
+    backgroundColor: theme.colors.surfaceDefault,
+  };
+
+  if (state === 'empty' || !file) {
+    return (
+      <View
+        testID={testID}
+        style={[
+          styles.empty,
+          card,
+          { borderColor: theme.colors.borderStrong, borderWidth: DASHED, gap: theme.space[12] },
+        ]}
+      >
+        <Icon icon={File} size={theme.size.icon} color={theme.colors.textAccent} />
+        <View style={{ gap: theme.space[2] }}>
+          <Text variant="bodyStrong" align="center">
+            {title ?? t('upload.emptyTitle')}
+          </Text>
+          <Text variant="labelCaption" color="textTertiary" align="center">
+            {t('upload.emptyHint')}
+          </Text>
+        </View>
+        <View style={[styles.row, { gap: theme.space[8], alignSelf: 'stretch' }]}>
+          <AppButton
+            label={t('upload.takePhoto')}
+            icon={Camera}
+            variant="secondary"
+            size="compact"
+            onPress={onTakePhoto}
+            style={styles.flex}
+            testID={testID ? `${testID}-camera` : undefined}
+          />
+          <AppButton
+            label={t('upload.chooseFile')}
+            icon={Upload}
+            variant="secondary"
+            size="compact"
+            onPress={onChooseFile}
+            style={styles.flex}
+            testID={testID ? `${testID}-file` : undefined}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  if (state === 'uploading') {
+    const percent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
+    return (
+      <View
+        testID={testID}
+        style={[card, styles.bordered, { borderColor: theme.colors.borderDefault, gap: theme.space[12] }]}
+      >
+        <View style={[styles.row, { gap: theme.space[12] }]}>
+          <IconTile icon={File} color="textPrimary" />
+          <View style={styles.flex}>
+            <Text variant="bodyStrong" numberOfLines={1}>
+              {file.name}
+            </Text>
+            <Text variant="labelCaption" color="textTertiary">
+              {t('upload.progress', { done: uploadedLabel ?? '', total: file.sizeLabel, percent })}
+            </Text>
+          </View>
+          {onCancel ? (
+            <Pressable
+              onPress={onCancel}
+              accessibilityRole="button"
+              accessibilityLabel={t('upload.cancelUpload')}
+              hitSlop={12}
+            >
+              <Icon icon={X} size={theme.size.icon} color={theme.colors.textPrimary} />
+            </Pressable>
+          ) : null}
+        </View>
+        <View
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: 100, now: percent }}
+          style={[styles.track, { backgroundColor: theme.colors.surfaceSunken }]}
+        >
+          <View
+            style={[styles.track, { width: `${percent}%`, backgroundColor: theme.colors.accentDefault }]}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  if (state === 'attached') {
+    return (
+      <View
+        testID={testID}
+        style={[
+          card,
+          styles.bordered,
+          styles.row,
+          { borderColor: theme.colors.borderDefault, gap: theme.space[12] },
+        ]}
+      >
+        <IconTile icon={File} size={48} color="textTertiary" />
+        <View style={[styles.flex, { gap: theme.space[4] }]}>
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {file.name}
+          </Text>
+          <Text variant="labelCaption" color="textTertiary">
+            {file.sizeLabel}
+          </Text>
+          <StatusChip tone="success" icon={Check} label={t('upload.uploaded')} />
+        </View>
+        {onRemove ? (
+          <Pressable
+            onPress={onRemove}
+            accessibilityRole="button"
+            accessibilityLabel={t('upload.remove')}
+            style={[styles.iconTarget, { width: theme.size.touchMinimum, height: theme.size.touchMinimum }]}
+          >
+            <Icon icon={Trash} size={theme.size.icon} color={theme.colors.textPrimary} />
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <View
+      testID={testID}
+      accessibilityLiveRegion="polite"
+      style={[card, styles.bordered, { borderColor: theme.colors.statusDangerText, gap: theme.space[12] }]}
+    >
+      <View style={[styles.row, { gap: theme.space[12], alignItems: 'flex-start' }]}>
+        <IconTile icon={TriangleAlert} background="statusDangerSubtle" color="statusDangerText" />
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">{t('upload.failed')}</Text>
+          <Text variant="labelCaption" color="textSecondary">
+            {`${file.name} · ${t('upload.failedHint')}`}
+          </Text>
+        </View>
+      </View>
+      {onRetry ? (
+        <AppButton
+          label={t('actions.retry')}
+          icon={RefreshCw}
+          variant="secondary"
+          size="compact"
+          onPress={onRetry}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  empty: { alignItems: 'center', borderStyle: 'dashed' },
+  bordered: { borderWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1 },
+  track: { height: PROGRESS_HEIGHT, borderRadius: PROGRESS_HEIGHT / 2, overflow: 'hidden' },
+  iconTarget: { alignItems: 'center', justifyContent: 'center' },
+});
