@@ -1,0 +1,116 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:5288",
+ "name": "Hours · Request correction",
+ "documentRevision": 167,
+ "theme": "light",
+ "locale": "en",
+ "width": 390,
+ "height": 844,
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against design/tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value. Stroke widths are not reported (handoff: cards 1 px, secondary button 1.5 px, focused/error field 2 px). Icon frames are collapsed to 'icon'.",
+ "tree":
+ {"id":"1:5288","name":"Hours · Request correction","type":"FRAME","box":[0,0,390,844],"layout":{"dir":"column"},"fill":{"hex":"#F5F7FA","token":"Background/App"},"children":[
+  {"id":"1:5289","name":"Status bar","type":"FRAME","box":[0,0,390,50],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":241.03,"pad":[14,26,0,34],"justify":"SPACE_BETWEEN","align":"CENTER"},"children":[
+   {"id":"1:5290","type":"TEXT","box":[34,22,44,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"07:31","font":{"family":"Inter","weight":600,"size":16,"lineHeight":20}},
+   {"id":"1:5291","name":"Icon","type":"FRAME","box":[316,25,48,14],"children":[
+    {"id":"1:5292","name":"Rectangle","type":"RECTANGLE","box":[0,9,3,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:5293","name":"Rectangle","type":"RECTANGLE","box":[5,6,3,8],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:5294","name":"Rectangle","type":"RECTANGLE","box":[10,3,3,11],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:5295","name":"Rectangle","type":"RECTANGLE","box":[15,0,3,14],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1},
+    {"id":"1:5296","name":"Rectangle","type":"RECTANGLE","box":[24.5,0.5,20,13],"stroke":{"hex":"#0B1426","token":"Brand/Navy","or":["Action/Primary","Text/Primary","Surface/Brand"]},"radius":3.5},
+    {"id":"1:5297","name":"Rectangle","type":"RECTANGLE","box":[26.5,2.5,14,9],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2},
+    {"id":"1:5298","name":"Rectangle","type":"RECTANGLE","box":[46,4.5,2,5],"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":1}
+   ]}
+  ]},
+  {"id":"1:5299","name":"Header","type":"FRAME","box":[0,50,390,56],"sizing":["FILL","FIXED"],"children":[
+   {"id":"1:5300","name":"Back button","type":"FRAME","box":[8,4,48,48],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"radius":12,"children":[
+    {"id":"1:5301","name":"Icon","type":"FRAME","box":[12,12,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+   ]},
+   {"id":"1:5303","type":"TEXT","box":[60,15,318,26],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Request correction","font":{"family":"Manrope","weight":700,"size":19,"lineHeight":26,"fixedBox":true},"textStyle":"FG/Heading/Screen"}
+  ]},
+  {"id":"1:16532","name":"Main","type":"FRAME","box":[0,106,390,738],"sizing":["FILL","FILL"],"layout":{"dir":"column","gap":12,"pad":[4,20,34,20]},"children":[
+   {"id":"1:16533","name":"Recorded · Thu, 26 Nov 2026 card","type":"FRAME","box":[20,4,350,92],"sizing":["FILL","HUG"],"layout":{"dir":"column","gap":8,"pad":[12,16,12,16]},"fill":{"hex":"#EDF1F6","token":"Surface/Sunken","or":["Status/Neutral Subtle","Surface/Pressed"]},"stroke":{"hex":"#D8DEE8","token":"Border/Default"},"radius":16,"children":[
+    {"id":"1:16534","name":"Row","type":"FRAME","box":[17,13,316,18],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+     {"id":"1:16535","type":"TEXT","box":[0,0,288,18],"sizing":["FILL","FIXED"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Recorded · Thu, 26 Nov 2026","font":{"family":"Inter","weight":600,"size":13,"lineHeight":18,"fixedBox":true},"textStyle":"FG/Label/Section"},
+     {"id":"1:16536","name":"Icon","type":"FRAME","box":[300,1,16,16],"icon":{"color":{"hex":"#4B5B70","token":"Text/Tertiary"}}}
+    ]},
+    {"id":"1:16539","name":"Row","type":"FRAME","box":[17,39,316,40],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+     {"id":"1:16540","name":"Column","type":"FRAME","box":[0,0,97.33,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:16541","type":"TEXT","box":[0,0,36,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Start","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+      {"id":"1:16542","type":"TEXT","box":[0,18,42,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"07:05","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+     ]},
+     {"id":"1:16543","name":"Column","type":"FRAME","box":[109.33,0,97.33,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:16544","type":"TEXT","box":[0,0,22,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"End","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+      {"id":"1:16545","type":"TEXT","box":[0,18,58,22],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Status/Danger Text","or":["Status/Danger Pressed"]},"text":"Missing","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+     ]},
+     {"id":"1:16546","name":"Column","type":"FRAME","box":[218.67,0,97.33,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+      {"id":"1:16547","type":"TEXT","box":[0,0,36,18],"sizing":["HUG","HUG"],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Break","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18},"textStyle":"FG/Label/Caption"},
+      {"id":"1:16548","type":"TEXT","box":[0,18,50,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"0:45 h","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22},"textStyle":"FG/Body/Strong"}
+     ]}
+    ]}
+   ]},
+   {"id":"1:16549","name":"Column","type":"FRAME","box":[20,108,350,124],"sizing":["FILL","HUG"],"layout":{"dir":"column","gap":6},"children":[
+    {"id":"1:16550","name":"Row","type":"FRAME","box":[0,0,350,82],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12},"children":[
+     {"id":"1:16551","name":"Correct start field group","type":"FRAME","box":[0,0,169,82],"sizing":["FILL","HUG"],"layout":{"dir":"column","gap":6},"children":[
+      {"id":"1:16552","type":"TEXT","box":[0,0,101,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Correct start","font":{"family":"Inter","weight":600,"size":14,"lineHeight":20},"textStyle":"FG/Label/Field"},
+      {"id":"1:16553","name":"Correct start field","type":"FRAME","box":[0,26,169,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,14,0,14],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+       {"id":"1:16554","name":"Icon","type":"FRAME","box":[15,18,20,20],"icon":{"color":{"hex":"#4B5B70","token":"Text/Tertiary"}}},
+       {"id":"1:16557","type":"TEXT","box":[45,17,47,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"07:05","font":{"family":"Inter","weight":600,"size":17,"lineHeight":22}}
+      ]}
+     ]},
+     {"id":"1:16558","name":"Correct end field group","type":"FRAME","box":[181,0,169,82],"sizing":["FILL","HUG"],"layout":{"dir":"column","gap":6},"children":[
+      {"id":"1:16559","type":"TEXT","box":[0,0,85,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Correct end","font":{"family":"Inter","weight":600,"size":14,"lineHeight":20},"textStyle":"FG/Label/Field"},
+      {"id":"1:16560","name":"Correct end field","type":"FRAME","box":[0,26,169,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,14,0,14],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#007A99","token":"Border/Focus","or":["Accent/Default","Text/Accent"]},"radius":12,"children":[
+       {"id":"1:16561","name":"Icon","type":"FRAME","box":[16,18,20,20],"icon":{"color":{"hex":"#007A99","token":"Text/Accent","or":["Accent/Default","Border/Focus"]}}},
+       {"id":"1:16564","type":"TEXT","box":[46,17,47,22],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"16:20","font":{"family":"Inter","weight":600,"size":17,"lineHeight":22}}
+      ]}
+     ]}
+    ]},
+    {"id":"1:16565","name":"Row","type":"FRAME","box":[0,88,350,36],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":6,"align":"CENTER"},"children":[
+     {"id":"1:16566","name":"Icon","type":"FRAME","box":[0,10,16,16],"icon":{"color":{"hex":"#006C87","token":"Text/Accent On Subtle"}}},
+     {"id":"1:16568","type":"TEXT","box":[22,0,367,36],"fill":{"hex":"#006C87","token":"Text/Accent On Subtle"},"text":"Suggested: Crew 4 stopped at 16:20. Tap the time to\nchange it.","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"fixedBox":true},"textStyle":"FG/Label/Caption"}
+    ]}
+   ]},
+   {"id":"1:16569","name":"Break in total field group","type":"FRAME","box":[20,244,350,82],"sizing":["FILL","HUG"],"layout":{"dir":"column","gap":6},"children":[
+    {"id":"1:16570","type":"TEXT","box":[0,0,108,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Break in total","font":{"family":"Inter","weight":600,"size":14,"lineHeight":20},"textStyle":"FG/Label/Field"},
+    {"id":"1:16571","name":"Break in total field","type":"FRAME","box":[0,26,350,56],"sizing":["FILL","FIXED"],"layout":{"dir":"row","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+     {"id":"1:16572","name":"Icon","type":"FRAME","box":[1,1.5,56,53],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"children":[
+      {"id":"1:16573","name":"Icon","type":"FRAME","box":[16,14.5,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+     ]},
+     {"id":"1:16575","type":"TEXT","box":[57,16,236,24],"sizing":["FILL","FIXED"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"0:45 h","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24,"align":"CENTER","fixedBox":true},"textStyle":"FG/Label/Button"},
+     {"id":"1:16576","name":"Icon","type":"FRAME","box":[293,1.5,56,53],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"children":[
+      {"id":"1:16577","name":"Icon","type":"FRAME","box":[16,14.5,24,24],"icon":{"color":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Surface/Brand","Action/Primary"]}}}
+     ]}
+    ]}
+   ]},
+   {"id":"1:16579","name":"Column","type":"FRAME","box":[20,338,350,146],"layout":{"dir":"column","gap":6},"children":[
+    {"id":"1:16580","type":"TEXT","box":[0,0,47,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Reason","font":{"family":"Inter","weight":600,"size":14,"lineHeight":20},"textStyle":"FG/Label/Field"},
+    {"id":"1:16581","name":"Row","type":"FRAME","box":[0,26,350,120],"sizing":["FILL","FIXED"],"layout":{"dir":"row","gap":8},"children":[
+     {"id":"1:16582","name":"Forgot to stop","type":"FRAME","box":[0,0,171,56],"layout":{"dir":"row","gap":8,"pad":[0,12,0,12],"align":"CENTER"},"fill":{"hex":"#E0F7FC","token":"Accent/Subtle"},"stroke":{"hex":"#007A99","token":"Border/Focus","or":["Accent/Default","Text/Accent"]},"radius":12,"children":[
+      {"id":"1:16583","name":"Icon","type":"FRAME","box":[14,18,20,20],"icon":{"color":{"hex":"#007A99","token":"Text/Accent","or":["Accent/Default","Border/Focus"]}}},
+      {"id":"1:16585","type":"TEXT","box":[42,18,116,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Forgot to stop","font":{"family":"Inter","weight":600,"size":15,"lineHeight":20}}
+     ]},
+     {"id":"1:16586","name":"Battery empty","type":"FRAME","box":[179,0,171,56],"layout":{"dir":"row","pad":[0,12,0,12],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+      {"id":"1:16587","type":"TEXT","box":[13,18,108,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Battery empty","font":{"family":"Inter","weight":600,"size":15,"lineHeight":20}}
+     ]},
+     {"id":"1:16588","name":"No signal","type":"FRAME","box":[0,64,171,56],"layout":{"dir":"row","pad":[0,12,0,12],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+      {"id":"1:16589","type":"TEXT","box":[13,18,75,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"No signal","font":{"family":"Inter","weight":600,"size":15,"lineHeight":20}}
+     ]},
+     {"id":"1:16590","name":"Other reason","type":"FRAME","box":[179,64,171,56],"layout":{"dir":"row","pad":[0,12,0,12],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Surface/Default","or":["Surface/Raised","Status/On Success","Text/On Brand"]},"stroke":{"hex":"#B6C0CE","token":"Border/Strong"},"radius":12,"children":[
+      {"id":"1:16591","type":"TEXT","box":[13,18,100,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"Other reason","font":{"family":"Inter","weight":600,"size":15,"lineHeight":20}}
+     ]}
+    ]}
+   ]},
+   {"id":"1:16592","name":"Row","type":"FRAME","box":[20,496,350,24],"sizing":["FIXED","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:16593","type":"TEXT","box":[0,1,272,22],"sizing":["FILL","FIXED"],"fill":{"hex":"#475569","token":"Text/Secondary"},"text":"New total for this day","font":{"family":"Inter","weight":400,"size":15,"lineHeight":22,"fixedBox":true},"textStyle":"FG/Body/Default"},
+    {"id":"1:16594","type":"TEXT","box":[284,0,66,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Text/Primary","or":["Brand/Navy","Action/Primary","Surface/Brand"]},"text":"8:30 h","font":{"family":"Manrope","weight":800,"size":20,"lineHeight":24}}
+   ]},
+   {"id":"1:16595","name":"Spacer","type":"FRAME","box":[20,532,350,74],"sizing":["FIXED","FILL"]},
+   {"id":"1:16596","name":"No typing needed. Markus","type":"TEXT","box":[20,618,350,18],"fill":{"hex":"#4B5B70","token":"Text/Tertiary"},"text":"Markus Vogel reviews your request.","font":{"family":"Inter","weight":500,"size":13,"lineHeight":18,"align":"CENTER","fixedBox":true},"textStyle":"FG/Label/Caption"},
+   {"id":"1:16597","name":"Submit Request","type":"FRAME","box":[20,648,350,56],"layout":{"dir":"row","pad":[0,16,0,16],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":12,"children":[
+    {"id":"1:16598","type":"TEXT","box":[109.5,16,131,24],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Text/On Brand","or":["Action/On Primary","Status/On Success","Surface/Default"]},"text":"Submit Request","font":{"family":"Inter","weight":700,"size":17,"lineHeight":24},"textStyle":"FG/Label/Button"}
+   ]}
+  ]},
+  {"id":"1:5357","name":"Home indicator","type":"FRAME","box":[128,831,134,5],"absolute":true,"fill":{"hex":"#0B1426","token":"Surface/Brand","or":["Action/Primary","Navigation/Active Pill","Brand/Navy"]},"radius":2.5}
+ ]}
+}
