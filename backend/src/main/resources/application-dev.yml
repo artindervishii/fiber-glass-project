@@ -1,0 +1,25 @@
+# Local development. Values come from ../.env (repo root) when it exists.
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  flyway:
+    # Parallel branches add migrations from different version ranges.
+    out-of-order: true
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    persist-authorization: true
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %5p [%X{requestId:-}] %-40.40logger{39} : %m%n%wEx"
+
+app:
+  security:
+    public-api-docs: true
+  dev-seed:
+    enabled: true

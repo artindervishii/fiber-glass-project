@@ -1,0 +1,52 @@
+package com.fiberglassaa.attendance;
+
+import com.fiberglassaa.attendance.api.AttendanceEventResponse;
+import com.fiberglassaa.attendance.api.AttendanceEventStatus;
+import com.fiberglassaa.attendance.api.ResolveAttendanceEventRequest;
+import com.fiberglassaa.attendance.api.TeamMemberStatusResponse;
+import com.fiberglassaa.common.api.ApiPaths;
+import com.fiberglassaa.common.api.PageResponse;
+import com.fiberglassaa.common.error.ApiException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(ApiPaths.V1 + "/attendance")
+@Tag(name = "Attendance management", description = "Live status and event review for supervisors and HR (attendance.read.*, attendance.resolve.*).")
+public class AttendanceManagementController {
+
+    @GetMapping("/status")
+    @Operation(summary = "Live attendance status of employees", description = "Scoped to supervised teams unless attendance.read.all.")
+    public PageResponse<TeamMemberStatusResponse> listAttendanceStatus(@RequestParam(required = false) @Nullable UUID teamId,
+                                                                       @ParameterObject Pageable pageable) {
+        throw ApiException.notImplemented();
+    }
+
+    @GetMapping("/events")
+    @Operation(summary = "List stored attendance events", description = "Typically status=NEEDS_REVIEW. Newest first.")
+    public PageResponse<AttendanceEventResponse> listAttendanceEvents(
+            @RequestParam(required = false) @Nullable AttendanceEventStatus status,
+            @RequestParam(required = false) @Nullable UUID employeeId,
+            @ParameterObject Pageable pageable) {
+        throw ApiException.notImplemented();
+    }
+
+    @PostMapping("/events/{eventId}/resolve")
+    @Operation(summary = "Resolve an event that needs review", description = "Recomputes the affected day.")
+    public AttendanceEventResponse resolveAttendanceEvent(@PathVariable UUID eventId,
+                                                          @Valid @RequestBody ResolveAttendanceEventRequest request) {
+        throw ApiException.notImplemented();
+    }
+}

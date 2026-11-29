@@ -1,0 +1,16 @@
+package com.fiberglassaa.identity.api;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+
+@Schema(description = "Login account of an employee.")
+public record AccountInfo(
+        UUID userId,
+        @Schema(description = "Login email; employees can also log in with their employee number.") @Nullable String loginEmail,
+        AccountStatus status,
+        @Schema(description = "Set while a temporary lock after failed logins is active.") @Nullable Instant lockedUntil,
+        boolean mustChangePassword,
+        @Nullable Instant lastLoginAt) {
+}
