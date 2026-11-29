@@ -7,6 +7,15 @@
     {"nodeId": "1:2705", "name": "Login · Validation errors", "area": "login", "file": "login/validation-errors.png", "outline": "login/validation-errors.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
     {"nodeId": "1:2772", "name": "Login · Invalid credentials", "area": "login", "file": "login/invalid-credentials.png", "outline": "login/invalid-credentials.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
     {"nodeId": "1:2899", "name": "Login · Face ID", "area": "login", "file": "login/face-id.png", "outline": "login/face-id.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
-    {"nodeId": "1:2949", "name": "Login · Language", "area": "login", "file": "login/language.png", "outline": "login/language.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167}
+    {"nodeId": "1:2949", "name": "Login · Language", "area": "login", "file": "login/language.png", "outline": "login/language.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:3388", "name": "Home · A · Not working", "area": "home", "file": "home/a-not-working.png", "outline": "home/a-not-working.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:3479", "name": "Home · B · Starting work · Locating", "area": "home", "file": "home/b-locating.png", "outline": "home/b-locating.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:3568", "name": "Home · B · Work started", "area": "home", "file": "home/b-work-started.png", "outline": "home/b-work-started.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:3637", "name": "Home · C · Working", "area": "home", "file": "home/c-working.png", "outline": "home/c-working.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:3726", "name": "Home · D · On break", "area": "home", "file": "home/d-on-break.png", "outline": "home/d-on-break.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:3808", "name": "Home · E · Stop work confirmation", "area": "home", "file": "home/e-stop-confirmation.png", "outline": "home/e-stop-confirmation.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:4151", "name": "Home · F · Work completed", "area": "home", "file": "home/f-work-completed.png", "outline": "home/f-work-completed.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:4220", "name": "Home · Day completed", "area": "home", "file": "home/day-completed.png", "outline": "home/day-completed.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167},
+    {"nodeId": "1:8626", "name": "Home · Forgotten clock-out", "area": "home", "file": "home/forgotten-clock-out.png", "outline": "home/forgotten-clock-out.json", "theme": "light", "locale": "en", "width": 390, "height": 844, "revision": 167}
   ]
 }
