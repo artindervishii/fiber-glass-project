@@ -90,10 +90,13 @@
       "/ios/"
     ],
     "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1"
+      "^@/(.*)$": "<rootDir>/src/$1",
+      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
+      "^./installUIRuntimeBindings$": "<rootDir>/jest.gestureHandlerStub.js"
     },
     "testMatch": [
       "**/?(*.)test.[jt]s?(x)"
-    ]
+    ],
+    "resolver": "react-native-reanimated/jest/resolver"
   }
 }
