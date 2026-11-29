@@ -1,7 +1,7 @@
 {
  "documentId": "cmx0m3d9100c8rerm6puy7xqz",
  "documentRevision": 167,
- "note": "Colours inside the SVGs are the light-theme token values; in app code map them to theme tokens. Every other icon in the design follows a Lucide icon (see handoff/3-layout.md). Empty states are drawn as a Lucide icon in a circle, not as illustrations.",
+ "note": "Colours inside the SVGs are the light-theme token values; in app code map them to theme tokens. Every other icon in the design follows a Lucide icon (see handoff/3-layout.md). Empty states have no illustrations: they use a Lucide icon in a circle, or the empty week strand (hours/empty-timesheet).",
  "assets": [
   {
    "file": "logo-lockup-on-light.svg",
