@@ -1,0 +1,20 @@
+# The datasource comes from the shared Testcontainers PostgreSQL (@ServiceConnection).
+springdoc:
+  api-docs:
+    enabled: true
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %5p [%X{requestId:-}] %-40.40logger{39} : %m%n%wEx"
+  level:
+    org.testcontainers: warn
+    com.github.dockerjava: warn
+
+app:
+  security:
+    public-api-docs: true
+    jwt:
+      # Test-only key; never used outside the test suite.
+      secret: test-only-signing-key-0123456789-abcdefghijklmnopqrstuvwxyz
+  documents:
+    storage-path: ./build/test-documents

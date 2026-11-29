@@ -1,0 +1,25 @@
+package com.fiberglassaa.organization.api;
+
+import com.fiberglassaa.common.api.Languages;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+
+public record UpdateCompanySettingsRequest(
+        @NotBlank @Size(max = 200) String companyName,
+        @Nullable @Size(max = 100) String companyCity,
+        @Nullable @Size(max = 50) String supportPhone,
+        @Nullable @Email @Size(max = 254) String supportEmail,
+        @NotBlank @Size(max = 64) String defaultTimeZone,
+        @NotBlank @Pattern(regexp = "^[A-Z]{2}(-[A-Z0-9]{1,3})?$") String defaultHolidayRegion,
+        @NotBlank @Pattern(regexp = Languages.PATTERN) String defaultLanguage,
+        @Nullable UUID defaultWorkScheduleId,
+        @NotNull @Valid AttendancePolicySettings attendance,
+        @NotNull @Valid LeavePolicySettings leave,
+        @NotNull Long version) {
+}
