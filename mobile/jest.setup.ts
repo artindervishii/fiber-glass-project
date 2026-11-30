@@ -1,5 +1,11 @@
 // Global jest setup: in-memory stand-ins for native storage and device modules.
 import 'react-native-gesture-handler/jestSetup';
+import { Modal } from 'react-native';
+
+// React Native loads Modal lazily on first access, and that first load (about 200 ms warm, seconds with a cold
+// transform cache under load) used to land inside the first test that opened a sheet or dialog and could push
+// it past Jest's 5 s timeout. Loading it here keeps it out of every test's time budget.
+void Modal;
 
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
