@@ -124,15 +124,15 @@ class NotificationCenter {
         }
     }
 
-    /** Where the app should go when the push is tapped: IDs and the screen only. */
+    /**
+     * Where the app should go when the push is tapped: the screen and opaque IDs only, since the payload passes
+     * through Expo, Google and Apple. Dates and other details come from the notification inside the app.
+     */
     private static Map<String, String> targetData(NotificationTarget target) {
         Map<String, String> data = new LinkedHashMap<>();
         data.put("screen", target.screen().name());
         if (target.id() != null) {
             data.put("targetId", target.id().toString());
-        }
-        if (target.date() != null) {
-            data.put("date", target.date().toString());
         }
         return data;
     }
