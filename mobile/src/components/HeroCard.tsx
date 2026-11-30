@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTheme, withAlpha, type ColorName } from '@/theme';
 
+import { brandCardBorder } from './Card';
 import { Icon, type LucideIcon } from './icons';
 import { Text } from './Text';
 
@@ -125,6 +126,9 @@ export function HeroCard({
   const theme = useTheme();
   const colors = heroColors(state, theme.colors);
   const running = state === 'working' || state === 'break';
+  // The orange break hero is outlined in its own fill (as drawn); the navy hero follows the brand card rule.
+  const borderColor =
+    state === 'break' ? theme.colors.statusWarning : brandCardBorder(theme, state === 'working');
   const valueVariant = running ? 'displayTimer' : 'displayHero';
   const footerBody = footer ? (
     <View style={[styles.footer, { gap: theme.space[12] }]}>
@@ -160,6 +164,7 @@ export function HeroCard({
         {
           borderRadius: theme.radius.hero,
           backgroundColor: theme.colors[colors.fill],
+          borderColor,
           padding: theme.space[20],
         },
       ]}
@@ -238,7 +243,7 @@ export function HeroCard({
 }
 
 const styles = StyleSheet.create({
-  card: { overflow: 'hidden', alignSelf: 'stretch' },
+  card: { overflow: 'hidden', alignSelf: 'stretch', borderWidth: 1 },
   strands: { position: 'absolute', top: 1, right: -36 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   valueRow: { flexDirection: 'row', alignItems: 'flex-end' },

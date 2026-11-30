@@ -1,6 +1,6 @@
 export { AppButton, type AppButtonProps, type AppButtonSize, type AppButtonVariant } from './AppButton';
 export { BottomSheet, SHEET_DURATION_MS, type BottomSheetProps } from './BottomSheet';
-export { Card, type CardProps } from './Card';
+export { brandCardBorder, Card, type CardProps, type CardTone } from './Card';
 export {
   CertificateUpload,
   type CertificateFile,
