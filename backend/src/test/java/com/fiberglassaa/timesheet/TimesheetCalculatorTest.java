@@ -1,6 +1,7 @@
 package com.fiberglassaa.timesheet;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fiberglassaa.attendance.SessionEndKind;
 import com.fiberglassaa.attendance.SessionView;
@@ -32,6 +33,8 @@ class TimesheetCalculatorTest {
     private static final UUID EMPLOYEE = UUID.randomUUID();
     private static final TimesheetCalculator.Rules DAILY = new TimesheetCalculator.Rules(
             OvertimeRule.AFTER_DAILY_TARGET, 360, 30, 540, 45, 600);
+    private static final TimesheetCalculator.Rules WEEKLY = new TimesheetCalculator.Rules(
+            OvertimeRule.AFTER_WEEKLY_TARGET, 360, 30, 540, 45, 600);
 
     private final List<SessionView> sessions = new ArrayList<>();
     private final List<LeaveEntry> leave = new ArrayList<>();
@@ -42,16 +45,10 @@ class TimesheetCalculatorTest {
     /** The drawn week KW 48: 8:27, 8:52, annual leave 8:00, missing clock-out, today working since 07:12. */
     @Test
     void computesTheDrawnWeek() {
-        fullTimeWeek(LocalDate.of(2026, 11, 23));
-        stopped("2026-11-23T07:02", "2026-11-23T16:14", brk("2026-11-23T12:00", "2026-11-23T12:45"));
-        stopped("2026-11-24T06:58", "2026-11-24T16:35", brk("2026-11-24T09:30", "2026-11-24T09:45"),
-                brk("2026-11-24T12:15", "2026-11-24T12:45"));
-        leave.add(new LeaveEntry(LocalDate.of(2026, 11, 25), LeaveType.ANNUAL, LeaveRequestStatus.APPROVED, true));
-        autoStopped("2026-11-26T07:05", "2026-11-27T00:00", brk("2026-11-26T12:10", "2026-11-26T12:55"));
-        open("2026-11-27T07:12", brk("2026-11-27T09:30", "2026-11-27T10:00"));
+        recordDrawnWeek();
 
         List<TimesheetCalculator.Day> days = TimesheetCalculator.days(input(LocalDate.of(2026, 11, 23),
-                LocalDate.of(2026, 11, 29), "2026-11-27", "2026-11-27T11:44", DAILY));
+                LocalDate.of(2026, 11, 29), "2026-11-27", "2026-11-27T11:44", WEEKLY));
 
         assertThat(days).extracting(TimesheetCalculator.Day::workedMinutes)
                 .containsExactly(507, 532, 0, 0, 242, 0, 0);
@@ -63,14 +60,15 @@ class TimesheetCalculatorTest {
         assertThat(days.get(3).sessions().getFirst().flags()).containsExactly(SessionFlag.MISSING_CLOCK_OUT);
         assertThat(days.get(4).inProgress()).isTrue();
         assertThat(days.get(4).statuses()).isEmpty();
-        assertThat(days.get(1).overtimeMinutes()).isEqualTo(52);
         assertThat(days.get(5).dayType()).isEqualTo(DayType.WEEKEND);
 
-        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days, OvertimeRule.AFTER_DAILY_TARGET);
+        // As drawn: "25:19 of 40:00" (plus today's 4:02 in progress), overtime 0:00.
+        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days);
+        assertThat(days).extracting(TimesheetCalculator.Day::overtimeMinutes).containsOnly(0);
         assertThat(totals.targetMinutes()).isEqualTo(2400);
         assertThat(totals.workedMinutes()).isEqualTo(507 + 532 + 242);
         assertThat(totals.creditedMinutes()).isEqualTo(480);
-        assertThat(totals.overtimeMinutes()).isEqualTo(27 + 52);
+        assertThat(totals.overtimeMinutes()).isZero();
         assertThat(totals.remainingMinutes()).isEqualTo(2400 - 1281 - 480);
         assertThat(totals.workingDays()).isEqualTo(5);
         assertThat(totals.workedDays()).isEqualTo(3);
@@ -78,19 +76,101 @@ class TimesheetCalculatorTest {
     }
 
     @Test
-    void weeklyOvertimeOnlyCountsWhatExceedsTheWeek() {
-        fullTimeWeek(LocalDate.of(2026, 11, 23));
-        stopped("2026-11-23T07:00", "2026-11-23T18:00");
-        stopped("2026-11-24T07:00", "2026-11-24T18:00");
-        TimesheetCalculator.Rules weekly = new TimesheetCalculator.Rules(OvertimeRule.AFTER_WEEKLY_TARGET, 360, 30,
-                540, 45, 600);
+    void theDrawnWeekHasOvertimeEveryDayPastItsTargetUnderTheDailyRule() {
+        recordDrawnWeek();
 
         List<TimesheetCalculator.Day> days = TimesheetCalculator.days(input(LocalDate.of(2026, 11, 23),
-                LocalDate.of(2026, 11, 29), "2026-11-30", "2026-11-30T08:00", weekly));
+                LocalDate.of(2026, 11, 29), "2026-11-27", "2026-11-27T11:44", DAILY));
 
-        assertThat(TimesheetCalculator.totals(days, OvertimeRule.AFTER_WEEKLY_TARGET).overtimeMinutes()).isZero();
-        assertThat(TimesheetCalculator.totals(days, OvertimeRule.AFTER_DAILY_TARGET).overtimeMinutes())
-                .isEqualTo(2 * 180);
+        assertThat(days).extracting(TimesheetCalculator.Day::overtimeMinutes).containsExactly(27, 52, 0, 0, 0, 0, 0);
+        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days);
+        assertThat(totals.overtimeMinutes()).isEqualTo(79);
+        assertThat(totals.remainingMinutes()).isEqualTo(2400 - 1281 - 480);
+    }
+
+    @Test
+    void weeklyOvertimeStartsOnTheDayTheWeekPassesItsTarget() {
+        fullTimeWeek(LocalDate.of(2026, 11, 23));
+        for (String day : List.of("23", "24", "25", "26", "27")) {
+            stopped("2026-11-" + day + "T07:00", "2026-11-" + day + "T16:00");
+        }
+        stopped("2026-11-28T08:00", "2026-11-28T10:00");
+
+        List<TimesheetCalculator.Day> weekly = TimesheetCalculator.days(input(LocalDate.of(2026, 11, 23),
+                LocalDate.of(2026, 11, 29), "2026-11-30", "2026-11-30T08:00", WEEKLY));
+        List<TimesheetCalculator.Day> daily = TimesheetCalculator.days(input(LocalDate.of(2026, 11, 23),
+                LocalDate.of(2026, 11, 29), "2026-11-30", "2026-11-30T08:00", DAILY));
+
+        // 5 x 9 h + 2 h = 47 h against 40 h: Mon-Thu stay within the target of the week, Friday passes it.
+        assertThat(weekly).extracting(TimesheetCalculator.Day::overtimeMinutes)
+                .containsExactly(0, 0, 0, 0, 300, 120, 0);
+        assertThat(daily).extracting(TimesheetCalculator.Day::overtimeMinutes)
+                .containsExactly(60, 60, 60, 60, 60, 120, 0);
+        assertThat(TimesheetCalculator.totals(weekly).overtimeMinutes()).isEqualTo(420);
+        assertThat(TimesheetCalculator.totals(daily).overtimeMinutes()).isEqualTo(420);
+    }
+
+    @Test
+    void aWeekAcrossAMonthBoundarySplitsItsOvertimeBetweenTheMonths() {
+        // Mon 28 Dec 2026 .. Sun 3 Jan 2027; New Year (Friday) has no target, so the target of the week is 32 h.
+        targets.putAll(Map.of(LocalDate.of(2026, 12, 28), 480, LocalDate.of(2026, 12, 29), 480,
+                LocalDate.of(2026, 12, 30), 480, LocalDate.of(2026, 12, 31), 480, LocalDate.of(2027, 1, 1), 0,
+                LocalDate.of(2027, 1, 2), 0, LocalDate.of(2027, 1, 3), 0));
+        holidays.put(LocalDate.of(2027, 1, 1), "Neujahr");
+        stopped("2026-12-28T07:00", "2026-12-28T17:00");
+        stopped("2026-12-29T07:00", "2026-12-29T15:00");
+        stopped("2026-12-30T07:00", "2026-12-30T16:00");
+        stopped("2026-12-31T07:00", "2026-12-31T16:00");
+        stopped("2027-01-02T08:00", "2027-01-02T11:00");
+
+        List<TimesheetCalculator.Day> weekly = TimesheetCalculator.days(input(LocalDate.of(2026, 12, 28),
+                LocalDate.of(2027, 1, 3), "2027-01-04", "2027-01-04T08:00", WEEKLY));
+
+        // Cumulative 10, 18, 27, 36 h against 32 h: 4 h on Thursday 31 Dec, then the 3 h of Saturday in January.
+        assertThat(weekly).extracting(TimesheetCalculator.Day::overtimeMinutes)
+                .containsExactly(0, 0, 0, 240, 0, 180, 0);
+        int december = TimesheetCalculator.totals(weekly.subList(0, 4)).overtimeMinutes();
+        int january = TimesheetCalculator.totals(weekly.subList(4, 7)).overtimeMinutes();
+        assertThat(december).isEqualTo(240);
+        assertThat(january).isEqualTo(180);
+        assertThat(december + january).isEqualTo(TimesheetCalculator.totals(weekly).overtimeMinutes());
+        assertThat(TimesheetCalculator.totals(weekly).overtimeMinutes()).isEqualTo(36 * 60 + 180 - 32 * 60);
+
+        List<TimesheetCalculator.Day> daily = TimesheetCalculator.days(input(LocalDate.of(2026, 12, 28),
+                LocalDate.of(2027, 1, 3), "2027-01-04", "2027-01-04T08:00", DAILY));
+        assertThat(daily).extracting(TimesheetCalculator.Day::overtimeMinutes)
+                .containsExactly(120, 0, 60, 60, 0, 180, 0);
+    }
+
+    @Test
+    void aHolidayLowersTheTargetOfTheWeek() {
+        LocalDate monday = LocalDate.of(2026, 11, 16);
+        fullTimeWeek(monday);
+        targets.put(LocalDate.of(2026, 11, 18), 0);
+        holidays.put(LocalDate.of(2026, 11, 18), "Buß- und Bettag");
+        for (String day : List.of("16", "17", "18", "19", "20")) {
+            stopped("2026-11-" + day + "T07:00", "2026-11-" + day + "T15:00");
+        }
+
+        List<TimesheetCalculator.Day> weekly = TimesheetCalculator.days(input(monday, monday.plusDays(6),
+                "2026-11-30", "2026-11-30T08:00", WEEKLY));
+        List<TimesheetCalculator.Day> daily = TimesheetCalculator.days(input(monday, monday.plusDays(6),
+                "2026-11-30", "2026-11-30T08:00", DAILY));
+
+        // 40 h worked against 32 h: the 8 h on the holiday become overtime, counted when the week passes 32 h.
+        assertThat(weekly).extracting(TimesheetCalculator.Day::overtimeMinutes).containsExactly(0, 0, 0, 0, 480, 0, 0);
+        assertThat(daily).extracting(TimesheetCalculator.Day::overtimeMinutes).containsExactly(0, 0, 480, 0, 0, 0, 0);
+        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(weekly);
+        assertThat(totals.targetMinutes()).isEqualTo(4 * 480);
+        assertThat(totals.overtimeMinutes()).isEqualTo(480);
+        assertThat(totals.remainingMinutes()).isZero();
+    }
+
+    @Test
+    void weeklyOvertimeNeedsWholeWeeks() {
+        assertThatThrownBy(() -> TimesheetCalculator.days(input(LocalDate.of(2026, 11, 24),
+                LocalDate.of(2026, 11, 29), "2026-11-30", "2026-11-30T08:00", WEEKLY)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -243,6 +323,16 @@ class TimesheetCalculatorTest {
                 .isEqualTo(common);
         assertThat(TimesheetCalculator.mostCommonClockOut(List.of(early, later))).isEqualTo(later);
         assertThat(TimesheetCalculator.mostCommonClockOut(List.of())).isNull();
+    }
+
+    private void recordDrawnWeek() {
+        fullTimeWeek(LocalDate.of(2026, 11, 23));
+        stopped("2026-11-23T07:02", "2026-11-23T16:14", brk("2026-11-23T12:00", "2026-11-23T12:45"));
+        stopped("2026-11-24T06:58", "2026-11-24T16:35", brk("2026-11-24T09:30", "2026-11-24T09:45"),
+                brk("2026-11-24T12:15", "2026-11-24T12:45"));
+        leave.add(new LeaveEntry(LocalDate.of(2026, 11, 25), LeaveType.ANNUAL, LeaveRequestStatus.APPROVED, true));
+        autoStopped("2026-11-26T07:05", "2026-11-27T00:00", brk("2026-11-26T12:10", "2026-11-26T12:55"));
+        open("2026-11-27T07:12", brk("2026-11-27T09:30", "2026-11-27T10:00"));
     }
 
     private void fullTimeWeek(LocalDate monday) {

@@ -23,7 +23,7 @@ class CompanySettingsServiceTest {
         assertThat(attendance.minBreakSeconds()).isEqualTo(60);
         assertThat(attendance.dailyLimitMinutes()).isEqualTo(600);
         assertThat(attendance.nearLimitMinutes()).isEqualTo(570);
-        assertThat(attendance.overtimeRule()).isEqualTo(OvertimeRule.AFTER_DAILY_TARGET);
+        assertThat(attendance.overtimeRule()).isEqualTo(OvertimeRule.AFTER_WEEKLY_TARGET);
         assertThat(attendance.locationRequiredToStart()).isTrue();
         assertThat(attendance.autoStopUnconfirmedAtMidnight()).isTrue();
 

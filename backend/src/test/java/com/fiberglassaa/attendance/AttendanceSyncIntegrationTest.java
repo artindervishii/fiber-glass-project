@@ -72,7 +72,8 @@ class AttendanceSyncIntegrationTest extends AttendanceIntegrationTestBase {
 
         String day = api.day(worker, "2026-11-26");
         assertThat(AttendanceTestClient.<Integer>read(day, "$.workedMinutes")).isEqualTo(532);
-        assertThat(AttendanceTestClient.<Integer>read(day, "$.overtimeMinutes")).isEqualTo(52);
+        // Weekly overtime (the default): 8:52 on one day stays within the 40 h of the week.
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.overtimeMinutes")).isZero();
         assertThat(AttendanceTestClient.<Integer>read(day, "$.sessions[0].breaks.length()")).isEqualTo(2);
         assertThat(AttendanceTestClient.<Double>read(day, "$.sessions[0].startLocation.latitude")).isEqualTo(51.36121);
         assertThat(AttendanceTestClient.<String>read(day, "$.sessions[0].stopLocation.status")).isEqualTo("CAPTURED");

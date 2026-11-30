@@ -65,7 +65,9 @@ class TimesheetIntegrationTest extends AttendanceIntegrationTestBase {
         assertThat(AttendanceTestClient.<Integer>read(week, "$.targetMinutes")).isEqualTo(2400);
         assertThat(AttendanceTestClient.<Integer>read(week, "$.workedMinutes")).isEqualTo(507 + 532 + 242);
         assertThat(AttendanceTestClient.<Integer>read(week, "$.creditedMinutes")).isEqualTo(480);
-        assertThat(AttendanceTestClient.<Integer>read(week, "$.overtimeMinutes")).isEqualTo(27 + 52);
+        // As drawn ("25:19 of 40:00", overtime 0:00): overtime counts per week by default.
+        assertThat(AttendanceTestClient.<Integer>read(week, "$.overtimeMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Integer>read(api.day(worker, "2026-11-24"), "$.overtimeMinutes")).isZero();
         assertThat(AttendanceTestClient.<Integer>read(week, "$.remainingMinutes")).isEqualTo(2400 - 1281 - 480);
         assertThat(AttendanceTestClient.<Integer>read(week, "$.workingDays")).isEqualTo(5);
         assertThat(AttendanceTestClient.<Integer>read(week, "$.workedDays")).isEqualTo(3);
@@ -143,6 +145,34 @@ class TimesheetIntegrationTest extends AttendanceIntegrationTestBase {
                 "/api/v1/employees/{id}/timesheets/days/2026-11-26", outsider.employeeId())
                 .andExpect(status().isOk());
         api.getRaw("", "/api/v1/me/timesheets/week?date=2026-11-27").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void weeklyOvertimeOfAWeekAcrossMonthsAddsUpInEveryView() throws Exception {
+        // Mon 30 Nov .. Fri 4 Dec, 9 h a day: 45 h against 40 h; the week passes its target on Friday.
+        clock.setBerlin("2026-12-05T10:00");
+        List<Map<String, Object>> events = new java.util.ArrayList<>();
+        for (String day : List.of("2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04")) {
+            events.add(located(WORK_START, day + "T07:00", site));
+            events.add(located(WORK_STOP, day + "T16:00"));
+        }
+        api.sync(api.employee(worker), events);
+        String bearer = api.employee(worker);
+
+        String week = api.fetch(bearer, "/api/v1/me/timesheets/week?date=2026-12-02");
+        String november = api.fetch(bearer, "/api/v1/me/timesheets/month?month=2026-11");
+        String december = api.fetch(bearer, "/api/v1/me/timesheets/month?month=2026-12");
+
+        assertThat(AttendanceTestClient.<Integer>read(week, "$.overtimeMinutes")).isEqualTo(300);
+        assertThat(AttendanceTestClient.<Integer>read(november, "$.overtimeMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Integer>read(december, "$.overtimeMinutes")).isEqualTo(300);
+        assertThat(AttendanceTestClient.<Integer>read(api.day(worker, "2026-11-30"), "$.overtimeMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Integer>read(api.day(worker, "2026-12-03"), "$.overtimeMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Integer>read(api.day(worker, "2026-12-04"), "$.overtimeMinutes")).isEqualTo(300);
+        // The live status chip still follows the day's target.
+        clock.setBerlin("2026-12-07T16:30");
+        api.sync(worker, located(WORK_START, "2026-12-07T07:00", site));
+        assertThat(AttendanceTestClient.<List<String>>read(api.myStatus(worker), "$.flags")).contains("OVERTIME");
     }
 
     @Test
