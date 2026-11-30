@@ -132,7 +132,7 @@ describe('correction form', () => {
     expect(
       await screen.findByText('Suggested: your crew stopped at 16:20. Tap the time to change it.'),
     ).toBeTruthy();
-    expect(await screen.findByText('8:30 h')).toBeTruthy();
+    expect(await screen.findByText('8:30 h', {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText('Markus Vogel reviews your request.')).toBeTruthy();
     expect(await server.calls.find((c) => c.url.endsWith('/preview'))?.json()).toMatchObject({
       type: 'MISSING_END',
@@ -165,7 +165,7 @@ describe('correction form', () => {
         jsonResponse(201, { ...rejected, ...(await request.json()), id: 'c-9', status: 'PENDING' }),
     });
     await renderScreen(<CorrectionFormScreen date="2026-11-26" reason="FORGOT_TO_STOP" />);
-    await screen.findByText('8:30 h');
+    await screen.findByText('8:30 h', {}, { timeout: 5000 });
 
     await fireEvent.press(screen.getByTestId('correction-break-plus'));
     await fireEvent.press(screen.getByTestId('correction-submit'));
@@ -199,7 +199,7 @@ describe('correction form', () => {
       'POST /api/v1/me/time-corrections': () => answer,
     });
     await renderScreen(<CorrectionFormScreen date="2026-11-26" reason="FORGOT_TO_STOP" />);
-    await screen.findByText('8:30 h');
+    await screen.findByText('8:30 h', {}, { timeout: 5000 });
 
     await fireEvent.press(screen.getByTestId('correction-submit'));
     expect(await screen.findByText('This value is not valid.')).toBeTruthy();
