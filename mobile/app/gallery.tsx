@@ -22,7 +22,7 @@ import {
   User,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import {
   AppButton,
@@ -54,6 +54,9 @@ import {
   WeekStrand,
 } from '@/components';
 import { useTheme, useThemePreferenceStore, type ThemePreference } from '@/theme';
+
+/** Stands in for a picked photo in the attached-certificate preview. */
+const SAMPLE_PREVIEW = require('../assets/icon.png') as number;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   const theme = useTheme();
@@ -264,11 +267,62 @@ export default function Gallery() {
           unit="hours"
           onPress={() => undefined}
         />
+        <ListGroup>
+          <TimesheetRow
+            weekday="Mon"
+            day="23"
+            range="07:02 – 16:14"
+            breakLabel="Break 0:45"
+            total="8:27"
+            onPress={() => undefined}
+          />
+          <TimesheetRow
+            weekday="Wed"
+            day="25"
+            total="8:00"
+            status={{ tone: 'accent', icon: CalendarDays, label: 'Annual leave' }}
+            onPress={() => undefined}
+          />
+          <TimesheetRow
+            weekday="Thu"
+            day="26"
+            range="07:05 – ––:––"
+            total="–:––"
+            totalTone="danger"
+            status={{ tone: 'danger', icon: TriangleAlert, label: 'Missing clock-out' }}
+            onPress={() => undefined}
+          />
+          <TimesheetRow
+            weekday="Fri"
+            day="27"
+            range="07:12 – now"
+            breakLabel="Today · working"
+            total="4:02"
+            today
+            onPress={() => undefined}
+          />
+          <TimesheetRow weekday="Sat" offDayCaption="28 Nov · Weekend" />
+          <TimesheetRow weekday="Sun" offDayCaption="29 Nov · Weekend" />
+        </ListGroup>
         <LeaveRequestRow
           type="Annual leave"
           dates="Fri, 4 Dec 2026 · 1 working day"
           status={{ tone: 'warning', icon: Clock, label: 'Pending' }}
         />
+        <ListGroup>
+          <LeaveRequestRow
+            type="Annual leave"
+            dates="23 – 31 Dec · 6 days"
+            status={{ tone: 'success', icon: CircleCheck, label: 'Approved' }}
+            onPress={() => undefined}
+          />
+          <LeaveRequestRow
+            type="Annual leave"
+            dates="Fri, 4 Dec · 1 day"
+            status={{ tone: 'warning', icon: Clock, label: 'Pending' }}
+            onPress={() => undefined}
+          />
+        </ListGroup>
         <NotificationRow
           icon={CircleCheck}
           iconColor="statusSuccessText"
@@ -364,13 +418,22 @@ export default function Gallery() {
         />
         <CertificateUpload
           state="attached"
-          file={{ name: 'certificate_2026-11-30.jpg', sizeLabel: '1.8 MB' }}
+          file={{ name: 'certificate_30-11.jpg', sizeLabel: 'Photo · 1.8 MB' }}
+          onRemove={() => undefined}
+        />
+        <CertificateUpload
+          state="attached"
+          file={{ name: 'certificate_30-11.jpg', sizeLabel: 'Photo · 1.8 MB' }}
+          previewUri={Image.resolveAssetSource(SAMPLE_PREVIEW)?.uri}
+          onPreview={() => undefined}
           onRemove={() => undefined}
         />
         <CertificateUpload
           state="failed"
-          file={{ name: 'certificate_2026-11-30.jpg', sizeLabel: '1.8 MB' }}
+          file={{ name: 'certificate_30-11.jpg', sizeLabel: '1.8 MB' }}
+          failedHint="The connection dropped at 64 %. The photo is still on this device."
           onRetry={() => undefined}
+          onRemove={() => undefined}
         />
       </Section>
 

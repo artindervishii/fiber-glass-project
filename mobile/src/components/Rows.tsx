@@ -1,4 +1,5 @@
 import { ChevronRight, MapPin } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme, type ColorName } from '@/theme';
@@ -50,84 +51,201 @@ export function JobSiteRow({ name, address, canChange = false, onChange, testID 
   );
 }
 
+// ---------------------------------------------------------------- Row shell
+
+interface ListRowProps {
+  children: ReactNode;
+  onPress?: () => void;
+  accessibilityLabel: string;
+  testID?: string;
+}
+
+/**
+ * Chrome for list rows: a plain row inside a ListGroup (pressed state bleeds to the group's edges), a card
+ * everywhere else.
+ */
+function ListRow({ children, onPress, accessibilityLabel, testID }: ListRowProps) {
+  const theme = useTheme();
+  const grouped = useInListGroup();
+
+  if (!grouped) {
+    return (
+      <Card testID={testID} onPress={onPress} accessibilityLabel={accessibilityLabel}>
+        {children}
+      </Card>
+    );
+  }
+  if (!onPress) {
+    return (
+      <View testID={testID} accessible accessibilityLabel={accessibilityLabel}>
+        {children}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      testID={testID}
+      onPress={() => {
+        haptics.light();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => ({
+        marginHorizontal: -theme.space[16],
+        paddingHorizontal: theme.space[16],
+        backgroundColor: pressed ? theme.colors.surfacePressed : undefined,
+      })}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
 // ---------------------------------------------------------------- TimesheetRow
 
-export interface TimesheetRowProps {
+interface TimesheetRowBase {
   /** Short weekday ("Tue"). */
   weekday: string;
-  /** Day of month ("24"). */
-  day: string;
-  /** "06:58 – 16:35". */
-  range: string;
-  /** "Break 0:45". */
-  breakLabel?: string;
-  /** Day total ("8:52"). */
-  total: string;
-  /** Unit under the total ("hours"). */
-  unit: string;
-  /** Day status chip (missing clock-out, correction pending, leave…). */
-  status?: Pick<StatusChipProps, 'label' | 'tone' | 'icon'>;
-  /** Muted row (weekend, future). */
-  muted?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
   testID?: string;
 }
 
-/** Timesheet day row (handoff 2 "List / Timesheet day"). */
-export function TimesheetRow({
-  weekday,
-  day,
-  range,
-  breakLabel,
-  total,
-  unit,
-  status,
-  muted = false,
-  onPress,
-  accessibilityLabel,
-  testID,
-}: TimesheetRowProps) {
+export interface TimesheetDayRowProps extends TimesheetRowBase {
+  /** Day of month ("24"). */
+  day: string;
+  /** "06:58 – 16:35"; omit on a leave day that only shows its chip. */
+  range?: string;
+  /** Second line under the range ("Break 0:45", "Today · working"). */
+  breakLabel?: string;
+  /** Day total ("8:52", "–:––"). */
+  total: string;
+  /** Unit under the total ("hours"); the grouped week list draws none. */
+  unit?: string;
+  /** `danger` for the missing clock-out total "–:––". */
+  totalTone?: 'danger';
+  /** Day status chip (missing clock-out, correction pending, leave…). */
+  status?: Pick<StatusChipProps, 'label' | 'tone' | 'icon'>;
+  /** Today: the day column sits on Action/Primary (navy in light, cyan in dark). */
+  today?: boolean;
+  /** Muted row (future days). */
+  muted?: boolean;
+  offDayCaption?: undefined;
+}
+
+export interface TimesheetOffDayRowProps extends TimesheetRowBase {
+  /** Compact off-day row: the weekday plus this caption only ("28 Nov · Weekend"). */
+  offDayCaption: string;
+}
+
+export type TimesheetRowProps = TimesheetDayRowProps | TimesheetOffDayRowProps;
+
+/** Day column widths and radius as drawn (week list 40, component master 44). */
+const DAY_COLUMN_GROUPED = 40;
+const DAY_COLUMN_CARD = 44;
+const DAY_RADIUS = 10;
+
+/**
+ * Timesheet day row (handoff 2 "List / Timesheet day"). Inside a ListGroup it is the plain row of
+ * design/screens/hours/week; on its own, the card from the component master.
+ */
+export function TimesheetRow(props: TimesheetRowProps) {
   const theme = useTheme();
+  const grouped = useInListGroup();
+  const dayColumnWidth = grouped ? DAY_COLUMN_GROUPED : DAY_COLUMN_CARD;
+  const { weekday, onPress, testID } = props;
+
+  if (props.offDayCaption !== undefined) {
+    return (
+      <ListRow
+        onPress={onPress}
+        accessibilityLabel={props.accessibilityLabel ?? `${weekday}, ${props.offDayCaption}`}
+        testID={testID}
+      >
+        <View style={[styles.row, { gap: theme.space[12], paddingVertical: grouped ? theme.space[12] : 0 }]}>
+          <View style={{ width: dayColumnWidth, paddingVertical: theme.space[2] }}>
+            <Text variant="labelTab" color="textTertiary" align="center">
+              {weekday}
+            </Text>
+          </View>
+          <Text variant="labelCaption" color="textTertiary" style={styles.flex} numberOfLines={1}>
+            {props.offDayCaption}
+          </Text>
+        </View>
+      </ListRow>
+    );
+  }
+
+  const { day, range, breakLabel, total, unit, totalTone, status, today = false, muted = false } = props;
   const text: ColorName = muted ? 'textTertiary' : 'textPrimary';
+  // Today sits on Action/Primary (navy in light, cyan in dark); light dims the weekday as drawn.
+  const todayWeekday: ColorName = theme.scheme === 'dark' ? 'actionOnPrimary' : 'textOnBrandSecondary';
+  const label =
+    props.accessibilityLabel ??
+    [`${weekday} ${day}`, range, breakLabel, status?.label, [total, unit].filter(Boolean).join(' ')]
+      .filter(Boolean)
+      .join(', ');
+
   return (
-    <Card
-      testID={testID}
-      onPress={onPress}
-      accessibilityLabel={accessibilityLabel ?? `${weekday} ${day}, ${range}, ${total} ${unit}`}
-    >
-      <View style={[styles.row, { gap: theme.space[12] }]}>
-        <View style={styles.dayColumn}>
-          <Text variant="labelCaption" color="textTertiary" align="center">
+    <ListRow onPress={onPress} accessibilityLabel={label} testID={testID}>
+      <View style={[styles.row, { gap: theme.space[12], paddingVertical: grouped ? theme.space[6] : 0 }]}>
+        <View
+          testID={testID ? `${testID}-day` : undefined}
+          style={{
+            width: dayColumnWidth,
+            paddingVertical: theme.space[2],
+            borderRadius: DAY_RADIUS,
+            backgroundColor: today ? theme.colors.actionPrimary : undefined,
+          }}
+        >
+          <Text
+            variant={grouped ? 'labelTab' : 'labelCaption'}
+            color={today ? todayWeekday : 'textTertiary'}
+            align="center"
+          >
             {weekday}
           </Text>
-          <Text variant="numeralDay" color={text} align="center">
+          <Text
+            variant={grouped ? 'numeralRow' : 'numeralDay'}
+            color={today ? 'actionOnPrimary' : text}
+            align="center"
+          >
             {day}
           </Text>
         </View>
-        <View style={[styles.flex, { gap: theme.space[4] }]}>
-          <View>
-            <Text variant="bodyStrong" color={text} numberOfLines={1}>
-              {range}
-            </Text>
-            {breakLabel ? (
-              <Text variant="labelCaption" color="textTertiary" numberOfLines={1}>
-                {breakLabel}
+        <View style={[styles.flex, { gap: theme.space[2] }]}>
+          {range ? (
+            <View>
+              <Text variant="bodyStrong" color={text} numberOfLines={1}>
+                {range}
               </Text>
-            ) : null}
-          </View>
+              {breakLabel ? (
+                <Text variant="labelCaption" color="textTertiary" numberOfLines={1}>
+                  {breakLabel}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
           {status ? <StatusChip {...status} /> : null}
         </View>
         <View style={styles.totalColumn}>
-          <Text variant="numeralRow" color={text} align="right">
+          <Text
+            variant="numeralRow"
+            color={totalTone === 'danger' ? 'statusDangerText' : text}
+            align="right"
+            testID={testID ? `${testID}-total` : undefined}
+          >
             {total}
           </Text>
-          <Text variant="labelCaption" color="textTertiary" align="right">
-            {unit}
-          </Text>
+          {unit ? (
+            <Text variant="labelCaption" color="textTertiary" align="right">
+              {unit}
+            </Text>
+          ) : null}
         </View>
       </View>
-    </Card>
+    </ListRow>
   );
 }
 
@@ -143,23 +261,43 @@ export interface LeaveRequestRowProps {
   testID?: string;
 }
 
-/** Leave request row (handoff 2 "List / Leave request"). */
+/**
+ * Leave request row (handoff 2 "List / Leave request"). Inside a ListGroup: type and dates left, chip right
+ * (design/screens/leave/overview); on its own: the card from the component master.
+ */
 export function LeaveRequestRow({ type, dates, status, onPress, testID }: LeaveRequestRowProps) {
   const theme = useTheme();
+  const grouped = useInListGroup();
+  const label = `${type}, ${dates}, ${status.label}`;
+
   return (
-    <Card testID={testID} onPress={onPress} accessibilityLabel={`${type}, ${dates}, ${status.label}`}>
-      <View style={{ gap: theme.space[6] }}>
-        <View style={[styles.row, { gap: theme.space[12] }]}>
-          <Text variant="bodyStrong" style={styles.flex} numberOfLines={2}>
-            {type}
-          </Text>
+    <ListRow onPress={onPress} accessibilityLabel={label} testID={testID}>
+      {grouped ? (
+        <View style={[styles.row, { gap: theme.space[12], paddingVertical: theme.space[6] }]}>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong" numberOfLines={2}>
+              {type}
+            </Text>
+            <Text variant="labelCaption" color="textTertiary">
+              {dates}
+            </Text>
+          </View>
           <StatusChip {...status} />
         </View>
-        <Text variant="labelCaption" color="textTertiary">
-          {dates}
-        </Text>
-      </View>
-    </Card>
+      ) : (
+        <View style={{ gap: theme.space[6] }}>
+          <View style={[styles.row, { gap: theme.space[12] }]}>
+            <Text variant="bodyStrong" style={styles.flex} numberOfLines={2}>
+              {type}
+            </Text>
+            <StatusChip {...status} />
+          </View>
+          <Text variant="labelCaption" color="textTertiary">
+            {dates}
+          </Text>
+        </View>
+      )}
+    </ListRow>
   );
 }
 
@@ -196,79 +334,50 @@ export function NotificationRow({
 }: NotificationRowProps) {
   const theme = useTheme();
   const grouped = useInListGroup();
-
-  const content = (
-    <View
-      style={[styles.notification, { gap: theme.space[12], paddingVertical: grouped ? theme.space[12] : 0 }]}
-    >
-      <View>
-        <IconTile icon={icon} background="surfaceDefault" color={iconColor} />
-        {unread ? (
-          <View
-            style={[
-              styles.unreadDot,
-              { backgroundColor: theme.colors.accentDefault, borderColor: theme.colors.surfaceDefault },
-            ]}
-          />
-        ) : null}
-      </View>
-      <View style={[styles.flex, { gap: theme.space[2] }]}>
-        <View style={[styles.row, { gap: theme.space[12] }]}>
-          <Text variant={unread ? 'titleRow' : 'bodyStrong'} style={styles.flex} numberOfLines={2}>
-            {title}
-          </Text>
-          <Text variant="labelCaption" color="textTertiary">
-            {time}
-          </Text>
-        </View>
-        {body ? (
-          <Text variant="labelCaption" color="textSecondary" numberOfLines={3}>
-            {body}
-          </Text>
-        ) : null}
-      </View>
-    </View>
-  );
-
   const label = [unread ? unreadLabel : null, title, body, time].filter(Boolean).join(', ');
 
-  if (!grouped) {
-    return (
-      <Card testID={testID} onPress={onPress} accessibilityLabel={label} padding={theme.space[16]}>
-        {content}
-      </Card>
-    );
-  }
-  if (!onPress)
-    return (
-      <View testID={testID} accessible accessibilityLabel={label}>
-        {content}
-      </View>
-    );
   return (
-    <Pressable
-      testID={testID}
-      onPress={() => {
-        haptics.light();
-        onPress();
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => ({
-        marginHorizontal: -theme.space[16],
-        paddingHorizontal: theme.space[16],
-        backgroundColor: pressed ? theme.colors.surfacePressed : undefined,
-      })}
-    >
-      {content}
-    </Pressable>
+    <ListRow onPress={onPress} accessibilityLabel={label} testID={testID}>
+      <View
+        style={[
+          styles.notification,
+          { gap: theme.space[12], paddingVertical: grouped ? theme.space[12] : 0 },
+        ]}
+      >
+        <View>
+          <IconTile icon={icon} background="surfaceDefault" color={iconColor} />
+          {unread ? (
+            <View
+              style={[
+                styles.unreadDot,
+                { backgroundColor: theme.colors.accentDefault, borderColor: theme.colors.surfaceDefault },
+              ]}
+            />
+          ) : null}
+        </View>
+        <View style={[styles.flex, { gap: theme.space[2] }]}>
+          <View style={[styles.row, { gap: theme.space[12] }]}>
+            <Text variant={unread ? 'titleRow' : 'bodyStrong'} style={styles.flex} numberOfLines={2}>
+              {title}
+            </Text>
+            <Text variant="labelCaption" color="textTertiary">
+              {time}
+            </Text>
+          </View>
+          {body ? (
+            <Text variant="labelCaption" color="textSecondary" numberOfLines={3}>
+              {body}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+    </ListRow>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
-  dayColumn: { width: 44 },
   totalColumn: { alignItems: 'flex-end' },
   notification: { flexDirection: 'row', alignItems: 'flex-start' },
   unreadDot: {
