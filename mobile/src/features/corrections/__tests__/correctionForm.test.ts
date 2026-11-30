@@ -6,9 +6,9 @@ import {
   correctionType,
   formFieldFor,
   initialValues,
-  previewDayTotal,
   reasonChoices,
   targetSession,
+  validRequest,
   type CorrectionFormValues,
 } from '../correctionForm';
 import { dayCorrectionState, proposalHighlight, requestAgainBody } from '../requestAgain';
@@ -105,13 +105,11 @@ describe('correction request', () => {
     expect(reasonChoices(session({ endedAt: '2026-11-26T15:00:00Z', flags: [] }))).toContain('FORGOT_BREAK');
   });
 
-  it('previews the day total from the entered times (hours/request-correction: 8:30 h)', () => {
+  it('asks the server for a preview only while the values are valid', () => {
     const day = missingClockOutDay();
-    expect(previewDayTotal(day, targetSession(day), values())).toBe(510);
-    expect(previewDayTotal(day, targetSession(day), values({ end: '06:40' }))).toBeNull();
-    const other = session({ id: 'other', workedMinutes: 60, endedAt: '2026-11-26T19:00:00Z', flags: [] });
-    const withOther = missingClockOutDay({ sessions: [session(), other] });
-    expect(previewDayTotal(withOther, targetSession(withOther), values())).toBe(570);
+    expect(validRequest(day, targetSession(day), values())).toMatchObject({ type: 'MISSING_END' });
+    expect(validRequest(day, targetSession(day), values({ end: '06:40' }))).toBeNull();
+    expect(validRequest(day, targetSession(day), values({ reason: null }))).toBeNull();
   });
 
   it('maps server field errors to form fields', () => {

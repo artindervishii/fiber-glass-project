@@ -112,6 +112,22 @@ export default defineMocks([
   },
   {
     method: 'POST',
+    path: '/api/v1/me/time-corrections/preview',
+    delayMs: 250,
+    handle: ({ body }) => {
+      const request = body as CreateCorrection | null;
+      if (!request?.date || !request.type || !request.reasonCode) {
+        return problem(400, 'VALIDATION_FAILED', [{ field: 'reasonCode', code: 'REQUIRED' }]);
+      }
+      const { startAt, endAt } = request.requested ?? {};
+      if (startAt && endAt && Date.parse(endAt) <= Date.parse(startAt)) {
+        return problem(422, 'CORRECTION_INVALID', [{ field: 'requested.endAt', code: 'INVALID' }]);
+      }
+      return json(200, { currentWorkedMinutes: 0, requestedWorkedMinutes: workedMinutes(request) ?? 0 });
+    },
+  },
+  {
+    method: 'POST',
     path: '/api/v1/me/time-corrections/{id}/cancel',
     handle: ({ params }) => {
       const correction = find(params.id);

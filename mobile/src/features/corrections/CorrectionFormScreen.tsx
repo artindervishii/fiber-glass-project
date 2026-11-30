@@ -245,14 +245,18 @@ function CorrectionForm({
         />
       ) : null}
 
-      <View style={[styles.row, { gap: theme.space[12] }]} accessible testID="correction-preview">
-        <Text variant="bodyDefault" color="textSecondary" style={styles.flex}>
-          {t('corrections:form.newTotal')}
-        </Text>
-        <Text variant="numeralRow" color={preview === null ? 'textTertiary' : 'textPrimary'}>
-          {t('common:format.hoursValue', { value: preview === null ? '–:––' : formatDuration(preview) })}
-        </Text>
-      </View>
+      {preview === 'hidden' ? null : (
+        <View style={[styles.row, { gap: theme.space[12] }]} accessible testID="correction-preview">
+          <Text variant="bodyDefault" color="textSecondary" style={styles.flex}>
+            {t('corrections:form.newTotal')}
+          </Text>
+          <Text variant="numeralRow" color={preview === 'invalid' ? 'textTertiary' : 'textPrimary'}>
+            {t('common:format.hoursValue', {
+              value: preview === 'invalid' ? '–:––' : formatDuration(preview.minutes),
+            })}
+          </Text>
+        </View>
+      )}
 
       <View style={[styles.footer, { gap: theme.space[12], paddingTop: theme.space[16] }]}>
         {serverError ? (
