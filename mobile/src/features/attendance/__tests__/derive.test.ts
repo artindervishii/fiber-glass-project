@@ -2,7 +2,7 @@ import type { OutboxEvent, OutboxStatus } from '@/offline/outbox';
 import type { StoredSnapshot } from '@/offline/snapshot';
 import { RULES, snapshotFixture, workingSnapshot } from '@/offline/__tests__/fixtures';
 
-import { deriveAttendance, liveTotals, type DeriveInput } from '../derive';
+import { daySummary, deriveAttendance, liveTotals, type DeriveInput } from '../derive';
 import { activeReminders, computeFlags, type Reminder } from '../flags';
 
 const TZ = 'Europe/Berlin';
@@ -210,13 +210,52 @@ describe('state from snapshot plus pending events', () => {
     // An earlier 2-hour session on the 27th, then a session from 22:00 Berlin still open at 00:30.
     const status = workingSnapshot('2026-11-27T23:30:00Z', {
       session: { id: 'night', startedAt: '2026-11-27T21:00:00Z', breaks: [] },
-      today: { date: '2026-11-27', workedMinutes: 120 + 150, breakMinutes: 0, targetMinutes: 480 },
+      today: {
+        date: '2026-11-27',
+        workedMinutes: 120 + 150,
+        breakMinutes: 0,
+        targetMinutes: 480,
+        firstStartAt: '2026-11-27T13:00:00Z',
+      },
     });
     const { derived, totals } = derive({ snapshot: stored(status), now: '2026-11-27T23:30:00Z' });
     expect(derived.today).toBe('2026-11-28');
     expect(derived.totalsDay).toBe('2026-11-27');
     expect(totals.sessionWorkedSec).toBe(150 * 60);
     expect(totals.workedTodaySec).toBe(270 * 60);
+  });
+
+  it('keeps a short earlier session the server rounded to a whole minute', () => {
+    // 00:12–00:14 (1:29 worked, 1 minute on the server), then a session running for 15 s.
+    const status = workingSnapshot('2026-11-30T23:17:44Z', {
+      session: { id: 'second', startedAt: '2026-11-30T23:17:29Z', breaks: [] },
+      today: {
+        date: '2026-12-01',
+        workedMinutes: 1,
+        breakMinutes: 0,
+        targetMinutes: 480,
+        firstStartAt: '2026-11-30T23:12:40Z',
+      },
+    });
+    const { totals } = derive({ snapshot: stored(status), now: '2026-11-30T23:17:44Z' });
+    expect(totals.sessionWorkedSec).toBe(15);
+    expect(totals.workedTodaySec).toBe(60 + 15);
+  });
+
+  it('does not invent an earlier session from the server’s rounding', () => {
+    // Only the running session today: 5:30 exact, 5 minutes on the server.
+    const status = workingSnapshot('2026-11-27T10:05:30Z', {
+      session: { id: 'only', startedAt: '2026-11-27T10:00:00Z', breaks: [] },
+      today: {
+        date: '2026-11-27',
+        workedMinutes: 5,
+        breakMinutes: 0,
+        targetMinutes: 480,
+        firstStartAt: '2026-11-27T10:00:00Z',
+      },
+    });
+    const { totals } = derive({ snapshot: stored(status), now: '2026-11-27T10:05:30Z' });
+    expect(totals.workedTodaySec).toBe(330);
   });
 
   it('counts a session that crosses midnight toward the day it started', () => {
@@ -418,5 +457,49 @@ describe('reminders', () => {
       event('BREAK_START', '2026-11-27T07:00:00Z'),
     ];
     expect(at('2026-11-27T07:10:00Z', events)).toEqual([]);
+  });
+});
+
+describe('day summary next to the day total', () => {
+  it('adds up for a second session: first start, gaps as break, total worked', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:00:00Z'),
+        event('BREAK_START', '2026-11-27T08:00:00Z'),
+        event('BREAK_END', '2026-11-27T08:15:00Z'),
+        event('WORK_STOP', '2026-11-27T10:00:00Z'),
+        event('WORK_START', '2026-11-27T10:45:00Z'),
+      ],
+      now: '2026-11-27T12:00:00Z',
+    });
+    const day = daySummary(derived, totals);
+    expect(day).toEqual({ startMs: ms('2026-11-27T06:00:00Z'), breakSec: 60 * 60 });
+    // 6 h since the first start, 1 h of it breaks and the gap: 5 h worked.
+    expect(totals.workedTodaySec).toBe(5 * 3600);
+  });
+
+  it('ends at the last stop once the day is finished', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:00:00Z'),
+        event('WORK_STOP', '2026-11-27T10:00:00Z'),
+        event('WORK_START', '2026-11-27T10:30:00Z'),
+        event('WORK_STOP', '2026-11-27T14:30:00Z'),
+      ],
+      now: '2026-11-27T18:00:00Z',
+    });
+    // The evening after the stop is not a break.
+    expect(daySummary(derived, totals)).toEqual({
+      startMs: ms('2026-11-27T06:00:00Z'),
+      endMs: ms('2026-11-27T14:30:00Z'),
+      breakSec: 30 * 60,
+    });
+  });
+
+  it('is empty before anything started today', () => {
+    const { derived, totals } = derive({ snapshot: stored(snapshotFixture()), now: '2026-11-27T05:00:00Z' });
+    expect(daySummary(derived, totals)).toBeNull();
   });
 });

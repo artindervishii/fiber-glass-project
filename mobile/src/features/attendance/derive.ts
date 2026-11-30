@@ -171,12 +171,21 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     completedWorkedSec = status.today.workedMinutes * 60;
     completedBreakSec = status.today.breakMinutes * 60;
     if (session && session.date === totalsDay) {
+      // The server adds up whole minutes per session (rounded down), so take the running session out
+      // the same way; what is left are the earlier sessions' minutes as the server counts them.
       const atSnapshot = sessionTotals(session, snapshot?.serverTimeMs ?? serverNow);
-      completedWorkedSec = Math.max(0, completedWorkedSec - atSnapshot.workedSec);
-      completedBreakSec = Math.max(0, completedBreakSec - atSnapshot.breakSec);
-      // Minute rounding on the server: under a minute left means no earlier session.
-      if (completedWorkedSec < 60) completedWorkedSec = 0;
-      if (completedBreakSec < 60) completedBreakSec = 0;
+      const wholeMinutes = (sec: number) => Math.floor(sec / 60) * 60;
+      completedWorkedSec = Math.max(0, completedWorkedSec - wholeMinutes(atSnapshot.workedSec));
+      completedBreakSec = Math.max(0, completedBreakSec - wholeMinutes(atSnapshot.breakSec));
+      // No earlier start today means no earlier session, whatever a rounding edge leaves over.
+      const firstStartMs = parseMs(status.today.firstStartAt);
+      const earlierSession =
+        (firstStartMs !== undefined && firstStartMs < session.startMs - 1000) ||
+        status.lastCompletedSession !== undefined;
+      if (!earlierSession) {
+        completedWorkedSec = 0;
+        completedBreakSec = 0;
+      }
     }
   }
 
@@ -373,5 +382,34 @@ export function liveTotals(derived: DerivedAttendance, nowMs: number): LiveTotal
     sessionBreakSec: totals.breakSec,
     currentBreakSec: open ? Math.max(0, (serverNowMs - open.startMs) / 1000) : 0,
     ...(open ? { currentBreakStartMs: open.startMs } : {}),
+  };
+}
+
+/** The day as the hero shows it next to the day's total worked time. */
+export interface DaySummary {
+  /** The day's first start (server clock). */
+  startMs: number;
+  /** The last session's end once nothing is running; absent while working or on a break. */
+  endMs?: number;
+  /** Everything since the first start that was not work: breaks and the gaps between sessions. */
+  breakSec: number;
+}
+
+/**
+ * Start, end and break for the day's total, so the three always add up (end − start − break =
+ * worked), with one session or several. Null before anything started today.
+ */
+export function daySummary(derived: DerivedAttendance, totals: LiveTotals): DaySummary | null {
+  const own = derived.session?.startMs ?? derived.lastCompleted?.startMs;
+  if (own === undefined) return null;
+  const startMs = Math.min(own, derived.dayFirstStartMs ?? own);
+  if (derived.session) return { startMs, breakSec: totals.restTodaySec };
+  const last = derived.lastCompleted;
+  if (!last) return null;
+  const spanSec = Math.max(0, (last.endMs - startMs) / 1000);
+  return {
+    startMs,
+    endMs: last.endMs,
+    breakSec: Math.max(totals.breakTodaySec, spanSec - totals.workedTodaySec),
   };
 }

@@ -5,7 +5,13 @@ import * as TaskManager from 'expo-task-manager';
 
 import { MOCKS_ENABLED } from '@/api/config';
 import { refreshLocalNotifications } from '@/features/attendance/actions';
-import { handleAttendanceAction, parseAttendanceResponse } from '@/features/attendance/notificationActions';
+import {
+  BACKGROUND_ACTIONS,
+  handleAttendanceAction,
+  notePress,
+  parseAttendanceResponse,
+  type ParsedAction,
+} from '@/features/attendance/notificationActions';
 import { cancelReminders, hideOngoing } from '@/features/attendance/notifications';
 import { setEmployeeTimeZone } from '@/features/attendance/timeZone';
 import { readCachedUser, readRefreshToken } from '@/features/auth/secureStorage';
@@ -13,7 +19,13 @@ import { registerSessionWithApi, useSessionStore } from '@/features/auth/session
 import { readCachedProfile } from '@/features/profile/profileCache';
 import { initI18n } from '@/i18n';
 
-import { runBackgroundSync, runNotificationAction, type BackgroundContext } from './backgroundHandlers';
+import {
+  createSerialQueue,
+  runBackgroundSync,
+  runNotificationAction,
+  runPendingAction,
+  type BackgroundContext,
+} from './backgroundHandlers';
 import { loadOfflineUser, setOnline, useOfflineStore } from './store';
 import { activeUserId, setBackgroundUser, syncEngine } from './sync';
 
@@ -67,6 +79,29 @@ async function prepare(userId: string): Promise<void> {
   if (useOfflineStore.getState().userId !== userId) loadOfflineUser(userId);
 }
 
+function parseAction(payload: unknown): ParsedAction | null {
+  const parsed = parseAttendanceResponse(payload);
+  if (parsed) notePress(parsed.key);
+  return parsed;
+}
+
+/**
+ * The last notification response this runtime received, when it is a Break or Resume press. After a
+ * press with the app not running it is the press that started the runtime: Android delivers it here
+ * even when the press's own task is lost (seen when the periodic sync started at the same moment).
+ */
+function pendingAction(): ParsedAction | null {
+  let response: unknown;
+  try {
+    response = Notifications.getLastNotificationResponse();
+  } catch (error) {
+    warn('Reading the last notification response failed', error);
+    return null;
+  }
+  const parsed = parseAction(response);
+  return parsed && BACKGROUND_ACTIONS.includes(parsed.actionIdentifier) ? parsed : null;
+}
+
 export const backgroundContext: BackgroundContext = {
   readSignedInUserId,
   prepare,
@@ -75,8 +110,10 @@ export const backgroundContext: BackgroundContext = {
     await Promise.all([hideOngoing(), cancelReminders()]);
   },
   refreshNotifications: (userId) => refreshLocalNotifications(userId),
-  parseAction: parseAttendanceResponse,
+  parseAction,
+  pendingAction,
   handleAction: handleAttendanceAction,
+  serial: createSerialQueue(),
 };
 
 if (!TaskManager.isTaskDefined(BACKGROUND_SYNC_TASK)) {
@@ -104,6 +141,9 @@ if (!TaskManager.isTaskDefined(NOTIFICATION_ACTION_TASK)) {
     }
   });
 }
+
+// A press that started this runtime is handled as soon as JS is up, even if its task never comes.
+runPendingAction(backgroundContext).catch((error: unknown) => warn('Handling a pending press failed', error));
 
 let registered = false;
 

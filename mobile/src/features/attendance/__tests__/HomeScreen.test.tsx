@@ -212,6 +212,63 @@ describe('Home states', () => {
     expect(screen.getByText('Saved on your device')).toBeTruthy();
   });
 
+  it('second session of the day: the day total next to the day’s first start and its breaks', async () => {
+    // 07:00–11:00 Berlin worked, stopped, started again at 11:30: 4:30 h today at 12:00.
+    at('2026-11-27T11:00:00Z');
+    setup(
+      workingSnapshot('2026-11-27T11:00:00Z', {
+        session: {
+          id: 'session-2',
+          startedAt: '2026-11-27T10:30:00Z',
+          startLocationStatus: 'CAPTURED',
+          breaks: [],
+        },
+        today: {
+          date: '2026-11-27',
+          workedMinutes: 270,
+          breakMinutes: 0,
+          targetMinutes: 480,
+          firstStartAt: '2026-11-27T06:00:00Z',
+        },
+      }),
+    );
+    await renderHome();
+    const hero = within(screen.getByTestId('home-hero'));
+    expect(hero.getByText('04:30:00')).toBeTruthy();
+    // Started at the day's first start; the half hour between the sessions is the break.
+    expect(hero.getByText('Started 07:00 · Break 0:30 h')).toBeTruthy();
+    expect(hero.getByText('Location saved at start · 11:30')).toBeTruthy();
+  });
+
+  it('day completed after two sessions: first start to last end, gaps counted as break', async () => {
+    at('2026-11-27T15:25:00Z');
+    setup(
+      snapshotFixture({
+        serverTime: '2026-11-27T15:24:30Z',
+        today: {
+          date: '2026-11-27',
+          workedMinutes: 450,
+          breakMinutes: 15,
+          targetMinutes: 480,
+          firstStartAt: '2026-11-27T06:00:00Z',
+        },
+        lastCompletedSession: {
+          id: 's2',
+          startedAt: '2026-11-27T10:30:00Z',
+          endedAt: '2026-11-27T15:24:00Z',
+          workedMinutes: 279,
+          breakMinutes: 15,
+          stopLocationStatus: 'CAPTURED',
+        },
+      }),
+    );
+    await renderHome();
+    const hero = within(screen.getByTestId('home-hero'));
+    expect(hero.getByText('7:30')).toBeTruthy();
+    // 07:00 to 16:24 is 9:24 h; 7:30 h of it worked leaves 1:54 h of breaks and gaps.
+    expect(hero.getByText('07:00 – 16:24 · Break 1:54 h')).toBeTruthy();
+  });
+
   it('day completed: total, Saved and synced, Start another session', async () => {
     at('2026-11-27T15:25:00Z');
     setup(

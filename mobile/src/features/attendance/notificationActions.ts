@@ -62,6 +62,27 @@ export function parseAttendanceResponse(raw: unknown): ParsedAction | null {
 
 const HANDLED_KEY = 'notifications.lastHandledAction';
 
+/** Presses that run in the background, without opening the app. */
+export const BACKGROUND_ACTIONS: readonly string[] = [ACTION_BREAK, ACTION_RESUME];
+
+const SEEN_LIMIT = 20;
+const seenAt = new Map<string, number>();
+
+/**
+ * When this JS runtime first saw a press (device clock). A press handled a little later (it waited
+ * for the runtime to get ready, or its own task never came) is still recorded at that time.
+ */
+export function notePress(key: string, nowMs: number = Date.now()): number {
+  const known = seenAt.get(key);
+  if (known !== undefined) return known;
+  seenAt.set(key, nowMs);
+  if (seenAt.size > SEEN_LIMIT) {
+    const oldest = seenAt.keys().next().value;
+    if (oldest !== undefined) seenAt.delete(oldest);
+  }
+  return nowMs;
+}
+
 /** Asks Home to open the stop confirmation (Stop on the notification never stops by itself). */
 export const useStopRequest = create<{ requestedAt: number | null }>(() => ({ requestedAt: null }));
 
@@ -78,12 +99,13 @@ export async function handleAttendanceAction(
   // The same press can arrive twice (background task and the app's listener): handle it once.
   if (readUserValue(currentUserId, HANDLED_KEY) === key) return false;
   writeUserValue(currentUserId, HANDLED_KEY, key);
+  const nowMs = notePress(key);
   switch (actionIdentifier) {
     case ACTION_BREAK:
-      if (!recordBreakStart(currentUserId)) await refreshLocalNotifications(currentUserId);
+      if (!recordBreakStart(currentUserId, { nowMs })) await refreshLocalNotifications(currentUserId);
       return true;
     case ACTION_RESUME:
-      if (!recordBreakEnd(currentUserId)) await refreshLocalNotifications(currentUserId);
+      if (!recordBreakEnd(currentUserId, { nowMs })) await refreshLocalNotifications(currentUserId);
       return true;
     case ACTION_STOP:
       useStopRequest.setState({ requestedAt: Date.now() });

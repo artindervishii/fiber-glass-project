@@ -149,20 +149,24 @@ export function SyncBoundary({ children }: { children: ReactNode }) {
   // Our local notifications (data.source 'attendance'): Break / Resume / Stop, and a plain tap opens
   // Home. The notifications feature's tap listener leaves these to us.
   useEffect(() => {
-    const onResponse = (response: Notifications.NotificationResponse) => {
+    const onResponse = (response: Notifications.NotificationResponse, replayed = false) => {
       const parsed = parseAttendanceResponse(response);
       if (!parsed) return;
       if (parsed.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
-        router.navigate('/');
+        if (!replayed) router.navigate('/');
         return;
       }
       void handleAttendanceAction(parsed, activeUserId()).then((handled) => {
-        if (handled && parsed.actionIdentifier === ACTION_STOP) router.navigate('/');
+        // Stop always brings Home forward: the background task may have taken the press first. A
+        // replayed old response only does so when it was new to us.
+        if (parsed.actionIdentifier === ACTION_STOP && (handled || !replayed)) router.navigate('/');
       });
     };
-    const subscription = Notifications.addNotificationResponseReceivedListener(onResponse);
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) =>
+      onResponse(response),
+    );
     const last = Notifications.getLastNotificationResponse();
-    if (last) onResponse(last);
+    if (last) onResponse(last, true);
     return () => subscription.remove();
   }, [userId]);
 
