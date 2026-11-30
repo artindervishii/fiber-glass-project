@@ -178,6 +178,16 @@ export function removeEntries(userId: string, ids: readonly string[]): void {
   );
 }
 
+/** Files of a form that was never sent (app closed while it was open) are not kept for long. */
+export const STALE_DRAFT_MS = 24 * 60 * 60 * 1000;
+
+export function pruneStaleDrafts(userId: string, now: number = Date.now()): void {
+  const stale = read(userId)
+    .filter((entry) => !entry.leaveRequestId && now - Date.parse(entry.createdAt) > STALE_DRAFT_MS)
+    .map((entry) => entry.id);
+  if (stale.length > 0) removeEntries(userId, stale);
+}
+
 /** "Try again": a fresh round of attempts for one entry. */
 export function retryEntry(userId: string, id: string): void {
   update(userId, id, { status: 'queued', attempts: 0, errorCode: undefined });

@@ -12,6 +12,7 @@ import {
   entriesFor,
   linkToRequest,
   processQueue,
+  pruneStaleDrafts,
   removeEntries,
   retryEntry,
   unsentCount,
@@ -114,6 +115,7 @@ export function useCertificateQueueRunner(): void {
 
   useEffect(() => {
     if (!userId) return;
+    pruneStaleDrafts(userId);
     refreshAfter(client, userId);
     const offNet = NetInfo.addEventListener((state) => {
       if (state.isConnected && state.isInternetReachable !== false) refreshAfter(client, userId);

@@ -10,6 +10,7 @@ import {
   linkToRequest,
   MAX_AUTO_ATTEMPTS,
   processQueue,
+  pruneStaleDrafts,
   removeEntries,
   resetQueueMemoryForTests,
   retryEntry,
@@ -178,6 +179,14 @@ describe('certificate queue', () => {
 
     resetQueueMemoryForTests();
     expect(entriesFor('user-a')[0]?.status).toBe('queued');
+  });
+
+  it('drops files of a form that was never sent after a day', async () => {
+    const draft = await enqueueCertificate('user-a', photo);
+    const linked = await enqueueCertificate('user-a', photo, 'leave-1');
+    pruneStaleDrafts('user-a', Date.now() + 2 * 24 * 60 * 60 * 1000);
+    expect(entriesFor('user-a').map((e) => e.id)).toEqual([linked.id]);
+    expect(remove).toHaveBeenCalledWith('user-a', draft.id);
   });
 
   it('moves the form’s files to the request when it is sent', async () => {
