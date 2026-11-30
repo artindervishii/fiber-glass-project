@@ -57,7 +57,8 @@
     "takePhoto": "Bëj foto",
     "chooseFile": "Ngarko skedar",
     "remove": "Hiq skedarin",
-    "cancelUpload": "Anulo ngarkimin"
+    "cancelUpload": "Anulo ngarkimin",
+    "preview": "Hap {{name}}"
   },
   "dateRange": {
     "title": "Zgjidh datat",

@@ -82,6 +82,12 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="profile" />
+        {/* Route groups S6/S7 add; until their folders exist Expo Router only logs a dev warning. */}
+        <Stack.Screen name="hours" />
+        <Stack.Screen name="leave" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="attendance" />
+        <Stack.Screen name="sync" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />

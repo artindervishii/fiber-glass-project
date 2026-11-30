@@ -57,7 +57,8 @@
     "takePhoto": "Foto aufnehmen",
     "chooseFile": "Datei hochladen",
     "remove": "Datei entfernen",
-    "cancelUpload": "Hochladen abbrechen"
+    "cancelUpload": "Hochladen abbrechen",
+    "preview": "{{name}} öffnen"
   },
   "dateRange": {
     "title": "Zeitraum wählen",

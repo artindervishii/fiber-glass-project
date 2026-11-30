@@ -1,6 +1,6 @@
 import { Camera, Check, File, RefreshCw, Trash, TriangleAlert, Upload, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -27,9 +27,16 @@ export interface CertificateUploadProps {
   uploadedLabel?: string;
   /** Title of the empty state; defaults to the common "Add certificate". */
   title?: string;
+  /** Failed state: replaces the default hint after the file name ("The connection dropped at 64 %…"). */
+  failedHint?: string;
+  /** Attached state: local image shown as the thumbnail; without it a page placeholder is drawn. */
+  previewUri?: string;
+  /** Attached state: makes the thumbnail open the file. */
+  onPreview?: () => void;
   onTakePhoto?: () => void;
   onChooseFile?: () => void;
   onCancel?: () => void;
+  /** Attached: trash icon. Failed: the "Remove" text button next to "Try again". */
   onRemove?: () => void;
   onRetry?: () => void;
   testID?: string;
@@ -37,6 +44,11 @@ export interface CertificateUploadProps {
 
 const PROGRESS_HEIGHT = 4;
 const DASHED = 1.5;
+/** Attached thumbnail and its placeholder page lines (design/screens/leave/certificate-attached). */
+const THUMB_WIDTH = 56;
+const THUMB_HEIGHT = 72;
+const PAGE_LINE_HEIGHT = 4;
+const PAGE_LINES = ['100%', '70%', '100%', '50%', '80%'] as const;
 
 /** Certificate upload (board "Upload"): empty, uploading (text + bar), attached, failed with retry. */
 export function CertificateUpload({
@@ -45,6 +57,9 @@ export function CertificateUpload({
   progress = 0,
   uploadedLabel,
   title,
+  failedHint,
+  previewUri,
+  onPreview,
   onTakePhoto,
   onChooseFile,
   onCancel,
@@ -145,6 +160,36 @@ export function CertificateUpload({
   }
 
   if (state === 'attached') {
+    const thumbFrame = {
+      width: THUMB_WIDTH,
+      height: THUMB_HEIGHT,
+      borderRadius: theme.radius.chip,
+      borderColor: theme.colors.borderDefault,
+      backgroundColor: theme.colors.surfaceSunken,
+    };
+    const thumbnail = previewUri ? (
+      <Image
+        source={{ uri: previewUri }}
+        resizeMode="cover"
+        style={[styles.thumb, thumbFrame]}
+        testID={testID ? `${testID}-preview` : undefined}
+      />
+    ) : (
+      <View
+        style={[
+          styles.thumb,
+          thumbFrame,
+          { gap: theme.space[6], paddingVertical: theme.space[12], paddingHorizontal: theme.space[8] },
+        ]}
+      >
+        {PAGE_LINES.map((width, index) => (
+          <View
+            key={index}
+            style={[styles.pageLine, { width, backgroundColor: theme.colors.borderStrong }]}
+          />
+        ))}
+      </View>
+    );
     return (
       <View
         testID={testID}
@@ -155,7 +200,18 @@ export function CertificateUpload({
           { borderColor: theme.colors.borderDefault, gap: theme.space[12] },
         ]}
       >
-        <IconTile icon={File} size={48} color="textTertiary" />
+        {onPreview ? (
+          <Pressable
+            onPress={onPreview}
+            accessibilityRole="button"
+            accessibilityLabel={t('upload.preview', { name: file.name })}
+            testID={testID ? `${testID}-open` : undefined}
+          >
+            {thumbnail}
+          </Pressable>
+        ) : (
+          thumbnail
+        )}
         <View style={[styles.flex, { gap: theme.space[4] }]}>
           <Text variant="bodyStrong" numberOfLines={1}>
             {file.name}
@@ -183,25 +239,41 @@ export function CertificateUpload({
     <View
       testID={testID}
       accessibilityLiveRegion="polite"
-      style={[card, styles.bordered, { borderColor: theme.colors.statusDangerText, gap: theme.space[12] }]}
+      style={[card, styles.bordered, { borderColor: theme.colors.statusDanger, gap: theme.space[12] }]}
     >
       <View style={[styles.row, { gap: theme.space[12], alignItems: 'flex-start' }]}>
         <IconTile icon={TriangleAlert} background="statusDangerSubtle" color="statusDangerText" />
         <View style={styles.flex}>
-          <Text variant="bodyStrong">{t('upload.failed')}</Text>
-          <Text variant="labelCaption" color="textSecondary">
-            {`${file.name} · ${t('upload.failedHint')}`}
+          <Text variant="titleRow">{t('upload.failed')}</Text>
+          <Text variant="labelCaption" color="textTertiary">
+            {`${file.name} · ${failedHint ?? t('upload.failedHint')}`}
           </Text>
         </View>
       </View>
-      {onRetry ? (
-        <AppButton
-          label={t('actions.retry')}
-          icon={RefreshCw}
-          variant="secondary"
-          size="compact"
-          onPress={onRetry}
-        />
+      {onRetry || onRemove ? (
+        <View style={[styles.row, { gap: theme.space[8] }]}>
+          {onRetry ? (
+            <AppButton
+              label={t('actions.retry')}
+              icon={RefreshCw}
+              variant="secondary"
+              size="compact"
+              onPress={onRetry}
+              style={styles.flex}
+              testID={testID ? `${testID}-retry` : undefined}
+            />
+          ) : null}
+          {onRemove ? (
+            <AppButton
+              label={t('actions.remove')}
+              variant="destructive-text"
+              size="compact"
+              fullWidth={false}
+              onPress={onRemove}
+              testID={testID ? `${testID}-remove` : undefined}
+            />
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -214,4 +286,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   track: { height: PROGRESS_HEIGHT, borderRadius: PROGRESS_HEIGHT / 2, overflow: 'hidden' },
   iconTarget: { alignItems: 'center', justifyContent: 'center' },
+  thumb: { borderWidth: 1, overflow: 'hidden' },
+  pageLine: { height: PAGE_LINE_HEIGHT, borderRadius: PAGE_LINE_HEIGHT / 2 },
 });
