@@ -48,6 +48,8 @@ export interface DerivedAttendance {
   /** Work and breaks of today's finished sessions (not the running one), seconds. */
   completedWorkedSec: number;
   completedBreakSec: number;
+  /** Server-clock start of the day's first session (the totals day), when known. */
+  dayFirstStartMs?: number;
   /** The most recent finished session today, if any. */
   lastCompleted?: CompletedSession;
   /** Rules from the last snapshot; absent before the first one arrives. */
@@ -178,6 +180,8 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     }
   }
 
+  let dayFirstStartMs = status && snapshotIsToday ? parseMs(status.today.firstStartAt) : undefined;
+
   let lastCompleted: CompletedSession | undefined;
   const last = status?.lastCompletedSession;
   if (last && snapshotIsToday) {
@@ -218,6 +222,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
             startClientEventId: event.clientEventId,
             limitConfirmed: false,
           };
+          if (dayFirstStartMs === undefined && session.date === totalsDay) dayFirstStartMs = at;
         }
         break;
       case 'BREAK_START':
@@ -285,14 +290,14 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
       (e) => e.type === 'LIMIT_CONFIRMED' && e.status !== 'REJECTED' && e.occurredAtMs >= startMs - tolerance,
     );
     // The server stops reporting LIMIT_CHECK once someone answered (this phone or another device).
-    const atSnapshotMs = snapshot?.serverTimeMs ?? serverNow;
+    // Judge by the server's own minutes: it rounds each session down, so it reaches the limit a
+    // little later than the exact count here, and a snapshot from that gap is not an answer.
     const confirmedOnServer =
       Boolean(status && rules) &&
       !session.startPending &&
       !status?.flags.includes('LIMIT_CHECK') &&
       snapshotIsToday &&
-      (completedWorkedSec + sessionTotals(session, atSnapshotMs).workedSec) / 60 >=
-        (rules?.dailyLimitMinutes ?? Infinity);
+      (status?.today.workedMinutes ?? 0) >= (rules?.dailyLimitMinutes ?? Infinity);
     session.limitConfirmed = confirmedLocally || confirmedOnServer;
   }
 
@@ -301,6 +306,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     ...(session ? { session } : {}),
     completedWorkedSec,
     completedBreakSec,
+    ...(dayFirstStartMs !== undefined ? { dayFirstStartMs } : {}),
     ...(lastCompleted ? { lastCompleted } : {}),
     ...(rules ? { rules } : {}),
     ...(status && snapshotIsToday ? { targetMinutes: status.today.targetMinutes } : {}),
@@ -319,6 +325,11 @@ export interface LiveTotals {
   /** Today's work including the running session, seconds. */
   workedTodaySec: number;
   breakTodaySec: number;
+  /**
+   * Rest for the statutory break rules, as the server counts it: the breaks plus the gaps between
+   * the day's sessions (stopping at 12:00 and starting again at 12:30 is a 30-minute break).
+   */
+  restTodaySec: number;
   /** Running session only. */
   sessionWorkedSec: number;
   sessionBreakSec: number;
@@ -331,11 +342,17 @@ export interface LiveTotals {
 export function liveTotals(derived: DerivedAttendance, nowMs: number): LiveTotals {
   const serverNowMs = nowMs + derived.offsetMs;
   const session = derived.session;
+  // Everything since the day's first start that was not work is rest (breaks and gaps).
+  const rest = (workedSec: number, breakSec: number) =>
+    derived.dayFirstStartMs === undefined
+      ? breakSec
+      : Math.max(breakSec, (serverNowMs - derived.dayFirstStartMs) / 1000 - workedSec);
   if (!session) {
     return {
       serverNowMs,
       workedTodaySec: derived.completedWorkedSec,
       breakTodaySec: derived.completedBreakSec,
+      restTodaySec: rest(derived.completedWorkedSec, derived.completedBreakSec),
       sessionWorkedSec: 0,
       sessionBreakSec: 0,
       currentBreakSec: 0,
@@ -345,10 +362,13 @@ export function liveTotals(derived: DerivedAttendance, nowMs: number): LiveTotal
   const open =
     derived.state === 'ON_BREAK' ? session.breaks.findLast((b) => b.endMs === undefined) : undefined;
   const countsToday = session.date === derived.totalsDay;
+  const workedTodaySec = (countsToday ? derived.completedWorkedSec : 0) + totals.workedSec;
+  const breakTodaySec = (countsToday ? derived.completedBreakSec : 0) + totals.breakSec;
   return {
     serverNowMs,
-    workedTodaySec: (countsToday ? derived.completedWorkedSec : 0) + totals.workedSec,
-    breakTodaySec: (countsToday ? derived.completedBreakSec : 0) + totals.breakSec,
+    workedTodaySec,
+    breakTodaySec,
+    restTodaySec: countsToday ? rest(workedTodaySec, breakTodaySec) : totals.breakSec,
     sessionWorkedSec: totals.workedSec,
     sessionBreakSec: totals.breakSec,
     currentBreakSec: open ? Math.max(0, (serverNowMs - open.startMs) / 1000) : 0,

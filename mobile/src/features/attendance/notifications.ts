@@ -25,7 +25,7 @@ export const CATEGORY_ON_BREAK = 'attendance-on-break';
 export const ACTION_BREAK = 'ATTENDANCE_BREAK';
 export const ACTION_RESUME = 'ATTENDANCE_RESUME';
 export const ACTION_STOP = 'ATTENDANCE_STOP';
-const REMINDER_KINDS: ReminderKind[] = ['breakDue', 'nearLimit', 'limitCheck'];
+const REMINDER_KINDS: ReminderKind[] = ['breakDue', 'longBreakDue', 'nearLimit', 'limitCheck'];
 const ASKED_KEY = 'notifications.askedAtFirstStart';
 
 /**
@@ -137,6 +137,7 @@ function reminderContent(reminder: Reminder, userId: string): Notifications.Noti
   };
   switch (reminder.kind) {
     case 'breakDue':
+    case 'longBreakDue':
       return {
         title: t('attendance:notifications.breakDueTitle'),
         body: t('attendance:notifications.breakDueBody', { minutes: reminder.minutes }),
@@ -160,21 +161,25 @@ function reminderContent(reminder: Reminder, userId: string): Notifications.Noti
 }
 
 /**
- * Replaces the scheduled reminders with `reminders` (empty clears them). They fire with the app
- * closed; break, resume and stop call this again.
+ * Brings the scheduled reminders in line with `reminders`, the ones that still apply: reminders that no
+ * longer apply are cancelled and taken out of the notification shade (a "Still working?" already
+ * answered, a break reminder once on break), upcoming ones are (re)scheduled. One whose time has passed is left as it
+ * is: Android delivers inexact alarms late, and cancelling it would drop a reminder not yet shown.
+ * They fire with the app closed; break, resume and stop call this again.
  */
 export async function scheduleReminders(
   userId: string,
   reminders: readonly Reminder[],
   nowMs: number,
 ): Promise<void> {
-  const wanted = new Map(reminders.filter((r) => r.atDeviceMs > nowMs).map((r) => [r.kind, r]));
+  const applicable = new Set(reminders.map((r) => r.kind));
   for (const kind of REMINDER_KINDS) {
-    if (!wanted.has(kind)) await Notifications.cancelScheduledNotificationAsync(reminderId(kind));
+    if (!applicable.has(kind)) await removeReminder(kind);
   }
-  if (wanted.size === 0 || !(await notificationsAllowed())) return;
+  const upcoming = reminders.filter((r) => r.atDeviceMs > nowMs);
+  if (upcoming.length === 0 || !(await notificationsAllowed())) return;
   await prepareAttendanceNotifications();
-  for (const reminder of wanted.values()) {
+  for (const reminder of upcoming) {
     await Notifications.scheduleNotificationAsync({
       identifier: reminderId(reminder.kind),
       content: reminderContent(reminder, userId),
@@ -187,8 +192,14 @@ export async function scheduleReminders(
   }
 }
 
+/** Cancels every reminder and removes any shown one (sign-out, nobody signed in). */
 export async function cancelReminders(): Promise<void> {
-  for (const kind of REMINDER_KINDS) await Notifications.cancelScheduledNotificationAsync(reminderId(kind));
+  for (const kind of REMINDER_KINDS) await removeReminder(kind);
+}
+
+async function removeReminder(kind: ReminderKind): Promise<void> {
+  await Notifications.cancelScheduledNotificationAsync(reminderId(kind));
+  await Notifications.dismissNotificationAsync(reminderId(kind));
 }
 
 export interface OngoingContent {

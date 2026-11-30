@@ -316,7 +316,7 @@ export function HomeScreen() {
           icon={Coffee}
           testID="home-break-due"
           title={
-            flags.breakDueAfterMinutes === rules.breakDueAfterMinutes && totals.breakTodaySec < 60
+            flags.breakDueAfterMinutes === rules.breakDueAfterMinutes && totals.restTodaySec < 60
               ? t('breakDue.title', { count: Math.round(rules.breakDueAfterMinutes / 6) / 10 })
               : t('breakDue.titleExtended')
           }
