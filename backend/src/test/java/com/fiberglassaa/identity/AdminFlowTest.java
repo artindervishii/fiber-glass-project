@@ -153,20 +153,26 @@ class AdminFlowTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         String roleId = (String) json.readValue(role, Map.class).get("id");
-        Account auditor = data.account("EMPLOYEE", code);
-        Tokens tokens = auth.login(auditor.email(), TestData.PASSWORD);
-        mvc.perform(get("/api/v1/audit-events").header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
-                .andExpect(status().isOk());
+        try {
+            Account auditor = data.account("EMPLOYEE", code);
+            Tokens tokens = auth.login(auditor.email(), TestData.PASSWORD);
+            mvc.perform(get("/api/v1/audit-events").header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                    .andExpect(status().isOk());
 
-        mvc.perform(put("/api/v1/roles/{id}", roleId).header(HttpHeaders.AUTHORIZATION, superAdmin.bearer())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Auditor\",\"permissions\":[],\"version\":0}"))
-                .andExpect(status().isOk());
+            mvc.perform(put("/api/v1/roles/{id}", roleId).header(HttpHeaders.AUTHORIZATION, superAdmin.bearer())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"name\":\"Auditor\",\"permissions\":[],\"version\":0}"))
+                    .andExpect(status().isOk());
 
-        mvc.perform(get("/api/v1/audit-events").header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
-                .andExpect(status().isForbidden());
-        mvc.perform(post("/api/v1/roles/{id}", roleId).header(HttpHeaders.AUTHORIZATION, superAdmin.bearer()))
-                .andExpect(status().isMethodNotAllowed());
+            mvc.perform(get("/api/v1/audit-events").header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                    .andExpect(status().isForbidden());
+            mvc.perform(post("/api/v1/roles/{id}", roleId).header(HttpHeaders.AUTHORIZATION, superAdmin.bearer()))
+                    .andExpect(status().isMethodNotAllowed());
+        } finally {
+            // Other tests share this database; leave no custom role behind.
+            jdbc.update("delete from user_roles where role_id = ?::uuid", roleId);
+            jdbc.update("delete from roles where id = ?::uuid", roleId);
+        }
     }
 
     @Test
