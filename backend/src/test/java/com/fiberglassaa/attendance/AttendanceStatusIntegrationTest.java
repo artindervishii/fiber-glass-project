@@ -83,6 +83,32 @@ class AttendanceStatusIntegrationTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void todayAndWeekIncludeTheOpenSessionAndOpenBreakUpToServerTime() throws Exception {
+        clock.setBerlin("2026-11-26T12:30");
+        String synced = api.sync(worker, located(WORK_START, "2026-11-26T07:00", site),
+                event(BREAK_START, "2026-11-26T12:00"));
+        assertThat(AttendanceTestClient.<String>read(synced, "$.status.state")).isEqualTo("ON_BREAK");
+        assertThat(AttendanceTestClient.<Integer>read(synced, "$.status.today.workedMinutes")).isEqualTo(300);
+        assertThat(AttendanceTestClient.<Integer>read(synced, "$.status.today.breakMinutes")).isEqualTo(30);
+        assertThat(AttendanceTestClient.<Integer>read(synced, "$.status.week.workedMinutes")).isEqualTo(300);
+        assertThat(AttendanceTestClient.<Integer>read(synced, "$.status.week.days[3].workedMinutes")).isEqualTo(300);
+
+        clock.setBerlin("2026-11-26T12:45");
+        String onBreak = api.myStatus(worker);
+        assertThat(AttendanceTestClient.<Integer>read(onBreak, "$.today.workedMinutes")).isEqualTo(300);
+        assertThat(AttendanceTestClient.<Integer>read(onBreak, "$.today.breakMinutes")).isEqualTo(45);
+        assertThat(AttendanceTestClient.<String>read(onBreak, "$.session.currentBreakStartedAt"))
+                .isEqualTo(MutableClock.berlin("2026-11-26T12:00").toString());
+
+        api.sync(worker, event(BREAK_END, "2026-11-26T12:45"));
+        clock.setBerlin("2026-11-26T13:15");
+        String working = api.myStatus(worker);
+        assertThat(AttendanceTestClient.<Integer>read(working, "$.today.workedMinutes")).isEqualTo(330);
+        assertThat(AttendanceTestClient.<Integer>read(working, "$.today.breakMinutes")).isEqualTo(45);
+        assertThat(AttendanceTestClient.<Integer>read(working, "$.week.workedMinutes")).isEqualTo(330);
+    }
+
+    @Test
     void endsAnUnconfirmedSessionAtMidnightAndReportsTheMissedClockOut() throws Exception {
         clock.setBerlin("2026-11-26T13:00");
         api.sync(worker, located(WORK_START, "2026-11-26T07:05", site), event(BREAK_START, "2026-11-26T12:10"),
