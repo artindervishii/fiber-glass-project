@@ -91,6 +91,10 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
                               @Param("to") LocalDate to,
                               Pageable pageable);
 
+    @Query("select count(r) from LeaveRequest r where r.status = :status and r.employeeId in :employeeIds")
+    long countByStatusForEmployees(@Param("status") LeaveRequestStatus status,
+                                   @Param("employeeIds") Collection<UUID> employeeIds);
+
     @Query("select count(r) > 0 from LeaveRequest r join r.documents d where d.documentId in :documentIds")
     boolean anyAttached(@Param("documentIds") Collection<UUID> documentIds);
 }
