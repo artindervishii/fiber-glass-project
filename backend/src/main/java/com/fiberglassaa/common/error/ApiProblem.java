@@ -22,5 +22,12 @@ public record ApiProblem(
         @Nullable String detail,
         @Schema(description = "Request ID to quote when reporting the problem.", example = "4f1c2a0e9b7d4c35")
         String reference,
-        List<ApiFieldError> fieldErrors) {
+        List<ApiFieldError> fieldErrors,
+        @Schema(description = "AUTH_INVALID_CREDENTIALS only: attempts left before a temporary lock, sent when 3 or fewer remain.",
+                example = "3")
+        @Nullable Integer remainingAttempts) {
+
+    public ApiProblem withStatus(int newStatus) {
+        return new ApiProblem(type, title, newStatus, code, detail, reference, fieldErrors, remainingAttempts);
+    }
 }

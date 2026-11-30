@@ -4,6 +4,7 @@ import com.fiberglassaa.common.web.RequestIds;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -18,7 +19,7 @@ public final class ProblemResponses {
     public static ApiProblem problem(ErrorCode code, @Nullable String detail, List<ApiFieldError> fieldErrors,
                                      @Nullable HttpServletRequest request) {
         return new ApiProblem(code.typeUri(), code.title(), code.status().value(), code, detail,
-                RequestIds.current(request), List.copyOf(fieldErrors));
+                RequestIds.current(request), List.copyOf(fieldErrors), null);
     }
 
     public static ResponseEntity<ApiProblem> entity(ErrorCode code, @Nullable String detail,
@@ -27,5 +28,17 @@ public final class ProblemResponses {
         return ResponseEntity.status(code.status())
                 .contentType(PROBLEM_JSON)
                 .body(problem(code, detail, fieldErrors, request));
+    }
+
+    public static ResponseEntity<ApiProblem> entity(ApiException exception, @Nullable HttpServletRequest request) {
+        ErrorCode code = exception.code();
+        ApiProblem problem = new ApiProblem(code.typeUri(), code.title(), code.status().value(), code,
+                exception.detail(), RequestIds.current(request), exception.fieldErrors(),
+                exception.remainingAttempts());
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(code.status()).contentType(PROBLEM_JSON);
+        if (exception.retryAfterSeconds() != null) {
+            builder.header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.retryAfterSeconds()));
+        }
+        return builder.body(problem);
     }
 }

@@ -1,7 +1,11 @@
 package com.fiberglassaa.organization;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,4 +21,43 @@ public interface TeamRepository extends JpaRepository<Team, UUID> {
             select count(t) > 0 from Team t join t.supervisorIds s join t.memberIds m
             where s = :supervisorId and m = :employeeId and t.active = true""")
     boolean isSupervisedBy(@Param("supervisorId") UUID supervisorId, @Param("employeeId") UUID employeeId);
+
+    @Query("select t from Team t join t.memberIds m where m = :employeeId")
+    Optional<Team> findTeamOfMember(@Param("employeeId") UUID employeeId);
+
+    @Query("select m, t.id, t.name from Team t join t.memberIds m where m in :employeeIds")
+    List<Object[]> findTeamsOfMembers(@Param("employeeIds") Collection<UUID> employeeIds);
+
+    @Query("""
+            select distinct other from Team t join t.memberIds m join t.memberIds other
+            where m = :employeeId and other <> :employeeId and t.active = true""")
+    List<UUID> findTeamMates(@Param("employeeId") UUID employeeId);
+
+    @Query("""
+            select distinct s from Team t join t.memberIds m join t.supervisorIds s
+            where m = :employeeId and s <> :employeeId and t.active = true""")
+    List<UUID> findSupervisorsOf(@Param("employeeId") UUID employeeId);
+
+    @Query("select distinct m from Team t join t.memberIds m where t.id in :teamIds")
+    List<UUID> findMemberIdsOfTeams(@Param("teamIds") Collection<UUID> teamIds);
+
+    @Query("select t.id from Team t join t.supervisorIds s where s = :employeeId")
+    List<UUID> findTeamIdsSupervisedBy(@Param("employeeId") UUID employeeId);
+
+    @Query("select t.id, t.name from Team t join t.supervisorIds s where s = :employeeId order by t.name")
+    List<Object[]> findTeamsSupervisedBy(@Param("employeeId") UUID employeeId);
+
+    boolean existsByNameIgnoreCase(String name);
+
+    @Query("select t.id, count(m) from Team t join t.memberIds m where t.id in :teamIds group by t.id")
+    List<Object[]> countMembers(@Param("teamIds") Collection<UUID> teamIds);
+
+    @Query("select t.id, s from Team t join t.supervisorIds s where t.id in :teamIds")
+    List<Object[]> findSupervisorPairs(@Param("teamIds") Collection<UUID> teamIds);
+
+    @Query("""
+            select t from Team t
+            where (:allowAll = true or t.id in :teamIds) and (:active is null or t.active = :active)""")
+    Page<Team> search(@Param("allowAll") boolean allowAll, @Param("teamIds") Collection<UUID> teamIds,
+                      @Param("active") Boolean active, Pageable pageable);
 }

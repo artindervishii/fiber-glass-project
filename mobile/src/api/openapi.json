@@ -478,7 +478,7 @@
     },
     "/api/v1/auth/login" : {
       "post" : {
-        "description" : "Errors: AUTH_INVALID_CREDENTIALS, AUTH_ACCOUNT_LOCKED, AUTH_ACCOUNT_DISABLED, RATE_LIMITED.",
+        "description" : "Errors: AUTH_INVALID_CREDENTIALS (with remainingAttempts when 3 or fewer remain), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After).",
         "operationId" : "login",
         "requestBody" : {
           "content" : {
@@ -573,7 +573,7 @@
     },
     "/api/v1/auth/password" : {
       "post" : {
-        "description" : "Revokes all other refresh tokens of the user. Call /auth/refresh afterwards for a fresh access token.",
+        "description" : "Wrong current password: VALIDATION_FAILED with fieldErrors[currentPassword]. Revokes the user's other sessions. Call /auth/refresh afterwards for an access token without the forced change.",
         "operationId" : "changePassword",
         "requestBody" : {
           "content" : {
@@ -616,7 +616,7 @@
     },
     "/api/v1/auth/refresh" : {
       "post" : {
-        "description" : "Rotates the refresh token. Reusing an old one revokes the device's token family (AUTH_REFRESH_INVALID).",
+        "description" : "Rotates the refresh token. Reusing an old one revokes the device's token family (AUTH_REFRESH_INVALID); a retry within a few seconds of a rotation whose new token was never used is accepted.",
         "operationId" : "refresh",
         "requestBody" : {
           "content" : {
@@ -2319,6 +2319,7 @@
     },
     "/api/v1/me" : {
       "get" : {
+        "description" : "FORBIDDEN for accounts without an employee record.",
         "operationId" : "getMyProfile",
         "responses" : {
           "200" : {
@@ -5691,6 +5692,10 @@
         "type" : "object",
         "description" : "Working-time rules (German ArbZG by default).",
         "properties" : {
+          "autoStopUnconfirmedAtMidnight" : {
+            "type" : "boolean",
+            "description" : "An unconfirmed session past the daily limit ends at midnight of its start day (flagged for review)."
+          },
           "breakAfterMinutes" : {
             "type" : "integer",
             "format" : "int32",
@@ -5737,6 +5742,10 @@
             "maximum" : 1440,
             "minimum" : 1
           },
+          "locationRequiredToStart" : {
+            "type" : "boolean",
+            "description" : "Without location permission, Start Work shows the permission sheet and does not start."
+          },
           "minBreakSeconds" : {
             "type" : "integer",
             "format" : "int32",
@@ -5758,7 +5767,7 @@
             "enum" : [ "AFTER_DAILY_TARGET", "AFTER_WEEKLY_TARGET" ]
           }
         },
-        "required" : [ "breakAfterMinutes", "breakRequiredMinutes", "dailyLimitMinutes", "extendedBreakAfterMinutes", "extendedBreakRequiredMinutes", "largeClockSkewMinutes", "minBreakSeconds", "nearLimitMinutes", "overtimeRule" ]
+        "required" : [ "autoStopUnconfirmedAtMidnight", "breakAfterMinutes", "breakRequiredMinutes", "dailyLimitMinutes", "extendedBreakAfterMinutes", "extendedBreakRequiredMinutes", "largeClockSkewMinutes", "locationRequiredToStart", "minBreakSeconds", "nearLimitMinutes", "overtimeRule" ]
       },
       "AttendanceRules" : {
         "type" : "object",
@@ -7045,6 +7054,14 @@
           "halfDaysAllowed" : {
             "type" : "boolean"
           },
+          "sickCertificateDueWorkingDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The certificate is due on this working day after the sick leave ends.",
+            "example" : 1,
+            "maximum" : 30,
+            "minimum" : 0
+          },
           "sickCertificateMaxBytes" : {
             "type" : "integer",
             "format" : "int32",
@@ -7061,7 +7078,7 @@
             "minimum" : 1
           }
         },
-        "required" : [ "annualLeaveDays", "carryOverExpiryDay", "carryOverExpiryMonth", "halfDaysAllowed", "sickCertificateMaxBytes", "sickCertificateRequiredFromDay" ]
+        "required" : [ "annualLeaveDays", "carryOverExpiryDay", "carryOverExpiryMonth", "halfDaysAllowed", "sickCertificateDueWorkingDays", "sickCertificateMaxBytes", "sickCertificateRequiredFromDay" ]
       },
       "LeavePreviewRequest" : {
         "type" : "object",
@@ -8047,6 +8064,12 @@
             "type" : "string",
             "description" : "Request ID to quote when reporting the problem.",
             "example" : "4f1c2a0e9b7d4c35"
+          },
+          "remainingAttempts" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "AUTH_INVALID_CREDENTIALS only: attempts left before a temporary lock, sent when 3 or fewer remain.",
+            "example" : 3
           },
           "status" : {
             "type" : "integer",

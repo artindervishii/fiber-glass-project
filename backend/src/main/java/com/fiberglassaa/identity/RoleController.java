@@ -1,7 +1,6 @@
 package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.identity.api.CreateRoleRequest;
 import com.fiberglassaa.identity.api.PermissionResponse;
 import com.fiberglassaa.identity.api.RoleResponse;
@@ -27,35 +26,41 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Roles", description = "Roles and permissions. Requires roles.manage (reading: employees.manage or roles.manage).")
 public class RoleController {
 
+    private final RoleService roles;
+
+    public RoleController(RoleService roles) {
+        this.roles = roles;
+    }
+
     @GetMapping("/roles")
     @Operation(summary = "List roles with their permissions")
     public List<RoleResponse> listRoles() {
-        throw ApiException.notImplemented();
+        return roles.listRoles();
     }
 
     @PostMapping("/roles")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a custom role")
     public RoleResponse createRole(@Valid @RequestBody CreateRoleRequest request) {
-        throw ApiException.notImplemented();
+        return roles.create(request);
     }
 
     @PutMapping("/roles/{roleId}")
     @Operation(summary = "Update a role's name, description and permissions")
     public RoleResponse updateRole(@PathVariable UUID roleId, @Valid @RequestBody UpdateRoleRequest request) {
-        throw ApiException.notImplemented();
+        return roles.update(roleId, request);
     }
 
     @DeleteMapping("/roles/{roleId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a custom role", description = "System roles and roles still assigned to users cannot be deleted (CONFLICT).")
     public void deleteRole(@PathVariable UUID roleId) {
-        throw ApiException.notImplemented();
+        roles.delete(roleId);
     }
 
     @GetMapping("/permissions")
     @Operation(summary = "List all permissions")
     public List<PermissionResponse> listPermissions() {
-        throw ApiException.notImplemented();
+        return roles.listPermissions();
     }
 }

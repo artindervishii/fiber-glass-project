@@ -2,7 +2,6 @@ package com.fiberglassaa.organization;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.organization.api.CreateProjectRequest;
 import com.fiberglassaa.organization.api.ProjectResponse;
 import com.fiberglassaa.organization.api.ProjectStatus;
@@ -31,31 +30,37 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Projects", description = "Construction projects. Changes require projects.manage.")
 public class ProjectController {
 
+    private final ProjectService projects;
+
+    public ProjectController(ProjectService projects) {
+        this.projects = projects;
+    }
+
     @GetMapping
     @Operation(summary = "List projects", description = "Sort: name, code, startsOn.")
     public PageResponse<ProjectResponse> listProjects(
             @RequestParam(required = false) @Nullable ProjectStatus status,
             @Parameter(description = "Matches code or name.") @RequestParam(required = false) @Nullable String search,
             @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return projects.list(status, search, pageable);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a project")
     public ProjectResponse createProject(@Valid @RequestBody CreateProjectRequest request) {
-        throw ApiException.notImplemented();
+        return projects.create(request);
     }
 
     @GetMapping("/{projectId}")
     @Operation(summary = "Get a project")
     public ProjectResponse getProject(@PathVariable UUID projectId) {
-        throw ApiException.notImplemented();
+        return projects.get(projectId);
     }
 
     @PutMapping("/{projectId}")
     @Operation(summary = "Update a project")
     public ProjectResponse updateProject(@PathVariable UUID projectId, @Valid @RequestBody UpdateProjectRequest request) {
-        throw ApiException.notImplemented();
+        return projects.update(projectId, request);
     }
 }

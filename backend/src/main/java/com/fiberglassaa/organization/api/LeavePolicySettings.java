@@ -12,5 +12,6 @@ public record LeavePolicySettings(
         @Schema(example = "31") @NotNull @Min(1) @Max(31) Integer carryOverExpiryDay,
         @NotNull Boolean halfDaysAllowed,
         @Schema(description = "A sick certificate is expected from this sick day on (1 = first day).", example = "1") @NotNull @Min(1) @Max(30) Integer sickCertificateRequiredFromDay,
-        @Schema(example = "10485760") @NotNull @Min(1) @Max(52428800) Integer sickCertificateMaxBytes) {
+        @Schema(example = "10485760") @NotNull @Min(1) @Max(52428800) Integer sickCertificateMaxBytes,
+        @Schema(description = "The certificate is due on this working day after the sick leave ends.", example = "1") @NotNull @Min(0) @Max(30) Integer sickCertificateDueWorkingDays) {
 }

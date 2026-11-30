@@ -2,7 +2,6 @@ package com.fiberglassaa.organization;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.organization.api.AssignmentResponse;
 import com.fiberglassaa.organization.api.CreateAssignmentRequest;
 import com.fiberglassaa.organization.api.UpdateAssignmentRequest;
@@ -32,6 +31,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Assignments", description = "Employee ↔ project / job site assignments. Changes require projects.manage.")
 public class AssignmentController {
 
+    private final AssignmentService assignments;
+
+    public AssignmentController(AssignmentService assignments) {
+        this.assignments = assignments;
+    }
+
     @GetMapping
     @Operation(summary = "List assignments", description = "Sort: validFrom.")
     public PageResponse<AssignmentResponse> listAssignments(
@@ -40,27 +45,27 @@ public class AssignmentController {
             @RequestParam(required = false) @Nullable UUID jobSiteId,
             @Parameter(description = "Only assignments valid on this date.") @RequestParam(required = false) @Nullable LocalDate activeOn,
             @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return assignments.list(employeeId, projectId, jobSiteId, activeOn, pageable);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Assign an employee to a project or job site")
     public AssignmentResponse createAssignment(@Valid @RequestBody CreateAssignmentRequest request) {
-        throw ApiException.notImplemented();
+        return assignments.create(request);
     }
 
     @PutMapping("/{assignmentId}")
     @Operation(summary = "Change an assignment's job site or dates")
     public AssignmentResponse updateAssignment(@PathVariable UUID assignmentId,
                                                @Valid @RequestBody UpdateAssignmentRequest request) {
-        throw ApiException.notImplemented();
+        return assignments.update(assignmentId, request);
     }
 
     @DeleteMapping("/{assignmentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete an assignment")
     public void deleteAssignment(@PathVariable UUID assignmentId) {
-        throw ApiException.notImplemented();
+        assignments.delete(assignmentId);
     }
 }
