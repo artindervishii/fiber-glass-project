@@ -18,8 +18,14 @@ jest.mock('@/features/auth', () => ({
   useCurrentUser: () => ({ id: 'user-1', displayName: 'Arben Krasniqi', language: 'en' }),
 }));
 
+const clients: QueryClient[] = [];
+afterEach(() => clients.splice(0).forEach((client) => client.clear()));
+
 function setup() {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
+  });
+  clients.push(client);
   client.setQueryData(profileKeys.me('user-1'), profileFixture());
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>

@@ -3,16 +3,8 @@ import { Moon, Smartphone, Sun } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  haptics,
-  Icon,
-  ListGroup,
-  RadioRow,
-  Screen,
-  ScreenHeader,
-  Text,
-  type LucideIcon,
-} from '@/components';
+import { haptics, ListGroup, Screen, ScreenHeader, Text, type LucideIcon } from '@/components';
+import { InfoRow } from './components/InfoRow';
 import { palettes, useTheme, useThemePreferenceStore, type Palette, type ThemePreference } from '@/theme';
 
 const PREVIEW_WIDTH = 84;
@@ -133,13 +125,11 @@ export function AppearanceScreen() {
       </View>
       <ListGroup>
         {OPTIONS.map((option) => (
-          <RadioRow
+          <InfoRow
             key={option.value}
-            label={t(`common:appearance.${option.value}`)}
+            icon={option.icon}
+            value={t(`common:appearance.${option.value}`)}
             caption={t(`profile:appearance.${option.caption}`)}
-            selected={preference === option.value}
-            onPress={() => setPreference(option.value)}
-            leading={<Icon icon={option.icon} size={theme.size.icon} color={theme.colors.textSecondary} />}
           />
         ))}
       </ListGroup>
