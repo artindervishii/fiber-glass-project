@@ -1,5 +1,6 @@
 package com.fiberglassaa.auth;
 
+import com.fiberglassaa.auth.api.ClientType;
 import com.fiberglassaa.common.security.AppSecurityProperties;
 import com.fiberglassaa.common.security.JwtClaims;
 import com.fiberglassaa.identity.LoginAccount;
@@ -22,14 +23,16 @@ class AccessTokenIssuer {
 
     private final JwtEncoder encoder;
     private final AppSecurityProperties properties;
+    private final SessionLifetimes lifetimes;
 
-    AccessTokenIssuer(JwtEncoder encoder, AppSecurityProperties properties) {
+    AccessTokenIssuer(JwtEncoder encoder, AppSecurityProperties properties, SessionLifetimes lifetimes) {
         this.encoder = encoder;
         this.properties = properties;
+        this.lifetimes = lifetimes;
     }
 
-    IssuedAccessToken issue(LoginAccount account, UUID sessionFamily, Instant now) {
-        Instant expiresAt = now.plus(properties.jwt().accessTokenTtl());
+    IssuedAccessToken issue(LoginAccount account, UUID sessionFamily, ClientType clientType, Instant now) {
+        Instant expiresAt = now.plus(lifetimes.accessToken(clientType));
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer(properties.jwt().issuer())
                 .subject(account.userId().toString())

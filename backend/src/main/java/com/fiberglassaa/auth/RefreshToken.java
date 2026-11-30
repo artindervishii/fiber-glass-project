@@ -1,5 +1,6 @@
 package com.fiberglassaa.auth;
 
+import com.fiberglassaa.auth.api.ClientType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -51,11 +52,16 @@ public class RefreshToken {
     @Column(name = "replaced_by_id")
     private @Nullable UUID replacedById;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "client_type", nullable = false, length = 10)
+    private ClientType clientType;
+
     protected RefreshToken() {
     }
 
     RefreshToken(UUID userId, String tokenHash, UUID familyId, String deviceId, @Nullable String deviceName,
-                 Instant issuedAt, Instant expiresAt) {
+                 ClientType clientType, Instant issuedAt, Instant expiresAt) {
+        this.clientType = clientType;
         this.userId = userId;
         this.tokenHash = tokenHash;
         this.familyId = familyId;
@@ -109,5 +115,9 @@ public class RefreshToken {
 
     @Nullable UUID getReplacedById() {
         return replacedById;
+    }
+
+    ClientType getClientType() {
+        return clientType;
     }
 }

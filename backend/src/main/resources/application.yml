@@ -70,6 +70,10 @@ app:
     remaining-attempts-shown-at: 3
     login-requests-per-minute: 20
     refresh-reuse-grace: 30s
+    # Browser sessions (login with clientType WEB, via the dashboard server). Mobile keeps app.security.jwt.
+    web:
+      access-token-ttl: 15m
+      refresh-token-ttl: 12h
   security:
     public-api-docs: false
     jwt:
