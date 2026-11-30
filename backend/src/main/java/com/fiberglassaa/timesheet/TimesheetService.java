@@ -144,6 +144,15 @@ public class TimesheetService {
         return result;
     }
 
+    /**
+     * The employee's days with their sessions, worked minutes and flags exactly as the day view computes them
+     * (exports). Applies a due auto-stop first. The caller checked access; locations are not part of it.
+     */
+    public List<TimesheetCalculator.Day> periodDays(EmployeeInfo employee, LocalDate from, LocalDate to) {
+        maintenance.refreshIfDue(employee.id());
+        return compute(employee, from, to);
+    }
+
     /** The Home week strip for the ISO week containing {@code date}. The caller checked access. */
     public WeekSummary weekSummary(EmployeeInfo employee, LocalDate date) {
         LocalDate monday = date.with(DayOfWeek.MONDAY);

@@ -64,15 +64,22 @@ public class TimesheetSummaryService {
      * caller's scope; a team outside the scope yields an empty page.
      */
     public Page<TimesheetSummaryRow> page(TimesheetSummaryFilter filter, Pageable pageable) {
-        requirePeriod(filter);
-        EmployeeQuery query = query(filter);
-        Page<EmployeeInfo> page = employees.search(query, pageable);
+        Page<EmployeeInfo> page = employees(filter, pageable);
         if (page.isEmpty()) {
             return new PageImpl<>(List.of(), page.getPageable(), page.getTotalElements());
         }
         Map<UUID, PeriodSummary> figures = timesheets.periodSummaries(page.getContent(), filter.from(), filter.to());
         Map<UUID, IdName> teamsOf = teams.teamsOf(figures.keySet());
         return page.map(employee -> row(employee.toRef(), teamsOf.get(employee.id()), figures.get(employee.id())));
+    }
+
+    /**
+     * The employees the summary lists for the filter (same checks as {@link #page}), e.g. for exports that show
+     * other figures of the same people.
+     */
+    public Page<EmployeeInfo> employees(TimesheetSummaryFilter filter, Pageable pageable) {
+        requirePeriod(filter);
+        return employees.search(query(filter), pageable);
     }
 
     private EmployeeQuery query(TimesheetSummaryFilter filter) {
