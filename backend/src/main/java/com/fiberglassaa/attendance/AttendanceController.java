@@ -4,7 +4,6 @@ import com.fiberglassaa.attendance.api.AttendanceStatusResponse;
 import com.fiberglassaa.attendance.api.AttendanceSyncRequest;
 import com.fiberglassaa.attendance.api.AttendanceSyncResponse;
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -19,16 +18,26 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Attendance", description = "Own attendance: status snapshot and offline event sync.")
 public class AttendanceController {
 
+    private final AttendanceStatusService status;
+    private final AttendanceSyncService sync;
+
+    AttendanceController(AttendanceStatusService status, AttendanceSyncService sync) {
+        this.status = status;
+        this.sync = sync;
+    }
+
     @GetMapping("/status")
     @Operation(summary = "Get my attendance status")
     public AttendanceStatusResponse getMyAttendanceStatus() {
-        throw ApiException.notImplemented();
+        return status.myStatus();
     }
 
     @PostMapping("/events/sync")
     @Operation(summary = "Upload attendance events from the device outbox",
-            description = "Idempotent per clientEventId. Per-event outcomes; the batch only fails on auth or validation.")
+            description = "Idempotent per clientEventId. Per-event outcomes; the batch only fails on auth or validation. "
+                    + "A replay of an event that counts returns DUPLICATE; a replay of a rejected or flagged event "
+                    + "returns that verdict again.")
     public AttendanceSyncResponse syncMyAttendanceEvents(@Valid @RequestBody AttendanceSyncRequest request) {
-        throw ApiException.notImplemented();
+        return sync.sync(request);
     }
 }

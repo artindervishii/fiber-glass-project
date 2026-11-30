@@ -1,0 +1,110 @@
+package com.fiberglassaa.attendance;
+
+import com.fiberglassaa.attendance.api.LocationResponse;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Read access to recorded sessions for other modules (timesheet, corrections). No permission checks:
+ * callers check access with {@code AccessScope} first. Locations are returned only through
+ * {@link #locations(Collection)}, for callers that may show them.
+ */
+@Service
+@Transactional(readOnly = true)
+public class AttendanceRecords {
+
+    private final WorkSessionRepository sessions;
+    private final AttendanceEventRepository events;
+
+    AttendanceRecords(WorkSessionRepository sessions, AttendanceEventRepository events) {
+        this.sessions = sessions;
+        this.events = events;
+    }
+
+    /** Sessions whose work day is in the range, oldest first. */
+    public List<SessionView> sessions(UUID employeeId, LocalDate from, LocalDate to) {
+        return sessions.findByEmployeeIdAndWorkDateBetweenOrderByStartedAt(employeeId, from, to).stream()
+                .map(WorkSession::toView)
+                .toList();
+    }
+
+    /** Sessions of many employees, grouped by employee (employees without sessions are left out). */
+    public Map<UUID, List<SessionView>> sessionsOf(Collection<UUID> employeeIds, LocalDate from, LocalDate to) {
+        Map<UUID, List<SessionView>> result = new LinkedHashMap<>();
+        if (employeeIds.isEmpty()) {
+            return result;
+        }
+        for (WorkSession session : sessions.findByEmployeeIdInAndWorkDateBetweenOrderByStartedAt(Set.copyOf(employeeIds),
+                from, to)) {
+            result.computeIfAbsent(session.getEmployeeId(), id -> new java.util.ArrayList<>()).add(session.toView());
+        }
+        return result;
+    }
+
+    public Optional<SessionView> session(UUID employeeId, UUID sessionId) {
+        return sessions.findByIdAndEmployeeId(sessionId, employeeId).map(WorkSession::toView);
+    }
+
+    public Optional<SessionView> openSession(UUID employeeId) {
+        return sessions.findByEmployeeIdAndEndKind(employeeId, SessionEndKind.OPEN).map(WorkSession::toView);
+    }
+
+    /** Open sessions of many employees, by employee. */
+    public Map<UUID, SessionView> openSessionsOf(Collection<UUID> employeeIds) {
+        Map<UUID, SessionView> result = new HashMap<>();
+        if (!employeeIds.isEmpty()) {
+            sessions.findByEmployeeIdInAndEndKind(Set.copyOf(employeeIds), SessionEndKind.OPEN)
+                    .forEach(session -> result.put(session.getEmployeeId(), session.toView()));
+        }
+        return result;
+    }
+
+    /** Sessions without a clock-out (stopped by the system or still open past their day), oldest first. */
+    public List<SessionView> missingClockOuts(Collection<UUID> employeeIds) {
+        if (employeeIds.isEmpty()) {
+            return List.of();
+        }
+        return sessions.findMissingClockOuts(Set.copyOf(employeeIds)).stream().map(WorkSession::toView).toList();
+    }
+
+    /** Clock-out times of the given employees at the job site on the work day. */
+    public List<Instant> clockOuts(Collection<UUID> employeeIds, UUID jobSiteId, LocalDate workDate) {
+        if (employeeIds.isEmpty()) {
+            return List.of();
+        }
+        return sessions.findClockOuts(Set.copyOf(employeeIds), jobSiteId, workDate);
+    }
+
+    /** Job site of the employee's most recent session that had one. */
+    public Optional<UUID> lastUsedJobSite(UUID employeeId) {
+        return sessions.findFirstByEmployeeIdAndJobSiteIdIsNotNullOrderByStartedAtDesc(employeeId)
+                .map(session -> session.toView().jobSiteId());
+    }
+
+    /**
+     * Locations saved with the given start/stop events. Contains coordinates: only for the owner and for
+     * callers allowed to read the employee's attendance.
+     */
+    public Map<UUID, LocationResponse> locations(Collection<UUID> eventIds) {
+        Map<UUID, LocationResponse> result = new HashMap<>();
+        if (eventIds.isEmpty()) {
+            return result;
+        }
+        for (AttendanceEvent event : events.findAllByIdIn(Set.copyOf(eventIds))) {
+            if (event.getLocationStatus() != null) {
+                result.put(event.getId(), AttendanceMapper.location(event));
+            }
+        }
+        return result;
+    }
+}
