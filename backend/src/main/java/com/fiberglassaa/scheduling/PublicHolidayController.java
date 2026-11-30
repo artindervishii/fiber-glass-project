@@ -1,7 +1,6 @@
 package com.fiberglassaa.scheduling;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.scheduling.api.CreatePublicHolidayRequest;
 import com.fiberglassaa.scheduling.api.PublicHolidayResponse;
 import com.fiberglassaa.scheduling.api.UpdatePublicHolidayRequest;
@@ -29,32 +28,38 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Public holidays", description = "Holidays per region. Reading needs authentication; changes require schedules.manage.")
 public class PublicHolidayController {
 
+    private final PublicHolidayService holidays;
+
+    public PublicHolidayController(PublicHolidayService holidays) {
+        this.holidays = holidays;
+    }
+
     @GetMapping
     @Operation(summary = "List public holidays", description = "Ordered by date.")
     public List<PublicHolidayResponse> listPublicHolidays(
             @Parameter(description = "Defaults to the company's holiday region.", example = "DE-SN") @RequestParam(required = false) @Nullable String region,
             @Parameter(description = "Defaults to the current year.", example = "2026") @RequestParam(required = false) @Nullable Integer year) {
-        throw ApiException.notImplemented();
+        return holidays.list(region, year);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Add a public holiday")
     public PublicHolidayResponse createPublicHoliday(@Valid @RequestBody CreatePublicHolidayRequest request) {
-        throw ApiException.notImplemented();
+        return holidays.create(request);
     }
 
     @PutMapping("/{holidayId}")
     @Operation(summary = "Update a public holiday")
     public PublicHolidayResponse updatePublicHoliday(@PathVariable UUID holidayId,
                                                      @Valid @RequestBody UpdatePublicHolidayRequest request) {
-        throw ApiException.notImplemented();
+        return holidays.update(holidayId, request);
     }
 
     @DeleteMapping("/{holidayId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a public holiday")
     public void deletePublicHoliday(@PathVariable UUID holidayId) {
-        throw ApiException.notImplemented();
+        holidays.delete(holidayId);
     }
 }

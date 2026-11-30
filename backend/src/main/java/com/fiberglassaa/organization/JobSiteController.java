@@ -2,7 +2,6 @@ package com.fiberglassaa.organization;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.organization.api.AssignedJobSiteResponse;
 import com.fiberglassaa.organization.api.CreateJobSiteRequest;
 import com.fiberglassaa.organization.api.JobSiteResponse;
@@ -31,10 +30,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Job sites", description = "Job sites of projects. Changes require projects.manage.")
 public class JobSiteController {
 
+    private final JobSiteService jobSites;
+
+    public JobSiteController(JobSiteService jobSites) {
+        this.jobSites = jobSites;
+    }
+
     @GetMapping("/me/job-sites")
     @Operation(summary = "Job sites assigned to me today", description = "Used to pick the job site when starting work.")
     public List<AssignedJobSiteResponse> listMyJobSites() {
-        throw ApiException.notImplemented();
+        return jobSites.listMine();
     }
 
     @GetMapping("/job-sites")
@@ -42,25 +47,25 @@ public class JobSiteController {
     public PageResponse<JobSiteResponse> listJobSites(@RequestParam(required = false) @Nullable UUID projectId,
                                                       @RequestParam(required = false) @Nullable Boolean active,
                                                       @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return jobSites.list(projectId, active, pageable);
     }
 
     @PostMapping("/job-sites")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a job site")
     public JobSiteResponse createJobSite(@Valid @RequestBody CreateJobSiteRequest request) {
-        throw ApiException.notImplemented();
+        return jobSites.create(request);
     }
 
     @GetMapping("/job-sites/{jobSiteId}")
     @Operation(summary = "Get a job site")
     public JobSiteResponse getJobSite(@PathVariable UUID jobSiteId) {
-        throw ApiException.notImplemented();
+        return jobSites.get(jobSiteId);
     }
 
     @PutMapping("/job-sites/{jobSiteId}")
     @Operation(summary = "Update a job site")
     public JobSiteResponse updateJobSite(@PathVariable UUID jobSiteId, @Valid @RequestBody UpdateJobSiteRequest request) {
-        throw ApiException.notImplemented();
+        return jobSites.update(jobSiteId, request);
     }
 }

@@ -1,0 +1,211 @@
+package com.fiberglassaa.auth;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fiberglassaa.AuthTestClient;
+import com.fiberglassaa.AuthTestClient.Tokens;
+import com.fiberglassaa.IntegrationTest;
+import com.fiberglassaa.TestData;
+import com.fiberglassaa.TestData.Account;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@IntegrationTest
+class AuthFlowTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    AuthTestClient auth;
+
+    @Autowired
+    TestData data;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Test
+    void logsInWithEmployeeNumberOrEmailInAnyCase() throws Exception {
+        Account account = data.account("EMPLOYEE");
+
+        Tokens byNumber = auth.login(account.employeeNumber().toLowerCase(), TestData.PASSWORD);
+        Tokens byEmail = auth.login(account.email().toUpperCase(), TestData.PASSWORD);
+
+        mvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, byNumber.bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.employeeNumber").value(account.employeeNumber()));
+        mvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, byEmail.bearer())).andExpect(status().isOk());
+        assertThat(byNumber.mustChangePassword()).isFalse();
+    }
+
+    @Test
+    void loginResponseFollowsTheAuthContract() throws Exception {
+        Account account = data.account("EMPLOYEE");
+
+        auth.loginRaw(account.employeeNumber(), TestData.PASSWORD, "device-1", AuthTestClient.randomIp())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isString())
+                .andExpect(jsonPath("$.accessTokenExpiresAt").isString())
+                .andExpect(jsonPath("$.refreshToken").isString())
+                .andExpect(jsonPath("$.refreshTokenExpiresAt").isString())
+                .andExpect(jsonPath("$.mustChangePassword").value(false))
+                .andExpect(jsonPath("$.user.id").value(account.userId().toString()))
+                .andExpect(jsonPath("$.user.employeeId").value(account.employeeId().toString()))
+                .andExpect(jsonPath("$.user.displayName").value("Test " + account.employeeNumber()))
+                .andExpect(jsonPath("$.user.language").value("de"));
+    }
+
+    @Test
+    void wrongPasswordCountsDownThenLocksAndUnknownLoginsLookTheSame() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        List<String> known = failFiveTimes(account.employeeNumber());
+        List<String> unknown = failFiveTimes("FG-NOBODY-" + UUID.randomUUID().toString().substring(0, 8));
+
+        assertThat(known).containsExactly("AUTH_INVALID_CREDENTIALS:-", "AUTH_INVALID_CREDENTIALS:3",
+                "AUTH_INVALID_CREDENTIALS:2", "AUTH_INVALID_CREDENTIALS:1", "AUTH_ACCOUNT_LOCKED:-");
+        assertThat(unknown).isEqualTo(known);
+
+        // Even the right password is refused while the lock lasts.
+        auth.loginRaw(account.employeeNumber(), TestData.PASSWORD, "d", AuthTestClient.randomIp())
+                .andExpect(status().isLocked())
+                .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
+                .andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_LOCKED"));
+        assertThat(jdbc.queryForObject("select locked_until is not null from users where id = ?", Boolean.class,
+                account.userId())).isTrue();
+    }
+
+    @Test
+    void disabledAccountIsRefusedOnlyAfterTheRightPassword() throws Exception {
+        Account disabled = data.account(false, "EMPLOYEE");
+
+        auth.loginRaw(disabled.email(), "wrong-password", "d", AuthTestClient.randomIp())
+                .andExpect(jsonPath("$.code").value("AUTH_INVALID_CREDENTIALS"));
+        auth.loginRaw(disabled.email(), TestData.PASSWORD, "d", AuthTestClient.randomIp())
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_DISABLED"));
+    }
+
+    @Test
+    void tooManyLoginsFromOneAddressAreRateLimited() throws Exception {
+        String ip = AuthTestClient.randomIp();
+        for (int i = 0; i < 20; i++) {
+            auth.loginRaw("nobody-" + i + "@example.test", "x", "d", ip)
+                    .andExpect(jsonPath("$.code").value("AUTH_INVALID_CREDENTIALS"));
+        }
+        auth.loginRaw("nobody@example.test", "x", "d", ip)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+    }
+
+    @Test
+    void refreshRotatesAndReuseRevokesTheWholeFamily() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens first = auth.login(account.email(), TestData.PASSWORD);
+        Tokens second = auth.refresh(first);
+        Tokens third = auth.refresh(second);
+        assertThat(third.refreshToken()).isNotEqualTo(second.refreshToken());
+
+        // "first" was rotated and its successor already used: that is reuse.
+        auth.refreshRaw(first.refreshToken(), first.deviceId())
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        // The family is gone, including the newest token.
+        auth.refreshRaw(third.refreshToken(), third.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        assertThat(jdbc.queryForObject("""
+                select count(*) from refresh_tokens where user_id = ? and revoked_reason = 'REUSE_DETECTED'""",
+                Integer.class, account.userId())).isEqualTo(1);
+    }
+
+    @Test
+    void retryAfterALostRefreshResponseIsAccepted() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens first = auth.login(account.email(), TestData.PASSWORD);
+        auth.refresh(first);
+
+        // The app never received that response and retries with the same token.
+        Tokens retried = auth.refresh(first);
+
+        mvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, retried.bearer())).andExpect(status().isOk());
+        auth.refresh(retried);
+    }
+
+    @Test
+    void refreshFromAnotherDeviceIsRefused() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens tokens = auth.login(account.email(), TestData.PASSWORD);
+
+        auth.refreshRaw(tokens.refreshToken(), "some-other-device")
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        auth.refreshRaw(tokens.refreshToken(), tokens.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+    }
+
+    @Test
+    void logoutEndsTheSession() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens tokens = auth.login(account.email(), TestData.PASSWORD);
+
+        mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + tokens.refreshToken() + "\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"unknown\"}"))
+                .andExpect(status().isNoContent());
+
+        auth.refreshRaw(tokens.refreshToken(), tokens.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+    }
+
+    @Test
+    void passwordChangeKeepsThisSessionAndEndsTheOthers() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens phone = auth.login(account.email(), TestData.PASSWORD);
+        Tokens tablet = auth.login(account.email(), TestData.PASSWORD);
+
+        mvc.perform(post("/api/v1/auth/password").header(HttpHeaders.AUTHORIZATION, phone.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"not-it\",\"newPassword\":\"new-password-1\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("currentPassword"));
+        mvc.perform(post("/api/v1/auth/password").header(HttpHeaders.AUTHORIZATION, phone.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"" + TestData.PASSWORD + "\",\"newPassword\":\"new-password-1\"}"))
+                .andExpect(status().isNoContent());
+
+        auth.refresh(phone);
+        auth.refreshRaw(tablet.refreshToken(), tablet.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        auth.loginRaw(account.email(), TestData.PASSWORD, "d", AuthTestClient.randomIp())
+                .andExpect(jsonPath("$.code").value("AUTH_INVALID_CREDENTIALS"));
+        auth.login(account.email(), "new-password-1");
+    }
+
+    private List<String> failFiveTimes(String login) throws Exception {
+        List<String> outcomes = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            MvcResult result = auth.loginRaw(login, "wrong-password", "d", AuthTestClient.randomIp()).andReturn();
+            String body = result.getResponse().getContentAsString();
+            String code = body.replaceAll(".*\"code\":\"([A-Z_]+)\".*", "$1");
+            String remaining = body.contains("remainingAttempts")
+                    ? body.replaceAll(".*\"remainingAttempts\":(\\d+).*", "$1") : "-";
+            outcomes.add(code + ":" + remaining);
+        }
+        return outcomes;
+    }
+}

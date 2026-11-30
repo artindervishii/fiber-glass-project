@@ -1,7 +1,6 @@
 package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.identity.api.MeResponse;
 import com.fiberglassaa.identity.api.PreferencesRequest;
 import com.fiberglassaa.identity.api.PreferencesResponse;
@@ -19,15 +18,21 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Me", description = "Profile and preferences of the signed-in employee.")
 public class MeController {
 
+    private final MeService me;
+
+    public MeController(MeService me) {
+        this.me = me;
+    }
+
     @GetMapping
-    @Operation(summary = "Get the own profile")
+    @Operation(summary = "Get the own profile", description = "FORBIDDEN for accounts without an employee record.")
     public MeResponse getMyProfile() {
-        throw ApiException.notImplemented();
+        return me.getMyProfile();
     }
 
     @PutMapping("/preferences")
     @Operation(summary = "Update language and notification preferences")
     public PreferencesResponse updateMyPreferences(@Valid @RequestBody PreferencesRequest request) {
-        throw ApiException.notImplemented();
+        return me.updateMyPreferences(request);
     }
 }

@@ -1,7 +1,6 @@
 package com.fiberglassaa.organization;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.organization.api.CompanySettingsResponse;
 import com.fiberglassaa.organization.api.UpdateCompanySettingsRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,15 +17,21 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Company settings", description = "Company info and business policies. Requires settings.manage.")
 public class CompanySettingsController {
 
+    private final CompanySettingsAdminService settings;
+
+    public CompanySettingsController(CompanySettingsAdminService settings) {
+        this.settings = settings;
+    }
+
     @GetMapping
     @Operation(summary = "Get company settings and policies")
     public CompanySettingsResponse getCompanySettings() {
-        throw ApiException.notImplemented();
+        return settings.get();
     }
 
     @PutMapping
     @Operation(summary = "Update company settings and policies")
     public CompanySettingsResponse updateCompanySettings(@Valid @RequestBody UpdateCompanySettingsRequest request) {
-        throw ApiException.notImplemented();
+        return settings.update(request);
     }
 }

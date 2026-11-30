@@ -77,6 +77,15 @@ public class EmployeeDirectory {
         return result;
     }
 
+    /** Display names keyed by user ID (decided-by names, audit actors); users without an employee are left out. */
+    public Map<UUID, String> displayNamesByUserIds(Collection<UUID> userIds) {
+        Map<UUID, String> result = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            employees.findAllByUserIdIn(Set.copyOf(userIds)).forEach(e -> result.put(e.getUserId(), e.displayName()));
+        }
+        return result;
+    }
+
     /** IDs of all active employees (e.g. recipients of a company announcement). */
     public List<UUID> activeEmployeeIds() {
         return employees.findActiveIds();

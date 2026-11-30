@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
         } else {
             log.debug("API error {}", ex.code());
         }
-        return ProblemResponses.entity(ex.code(), ex.detail(), ex.fieldErrors(), request);
+        return ProblemResponses.entity(ex, request);
     }
 
     @ExceptionHandler(BindException.class)
@@ -178,9 +178,8 @@ public class GlobalExceptionHandler {
 
     /** 405/406/415 have no code of their own: they only happen to a misbehaving client. */
     private static ResponseEntity<ApiProblem> withStatus(HttpStatus status, String detail, HttpServletRequest request) {
-        ApiProblem base = ProblemResponses.problem(ErrorCode.VALIDATION_FAILED, detail, List.of(), request);
-        ApiProblem problem = new ApiProblem(base.type(), base.title(), status.value(), base.code(), base.detail(),
-                base.reference(), base.fieldErrors());
+        ApiProblem problem = ProblemResponses.problem(ErrorCode.VALIDATION_FAILED, detail, List.of(), request)
+                .withStatus(status.value());
         return ResponseEntity.status(status).contentType(ProblemResponses.PROBLEM_JSON).body(problem);
     }
 

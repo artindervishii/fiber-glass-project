@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Role → permission mapping used on every authenticated request. Held in memory and reloaded
@@ -32,9 +34,21 @@ public class RolePermissionService implements RolePermissionLookup {
         return result;
     }
 
-    /** Drops the cached mapping; the next request loads it again. Call after changing roles. */
+    /**
+     * Drops the cached mapping once the current transaction commits (immediately without one), so no
+     * request can cache the old mapping in between. Call after changing roles.
+     */
     public void reload() {
-        cache = null;
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    cache = null;
+                }
+            });
+        } else {
+            cache = null;
+        }
     }
 
     private Map<String, Set<String>> mapping() {
