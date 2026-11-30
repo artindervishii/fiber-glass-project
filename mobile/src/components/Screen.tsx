@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
@@ -36,6 +36,8 @@ export interface ScreenProps {
   /** Gap between content blocks. Default 16. */
   gap?: number;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Draws a 1 px line under the header once the content scrolls under it (profile screens). */
+  headerDividerOnScroll?: boolean;
   testID?: string;
 }
 
@@ -52,10 +54,12 @@ export function Screen({
   background = 'backgroundApp',
   gap,
   contentStyle,
+  headerDividerOnScroll = false,
   testID,
 }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const [scrolled, setScrolled] = useState(false);
   const padTop = edges.includes('top') ? insets.top : 0;
   const padBottom = edges.includes('bottom') ? Math.max(insets.bottom, theme.space[16]) : theme.space[16];
   const columnGap = gap ?? theme.space[16];
@@ -86,6 +90,15 @@ export function Screen({
       keyboardDismissMode="interactive"
       refreshControl={refreshControl}
       showsVerticalScrollIndicator={false}
+      scrollEventThrottle={16}
+      onScroll={
+        headerDividerOnScroll
+          ? (event) => {
+              const next = event.nativeEvent.contentOffset.y > 0;
+              if (next !== scrolled) setScrolled(next);
+            }
+          : undefined
+      }
     >
       <View style={[column, styles.grow, contentStyle]}>
         {children}
@@ -120,7 +133,18 @@ export function Screen({
       testID={testID}
       style={[styles.flex, { backgroundColor: theme.colors[background], paddingTop: padTop }]}
     >
-      {header ? <View style={styles.header}>{header}</View> : null}
+      {header ? (
+        <View
+          style={[
+            styles.header,
+            headerDividerOnScroll && scrolled
+              ? { borderBottomWidth: 1, borderBottomColor: theme.colors.borderDefault }
+              : null,
+          ]}
+        >
+          {header}
+        </View>
+      ) : null}
       {keyboardAware ? (
         <KeyboardAvoidingView behavior="padding" style={styles.flex}>
           {body}

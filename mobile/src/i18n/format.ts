@@ -69,6 +69,16 @@ const WEEKDAYS_SHORT: Record<Language, readonly string[]> = {
   sq: ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'],
 };
 
+/** Short day names for schedules ("Mon – Fri"), Monday first. */
+const DAYS_SHORT: Record<Language, readonly string[]> = {
+  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+  sq: ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'],
+};
+
+const WEEK_ORDER = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const;
+export type WeekdayName = (typeof WEEK_ORDER)[number];
+
 /** Albanian full weekday names as written in the design ("e premte"); date-fns omits the article. */
 const SQ_WEEKDAYS = ['e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë', 'e diel'];
 
@@ -211,4 +221,22 @@ export function formatWeekLabel(value: Date | string | number, language?: Langua
     week: isoWeekNumber(value),
     range: formatWeekRange(value, l),
   });
+}
+
+/**
+ * Work days of a schedule: a run of three or more days becomes a range ("Mon – Fri"), anything else a
+ * list ("Mon, Wed, Fri").
+ */
+export function formatWorkDays(days: readonly WeekdayName[], language?: Language): string {
+  const l = lang(language);
+  const indexes = [...new Set(days.map((d) => WEEK_ORDER.indexOf(d)).filter((i) => i >= 0))].sort(
+    (a, b) => a - b,
+  );
+  if (indexes.length === 0) return '';
+  const names = DAYS_SHORT[l];
+  const first = indexes[0] as number;
+  const last = indexes[indexes.length - 1] as number;
+  const consecutive = last - first === indexes.length - 1;
+  if (consecutive && indexes.length >= 3) return `${names[first]} – ${names[last]}`;
+  return indexes.map((i) => names[i]).join(', ');
 }

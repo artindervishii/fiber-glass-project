@@ -3,6 +3,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 
 import { publicApi, queryClient, refreshAccessToken, registerAuthHooks, toApiError, unwrap } from '@/api';
+import { currentLanguage, isLanguage, readStoredLanguage, setAppLanguage } from '@/i18n';
 
 import { localAccessTokenExpiry } from './jwt';
 import {
@@ -83,12 +84,18 @@ function emitSignedOut(userId: string | null, reason: SignedOutReason): void {
 
 // ---- helpers ----
 
+/** Biometric unlock opt-in (per device), reactive for the settings toggle. */
+export const useBiometricPreference = create<{ enabled: boolean }>(() => ({
+  enabled: Storage.getItemSync(BIOMETRIC_KEY) === '1',
+}));
+
 export function isBiometricUnlockEnabled(): boolean {
-  return Storage.getItemSync(BIOMETRIC_KEY) === '1';
+  return useBiometricPreference.getState().enabled;
 }
 
 export function setBiometricUnlockEnabled(enabled: boolean): void {
   Storage.setItemSync(BIOMETRIC_KEY, enabled ? '1' : '0');
+  useBiometricPreference.setState({ enabled });
 }
 
 function currentAccessToken(): string | null {
@@ -98,11 +105,16 @@ function currentAccessToken(): string | null {
 }
 
 async function applyAuthResponse(response: AuthResponse): Promise<SessionUser> {
+  const previous = useSessionStore.getState().user;
   const user: SessionUser = {
     id: response.user.id,
     employeeId: response.user.employeeId,
     displayName: response.user.displayName,
     language: response.user.language,
+    // Keep what the profile added for the same user (employee number for the unlock screen).
+    ...(previous?.id === response.user.id && previous.employeeNumber
+      ? { employeeNumber: previous.employeeNumber }
+      : {}),
   };
   await writeRefreshToken({ token: response.refreshToken, expiresAt: response.refreshTokenExpiresAt });
   await writeCachedUser(user);
@@ -273,11 +285,38 @@ export async function signIn({ login, password }: SignInInput): Promise<SessionS
   const response = await unwrap(
     publicApi.POST('/api/v1/auth/login', { body: { login: login.trim(), password, deviceId, deviceName } }),
   );
+  const previous = useSessionStore.getState().user;
+  if (previous && previous.id !== response.user.id) {
+    // Someone else signed in from the unlock screen: nothing of the previous user may stay visible.
+    queryClient.clear();
+    emitSignedOut(previous.id, 'loggedOut');
+  }
   const user = await applyAuthResponse(response);
+  adoptServerLanguage(user.language);
   const status = statusAfterAuth(response.mustChangePassword, false);
   useSessionStore.setState({ status, signedOutReason: null });
   emitSignedIn(user);
   return status;
+}
+
+/**
+ * The profile tells the session the employee number once known, so the unlock screen can show
+ * "sign in as Arben Krasniqi (FG-2041)" even offline.
+ */
+export function rememberEmployeeNumber(employeeNumber: string): void {
+  const { user } = useSessionStore.getState();
+  if (!user || user.employeeNumber === employeeNumber) return;
+  const next = { ...user, employeeNumber };
+  useSessionStore.setState({ user: next });
+  writeCachedUser(next).catch((error: unknown) => console.warn('Caching the user failed', error));
+}
+
+/** On first sign-in on this device, use the language from the employee's profile. */
+function adoptServerLanguage(language: SessionUser['language']): void {
+  if (readStoredLanguage() !== null || !isLanguage(language) || currentLanguage() === language) return;
+  setAppLanguage(language).catch((error: unknown) =>
+    console.warn('Applying the profile language failed', error),
+  );
 }
 
 /**

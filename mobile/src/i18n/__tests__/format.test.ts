@@ -8,6 +8,7 @@ import {
   formatWeekdayDate,
   formatWeekdayShort,
   formatWeekdayShortDate,
+  formatWorkDays,
   parseLocalDate,
   toIsoDate,
 } from '../format';
@@ -84,5 +85,17 @@ describe('dates', () => {
 
   it('uses ISO week numbering at the year boundary', () => {
     expect(formatWeekLabel(parseLocalDate('2027-01-01'), 'en')).toMatch(/^KW 53 /);
+  });
+});
+
+describe('formatWorkDays', () => {
+  it('shows a run of days as a range and anything else as a list', () => {
+    expect(formatWorkDays(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], 'en')).toBe('Mon – Fri');
+    expect(formatWorkDays(['FRIDAY', 'MONDAY', 'WEDNESDAY'], 'en')).toBe('Mon, Wed, Fri');
+    expect(formatWorkDays(['MONDAY', 'TUESDAY'], 'de')).toBe('Mo, Di');
+    expect(formatWorkDays(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'], 'sq')).toBe(
+      'Hën – Sht',
+    );
+    expect(formatWorkDays([], 'en')).toBe('');
   });
 });

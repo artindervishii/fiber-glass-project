@@ -29,13 +29,13 @@ export type LoginFieldError = 'loginRequired' | 'loginInvalid' | 'passwordRequir
  * Login form state: validates on blur and on submit (never while typing), signs in and exposes the
  * server error (mapped to a localized message by the screen).
  */
-export function useLoginForm() {
+export function useLoginForm(defaultLogin = '') {
   const [serverError, setServerError] = useState<ApiError | null>(null);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     mode: 'onBlur',
     reValidateMode: 'onBlur',
-    defaultValues: { login: '', password: '' },
+    defaultValues: { login: defaultLogin, password: '' },
   });
 
   const submit = form.handleSubmit(
