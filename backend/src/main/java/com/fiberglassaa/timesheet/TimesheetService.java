@@ -127,7 +127,7 @@ public class TimesheetService {
     public WeekSummary weekSummary(EmployeeInfo employee, LocalDate date) {
         LocalDate monday = date.with(DayOfWeek.MONDAY);
         List<TimesheetCalculator.Day> days = compute(employee, monday, monday.plusDays(6));
-        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days, policy().overtimeRule());
+        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days);
         return new WeekSummary(monday.get(IsoFields.WEEK_BASED_YEAR), monday.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
                 totals.workedMinutes(), totals.creditedMinutes(), totals.targetMinutes(),
                 days.stream().map(d -> new WeekDaySummary(d.date(), d.kind(), d.workedMinutes(), d.creditedMinutes()))
@@ -138,7 +138,7 @@ public class TimesheetService {
         LocalDate monday = date.with(DayOfWeek.MONDAY);
         LocalDate sunday = monday.plusDays(6);
         List<TimesheetCalculator.Day> days = compute(employee, monday, sunday);
-        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days, policy().overtimeRule());
+        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days);
         return new TimesheetWeekResponse(employee.id(), monday.get(IsoFields.WEEK_BASED_YEAR),
                 monday.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR), monday, sunday, totals.targetMinutes(),
                 totals.workedMinutes(), totals.creditedMinutes(), totals.breakMinutes(), totals.overtimeMinutes(),
@@ -150,8 +150,7 @@ public class TimesheetService {
         LocalDate start = month.atDay(1);
         LocalDate end = month.atEndOfMonth();
         List<TimesheetCalculator.Day> days = compute(employee, start, end);
-        var overtimeRule = policy().overtimeRule();
-        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days, overtimeRule);
+        TimesheetCalculator.Totals totals = TimesheetCalculator.totals(days);
         List<TimesheetWeekTotal> weeks = new ArrayList<>();
         for (LocalDate monday = start.with(DayOfWeek.MONDAY); !monday.isAfter(end); monday = monday.plusWeeks(1)) {
             LocalDate weekStart = monday;
@@ -159,7 +158,7 @@ public class TimesheetService {
             List<TimesheetCalculator.Day> inMonth = days.stream()
                     .filter(d -> !d.date().isBefore(weekStart) && !d.date().isAfter(weekEnd))
                     .toList();
-            TimesheetCalculator.Totals weekTotals = TimesheetCalculator.totals(inMonth, overtimeRule);
+            TimesheetCalculator.Totals weekTotals = TimesheetCalculator.totals(inMonth);
             weeks.add(new TimesheetWeekTotal(monday.get(IsoFields.WEEK_BASED_YEAR),
                     monday.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR), weekStart, weekEnd, weekTotals.workedMinutes(),
                     weekTotals.creditedMinutes(), weekTotals.targetMinutes()));
@@ -226,8 +225,14 @@ public class TimesheetService {
                 date));
     }
 
-    /** Days of the range for the employee, with employment dates, holidays, leave and pending corrections. */
-    List<TimesheetCalculator.Day> compute(EmployeeInfo employee, LocalDate from, LocalDate to) {
+    /**
+     * Days of the range for the employee, with employment dates, holidays, leave and pending corrections.
+     * Computed over the whole ISO weeks around the range, so a day shows the same values (weekly overtime
+     * included) in the day, week and month views.
+     */
+    List<TimesheetCalculator.Day> compute(EmployeeInfo employee, LocalDate first, LocalDate last) {
+        LocalDate from = first.with(DayOfWeek.MONDAY);
+        LocalDate to = last.with(DayOfWeek.SUNDAY);
         WorkCalendar calendar = workCalendar.calendarOf(employee.id(), from, to);
         Map<LocalDate, Integer> targets = new LinkedHashMap<>(calendar.targetMinutes(from, to));
         targets.replaceAll((date, minutes) -> employed(employee, date) ? minutes : 0);
@@ -241,7 +246,9 @@ public class TimesheetService {
                 clock.instant(), from, to, targets, holidays, records.sessions(employee.id(), from, to),
                 leaveDays(employee.id(), from, to), corrections.pendingDates(employee.id(), from, to),
                 TimesheetCalculator.Rules.of(policy()));
-        return TimesheetCalculator.days(input);
+        return TimesheetCalculator.days(input).stream()
+                .filter(day -> !day.date().isBefore(first) && !day.date().isAfter(last))
+                .toList();
     }
 
     private List<LeaveEntry> leaveDays(UUID employeeId, LocalDate from, LocalDate to) {

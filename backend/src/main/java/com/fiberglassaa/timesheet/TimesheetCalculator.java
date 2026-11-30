@@ -19,7 +19,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,8 +32,12 @@ import org.jspecify.annotations.Nullable;
  *   <li>A session counts toward the day it started; worked = span − breaks (or the corrected break total).</li>
  *   <li>A missing clock-out counts nothing until fixed; an open session counts up to {@code now}.</li>
  *   <li>Approved paid leave is credited at the day's target; unpaid or pending leave is not.</li>
- *   <li>Overtime follows the company rule: per day past the day's target, or per ISO week past the week's
- *       target. Remaining is max(0, target − worked − credited).</li>
+ *   <li>Overtime follows the company rule. AFTER_DAILY_TARGET: a day's overtime is what it has beyond its own
+ *       target. AFTER_WEEKLY_TARGET: overtime is what the ISO week has beyond the week's target (the sum of its
+ *       day targets, so holidays lower it), attributed to the day on which the week passes its target:
+ *       max(0, cumulative Mon..day − week target) − overtime of the earlier days of that week. Every period total
+ *       is a sum of day values, so weeks that cross a month boundary split cleanly between the months.</li>
+ *   <li>Remaining is max(0, target − worked − credited) of the period.</li>
  * </ul>
  */
 public final class TimesheetCalculator {
@@ -71,6 +74,11 @@ public final class TimesheetCalculator {
         public boolean hasMissingClockOut() {
             return statuses.contains(DayStatus.MISSING_CLOCK_OUT);
         }
+
+        Day withOvertime(int minutes) {
+            return new Day(date, dayType, kind, holidayName, leave, firstStartAt, lastEndAt, inProgress, workedMinutes,
+                    creditedMinutes, breakMinutes, targetMinutes, minutes, statuses, sessions);
+        }
     }
 
     public record Totals(int targetMinutes, int workedMinutes, int creditedMinutes, int breakMinutes,
@@ -80,8 +88,17 @@ public final class TimesheetCalculator {
     private TimesheetCalculator() {
     }
 
-    /** One entry per date from {@code input.from()} to {@code input.to()}. */
+    /**
+     * One entry per date from {@code input.from()} to {@code input.to()}. With AFTER_WEEKLY_TARGET the range
+     * must consist of whole ISO weeks (Monday to Sunday); callers slice the days they show.
+     */
     public static List<Day> days(Input input) {
+        boolean weekly = input.rules().overtimeRule() == OvertimeRule.AFTER_WEEKLY_TARGET;
+        if (weekly && (input.from().getDayOfWeek() != DayOfWeek.MONDAY
+                || input.to().getDayOfWeek() != DayOfWeek.SUNDAY)) {
+            throw new IllegalArgumentException("Weekly overtime needs whole ISO weeks, got " + input.from() + ".."
+                    + input.to());
+        }
         Map<LocalDate, List<SessionView>> sessionsByDay = new HashMap<>();
         input.sessions().stream()
                 .sorted(Comparator.comparing(SessionView::startedAt))
@@ -97,10 +114,11 @@ public final class TimesheetCalculator {
         for (LocalDate date = input.from(); !date.isAfter(input.to()); date = date.plusDays(1)) {
             days.add(day(input, date, sessionsByDay.getOrDefault(date, List.of()), leaveByDay.get(date)));
         }
-        return days;
+        return weekly ? attributeWeeklyOvertime(days) : days;
     }
 
-    public static Totals totals(List<Day> days, OvertimeRule overtimeRule) {
+    /** Totals of the given days; overtime is the sum of the days' overtime under the rule they were computed with. */
+    public static Totals totals(List<Day> days) {
         int target = 0;
         int worked = 0;
         int credited = 0;
@@ -119,22 +137,27 @@ public final class TimesheetCalculator {
                 }
             }
         }
-        int overtime = overtimeRule == OvertimeRule.AFTER_WEEKLY_TARGET
-                ? weeklyOvertime(days)
-                : days.stream().mapToInt(Day::overtimeMinutes).sum();
+        int overtime = days.stream().mapToInt(Day::overtimeMinutes).sum();
         return new Totals(target, worked, credited, breaks, overtime, Math.max(0, target - worked - credited),
                 workingDays, workedDays);
     }
 
-    private static int weeklyOvertime(List<Day> days) {
-        Map<LocalDate, int[]> byWeek = new LinkedHashMap<>();
-        for (Day day : days) {
-            LocalDate monday = day.date().with(DayOfWeek.MONDAY);
-            int[] sums = byWeek.computeIfAbsent(monday, d -> new int[2]);
-            sums[0] += day.workedMinutes() + day.creditedMinutes();
-            sums[1] += day.targetMinutes();
+    /** Replaces the daily overtime of each day by its share of the week's overtime (days are whole weeks). */
+    private static List<Day> attributeWeeklyOvertime(List<Day> days) {
+        List<Day> result = new ArrayList<>(days.size());
+        for (int weekStart = 0; weekStart < days.size(); weekStart += 7) {
+            List<Day> week = days.subList(weekStart, weekStart + 7);
+            int weekTarget = week.stream().mapToInt(Day::targetMinutes).sum();
+            int cumulative = 0;
+            int attributed = 0;
+            for (Day day : week) {
+                cumulative += day.workedMinutes() + day.creditedMinutes();
+                int overtimeSoFar = Math.max(0, cumulative - weekTarget);
+                result.add(day.withOvertime(overtimeSoFar - attributed));
+                attributed = overtimeSoFar;
+            }
         }
-        return byWeek.values().stream().mapToInt(sums -> Math.max(0, sums[0] - sums[1])).sum();
+        return result;
     }
 
     private static Day day(Input input, LocalDate date, List<SessionView> sessions, @Nullable LeaveEntry leave) {
