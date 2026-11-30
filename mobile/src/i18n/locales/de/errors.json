@@ -36,7 +36,9 @@
     "INVALID_FORMAT": "Dieses Format ist ungültig.",
     "TOO_SHORT": "Das ist zu kurz.",
     "TOO_LONG": "Das ist zu lang.",
-    "OUT_OF_RANGE": "Dieser Wert liegt außerhalb des erlaubten Bereichs.",
+    "TOO_SMALL": "Dieser Wert ist zu klein.",
+    "TOO_LARGE": "Dieser Wert ist zu groß.",
+    "NOT_ALLOWED": "Dieser Wert ist nicht erlaubt.",
     "default": "Bitte prüfe dieses Feld."
   }
 }

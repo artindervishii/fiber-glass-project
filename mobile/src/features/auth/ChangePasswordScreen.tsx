@@ -45,7 +45,12 @@ export function ChangePasswordScreen() {
     key ? t(`changePassword.validation.${key as ValidationKey}`, { min: MIN_PASSWORD_LENGTH }) : undefined;
   const serverFieldError = (field: 'currentPassword' | 'newPassword') => {
     const match = serverError?.fieldErrors.find((f) => f.field === field);
-    return match ? fieldErrorMessage(match.code, tErrors) : undefined;
+    if (!match) return undefined;
+    if (field === 'currentPassword' && match.code === 'INVALID')
+      return t('changePassword.validation.currentWrong');
+    if (field === 'newPassword' && match.code === 'NOT_ALLOWED')
+      return t('changePassword.validation.sameAsCurrent');
+    return fieldErrorMessage(match.code, tErrors);
   };
 
   const submit = form.handleSubmit(async ({ currentPassword, newPassword }) => {
@@ -53,7 +58,7 @@ export function ChangePasswordScreen() {
     try {
       await unwrap(api.POST('/api/v1/auth/password', { body: { currentPassword, newPassword } }));
       haptics.success();
-      completePasswordChange();
+      await completePasswordChange();
     } catch (error) {
       setServerError(toApiError(error));
       haptics.warning();

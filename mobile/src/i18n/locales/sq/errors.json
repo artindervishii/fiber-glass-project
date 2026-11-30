@@ -36,7 +36,9 @@
     "INVALID_FORMAT": "Ky format nuk është i vlefshëm.",
     "TOO_SHORT": "Kjo është shumë e shkurtër.",
     "TOO_LONG": "Kjo është shumë e gjatë.",
-    "OUT_OF_RANGE": "Kjo vlerë është jashtë kufijve.",
+    "TOO_SMALL": "Kjo vlerë është shumë e vogël.",
+    "TOO_LARGE": "Kjo vlerë është shumë e madhe.",
+    "NOT_ALLOWED": "Kjo vlerë nuk lejohet.",
     "default": "Të lutem kontrollo këtë fushë."
   }
 }

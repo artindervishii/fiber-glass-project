@@ -172,6 +172,11 @@ export function registerSessionWithApi(): void {
         void signOut({ reason: 'expired', revoke: false });
       }
     },
+    onPasswordChangeRequired: () => {
+      const { status } = useSessionStore.getState();
+      if (status === 'signedIn' || status === 'locked')
+        useSessionStore.setState({ status: 'mustChangePassword' });
+    },
   });
 }
 
@@ -275,8 +280,18 @@ export async function signIn({ login, password }: SignInInput): Promise<SessionS
   return status;
 }
 
-/** After the forced password change succeeded. */
-export function completePasswordChange(): void {
+/**
+ * After the forced password change succeeded: the current access token still carries the
+ * "change password" restriction, so fetch a fresh one before opening the app.
+ */
+export async function completePasswordChange(): Promise<void> {
+  useSessionStore.setState({ accessToken: null, accessTokenExpiresAt: null });
+  try {
+    await refreshAccessToken();
+  } catch (error) {
+    // Offline right after the change: requests refresh on their own once the connection is back.
+    console.warn('Refresh after password change failed', toApiError(error).kind);
+  }
   if (useSessionStore.getState().status === 'mustChangePassword') {
     useSessionStore.setState({ status: 'signedIn' });
   }

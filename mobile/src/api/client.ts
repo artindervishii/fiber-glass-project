@@ -19,6 +19,8 @@ export interface AuthHooks {
   refresh: () => Promise<string | null>;
   /** The server rejected our credentials for good (refresh failed, token invalid). */
   onSessionExpired: () => void;
+  /** The server answered 403 AUTH_PASSWORD_CHANGE_REQUIRED (password reset by an administrator). */
+  onPasswordChangeRequired: () => void;
 }
 
 let authHooks: AuthHooks | null = null;
@@ -78,7 +80,8 @@ async function readProblem(response: Response): Promise<unknown> {
 
 /**
  * fetch used by the authenticated client: adds the bearer token, refreshes once on
- * 401 AUTH_TOKEN_EXPIRED and retries the request once with the new token.
+ * 401 AUTH_TOKEN_EXPIRED and retries the request once with the new token. 403
+ * AUTH_PASSWORD_CHANGE_REQUIRED sends the session to the password change screen.
  */
 async function authFetch(request: Request): Promise<Response> {
   const retryable = request.clone();
@@ -86,10 +89,14 @@ async function authFetch(request: Request): Promise<Response> {
   if (!token && authHooks) token = await refreshAccessToken();
 
   const response = await send(withBearer(request, token));
-  if (response.status !== 401 || !authHooks) return response;
+  if (!authHooks || (response.status !== 401 && response.status !== 403)) return response;
 
   const problem = await readProblem(response);
-  const code = apiErrorFromResponse(401, problem).code;
+  const code = apiErrorFromResponse(response.status, problem).code;
+  if (response.status === 403) {
+    if (code === 'AUTH_PASSWORD_CHANGE_REQUIRED') authHooks.onPasswordChangeRequired();
+    return response;
+  }
   if (code === 'AUTH_TOKEN_EXPIRED') {
     const fresh = await refreshAccessToken();
     if (fresh) return send(withBearer(retryable, fresh));

@@ -45,7 +45,7 @@ export default defineMocks([
       if (id === 'FG-LOCKED') return problem(423, 'AUTH_ACCOUNT_LOCKED');
       if (
         password !== MOCK_PASSWORD ||
-        !['FG-2041', 'FG-RESET', 'ARBEN.KRASNIQI@FIBERGLASS-AA.DE'].includes(id)
+        !['FG-2041', 'FG-RESET', 'ARBEN.KRASNIQI@FIBERGLASS-AA.TEST'].includes(id)
       ) {
         attemptsLeft = Math.max(0, attemptsLeft - 1);
         if (attemptsLeft === 0) return problem(423, 'AUTH_ACCOUNT_LOCKED');
@@ -66,7 +66,11 @@ export default defineMocks([
     method: 'POST',
     path: '/api/v1/auth/password',
     delayMs: 600,
-    handle: () => {
+    handle: ({ body }) => {
+      const { currentPassword } = (body ?? {}) as { currentPassword?: string };
+      if (currentPassword !== MOCK_PASSWORD) {
+        return problem(400, 'VALIDATION_FAILED', [{ field: 'currentPassword', code: 'INVALID' }]);
+      }
       passwordChangeRequired = false;
       return noContent();
     },

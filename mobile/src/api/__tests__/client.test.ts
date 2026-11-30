@@ -20,7 +20,12 @@ afterEach(() => registerAuthHooks(null));
 describe('authenticated client', () => {
   it('sends the bearer token', async () => {
     const server = installFetch({ 'GET /api/v1/me': () => jsonResponse(200, { ok: true }) });
-    registerAuthHooks({ getAccessToken: () => 'token-1', refresh: jest.fn(), onSessionExpired: jest.fn() });
+    registerAuthHooks({
+      getAccessToken: () => 'token-1',
+      refresh: jest.fn(),
+      onSessionExpired: jest.fn(),
+      onPasswordChangeRequired: jest.fn(),
+    });
 
     await expect(unwrap(loose.GET('/api/v1/me'))).resolves.toEqual({ ok: true });
     expect(server.calls[0]?.headers.get('Authorization')).toBe('Bearer token-1');
@@ -40,7 +45,12 @@ describe('authenticated client', () => {
       return token;
     });
     const onSessionExpired = jest.fn();
-    registerAuthHooks({ getAccessToken: () => token, refresh, onSessionExpired });
+    registerAuthHooks({
+      getAccessToken: () => token,
+      refresh,
+      onSessionExpired,
+      onPasswordChangeRequired: jest.fn(),
+    });
 
     const results = await Promise.all([1, 2, 3].map(() => unwrap(loose.GET('/api/v1/me'))));
 
@@ -53,7 +63,12 @@ describe('authenticated client', () => {
   it('ends the session when the refresh is rejected', async () => {
     installFetch({ 'GET /api/v1/me': () => problemResponse(401, 'AUTH_TOKEN_EXPIRED') });
     const onSessionExpired = jest.fn();
-    registerAuthHooks({ getAccessToken: () => 'old', refresh: async () => null, onSessionExpired });
+    registerAuthHooks({
+      getAccessToken: () => 'old',
+      refresh: async () => null,
+      onSessionExpired,
+      onPasswordChangeRequired: jest.fn(),
+    });
 
     await expect(unwrap(loose.GET('/api/v1/me'))).rejects.toMatchObject({
       status: 401,
@@ -71,9 +86,28 @@ describe('authenticated client', () => {
         throw new ApiError({ kind: 'network' });
       },
       onSessionExpired,
+      onPasswordChangeRequired: jest.fn(),
     });
 
     await expect(unwrap(loose.GET('/api/v1/me'))).rejects.toMatchObject({ kind: 'network' });
+    expect(onSessionExpired).not.toHaveBeenCalled();
+  });
+
+  it('reports AUTH_PASSWORD_CHANGE_REQUIRED without ending the session', async () => {
+    installFetch({ 'GET /api/v1/me': () => problemResponse(403, 'AUTH_PASSWORD_CHANGE_REQUIRED') });
+    const onSessionExpired = jest.fn();
+    const onPasswordChangeRequired = jest.fn();
+    registerAuthHooks({
+      getAccessToken: () => 't',
+      refresh: jest.fn(),
+      onSessionExpired,
+      onPasswordChangeRequired,
+    });
+
+    await expect(unwrap(loose.GET('/api/v1/me'))).rejects.toMatchObject({
+      code: 'AUTH_PASSWORD_CHANGE_REQUIRED',
+    });
+    expect(onPasswordChangeRequired).toHaveBeenCalledTimes(1);
     expect(onSessionExpired).not.toHaveBeenCalled();
   });
 
@@ -81,7 +115,12 @@ describe('authenticated client', () => {
     globalThis.fetch = jest.fn(async () => {
       throw new TypeError('Network request failed');
     }) as unknown as typeof fetch;
-    registerAuthHooks({ getAccessToken: () => 't', refresh: jest.fn(), onSessionExpired: jest.fn() });
+    registerAuthHooks({
+      getAccessToken: () => 't',
+      refresh: jest.fn(),
+      onSessionExpired: jest.fn(),
+      onPasswordChangeRequired: jest.fn(),
+    });
 
     const error = await unwrap(loose.GET('/api/v1/me')).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
@@ -100,7 +139,12 @@ describe('authenticated client', () => {
           fieldErrors: [{ field: 'login', code: 'REQUIRED' }],
         }),
     });
-    registerAuthHooks({ getAccessToken: () => 't', refresh: jest.fn(), onSessionExpired: jest.fn() });
+    registerAuthHooks({
+      getAccessToken: () => 't',
+      refresh: jest.fn(),
+      onSessionExpired: jest.fn(),
+      onPasswordChangeRequired: jest.fn(),
+    });
 
     const error = (await unwrap(loose.GET('/api/v1/me')).catch((e: unknown) => e)) as ApiError;
     expect(error).toMatchObject({

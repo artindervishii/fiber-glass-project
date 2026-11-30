@@ -115,7 +115,7 @@ export interface paths {
         put?: never;
         /**
          * Log in with employee number or email
-         * @description Errors: AUTH_INVALID_CREDENTIALS, AUTH_ACCOUNT_LOCKED, AUTH_ACCOUNT_DISABLED, RATE_LIMITED.
+         * @description Errors: AUTH_INVALID_CREDENTIALS (with remainingAttempts when 3 or fewer remain), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After).
          */
         post: operations["login"];
         delete?: never;
@@ -155,7 +155,7 @@ export interface paths {
         put?: never;
         /**
          * Change the own password
-         * @description Revokes all other refresh tokens of the user. Call /auth/refresh afterwards for a fresh access token.
+         * @description Wrong current password: VALIDATION_FAILED with fieldErrors[currentPassword]. Revokes the user's other sessions. Call /auth/refresh afterwards for an access token without the forced change.
          */
         post: operations["changePassword"];
         delete?: never;
@@ -175,7 +175,7 @@ export interface paths {
         put?: never;
         /**
          * Exchange a refresh token for new tokens
-         * @description Rotates the refresh token. Reusing an old one revokes the device's token family (AUTH_REFRESH_INVALID).
+         * @description Rotates the refresh token. Reusing an old one revokes the device's token family (AUTH_REFRESH_INVALID); a retry within a few seconds of a rotation whose new token was never used is accepted.
          */
         post: operations["refresh"];
         delete?: never;
@@ -575,7 +575,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the own profile */
+        /**
+         * Get the own profile
+         * @description FORBIDDEN for accounts without an employee record.
+         */
         get: operations["getMyProfile"];
         put?: never;
         post?: never;
@@ -1540,6 +1543,8 @@ export interface components {
         };
         /** @description Working-time rules (German ArbZG by default). */
         AttendancePolicySettings: {
+            /** @description An unconfirmed session past the daily limit ends at midnight of its start day (flagged for review). */
+            autoStopUnconfirmedAtMidnight: boolean;
             /**
              * Format: int32
              * @description A break is due after this much work.
@@ -1574,6 +1579,8 @@ export interface components {
              * @example 10
              */
             largeClockSkewMinutes: number;
+            /** @description Without location permission, Start Work shows the permission sheet and does not start. */
+            locationRequiredToStart: boolean;
             /**
              * Format: int32
              * @description Shorter breaks are discarded.
@@ -2241,6 +2248,12 @@ export interface components {
             halfDaysAllowed: boolean;
             /**
              * Format: int32
+             * @description The certificate is due on this working day after the sick leave ends.
+             * @example 1
+             */
+            sickCertificateDueWorkingDays: number;
+            /**
+             * Format: int32
              * @example 10485760
              */
             sickCertificateMaxBytes: number;
@@ -2883,6 +2896,12 @@ export interface components {
              * @example 4f1c2a0e9b7d4c35
              */
             reference: string;
+            /**
+             * Format: int32
+             * @description AUTH_INVALID_CREDENTIALS only: attempts left before a temporary lock, sent when 3 or fewer remain.
+             * @example 3
+             */
+            remainingAttempts?: number;
             /**
              * Format: int32
              * @example 400

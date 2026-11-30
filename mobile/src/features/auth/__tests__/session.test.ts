@@ -6,6 +6,7 @@ import { authResponse, installFetch, jsonResponse, problemResponse } from '@/api
 
 import {
   bootSession,
+  completePasswordChange,
   onSignedIn,
   onSignedOut,
   resetSessionForTests,
@@ -139,6 +140,22 @@ describe('signIn', () => {
       code: 'AUTH_INVALID_CREDENTIALS',
     });
     expect(useSessionStore.getState().status).toBe('booting');
+  });
+});
+
+describe('forced password change', () => {
+  it('fetches an unrestricted token before opening the app', async () => {
+    const server = installFetch({
+      'POST /api/v1/auth/login': () => jsonResponse(200, authResponse({ mustChangePassword: true })),
+      'POST /api/v1/auth/refresh': () => jsonResponse(200, authResponse({ refreshToken: 'refresh-3' })),
+    });
+    await expect(signIn({ login: 'FG-2041', password: 'temporary' })).resolves.toBe('mustChangePassword');
+
+    await completePasswordChange();
+
+    expect(server.count('POST /api/v1/auth/refresh')).toBe(1);
+    expect(useSessionStore.getState().status).toBe('signedIn');
+    expect(await secure.getItemAsync('auth.refreshToken')).toBe('refresh-3');
   });
 });
 
