@@ -906,6 +906,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/notifications/{notificationId}/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a notification as unread again (undo of mark as read) */
+        post: operations["markMyNotificationUnread"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/preferences": {
         parameters: {
             query?: never;
@@ -1502,7 +1519,7 @@ export interface components {
              */
             timeZone: string;
             /** @enum {string} */
-            type: "WORK_START" | "BREAK_START" | "BREAK_END" | "WORK_STOP" | "VOID";
+            type: "WORK_START" | "BREAK_START" | "BREAK_END" | "WORK_STOP" | "VOID" | "LIMIT_CONFIRMED";
             /**
              * Format: uuid
              * @description For VOID: the WORK_START being undone.
@@ -1537,7 +1554,7 @@ export interface components {
             status: "ACCEPTED" | "REJECTED" | "NEEDS_REVIEW" | "VOIDED";
             timeZone: string;
             /** @enum {string} */
-            type: "WORK_START" | "BREAK_START" | "BREAK_END" | "WORK_STOP" | "VOID";
+            type: "WORK_START" | "BREAK_START" | "BREAK_END" | "WORK_STOP" | "VOID" | "LIMIT_CONFIRMED";
             /** Format: uuid */
             voidsClientEventId?: string;
         };
@@ -1599,6 +1616,11 @@ export interface components {
         /** @description Policy values the app needs to compute flags offline. */
         AttendanceRules: {
             /**
+             * @description Without LIMIT_CONFIRMED, an open session is ended at midnight of its start day and flagged.
+             * @example true
+             */
+            autoStopUnconfirmedAtMidnight: boolean;
+            /**
              * Format: int32
              * @example 360
              */
@@ -1618,6 +1640,11 @@ export interface components {
              * @example 45
              */
             extendedRequiredBreakMinutes: number;
+            /**
+             * @description Without location permission, work can't start.
+             * @example true
+             */
+            locationRequiredToStart: boolean;
             /**
              * Format: int32
              * @description Breaks shorter than this are discarded.
@@ -6008,6 +6035,44 @@ export interface operations {
         };
     };
     markMyNotificationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    markMyNotificationUnread: {
         parameters: {
             query?: never;
             header?: never;

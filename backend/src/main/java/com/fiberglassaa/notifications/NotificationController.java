@@ -58,6 +58,13 @@ public class NotificationController {
         throw ApiException.notImplemented();
     }
 
+    @PostMapping("/notifications/{notificationId}/unread")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Mark a notification as unread again (undo of mark as read)")
+    public void markMyNotificationUnread(@PathVariable UUID notificationId) {
+        throw ApiException.notImplemented();
+    }
+
     @PostMapping("/notifications/read-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Mark all my notifications as read")

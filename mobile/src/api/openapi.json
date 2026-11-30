@@ -3325,6 +3325,47 @@
         "tags" : [ "Notifications" ]
       }
     },
+    "/api/v1/me/notifications/{notificationId}/unread" : {
+      "post" : {
+        "operationId" : "markMyNotificationUnread",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "notificationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Mark a notification as unread again (undo of mark as read)",
+        "tags" : [ "Notifications" ]
+      }
+    },
     "/api/v1/me/preferences" : {
       "put" : {
         "operationId" : "updateMyPreferences",
@@ -5612,7 +5653,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "WORK_START", "BREAK_START", "BREAK_END", "WORK_STOP", "VOID" ]
+            "enum" : [ "WORK_START", "BREAK_START", "BREAK_END", "WORK_STOP", "VOID", "LIMIT_CONFIRMED" ]
           },
           "voidsClientEventId" : {
             "type" : "string",
@@ -5679,7 +5720,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "WORK_START", "BREAK_START", "BREAK_END", "WORK_STOP", "VOID" ]
+            "enum" : [ "WORK_START", "BREAK_START", "BREAK_END", "WORK_STOP", "VOID", "LIMIT_CONFIRMED" ]
           },
           "voidsClientEventId" : {
             "type" : "string",
@@ -5773,6 +5814,11 @@
         "type" : "object",
         "description" : "Policy values the app needs to compute flags offline.",
         "properties" : {
+          "autoStopUnconfirmedAtMidnight" : {
+            "type" : "boolean",
+            "description" : "Without LIMIT_CONFIRMED, an open session is ended at midnight of its start day and flagged.",
+            "example" : true
+          },
           "breakDueAfterMinutes" : {
             "type" : "integer",
             "format" : "int32",
@@ -5792,6 +5838,11 @@
             "type" : "integer",
             "format" : "int32",
             "example" : 45
+          },
+          "locationRequiredToStart" : {
+            "type" : "boolean",
+            "description" : "Without location permission, work can't start.",
+            "example" : true
           },
           "minBreakSeconds" : {
             "type" : "integer",
@@ -5816,7 +5867,7 @@
             "example" : 30
           }
         },
-        "required" : [ "breakDueAfterMinutes", "dailyLimitMinutes", "extendedBreakDueAfterMinutes", "extendedRequiredBreakMinutes", "minBreakSeconds", "nearLimitMinutes", "overtimeAfterMinutes", "requiredBreakMinutes" ]
+        "required" : [ "autoStopUnconfirmedAtMidnight", "breakDueAfterMinutes", "dailyLimitMinutes", "extendedBreakDueAfterMinutes", "extendedRequiredBreakMinutes", "locationRequiredToStart", "minBreakSeconds", "nearLimitMinutes", "overtimeAfterMinutes", "requiredBreakMinutes" ]
       },
       "AttendanceStatusResponse" : {
         "type" : "object",
