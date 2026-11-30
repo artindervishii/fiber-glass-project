@@ -1,6 +1,9 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.notifications.api.TargetScreen;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -19,6 +22,14 @@ interface NotificationRepository extends JpaRepository<Notification, UUID> {
     Page<Notification> findByEmployeeIdAndReadAtIsNull(UUID employeeId, Pageable pageable);
 
     long countByEmployeeIdAndReadAtIsNull(UUID employeeId);
+
+    /** [targetId, count] of read notifications per target, for the given targets of one screen. */
+    @Query("""
+            select n.targetId, count(n) from Notification n
+            where n.targetScreen = :screen and n.targetId in :targetIds and n.readAt is not null
+            group by n.targetId""")
+    List<Object[]> countReadByTarget(@Param("screen") TargetScreen screen,
+                                     @Param("targetIds") Collection<UUID> targetIds);
 
     boolean existsByEmployeeIdAndSourceKey(UUID employeeId, String sourceKey);
 

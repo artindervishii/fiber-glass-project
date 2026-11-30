@@ -116,6 +116,10 @@ public class Announcement {
         return publishedAt;
     }
 
+    public UUID getPublishedByUserId() {
+        return publishedByUserId;
+    }
+
     public @Nullable UUID getPublishedByEmployeeId() {
         return publishedByEmployeeId;
     }
