@@ -1,0 +1,86 @@
+package com.fiberglassaa.leave;
+
+import com.fiberglassaa.leave.api.LeaveRequestStatus;
+import com.fiberglassaa.leave.api.LeaveType;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
+
+    Optional<LeaveRequest> findByIdAndEmployeeId(UUID id, UUID employeeId);
+
+    /** Leave days of the employee in the range for requests with one of the statuses, in date order. */
+    @Query("""
+            select new com.fiberglassaa.leave.LeaveDay(d.date, r.type, r.status, d.paid)
+            from LeaveRequest r join r.days d
+            where r.employeeId = :employeeId and r.status in :statuses and d.date between :from and :to
+            order by d.date""")
+    List<LeaveDay> findLeaveDays(@Param("employeeId") UUID employeeId,
+                                 @Param("statuses") Collection<LeaveRequestStatus> statuses,
+                                 @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    /** Paid days of one leave type in the range for requests with one of the statuses (balance figures). */
+    @Query("""
+            select new com.fiberglassaa.leave.LeaveDay(d.date, r.type, r.status, d.paid)
+            from LeaveRequest r join r.days d
+            where r.employeeId = :employeeId and r.type = :type and d.paid = true and r.status in :statuses
+              and d.date between :from and :to
+            order by d.date""")
+    List<LeaveDay> findPaidDays(@Param("employeeId") UUID employeeId, @Param("type") LeaveType type,
+                                @Param("statuses") Collection<LeaveRequestStatus> statuses,
+                                @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    /** The employee's requests with one of the statuses that share at least one day with the range. */
+    @Query("""
+            select r from LeaveRequest r
+            where r.employeeId = :employeeId and r.status in :statuses
+              and r.startDate <= :to and r.endDate >= :from
+            order by r.startDate""")
+    List<LeaveRequest> findOverlapping(@Param("employeeId") UUID employeeId,
+                                       @Param("statuses") Collection<LeaveRequestStatus> statuses,
+                                       @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    @Query("""
+            select r from LeaveRequest r
+            where r.employeeId = :employeeId
+              and (:status is null or r.status = :status)
+              and (:from is null or r.endDate >= :from)
+              and (:to is null or r.startDate <= :to)""")
+    Page<LeaveRequest> findOwn(@Param("employeeId") UUID employeeId, @Param("status") LeaveRequestStatus status,
+                               @Param("from") LocalDate from, @Param("to") LocalDate to, Pageable pageable);
+
+    /**
+     * Management list. {@code restrictToIds} limits the result to the caller's scope (ignored when
+     * {@code allowAll}); {@code excludedEmployeeId} is never returned.
+     */
+    @Query("""
+            select r from LeaveRequest r
+            where (:allowAll = true or r.employeeId in :restrictToIds)
+              and r.employeeId <> :excludedEmployeeId
+              and (:filterByIds = false or r.employeeId in :employeeIds)
+              and (:status is null or r.status = :status)
+              and (:type is null or r.type = :type)
+              and (:from is null or r.endDate >= :from)
+              and (:to is null or r.startDate <= :to)""")
+    Page<LeaveRequest> search(@Param("allowAll") boolean allowAll,
+                              @Param("restrictToIds") Collection<UUID> restrictToIds,
+                              @Param("excludedEmployeeId") UUID excludedEmployeeId,
+                              @Param("filterByIds") boolean filterByIds,
+                              @Param("employeeIds") Collection<UUID> employeeIds,
+                              @Param("status") LeaveRequestStatus status,
+                              @Param("type") LeaveType type,
+                              @Param("from") LocalDate from,
+                              @Param("to") LocalDate to,
+                              Pageable pageable);
+
+    @Query("select count(r) > 0 from LeaveRequest r join r.documents d where d.documentId in :documentIds")
+    boolean anyAttached(@Param("documentIds") Collection<UUID> documentIds);
+}

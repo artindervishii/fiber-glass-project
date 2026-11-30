@@ -23,7 +23,8 @@ export type AppButtonVariant =
   | 'destructive'
   | 'destructive-outline'
   | 'destructive-tonal'
-  | 'text';
+  | 'text'
+  | 'destructive-text';
 
 export type AppButtonSize = 'hero' | 'default' | 'compact';
 
@@ -85,6 +86,8 @@ const VARIANTS: Record<AppButtonVariant, VariantColors> = {
     border: null,
   },
   text: { fill: null, pressed: 'accentSubtle', label: 'textAccent', border: null },
+  // "Remove" next to "Try again" on a failed upload (design/screens/leave/upload-failed).
+  'destructive-text': { fill: null, pressed: 'statusDangerSubtle', label: 'statusDangerText', border: null },
 };
 
 const OUTLINE_WIDTH = 1.5;
@@ -99,14 +102,17 @@ function sizeSpec(theme: Theme, size: AppButtonSize) {
         text: 'labelButtonHero',
         icon: 24,
         gap: theme.space[12],
+        padding: theme.space[20],
       } as const;
     case 'compact':
+      // Compact buttons sit two to a row (upload: 6–12 px drawn side padding).
       return {
         height: theme.size.touchMinimum,
         radius: theme.radius.control,
         text: 'labelButtonCompact',
         icon: 20,
         gap: theme.space[8],
+        padding: theme.space[8],
       } as const;
     default:
       return {
@@ -115,12 +121,13 @@ function sizeSpec(theme: Theme, size: AppButtonSize) {
         text: 'labelButton',
         icon: 24,
         gap: theme.space[8],
+        padding: theme.space[20],
       } as const;
   }
 }
 
 /**
- * The single button of the design system (handoff 2): seven variants, three sizes, pressed / disabled /
+ * The single button of the design system (handoff 2): its variants, three sizes, pressed / disabled /
  * loading / focus states. Pressed changes the fill only; a light haptic confirms the tap.
  */
 export function AppButton({
@@ -203,8 +210,9 @@ export function AppButton({
               styles.body,
               {
                 minHeight: spec.height,
+                minWidth: theme.size.touchMinimum,
                 borderRadius: spec.radius,
-                paddingHorizontal: theme.space[20],
+                paddingHorizontal: spec.padding,
                 gap: spec.gap,
                 backgroundColor,
                 borderColor,

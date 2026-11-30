@@ -40,6 +40,8 @@ export {
   type JobSiteRowProps,
   type LeaveRequestRowProps,
   type NotificationRowProps,
+  type TimesheetDayRowProps,
+  type TimesheetOffDayRowProps,
   type TimesheetRowProps,
 } from './Rows';
 export { Screen, MAX_CONTENT_WIDTH, type ScreenProps } from './Screen';
