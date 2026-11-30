@@ -1,9 +1,10 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
 import { haptics, showToast } from '@/components';
+import { requestPushPermission } from '@/features/notifications';
 import { attachAddress, type LocationInput, type OutboxEvent } from '@/offline/outbox';
 
 import {
@@ -30,11 +31,7 @@ import {
   type ShortAddress,
 } from './location';
 import { useStopRequest } from './notificationActions';
-import {
-  markNotificationQuestionAnswered,
-  requestNotificationPermission,
-  shouldAskForNotifications,
-} from './notifications';
+import { markNotificationQuestionAnswered, shouldAskForNotifications } from './notifications';
 import type { StopLocationState } from './components/StopWorkSheet';
 import type { AttendanceModel } from './useAttendanceModel';
 
@@ -308,6 +305,7 @@ export function useWorkFlow(params: {
             ? await captureFix(LIMIT_STOP_FIX_MS)
             : ({ kind: 'denied' } as const);
         const startDate = model.derived.session?.date ?? model.derived.today;
+        const sessionId = model.derived.session?.serverId;
         const event = recordWorkStop(userId, { location: stopLocationInput(fix, null) }, { nowMs: tapAt });
         setLimitAnsweredFor(model.derived.session?.startMs ?? null);
         setSheet(null);
@@ -315,11 +313,11 @@ export function useWorkFlow(params: {
         haptics.success();
         if (then === 'completed') goToCompleted();
         else {
-          // S7's correction form for that day, with the reason preselected.
+          // The correction form for that day, with the reason preselected.
           router.push({
             pathname: '/hours/correction',
-            params: { date: startDate, reason: 'FORGOT_TO_STOP' },
-          } as unknown as Href);
+            params: { date: startDate, reason: 'FORGOT_TO_STOP', ...(sessionId ? { sessionId } : {}) },
+          });
         }
       } finally {
         setLimitBusy(null);
@@ -367,7 +365,9 @@ export function useWorkFlow(params: {
   const allowNotifications = useCallback(async () => {
     setSheet(null);
     if (!userId) return;
-    if (await requestNotificationPermission(userId)) await refreshLocalNotifications(userId);
+    markNotificationQuestionAnswered(userId);
+    // One system dialog; the notifications feature also registers the device for push.
+    if (await requestPushPermission(userId)) await refreshLocalNotifications(userId);
   }, [userId]);
 
   const declineNotifications = useCallback(() => {

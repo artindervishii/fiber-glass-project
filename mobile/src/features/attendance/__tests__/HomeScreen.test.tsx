@@ -43,8 +43,6 @@ jest.mock('@/features/profile/api', () => ({
 }));
 jest.mock('../api', () => ({
   useAttendanceStatusQuery: () => ({ isError: false, refetch: jest.fn() }),
-  useUnreadCount: () => ({ data: 3, refetch: jest.fn() }),
-  useWeekTimesheet: () => ({ data: undefined }),
   useMyJobSites: () => ({
     sites: [
       {
@@ -60,6 +58,11 @@ jest.mock('../api', () => ({
     refetch: jest.fn(),
   }),
 }));
+jest.mock('@/features/notifications', () => ({
+  useUnreadCount: () => ({ data: 3, refetch: jest.fn() }),
+  requestPushPermission: jest.fn(async () => false),
+}));
+jest.mock('@/features/hours/api', () => ({ useTimesheetWeek: () => ({ data: undefined }) }));
 jest.mock('@/offline/sync', () => ({
   requestSync: jest.fn(async () => null),
   activeUserId: () => 'user-arben',
@@ -72,7 +75,6 @@ jest.mock('../notifications', () => ({
   hideOngoing: jest.fn(async () => undefined),
   ongoingContent: jest.fn(() => null),
   shouldAskForNotifications: jest.fn(async () => false),
-  requestNotificationPermission: jest.fn(async () => false),
   markNotificationQuestionAnswered: jest.fn(),
 }));
 jest.mock('../location', () => {
@@ -316,7 +318,7 @@ describe('Home states', () => {
     await fireEvent.press(screen.getByText('Request Correction'));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/hours/correction',
-      params: { date: '2026-11-26', reason: 'FORGOT_TO_STOP' },
+      params: { date: '2026-11-26', reason: 'FORGOT_TO_STOP', sessionId: 'old' },
     });
     await fireEvent.press(screen.getByText('Later'));
     expect(screen.queryByText('You forgot to stop work')).toBeNull();

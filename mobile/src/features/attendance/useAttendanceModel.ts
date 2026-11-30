@@ -3,12 +3,13 @@ import { useShallow } from 'zustand/react/shallow';
 
 import type { WeekStrandDay } from '@/components';
 import { useCurrentUser } from '@/features/auth';
+import { useTimesheetWeek } from '@/features/hours/api';
+import { weekStartOf } from '@/features/hours/period';
 import { useMyProfile } from '@/features/profile/api';
 import { formatDuration, formatWeekdayShort, parseLocalDate } from '@/i18n/format';
 import { UNSENT_STATUSES } from '@/offline/outbox';
 import { useOfflineStore } from '@/offline/store';
 
-import { useWeekTimesheet } from './api';
 import { deriveAttendance, liveTotals, type DerivedAttendance, type LiveTotals } from './derive';
 import { computeFlags, type FlagState } from './flags';
 import { deviceTimeZone } from './timeZone';
@@ -116,7 +117,8 @@ export function useHomeWeek(
 ): HomeWeek | null {
   const user = useCurrentUser();
   const today = model.derived.today;
-  const query = useWeekTimesheet(today);
+  // Same cache entry as the Hours tab (keyed by the week's Monday).
+  const query = useTimesheetWeek(weekStartOf(parseLocalDate(today)));
   const fromServer = query.data;
   const snapshotWeek = useOfflineStore((s) => s.snapshot?.status.week);
   const source: { days: WeekDay[]; targetMinutes: number } | null =

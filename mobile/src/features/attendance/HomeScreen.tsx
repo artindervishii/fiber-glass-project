@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { Bell, Coffee, Crosshair, Play, RefreshCw, Square, TriangleAlert } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import {
   WeekStrand,
 } from '@/components';
 import { useCurrentUser } from '@/features/auth';
+import { useUnreadCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile/api';
 import {
   formatDuration,
@@ -27,7 +28,7 @@ import { readUserJson, writeUserJson } from '@/offline/snapshot';
 import { requestSync } from '@/offline/sync';
 import { useTheme } from '@/theme';
 
-import { useAttendanceStatusQuery, useMyJobSites, useUnreadCount, type AssignedJobSite } from './api';
+import { useAttendanceStatusQuery, useMyJobSites, type AssignedJobSite } from './api';
 import { HomeHero } from './components/HomeHero';
 import { JobSitePickerSheet } from './components/JobSitePickerSheet';
 import { GpsUnavailableSheet, LocationPermissionSheet } from './components/LocationSheets';
@@ -136,12 +137,9 @@ export function HomeScreen() {
   const rules = derived.rules;
   const supervisor = profile.data?.supervisor;
 
-  const openCorrection = useCallback((date: string) => {
-    // S7's correction form, with the day and the reason preselected.
-    router.push({
-      pathname: '/hours/correction',
-      params: { date, reason: 'FORGOT_TO_STOP' },
-    } as unknown as Href);
+  const openCorrection = useCallback((date: string, sessionId: string) => {
+    // The correction form for that day and session, with the reason preselected.
+    router.push({ pathname: '/hours/correction', params: { date, reason: 'FORGOT_TO_STOP', sessionId } });
   }, []);
 
   const dismissIssue = useCallback(
@@ -273,7 +271,7 @@ export function HomeScreen() {
           date={formatWeekdayDate(nowMs)}
           greeting={greeting}
           unreadCount={unread.data ?? 0}
-          onBellPress={() => router.push('/notifications' as Href)}
+          onBellPress={() => router.push('/notifications')}
         />
       }
       footer={footer}
@@ -283,7 +281,7 @@ export function HomeScreen() {
         <MissedClockOutCard
           date={formatWeekdayShortDate(parseLocalDate(issue.date))}
           startTime={formatTime(issue.startedAt, timeZone)}
-          onRequestCorrection={() => openCorrection(issue.date)}
+          onRequestCorrection={() => openCorrection(issue.date, issue.sessionId)}
           onLater={() => dismissIssue(issue.sessionId)}
         />
       ) : null}
@@ -349,7 +347,7 @@ export function HomeScreen() {
           target={tc('format.ofTarget', { value: formatDuration(week.targetMinutes) })}
           days={week.days}
           compact={running && height < COMPACT_WEEK_MAX_HEIGHT}
-          onPress={() => router.push('/hours' as Href)}
+          onPress={() => router.push('/hours')}
         />
       ) : null}
 

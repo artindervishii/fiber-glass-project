@@ -14,6 +14,8 @@ export interface DerivedBreak {
 }
 
 export interface DerivedSession {
+  /** Server ID of the session (absent while the start is only on this phone). */
+  serverId?: string;
   startMs: number;
   /** Calendar day the session counts toward (the day it started, employee time zone). */
   date: string;
@@ -137,6 +139,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
   if (status?.session && state !== 'NOT_WORKING') {
     const startMs = parseMs(status.session.startedAt) ?? serverNow;
     session = {
+      serverId: status.session.id,
       startMs,
       date: isoDateInZone(startMs, timeZone),
       ...(status.session.jobSite ? { jobSite: status.session.jobSite } : {}),

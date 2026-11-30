@@ -1,4 +1,4 @@
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Check, MapPin, MapPinOff, RefreshCw, Smartphone, TriangleAlert } from 'lucide-react-native';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -99,7 +99,7 @@ export function WorkCompletedScreen() {
           <AppButton
             label={t('completed.viewDetails')}
             variant="text"
-            onPress={() => router.push(`/hours/${derived.today}` as Href)}
+            onPress={() => router.push({ pathname: '/hours/day/[date]', params: { date: derived.today } })}
             testID="completed-details"
           />
         </>

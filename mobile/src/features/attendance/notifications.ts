@@ -18,8 +18,8 @@ import type { Reminder, ReminderKind } from './flags';
 export const NOTIFICATION_SOURCE = 'attendance';
 export const ONGOING_ID = 'attendance-ongoing';
 const REMINDER_CHANNEL = 'attendance-reminders';
-/** Default importance without sound: shown expanded with its actions, never ringing. */
-const ONGOING_CHANNEL = 'attendance-tracking';
+/** Low importance ("Time tracking"): no sound, no heads-up; actions show when expanded. */
+const ONGOING_CHANNEL = 'attendance-ongoing';
 export const CATEGORY_WORKING = 'attendance-working';
 export const CATEGORY_ON_BREAK = 'attendance-on-break';
 export const ACTION_BREAK = 'ATTENDANCE_BREAK';
@@ -28,8 +28,14 @@ export const ACTION_STOP = 'ATTENDANCE_STOP';
 const REMINDER_KINDS: ReminderKind[] = ['breakDue', 'nearLimit', 'limitCheck'];
 const ASKED_KEY = 'notifications.askedAtFirstStart';
 
+/**
+ * Data on every local notification of this feature. `source` and `presentation` are the contract with
+ * the notifications feature's single foreground handler (ongoing: list only; reminder: banner, list
+ * and sound) and its tap listener, which leaves `source: 'attendance'` to us.
+ */
 export interface AttendanceNotificationData {
   source: typeof NOTIFICATION_SOURCE;
+  presentation: 'ongoing' | 'reminder';
   kind: 'ongoing' | ReminderKind;
   /** Local user the notification belongs to; actions are ignored for anyone else. */
   userId: string;
@@ -46,24 +52,6 @@ export function isAttendanceNotification(data: unknown): data is AttendanceNotif
   );
 }
 
-/**
- * How the foreground handler should present one of our notifications (null for anyone else's): the
- * ongoing one only sits in the list, reminders show a banner with sound.
- */
-export function attendanceNotificationBehavior(
-  notification: Notifications.Notification,
-): Notifications.NotificationBehavior | null {
-  const data = notification.request.content.data;
-  if (!isAttendanceNotification(data)) return null;
-  const ongoing = data.kind === 'ongoing';
-  return {
-    shouldShowBanner: !ongoing,
-    shouldShowList: true,
-    shouldPlaySound: !ongoing,
-    shouldSetBadge: false,
-  };
-}
-
 let channelsReady: Promise<void> | null = null;
 
 /** Android channels and the action categories; idempotent. */
@@ -78,7 +66,7 @@ export function prepareAttendanceNotifications(): Promise<void> {
         });
         await Notifications.setNotificationChannelAsync(ONGOING_CHANNEL, {
           name: t('attendance:notifications.channelOngoing'),
-          importance: AndroidImportance.DEFAULT,
+          importance: AndroidImportance.LOW,
           sound: null,
           enableVibrate: false,
           showBadge: false,
@@ -136,18 +124,17 @@ export async function shouldAskForNotifications(userId: string): Promise<boolean
   return true;
 }
 
-export async function requestNotificationPermission(userId: string): Promise<boolean> {
-  writeUserValue(userId, ASKED_KEY, '1');
-  const response = await Notifications.requestPermissionsAsync();
-  return response.granted;
-}
-
 export function markNotificationQuestionAnswered(userId: string): void {
   writeUserValue(userId, ASKED_KEY, '1');
 }
 
 function reminderContent(reminder: Reminder, userId: string): Notifications.NotificationContentInput {
-  const data: AttendanceNotificationData = { source: NOTIFICATION_SOURCE, kind: reminder.kind, userId };
+  const data: AttendanceNotificationData = {
+    source: NOTIFICATION_SOURCE,
+    presentation: 'reminder',
+    kind: reminder.kind,
+    userId,
+  };
   switch (reminder.kind) {
     case 'breakDue':
       return {
@@ -256,6 +243,7 @@ export async function showOngoing(userId: string, content: OngoingContent): Prom
   await prepareAttendanceNotifications();
   const data: AttendanceNotificationData = {
     source: NOTIFICATION_SOURCE,
+    presentation: 'ongoing',
     kind: 'ongoing',
     userId,
     state: content.state,

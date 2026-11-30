@@ -15,7 +15,7 @@ import { setEmployeeTimeZone } from '@/features/attendance/timeZone';
 
 import { registerBackgroundTasks } from './backgroundTasks';
 import { loadOfflineUser, setOnline, useOfflineStore } from './store';
-import { activeUserId, requestSync, syncEngine } from './sync';
+import { activeUserId, onSyncFinished, requestSync, syncEngine } from './sync';
 
 /** Background longer than this counts as "reopening" the app (Welcome back toast). */
 const REOPEN_AFTER_MS = 30_000;
@@ -119,11 +119,43 @@ export function SyncBoundary({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [userId]);
 
-  // Break / Resume / Stop on the ongoing notification while the app runs (or opened it).
+  // "Back online" after waiting entries went out; entries the server questioned link to Sync status.
+  useEffect(
+    () =>
+      onSyncFinished(({ outcome, previous, reason }) => {
+        if (outcome.kind !== 'done') return;
+        const wasStuck =
+          previous?.kind === 'offline' || previous?.kind === 'failed' || reason === 'reconnect';
+        if (wasStuck && outcome.synced > 0) {
+          showToast({
+            message: tSync('toast.backOnline', { count: outcome.synced }),
+            tone: 'success',
+            position: 'bottom',
+          });
+        }
+        const questioned = outcome.rejected + outcome.needsReview;
+        if (questioned > 0) {
+          showToast({
+            message: tSync('toast.needsAttention', { count: questioned }),
+            tone: 'error',
+            position: 'bottom',
+            action: { label: tSync('toast.view'), onPress: () => router.push('/sync') },
+          });
+        }
+      }),
+    [tSync],
+  );
+
+  // Our local notifications (data.source 'attendance'): Break / Resume / Stop, and a plain tap opens
+  // Home. The notifications feature's tap listener leaves these to us.
   useEffect(() => {
     const onResponse = (response: Notifications.NotificationResponse) => {
       const parsed = parseAttendanceResponse(response);
       if (!parsed) return;
+      if (parsed.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
+        router.navigate('/');
+        return;
+      }
       void handleAttendanceAction(parsed, activeUserId()).then((handled) => {
         if (handled && parsed.actionIdentifier === ACTION_STOP) router.navigate('/');
       });

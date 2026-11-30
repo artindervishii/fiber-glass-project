@@ -8,14 +8,11 @@ import { readUserJson, writeUserJson } from '@/offline/snapshot';
 import { storeSnapshot, useOfflineStore } from '@/offline/store';
 import { activeUserId, ATTENDANCE_STATUS_KEY } from '@/offline/sync';
 
-export type TimesheetWeek = components['schemas']['TimesheetWeekResponse'];
 export type AssignedJobSite = components['schemas']['AssignedJobSiteResponse'];
 
-/** Keys shared with S7 (Hours, Notifications): the same caches serve Home and those screens. */
+/** Status is shared with Hours; the week strand and the bell use the Hours and Notifications hooks. */
 export const attendanceKeys = {
   status: ATTENDANCE_STATUS_KEY,
-  week: (isoDate: string) => ['timesheets', 'week', isoDate] as const,
-  unreadCount: ['notifications', 'unread-count'] as const,
   jobSites: (userId: string | undefined) => ['attendance', 'job-sites', userId] as const,
 };
 
@@ -38,28 +35,6 @@ export function useAttendanceStatusQuery() {
       if (userId && activeUserId() === userId) storeSnapshot(userId, status, Date.now(), requestedAtMs);
       return status;
     },
-  });
-}
-
-/** The week strand on Home (`GET /me/timesheets/week`), shared with the Hours tab. */
-export function useWeekTimesheet(isoDate: string) {
-  const user = useCurrentUser();
-  return useQuery({
-    queryKey: attendanceKeys.week(isoDate),
-    enabled: Boolean(user),
-    staleTime: 60_000,
-    queryFn: () => unwrap(api.GET('/api/v1/me/timesheets/week', { params: { query: { date: isoDate } } })),
-  });
-}
-
-/** The bell badge on Home, shared with the Notifications feature. */
-export function useUnreadCount() {
-  const user = useCurrentUser();
-  return useQuery({
-    queryKey: attendanceKeys.unreadCount,
-    enabled: Boolean(user),
-    staleTime: 60_000,
-    queryFn: async () => (await unwrap(api.GET('/api/v1/me/notifications/unread-count'))).count,
   });
 }
 
