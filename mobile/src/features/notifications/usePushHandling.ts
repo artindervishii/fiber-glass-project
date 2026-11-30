@@ -10,7 +10,7 @@ import { clearViewedDocuments } from '@/features/leave/certificates/viewer';
 
 import { markReadQuietly, notificationKeys } from './api';
 import { forgetRegistration, registerDeviceIfPermitted } from './push';
-import { parsePushData, routeForTarget, type TargetRoute } from './targets';
+import { isAttendanceNotification, parsePushData, routeForTarget, type TargetRoute } from './targets';
 
 function useSignedInUserId(): string | undefined {
   return useSessionStore((s) => (s.status === 'signedIn' || s.status === 'locked' ? s.user?.id : undefined));
@@ -86,6 +86,8 @@ export function usePushResponses(): void {
 
   useEffect(() => {
     const handle = (response: Notifications.NotificationResponse) => {
+      // Attendance handles its own taps and actions, cold start included: leave the response to it.
+      if (isAttendanceNotification(response.notification.request.content.data)) return;
       const key = response.notification.request.identifier;
       if (handled.current.has(key)) return;
       handled.current.add(key);
