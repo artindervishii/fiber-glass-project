@@ -8,6 +8,7 @@ import com.fiberglassaa.auth.api.LoginRequest;
 import com.fiberglassaa.auth.api.RefreshRequest;
 import com.fiberglassaa.auth.api.TokenResponse;
 import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.error.ErrorCode;
 import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.security.CurrentUser;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -49,12 +51,14 @@ public class AuthService {
     private final CurrentUserProvider currentUser;
     private final AuthProperties properties;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
     private final String dummyHash;
 
     public AuthService(UserAccountService accounts, RefreshTokenService refreshTokens,
                        RefreshTokenRepository tokenRepository, AccessTokenIssuer accessTokens,
                        LoginAttemptTracker attempts, RequestThrottle throttle, PasswordEncoder passwordEncoder,
-                       CurrentUserProvider currentUser, AuthProperties properties, Clock clock) {
+                       CurrentUserProvider currentUser, AuthProperties properties, Clock clock,
+                       ApplicationEventPublisher events) {
         this.accounts = accounts;
         this.refreshTokens = refreshTokens;
         this.tokenRepository = tokenRepository;
@@ -65,6 +69,7 @@ public class AuthService {
         this.currentUser = currentUser;
         this.properties = properties;
         this.clock = clock;
+        this.events = events;
         // Unknown logins are checked against this hash so they take as long as known ones.
         this.dummyHash = passwordEncoder.encode("timing-equaliser-" + UUID.randomUUID());
     }
@@ -161,8 +166,10 @@ public class AuthService {
 
     @Transactional
     public void logout(String refreshToken) {
-        tokenRepository.findByTokenHash(TokenHashing.sha256(refreshToken))
-                .ifPresent(token -> refreshTokens.revokeFamily(token.getFamilyId(), RevocationReason.LOGOUT));
+        tokenRepository.findByTokenHash(TokenHashing.sha256(refreshToken)).ifPresent(token -> {
+            refreshTokens.revokeFamily(token.getFamilyId(), RevocationReason.LOGOUT);
+            events.publishEvent(new DeviceSignedOut(token.getUserId(), token.getDeviceId()));
+        });
     }
 
     @Transactional
