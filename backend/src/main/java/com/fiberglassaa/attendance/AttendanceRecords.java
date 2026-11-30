@@ -1,5 +1,6 @@
 package com.fiberglassaa.attendance;
 
+import com.fiberglassaa.attendance.api.AttendanceEventStatus;
 import com.fiberglassaa.attendance.api.LocationResponse;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -75,6 +76,14 @@ public class AttendanceRecords {
             return List.of();
         }
         return sessions.findMissingClockOuts(Set.copyOf(employeeIds)).stream().map(WorkSession::toView).toList();
+    }
+
+    /** Events of the given employees that wait for a supervisor's review (NEEDS_REVIEW). Reads no event data. */
+    public long countEventsNeedingReview(Collection<UUID> employeeIds) {
+        if (employeeIds.isEmpty()) {
+            return 0;
+        }
+        return events.countByStatusAndEmployeeIdIn(AttendanceEventStatus.NEEDS_REVIEW, Set.copyOf(employeeIds));
     }
 
     /** Clock-out times of the given employees at the job site on the work day. */

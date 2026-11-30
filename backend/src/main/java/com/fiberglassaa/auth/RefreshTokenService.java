@@ -1,8 +1,8 @@
 package com.fiberglassaa.auth;
 
+import com.fiberglassaa.auth.api.ClientType;
 import com.fiberglassaa.common.events.SessionRevocationReason;
 import com.fiberglassaa.common.events.UserSessionsRevoked;
-import com.fiberglassaa.common.security.AppSecurityProperties;
 import com.fiberglassaa.identity.UserAccountService;
 import java.time.Clock;
 import java.time.Duration;
@@ -28,25 +28,26 @@ public class RefreshTokenService {
     }
 
     private final RefreshTokenRepository tokens;
-    private final AppSecurityProperties securityProperties;
+    private final SessionLifetimes lifetimes;
     private final LoginAttemptTracker attempts;
     private final UserAccountService accounts;
     private final Clock clock;
 
-    public RefreshTokenService(RefreshTokenRepository tokens, AppSecurityProperties securityProperties,
+    public RefreshTokenService(RefreshTokenRepository tokens, SessionLifetimes lifetimes,
                                LoginAttemptTracker attempts, UserAccountService accounts, Clock clock) {
         this.tokens = tokens;
-        this.securityProperties = securityProperties;
+        this.lifetimes = lifetimes;
         this.attempts = attempts;
         this.accounts = accounts;
         this.clock = clock;
     }
 
-    IssuedRefreshToken issue(UUID userId, UUID familyId, String deviceId, @Nullable String deviceName, Instant now) {
+    IssuedRefreshToken issue(UUID userId, UUID familyId, String deviceId, @Nullable String deviceName,
+                             ClientType clientType, Instant now) {
         String value = TokenHashing.newToken();
-        Instant expiresAt = now.plus(securityProperties.jwt().refreshTokenTtl());
+        Instant expiresAt = now.plus(lifetimes.refreshToken(clientType));
         RefreshToken token = tokens.save(new RefreshToken(userId, TokenHashing.sha256(value), familyId, deviceId,
-                deviceName, now, expiresAt));
+                deviceName, clientType, now, expiresAt));
         return new IssuedRefreshToken(token.getId(), value, expiresAt);
     }
 

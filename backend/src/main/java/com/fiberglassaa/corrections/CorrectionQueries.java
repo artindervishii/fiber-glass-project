@@ -4,6 +4,7 @@ import com.fiberglassaa.corrections.api.CorrectionStatus;
 import com.fiberglassaa.corrections.api.CorrectionType;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -46,6 +47,14 @@ public class CorrectionQueries {
                 .filter(c -> c.getStatus() == CorrectionStatus.PENDING)
                 .map(TimeCorrection::getWorkDate)
                 .collect(Collectors.toSet());
+    }
+
+    /** Pending requests of the given employees, e.g. a reviewer's queue size. */
+    public long countPending(Collection<UUID> employeeIds) {
+        if (employeeIds.isEmpty()) {
+            return 0;
+        }
+        return corrections.countByStatusAndEmployeeIdIn(CorrectionStatus.PENDING, Set.copyOf(employeeIds));
     }
 
     /** Sessions of the employee with a pending request. */

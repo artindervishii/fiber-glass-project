@@ -4,6 +4,7 @@ import com.fiberglassaa.auth.AccessTokenIssuer.IssuedAccessToken;
 import com.fiberglassaa.auth.RefreshTokenService.IssuedRefreshToken;
 import com.fiberglassaa.auth.api.AuthUser;
 import com.fiberglassaa.auth.api.ChangePasswordRequest;
+import com.fiberglassaa.auth.api.ClientType;
 import com.fiberglassaa.auth.api.LoginRequest;
 import com.fiberglassaa.auth.api.RefreshRequest;
 import com.fiberglassaa.auth.api.TokenResponse;
@@ -111,8 +112,9 @@ public class AuthService {
         accounts.recordSuccessfulLogin(found.userId());
         // A new login on a device replaces that device's earlier sessions.
         refreshTokens.revokeDevice(found.userId(), request.deviceId(), RevocationReason.LOGOUT);
-        log.info("Login succeeded for user {}", found.userId());
-        return issue(found, UUID.randomUUID(), request.deviceId(), request.deviceName(), now).response();
+        ClientType clientType = request.effectiveClientType();
+        log.info("Login succeeded for user {} ({})", found.userId(), clientType);
+        return issue(found, UUID.randomUUID(), request.deviceId(), request.deviceName(), clientType, now).response();
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -139,7 +141,8 @@ public class AuthService {
             refreshTokens.revokeFamily(current.getFamilyId(), RevocationReason.ACCOUNT_DISABLED);
             throw new ApiException(ErrorCode.AUTH_ACCOUNT_DISABLED);
         }
-        Issued issued = issue(account, current.getFamilyId(), current.getDeviceId(), current.getDeviceName(), now);
+        Issued issued = issue(account, current.getFamilyId(), current.getDeviceId(), current.getDeviceName(),
+                current.getClientType(), now);
         current.rotateTo(issued.refreshTokenId(), now);
         if (predecessor != null) {
             // A further retry with the same old token then finds the pair issued now.
@@ -212,9 +215,11 @@ public class AuthService {
     private record Issued(TokenResponse response, UUID refreshTokenId) {
     }
 
-    private Issued issue(LoginAccount account, UUID family, String deviceId, @Nullable String deviceName, Instant now) {
-        IssuedRefreshToken refresh = refreshTokens.issue(account.userId(), family, deviceId, deviceName, now);
-        IssuedAccessToken access = accessTokens.issue(account, family, now);
+    private Issued issue(LoginAccount account, UUID family, String deviceId, @Nullable String deviceName,
+                         ClientType clientType, Instant now) {
+        IssuedRefreshToken refresh = refreshTokens.issue(account.userId(), family, deviceId, deviceName, clientType,
+                now);
+        IssuedAccessToken access = accessTokens.issue(account, family, clientType, now);
         TokenResponse response = new TokenResponse(access.value(), access.expiresAt(), refresh.value(),
                 refresh.expiresAt(), account.mustChangePassword(),
                 new AuthUser(account.userId(), account.employeeId(), account.displayName(), account.language()));

@@ -1,5 +1,6 @@
 package com.fiberglassaa.identity;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -50,4 +51,32 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
                           @Param("active") Boolean active,
                           @Param("search") String search,
                           Pageable pageable);
+
+    /**
+     * Search for aggregating lists ({@link EmployeeQuery}): like {@link #search} plus an excluded employee and
+     * employment overlapping {@code employedFrom..employedTo} (open hired/left dates always overlap; both
+     * dates are required).
+     */
+    @Query("""
+            select e from Employee e
+            where (:allowAll = true or e.id in :restrictToIds)
+              and e.id <> :excludedId
+              and (:filterByIds = false or e.id in :onlyIds)
+              and (:active is null or e.active = :active)
+              and (e.hiredOn is null or e.hiredOn <= :employedTo)
+              and (e.leftOn is null or e.leftOn >= :employedFrom)
+              and (:search is null
+                   or lower(e.firstName) like :search or lower(e.lastName) like :search
+                   or lower(concat(e.firstName, ' ', e.lastName)) like :search
+                   or lower(e.employeeNumber) like :search or lower(e.email) like :search)""")
+    Page<Employee> query(@Param("allowAll") boolean allowAll,
+                         @Param("restrictToIds") Collection<UUID> restrictToIds,
+                         @Param("excludedId") UUID excludedId,
+                         @Param("filterByIds") boolean filterByIds,
+                         @Param("onlyIds") Collection<UUID> onlyIds,
+                         @Param("active") Boolean active,
+                         @Param("employedFrom") LocalDate employedFrom,
+                         @Param("employedTo") LocalDate employedTo,
+                         @Param("search") String search,
+                         Pageable pageable);
 }

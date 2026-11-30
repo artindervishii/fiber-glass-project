@@ -1,12 +1,16 @@
 package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.api.ApiPaths;
+import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.notifications.api.AnnouncementResponse;
 import com.fiberglassaa.notifications.api.CreateAnnouncementRequest;
+import com.fiberglassaa.notifications.api.PublishedAnnouncementResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +36,20 @@ public class AnnouncementController {
     @Operation(summary = "Publish an announcement", description = "Creates a notification for every recipient and sends a generic push.")
     public AnnouncementResponse publishAnnouncement(@Valid @RequestBody CreateAnnouncementRequest request) {
         return announcements.publish(request);
+    }
+
+    @GetMapping("/announcements")
+    @Operation(summary = "List published announcements",
+            description = "History for publishers (announcements.publish), newest first. Sort: publishedAt.")
+    public PageResponse<PublishedAnnouncementResponse> listAnnouncements(@ParameterObject Pageable pageable) {
+        return announcements.history(pageable);
+    }
+
+    @GetMapping("/announcements/{announcementId}")
+    @Operation(summary = "Get a published announcement with its recipient and read counts",
+            description = "Requires announcements.publish.")
+    public PublishedAnnouncementResponse getAnnouncement(@PathVariable UUID announcementId) {
+        return announcements.getPublished(announcementId);
     }
 
     @GetMapping("/me/announcements/{announcementId}")

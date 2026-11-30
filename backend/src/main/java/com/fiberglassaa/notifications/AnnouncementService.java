@@ -2,6 +2,8 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.audit.AuditService;
 import com.fiberglassaa.common.api.IdName;
+import com.fiberglassaa.common.api.PageResponse;
+import com.fiberglassaa.common.api.Pagination;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.events.AnnouncementPublished;
@@ -11,20 +13,29 @@ import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
 import com.fiberglassaa.notifications.api.AnnouncementAudience;
+import com.fiberglassaa.notifications.api.AnnouncementAuthor;
 import com.fiberglassaa.notifications.api.AnnouncementResponse;
 import com.fiberglassaa.notifications.api.CreateAnnouncementRequest;
+import com.fiberglassaa.notifications.api.PublishedAnnouncementResponse;
+import com.fiberglassaa.notifications.api.TargetScreen;
 import com.fiberglassaa.organization.TeamDirectory;
 import java.time.Clock;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +47,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AnnouncementService {
 
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "publishedAt");
+
     private final AnnouncementRepository announcements;
+    private final NotificationRepository notifications;
     private final EmployeeDirectory employees;
     private final TeamDirectory teams;
     private final AccessScope accessScope;
@@ -45,10 +59,12 @@ public class AnnouncementService {
     private final AuditService audit;
     private final Clock clock;
 
-    public AnnouncementService(AnnouncementRepository announcements, EmployeeDirectory employees, TeamDirectory teams,
+    public AnnouncementService(AnnouncementRepository announcements, NotificationRepository notifications,
+                               EmployeeDirectory employees, TeamDirectory teams,
                                AccessScope accessScope, CurrentUserProvider currentUser,
                                ApplicationEventPublisher events, AuditService audit, Clock clock) {
         this.announcements = announcements;
+        this.notifications = notifications;
         this.employees = employees;
         this.teams = teams;
         this.accessScope = accessScope;
@@ -114,6 +130,54 @@ public class AnnouncementService {
             throw ApiException.notFound("Announcement not found.");
         }
         return toResponse(announcements.findById(announcementId).orElseThrow(), false);
+    }
+
+    /** Every published announcement, newest first (sort: publishedAt). Needs announcements.publish. */
+    @Transactional(readOnly = true)
+    public PageResponse<PublishedAnnouncementResponse> history(Pageable pageable) {
+        accessScope.require(GlobalPermission.ANNOUNCEMENTS_PUBLISH);
+        Pageable page = Pagination.restrictSort(pageable, Set.of("publishedAt"), NEWEST_FIRST);
+        Page<Announcement> result = announcements.findAll(page);
+        return PageResponse.of(new PageImpl<>(published(result.getContent()), page,
+                result.getTotalElements()));
+    }
+
+    /** One published announcement with its counts; NOT_FOUND when unknown. Needs announcements.publish. */
+    @Transactional(readOnly = true)
+    public PublishedAnnouncementResponse getPublished(UUID announcementId) {
+        accessScope.require(GlobalPermission.ANNOUNCEMENTS_PUBLISH);
+        Announcement announcement = announcements.findById(announcementId)
+                .orElseThrow(() -> ApiException.notFound("Announcement not found."));
+        return published(List.of(announcement)).getFirst();
+    }
+
+    private List<PublishedAnnouncementResponse> published(List<Announcement> page) {
+        if (page.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, Integer> reads = new HashMap<>();
+        for (Object[] row : notifications.countReadByTarget(TargetScreen.ANNOUNCEMENT,
+                page.stream().map(Announcement::getId).toList())) {
+            reads.put((UUID) row[0], ((Number) row[1]).intValue());
+        }
+        Map<UUID, EmployeeInfo> authors = employees.findAll(page.stream()
+                .map(Announcement::getPublishedByEmployeeId).filter(Objects::nonNull).collect(Collectors.toSet()));
+        return page.stream().map(announcement -> {
+            EmployeeInfo author = announcement.getPublishedByEmployeeId() == null ? null
+                    : authors.get(announcement.getPublishedByEmployeeId());
+            return new PublishedAnnouncementResponse(announcement.getId(), announcement.getTitle(),
+                    announcement.getBody(), announcement.getAudience(), teamsOf(announcement),
+                    announcement.getPublishedAt(),
+                    new AnnouncementAuthor(announcement.getPublishedByUserId(), announcement.getPublishedByEmployeeId(),
+                            author == null ? null : author.displayName(), author == null ? null : author.jobTitle()),
+                    announcement.getEventStartsAt(), announcement.getEventEndsAt(), announcement.getLocationName(),
+                    announcement.getLocationAddress(), announcement.getRecipientCount(),
+                    reads.getOrDefault(announcement.getId(), 0));
+        }).toList();
+    }
+
+    private static List<IdName> teamsOf(Announcement announcement) {
+        return announcement.getTeams().stream().map(team -> new IdName(team.getTeamId(), team.getName())).toList();
     }
 
     private AnnouncementResponse toResponse(Announcement announcement, boolean management) {

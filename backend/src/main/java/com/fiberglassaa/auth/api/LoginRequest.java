@@ -13,5 +13,13 @@ public record LoginRequest(
         @Schema(description = "Stable ID the app generates once per installation.", example = "c8a7f0de-3b55-4b8e-9d0e-0a8b7f3c1d22")
         @NotBlank @Size(max = 100) String deviceId,
         @Schema(description = "Human-readable device name, shown in session lists.", example = "Pixel 8")
-        @Nullable @Size(max = 200) String deviceName) {
+        @Nullable @Size(max = 200) String deviceName,
+        @Schema(description = "MOBILE (default when absent) or WEB for a browser session through the dashboard "
+                + "server. WEB sessions get shorter token lifetimes; refreshes keep the type.")
+        @Nullable ClientType clientType) {
+
+    /** The client type, MOBILE when the field is absent. */
+    public ClientType effectiveClientType() {
+        return clientType == null ? ClientType.MOBILE : clientType;
+    }
 }

@@ -1,15 +1,23 @@
 package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.api.EmployeeRef;
+import com.fiberglassaa.common.api.Pagination;
+import com.fiberglassaa.common.api.Search;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.security.AccessScope;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +28,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class EmployeeDirectory {
+
+    /** Sort properties {@link #search(EmployeeQuery, Pageable)} accepts. */
+    public static final Set<String> SORTABLE = Set.of("lastName", "firstName", "employeeNumber");
+    private static final Sort DEFAULT_SORT = Sort.by("lastName", "firstName", "employeeNumber");
+    private static final UUID NO_ID = new UUID(0, 0);
+    private static final LocalDate FAR_PAST = LocalDate.of(1, 1, 1);
+    private static final LocalDate FAR_FUTURE = LocalDate.of(9999, 12, 31);
 
     private final EmployeeRepository employees;
     private final AccessScope accessScope;
@@ -84,6 +99,39 @@ public class EmployeeDirectory {
             employees.findAllByUserIdIn(Set.copyOf(userIds)).forEach(e -> result.put(e.getUserId(), e.displayName()));
         }
         return result;
+    }
+
+    /**
+     * A page of employees matching the query, by name unless sorted otherwise (sort: lastName, firstName,
+     * employeeNumber; anything else is 400). No permission check: the query's scope comes from the caller.
+     */
+    public Page<EmployeeInfo> search(EmployeeQuery query, Pageable pageable) {
+        Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
+        if (query.matchesNobody()) {
+            return new PageImpl<>(List.of(), page, 0);
+        }
+        EmployeeFilterIds scope = new EmployeeFilterIds(query);
+        return employees.query(query.scope().all(), scope.restrictTo(), scope.excluded(), query.onlyIds() != null,
+                scope.only(), query.active(),
+                query.employedFrom() == null ? FAR_PAST : query.employedFrom(),
+                query.employedTo() == null ? FAR_FUTURE : query.employedTo(),
+                Search.containsPattern(query.search()), page).map(EmployeeInfo::of);
+    }
+
+    /** JPQL "in" needs non-empty collections; placeholders never match a real employee. */
+    private record EmployeeFilterIds(Set<UUID> restrictTo, Set<UUID> only, UUID excluded) {
+
+        EmployeeFilterIds(EmployeeQuery query) {
+            this(withPlaceholder(query.scope().employeeIds()),
+                    withPlaceholder(query.onlyIds() == null ? Set.of() : query.onlyIds()),
+                    query.scope().excludedEmployeeId() == null ? NO_ID : query.scope().excludedEmployeeId());
+        }
+
+        private static Set<UUID> withPlaceholder(Set<UUID> ids) {
+            Set<UUID> result = new HashSet<>(ids);
+            result.add(NO_ID);
+            return result;
+        }
     }
 
     /** IDs of all active employees (e.g. recipients of a company announcement). */

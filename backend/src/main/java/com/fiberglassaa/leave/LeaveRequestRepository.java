@@ -27,6 +27,16 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
                                  @Param("statuses") Collection<LeaveRequestStatus> statuses,
                                  @Param("from") LocalDate from, @Param("to") LocalDate to);
 
+    /** Leave days of many employees in the range for requests with one of the statuses, by employee and date. */
+    @Query("""
+            select new com.fiberglassaa.leave.EmployeeLeaveDay(r.employeeId, r.id, d.date, r.type, r.status, d.paid)
+            from LeaveRequest r join r.days d
+            where r.employeeId in :employeeIds and r.status in :statuses and d.date between :from and :to
+            order by r.employeeId, d.date""")
+    List<EmployeeLeaveDay> findLeaveDaysOf(@Param("employeeIds") Collection<UUID> employeeIds,
+                                           @Param("statuses") Collection<LeaveRequestStatus> statuses,
+                                           @Param("from") LocalDate from, @Param("to") LocalDate to);
+
     /** Paid days of one leave type in the range for requests with one of the statuses (balance figures). */
     @Query("""
             select new com.fiberglassaa.leave.LeaveDay(d.date, r.type, r.status, d.paid)
@@ -80,6 +90,10 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
                               @Param("from") LocalDate from,
                               @Param("to") LocalDate to,
                               Pageable pageable);
+
+    @Query("select count(r) from LeaveRequest r where r.status = :status and r.employeeId in :employeeIds")
+    long countByStatusForEmployees(@Param("status") LeaveRequestStatus status,
+                                   @Param("employeeIds") Collection<UUID> employeeIds);
 
     @Query("select count(r) > 0 from LeaveRequest r join r.documents d where d.documentId in :documentIds")
     boolean anyAttached(@Param("documentIds") Collection<UUID> documentIds);

@@ -38,6 +38,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.IsoFields;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -48,6 +49,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -121,6 +123,41 @@ public class TimesheetService {
                     Map.of("date", date.toString(), "locations", true));
         }
         return day(employee, date, withLocations);
+    }
+
+    /** Totals and checks of one employee's period, computed exactly like the day, week and month views. */
+    public record PeriodSummary(TimesheetCalculator.Totals totals, TimesheetCalculator.PeriodChecks checks) {
+    }
+
+    /**
+     * Period figures for many employees (dashboard lists, exports), keyed by employee ID. Applies due
+     * auto-stops first, like the single-employee views. The caller checked access for every employee.
+     *
+     * <p>Runs outside the caller's transaction: a session the caller (or the open-session check here) already
+     * loaded would otherwise be read back in its state from before its auto-stop.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public Map<UUID, PeriodSummary> periodSummaries(Collection<EmployeeInfo> employees, LocalDate from, LocalDate to) {
+        List<UUID> ids = employees.stream().map(EmployeeInfo::id).toList();
+        records.openSessionsOf(ids).keySet().forEach(maintenance::refreshIfDue);
+        Map<UUID, PeriodSummary> result = new LinkedHashMap<>();
+        for (EmployeeInfo employee : employees) {
+            List<TimesheetCalculator.Day> days = compute(employee, from, to);
+            result.put(employee.id(), new PeriodSummary(TimesheetCalculator.totals(days),
+                    TimesheetCalculator.checks(days, employee.today(clock))));
+        }
+        return result;
+    }
+
+    /**
+     * The employee's days with their sessions, worked minutes and flags exactly as the day view computes them
+     * (exports). Applies a due auto-stop first, outside the caller's transaction like {@link #periodSummaries}.
+     * The caller checked access; locations are not part of it.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public List<TimesheetCalculator.Day> periodDays(EmployeeInfo employee, LocalDate from, LocalDate to) {
+        maintenance.refreshIfDue(employee.id());
+        return compute(employee, from, to);
     }
 
     /** The Home week strip for the ISO week containing {@code date}. The caller checked access. */

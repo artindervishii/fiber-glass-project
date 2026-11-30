@@ -3,7 +3,9 @@ package com.fiberglassaa.leave;
 import com.fiberglassaa.leave.api.LeaveRequestStatus;
 import com.fiberglassaa.leave.api.LeaveType;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,14 @@ public class LeaveDirectory {
     /** What other modules may know about a leave request. */
     public record LeaveRequestInfo(UUID id, UUID employeeId, LeaveType type, LocalDate startDate, LocalDate endDate,
                                    int workingDays, LeaveRequestStatus status, @Nullable UUID decidedByEmployeeId) {
+    }
+
+    /** Pending (undecided) requests of the given employees, e.g. a reviewer's queue size. */
+    public long countPending(Collection<UUID> employeeIds) {
+        if (employeeIds.isEmpty()) {
+            return 0;
+        }
+        return requests.countByStatusForEmployees(LeaveRequestStatus.PENDING, Set.copyOf(employeeIds));
     }
 
     public Optional<LeaveRequestInfo> find(UUID leaveRequestId) {
