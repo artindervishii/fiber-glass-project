@@ -1,1 +1,107 @@
-{}
+{
+  "title": "Orët",
+  "mode": {
+    "week": "Java",
+    "month": "Muaji"
+  },
+  "nav": {
+    "previousWeek": "Java e kaluar",
+    "nextWeek": "Java tjetër",
+    "previousMonth": "Muaji i kaluar",
+    "nextMonth": "Muaji tjetër"
+  },
+  "summary": {
+    "percent": "{{value}} %",
+    "remaining": "Mbetur {{value}} orë",
+    "missing": "Mungojnë {{value}} orë",
+    "overtime": "Jashtë orarit {{value}} orë",
+    "overtimeLabel": "Jashtë orarit",
+    "missingLabel": "Mungojnë",
+    "breaksLabel": "Pushimet",
+    "workDaysLabel": "Ditë pune",
+    "plusValue": "+ {{value}} orë",
+    "minusValue": "– {{value}} orë",
+    "hoursValue": "{{value}} orë",
+    "workDaysValue": "{{worked}} nga {{total}}",
+    "a11y": "{{counted}} nga {{target}} orë, {{percent}} përqind"
+  },
+  "day": {
+    "now": "tani",
+    "today": "Sot",
+    "todayWorking": "Sot · në punë",
+    "todayNothing": "Sot · ende asgjë e regjistruar",
+    "break": "Pushim {{value}}",
+    "weekend": "{{date}} · Fundjavë",
+    "holiday": "{{date}} · {{name}}",
+    "publicHoliday": "Festë zyrtare",
+    "dayOff": "{{date}} · Ditë pushimi",
+    "noTime": "{{date}} · Pa orë të regjistruara"
+  },
+  "time": {
+    "today": "Sot, {{time}}",
+    "yesterday": "Dje, {{time}}",
+    "dateTime": "{{date}}, {{time}}"
+  },
+  "status": {
+    "MISSING_CLOCK_OUT": "Mungon dalja",
+    "INCOMPLETE": "E paplotë",
+    "CORRECTION_PENDING": "Korrigjim në pritje",
+    "NEEDS_REVIEW": "Për kontroll"
+  },
+  "calendar": {
+    "recorded": "Regjistruar",
+    "leave": "Leje",
+    "dayOff": "Pushim",
+    "open": "Hapur"
+  },
+  "empty": {
+    "title": "Ende pa orë këtë javë",
+    "body": "Fillo punën nga Kreu dhe çdo ditë do të ndriçojë këtu.",
+    "action": "Shko te Kreu"
+  },
+  "location": {
+    "saved": "Vendndodhja u ruajt",
+    "unavailable": "Pa vendndodhje · për kontroll",
+    "permissionDenied": "Qasja te vendndodhja ishte e fikur"
+  },
+  "timeline": {
+    "clockIn": "Hyrja",
+    "clockOut": "Dalja",
+    "break": "Pushim · {{value}} orë",
+    "breakRunning": "Në pushim",
+    "since": "Që nga {{time}}",
+    "working": "Në punë tani",
+    "corrected": "korrigjuar",
+    "clockOutMissing": "Mungon dalja",
+    "clockOutMissingCaption": "Nuk u ruajt as ora e mbarimit as vendndodhja",
+    "requestedNotApproved": "Kërkuar {{time}} · nuk u miratua"
+  },
+  "details": {
+    "totalWorked": "Gjithsej punuar",
+    "creditedLeave": "Leje e llogaritur",
+    "recordedSynced": "Regjistruar · sinkronizuar",
+    "noTime": "Pa orë të regjistruara",
+    "jobSite": "Kantieri",
+    "leave": "Leje",
+    "holiday": "Festë zyrtare",
+    "breakTotal": "Pushimet gjithsej",
+    "target": "Norma ditore",
+    "overtime": "Jashtë orarit",
+    "supervisor": "Përgjegjësi yt",
+    "missingTitle": "Nuk u regjistrua dalja",
+    "missingBody": "Fillove në {{time}} por nuk e ndale. Kërko korrigjim që kjo ditë të llogaritet.",
+    "missingBodyNoStart": "Kësaj dite i mungon ora e mbarimit. Kërko korrigjim që të llogaritet.",
+    "rejectedTitle": "Korrigjimi nuk u miratua",
+    "rejectedBody": "{{name}}: {{response}}",
+    "rejectedNoResponse": "Oraret e kërkuara nuk u miratuan.",
+    "pendingTitle": "Korrigjimi u kërkua",
+    "pendingBody": "Në pritje të {{name}}. Oraret e regjistruara nuk ndryshojnë deri në miratim.",
+    "reviewTitle": "Shënuar për kontroll",
+    "reviewBody": "Përgjegjësi e kontrollon këtë regjistrim. Deri atëherë llogaritet në orët e tua.",
+    "requestCorrection": "Kërko korrigjim",
+    "requestAgainWith": "Kërko sërish me {{value}}",
+    "breakValue": "{{value}} orë pushim",
+    "viewRequest": "Shiko kërkesën për korrigjim",
+    "call": "Telefono {{name}}"
+  }
+}

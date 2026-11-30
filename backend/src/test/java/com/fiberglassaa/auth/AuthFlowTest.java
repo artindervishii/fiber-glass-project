@@ -12,6 +12,7 @@ import com.fiberglassaa.AuthTestClient.Tokens;
 import com.fiberglassaa.IntegrationTest;
 import com.fiberglassaa.TestData;
 import com.fiberglassaa.TestData.Account;
+import com.fiberglassaa.common.events.DeviceSignedOut;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -20,11 +21,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @IntegrationTest
+@RecordApplicationEvents
 class AuthFlowTest {
+
+    @Autowired
+    ApplicationEvents events;
 
     @Autowired
     MockMvc mvc;
@@ -170,6 +177,11 @@ class AuthFlowTest {
 
         auth.refreshRaw(tokens.refreshToken(), tokens.deviceId())
                 .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        assertThat(events.stream(DeviceSignedOut.class))
+                .as("only the known token's device is signed out")
+                .singleElement()
+                .extracting(DeviceSignedOut::deviceId)
+                .isEqualTo(tokens.deviceId());
     }
 
     @Test

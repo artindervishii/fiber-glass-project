@@ -39,6 +39,11 @@ class TeamDirectoryTest {
         assertThat(teams.supervises(supervisor, outsider)).isFalse();
         assertThat(teams.employeesSupervisedBy(member)).isEmpty();
         assertThat(teams.teamsSupervisedBy(supervisor)).hasSize(2);
+        assertThat(teams.refs(List.of(team, inactiveTeam, UUID.randomUUID())))
+                .as("active and inactive teams by ID, unknown IDs left out")
+                .containsOnlyKeys(team, inactiveTeam)
+                .hasEntrySatisfying(inactiveTeam, ref -> assertThat(ref.name()).isEqualTo("Old crew"));
+        assertThat(teams.refs(List.of())).isEmpty();
     }
 
     @Test

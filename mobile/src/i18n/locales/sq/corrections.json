@@ -1,1 +1,67 @@
-{}
+{
+  "form": {
+    "title": "Kërko korrigjim",
+    "recorded": "Regjistruar · {{date}}",
+    "start": "Fillimi",
+    "end": "Mbarimi",
+    "break": "Pushimi",
+    "missing": "Mungon",
+    "breakValue": "{{value}} orë",
+    "correctStart": "Fillimi i saktë",
+    "correctEnd": "Mbarimi i saktë",
+    "suggested": "Sugjerim: ekipi yt ndaloi në {{time}}. Prek orën për ta ndryshuar.",
+    "breakTotal": "Pushimi gjithsej",
+    "breakLess": "Pushim më i shkurtër",
+    "breakMore": "Pushim më i gjatë",
+    "reason": "Arsyeja",
+    "note": "Çfarë ndodhi? · opsionale",
+    "notePlaceholder": "Disa fjalë për përgjegjësin",
+    "newTotal": "Totali i ri për këtë ditë",
+    "reviewedBy": "{{name}} e shqyrton kërkesën tënde.",
+    "reviewedBySupervisor": "Përgjegjësi yt e shqyrton kërkesën.",
+    "fixToSend": "Rregullo fushat e shënuara për ta dërguar kërkesën.",
+    "submit": "Dërgo kërkesën",
+    "sending": "Po dërgohet…"
+  },
+  "reason": {
+    "FORGOT_TO_START": "Harrova të filloj",
+    "FORGOT_TO_STOP": "Harrova të ndal",
+    "FORGOT_BREAK": "Harrova pushimin",
+    "BATTERY_EMPTY": "Bateria bosh",
+    "NO_SIGNAL": "Pa sinjal",
+    "OTHER": "Arsye tjetër"
+  },
+  "validation": {
+    "START_REQUIRED": "Shkruaj orën e fillimit.",
+    "START_INVALID": "Shkruaj fillimin si orë dhe minuta, p.sh. 07:05.",
+    "END_REQUIRED": "Shkruaj orën e mbarimit.",
+    "END_INVALID": "Shkruaj mbarimin si orë dhe minuta, p.sh. 16:20.",
+    "END_BEFORE_START": "Mbarimi duhet të jetë pas fillimit, {{start}}.",
+    "BREAK_TOO_LONG": "Pushimi duhet të jetë më i shkurtër se koha e punës.",
+    "REASON_REQUIRED": "Zgjidh një arsye.",
+    "NOTE_TOO_LONG": "Shënimi është shumë i gjatë."
+  },
+  "status": {
+    "title": "Kërkesë për korrigjim",
+    "sentTitle": "Kërkesa për korrigjim u dërgua",
+    "requestedTimes": "Oraret e kërkuara",
+    "newTotal": "Totali i ri",
+    "approvalStatus": "Statusi i miratimit",
+    "submitted": "Dërguar",
+    "waiting": "Në pritje të përgjegjësit",
+    "waitingCaption": "{{name}} e shqyrton kërkesën tënde",
+    "yourSupervisor": "Përgjegjësi yt",
+    "decision": "Vendimi",
+    "decisionCaption": "Do të marrësh një njoftim",
+    "approvedBy": "Miratuar nga {{name}}",
+    "rejectedBy": "Nuk u miratua nga {{name}}",
+    "cancelled": "Kërkesa u anulua",
+    "unchangedUntilApproved": "Oraret e regjistruara nuk ndryshojnë derisa kërkesa të miratohet.",
+    "backToHours": "Kthehu te Orët",
+    "viewDay": "Shiko detajet e ditës",
+    "cancel": "Anulo kërkesën",
+    "keep": "Mbaje kërkesën",
+    "cancelTitle": "Ta anulosh këtë kërkesë?",
+    "cancelBody": "Oraret e regjistruara mbeten siç janë. Mund të dërgosh kërkesë të re më vonë."
+  }
+}

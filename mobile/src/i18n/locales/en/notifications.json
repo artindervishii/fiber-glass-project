@@ -1,1 +1,71 @@
-{}
+{
+  "title": "Notifications",
+  "markAllRead": "Mark all read",
+  "markedRead_one": "{{count}} marked as read",
+  "markedRead_other": "{{count}} marked as read",
+  "undo": "Undo",
+  "unread": "Unread",
+  "more": "Show older",
+  "emptyTitle": "You’re all caught up",
+  "emptyBody": "Approvals, reminders and company news will show up here.",
+  "settings": "Notification settings",
+  "group": {
+    "today": "Today",
+    "todayNew_one": "Today · {{count}} new",
+    "todayNew_other": "Today · {{count}} new",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier"
+  },
+  "workingDays_one": "{{count}} working day",
+  "workingDays_other": "{{count}} working days",
+  "approvedBy": "Approved by {{name}}",
+  "type": {
+    "LEAVE_APPROVED": {
+      "title": "Leave request approved"
+    },
+    "LEAVE_REJECTED": {
+      "title": "Leave request rejected",
+      "body": "See the manager’s note."
+    },
+    "CORRECTION_APPROVED": {
+      "title": "Correction approved",
+      "body": "Your hours are updated."
+    },
+    "CORRECTION_REJECTED": {
+      "title": "Correction not approved",
+      "body": "See your supervisor’s note."
+    },
+    "MISSED_CLOCK_OUT": {
+      "title": "You forgot to stop work",
+      "body": "{{date}} has no clock-out. Request a correction.",
+      "bodyNoDate": "A day has no clock-out. Request a correction."
+    },
+    "SYNC_PROBLEM": {
+      "title": "Sync problem",
+      "body_one": "{{count}} entry could not be sent. Open to try again.",
+      "body_other": "{{count}} entries could not be sent. Open to try again."
+    },
+    "ANNOUNCEMENT": {
+      "title": "Company news"
+    },
+    "TEAM_UPDATE": {
+      "title": "Team update"
+    }
+  },
+  "news": {
+    "title": "Company news",
+    "company": "Your company",
+    "allCrews": "All crews",
+    "gotIt": "Got it"
+  },
+  "channel": {
+    "name": "Updates"
+  },
+  "softPrompt": {
+    "leave": "Get notified when it’s decided",
+    "correction": "Get notified when it’s decided",
+    "centre": "Turn on notifications",
+    "body": "Approvals and reminders reach you even when the app is closed.",
+    "action": "Turn on"
+  }
+}

@@ -1,1 +1,107 @@
-{}
+{
+  "title": "Stunden",
+  "mode": {
+    "week": "Woche",
+    "month": "Monat"
+  },
+  "nav": {
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat"
+  },
+  "summary": {
+    "percent": "{{value}} %",
+    "remaining": "Verbleibend {{value}} Std.",
+    "missing": "Fehlend {{value}} Std.",
+    "overtime": "Überstunden {{value}} Std.",
+    "overtimeLabel": "Überstunden",
+    "missingLabel": "Fehlend",
+    "breaksLabel": "Pausen",
+    "workDaysLabel": "Arbeitstage",
+    "plusValue": "+ {{value}} Std.",
+    "minusValue": "– {{value}} Std.",
+    "hoursValue": "{{value}} Std.",
+    "workDaysValue": "{{worked}} von {{total}}",
+    "a11y": "{{counted}} von {{target}} Stunden, {{percent}} Prozent"
+  },
+  "day": {
+    "now": "jetzt",
+    "today": "Heute",
+    "todayWorking": "Heute · Arbeitszeit läuft",
+    "todayNothing": "Heute · noch nichts erfasst",
+    "break": "Pause {{value}}",
+    "weekend": "{{date}} · Wochenende",
+    "holiday": "{{date}} · {{name}}",
+    "publicHoliday": "Feiertag",
+    "dayOff": "{{date}} · Frei",
+    "noTime": "{{date}} · Keine Zeit erfasst"
+  },
+  "time": {
+    "today": "Heute, {{time}}",
+    "yesterday": "Gestern, {{time}}",
+    "dateTime": "{{date}}, {{time}}"
+  },
+  "status": {
+    "MISSING_CLOCK_OUT": "Arbeitsende fehlt",
+    "INCOMPLETE": "Unvollständig",
+    "CORRECTION_PENDING": "Korrektur offen",
+    "NEEDS_REVIEW": "Wird geprüft"
+  },
+  "calendar": {
+    "recorded": "Erfasst",
+    "leave": "Urlaub",
+    "dayOff": "Frei",
+    "open": "Offen"
+  },
+  "empty": {
+    "title": "Diese Woche noch keine Stunden",
+    "body": "Starte die Arbeit auf der Startseite, dann leuchtet hier jeder Tag auf.",
+    "action": "Zur Startseite"
+  },
+  "location": {
+    "saved": "Standort gespeichert",
+    "unavailable": "Kein Standort gespeichert · wird geprüft",
+    "permissionDenied": "Standortzugriff war aus"
+  },
+  "timeline": {
+    "clockIn": "Arbeitsbeginn",
+    "clockOut": "Arbeitsende",
+    "break": "Pause · {{value}} Std.",
+    "breakRunning": "In der Pause",
+    "since": "Seit {{time}}",
+    "working": "Arbeitet gerade",
+    "corrected": "korrigiert",
+    "clockOutMissing": "Arbeitsende fehlt",
+    "clockOutMissingCaption": "Keine Endzeit und kein Standort gespeichert",
+    "requestedNotApproved": "{{time}} beantragt · nicht genehmigt"
+  },
+  "details": {
+    "totalWorked": "Gearbeitet",
+    "creditedLeave": "Urlaub angerechnet",
+    "recordedSynced": "Erfasst · synchronisiert",
+    "noTime": "Keine Zeit erfasst",
+    "jobSite": "Baustelle",
+    "leave": "Urlaub",
+    "holiday": "Feiertag",
+    "breakTotal": "Pausen gesamt",
+    "target": "Tagessoll",
+    "overtime": "Überstunden",
+    "supervisor": "Deine Vorgesetzte oder dein Vorgesetzter",
+    "missingTitle": "Kein Arbeitsende erfasst",
+    "missingBody": "Du hast um {{time}} begonnen, aber nicht beendet. Beantrage eine Korrektur, damit der Tag zählt.",
+    "missingBodyNoStart": "Für diesen Tag fehlt das Ende. Beantrage eine Korrektur, damit er zählt.",
+    "rejectedTitle": "Korrektur nicht genehmigt",
+    "rejectedBody": "{{name}}: {{response}}",
+    "rejectedNoResponse": "Die beantragten Zeiten wurden nicht genehmigt.",
+    "pendingTitle": "Korrektur beantragt",
+    "pendingBody": "Wartet auf {{name}}. Deine erfassten Zeiten bleiben bis zur Genehmigung unverändert.",
+    "reviewTitle": "Zur Prüfung markiert",
+    "reviewBody": "Dieser Eintrag wird geprüft. Bis dahin zählt er zu deinen Stunden.",
+    "requestCorrection": "Korrektur beantragen",
+    "requestAgainWith": "Erneut mit {{value}} beantragen",
+    "breakValue": "{{value}} Std. Pause",
+    "viewRequest": "Korrekturantrag ansehen",
+    "call": "{{name}} anrufen"
+  }
+}

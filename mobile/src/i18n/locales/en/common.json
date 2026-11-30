@@ -57,7 +57,8 @@
     "takePhoto": "Take photo",
     "chooseFile": "Upload file",
     "remove": "Remove file",
-    "cancelUpload": "Cancel upload"
+    "cancelUpload": "Cancel upload",
+    "preview": "Open {{name}}"
   },
   "dateRange": {
     "title": "Select dates",

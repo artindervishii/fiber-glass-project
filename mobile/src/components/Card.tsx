@@ -36,6 +36,9 @@ export function Card({
     return (
       <View
         testID={testID}
+        // A label reads the card as one element; only rows without controls inside pass one.
+        accessible={accessibilityLabel ? true : undefined}
+        accessibilityLabel={accessibilityLabel}
         style={[styles.card, base, { backgroundColor: theme.colors.surfaceDefault }, style]}
       >
         {children}
