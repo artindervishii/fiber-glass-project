@@ -10,8 +10,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param lockDuration            how long the temporary lock lasts
  * @param remainingAttemptsShownAt {@code remainingAttempts} is returned when this many or fewer attempts remain
  * @param loginRequestsPerMinute  login requests per client IP and minute before RATE_LIMITED
- * @param refreshReuseGrace       a just-rotated refresh token may be presented again within this time (lost
- *                                response on a bad connection) as long as its successor was never used
+ * @param refreshReuseGrace       a rotated refresh token may be presented again, from the same device, within this
+ *                                time after its rotation as long as its successor was never used (the app lost the
+ *                                response or died before saving it); the session still ends with the successor's
+ *                                expiry
  */
 @ConfigurationProperties("app.auth")
 public record AuthProperties(

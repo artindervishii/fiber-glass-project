@@ -69,7 +69,9 @@ app:
     lock-duration: 15m
     remaining-attempts-shown-at: 3
     login-requests-per-minute: 20
-    refresh-reuse-grace: 30s
+    # A phone can die between the server rotating the refresh token and the app saving the new one, and be
+    # reopened hours later: the old token keeps working from the same device while its successor is unused.
+    refresh-reuse-grace: 7d
   security:
     public-api-docs: false
     jwt:
