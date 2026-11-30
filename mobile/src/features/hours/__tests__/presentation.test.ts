@@ -75,6 +75,18 @@ describe('dayRowModel (week list)', () => {
     expect(future.pressable).toBe(false);
   });
 
+  it('shows an open correction rather than the gap it fixes', () => {
+    const row = dayRowModel(
+      summary({ date: '2026-11-23', kind: 'OPEN', statuses: ['INCOMPLETE', 'CORRECTION_PENDING'] }),
+      {
+        t: t(),
+        timeZone: TZ,
+        language: 'en',
+      },
+    );
+    expect(row.chip?.label).toBe('Correction pending');
+  });
+
   it('prefers a pending correction chip over the break line', () => {
     const row = dayRowModel(
       summary({

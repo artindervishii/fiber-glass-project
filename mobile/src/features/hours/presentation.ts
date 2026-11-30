@@ -60,11 +60,12 @@ export interface DayChip {
   icon: LucideIcon;
 }
 
-/** Status of a day, most urgent first: what needs the employee's action wins. */
+/** Status of a day, most telling first: an open correction, then what still needs the employee's action. */
 const STATUS_ORDER: readonly DayStatus[] = [
+  // Already handled by the employee: the open request says more than the gap it fixes.
+  'CORRECTION_PENDING',
   'MISSING_CLOCK_OUT',
   'INCOMPLETE',
-  'CORRECTION_PENDING',
   'NEEDS_REVIEW',
 ];
 
