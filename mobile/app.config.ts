@@ -39,6 +39,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'android.permission.USE_BIOMETRIC',
       'android.permission.USE_FINGERPRINT',
       'android.permission.POST_NOTIFICATIONS',
+      // Break, near-limit and "Still working?" reminders fire on time instead of up to hours late. Granted by
+      // default on Android 12–13; on 14+ the user grants it, and without it reminders fall back to inexact.
+      'android.permission.SCHEDULE_EXACT_ALARM',
       'android.permission.CAMERA',
     ],
     // Attendance captures location only at start and stop: never in the background.
