@@ -171,12 +171,21 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     completedWorkedSec = status.today.workedMinutes * 60;
     completedBreakSec = status.today.breakMinutes * 60;
     if (session && session.date === totalsDay) {
+      // The server adds up whole minutes per session (rounded down), so take the running session out
+      // the same way; what is left are the earlier sessions' minutes as the server counts them.
       const atSnapshot = sessionTotals(session, snapshot?.serverTimeMs ?? serverNow);
-      completedWorkedSec = Math.max(0, completedWorkedSec - atSnapshot.workedSec);
-      completedBreakSec = Math.max(0, completedBreakSec - atSnapshot.breakSec);
-      // Minute rounding on the server: under a minute left means no earlier session.
-      if (completedWorkedSec < 60) completedWorkedSec = 0;
-      if (completedBreakSec < 60) completedBreakSec = 0;
+      const wholeMinutes = (sec: number) => Math.floor(sec / 60) * 60;
+      completedWorkedSec = Math.max(0, completedWorkedSec - wholeMinutes(atSnapshot.workedSec));
+      completedBreakSec = Math.max(0, completedBreakSec - wholeMinutes(atSnapshot.breakSec));
+      // No earlier start today means no earlier session, whatever a rounding edge leaves over.
+      const firstStartMs = parseMs(status.today.firstStartAt);
+      const earlierSession =
+        (firstStartMs !== undefined && firstStartMs < session.startMs - 1000) ||
+        status.lastCompletedSession !== undefined;
+      if (!earlierSession) {
+        completedWorkedSec = 0;
+        completedBreakSec = 0;
+      }
     }
   }
 

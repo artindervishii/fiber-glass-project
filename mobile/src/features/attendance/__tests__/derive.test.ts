@@ -210,13 +210,52 @@ describe('state from snapshot plus pending events', () => {
     // An earlier 2-hour session on the 27th, then a session from 22:00 Berlin still open at 00:30.
     const status = workingSnapshot('2026-11-27T23:30:00Z', {
       session: { id: 'night', startedAt: '2026-11-27T21:00:00Z', breaks: [] },
-      today: { date: '2026-11-27', workedMinutes: 120 + 150, breakMinutes: 0, targetMinutes: 480 },
+      today: {
+        date: '2026-11-27',
+        workedMinutes: 120 + 150,
+        breakMinutes: 0,
+        targetMinutes: 480,
+        firstStartAt: '2026-11-27T13:00:00Z',
+      },
     });
     const { derived, totals } = derive({ snapshot: stored(status), now: '2026-11-27T23:30:00Z' });
     expect(derived.today).toBe('2026-11-28');
     expect(derived.totalsDay).toBe('2026-11-27');
     expect(totals.sessionWorkedSec).toBe(150 * 60);
     expect(totals.workedTodaySec).toBe(270 * 60);
+  });
+
+  it('keeps a short earlier session the server rounded to a whole minute', () => {
+    // 00:12–00:14 (1:29 worked, 1 minute on the server), then a session running for 15 s.
+    const status = workingSnapshot('2026-11-30T23:17:44Z', {
+      session: { id: 'second', startedAt: '2026-11-30T23:17:29Z', breaks: [] },
+      today: {
+        date: '2026-12-01',
+        workedMinutes: 1,
+        breakMinutes: 0,
+        targetMinutes: 480,
+        firstStartAt: '2026-11-30T23:12:40Z',
+      },
+    });
+    const { totals } = derive({ snapshot: stored(status), now: '2026-11-30T23:17:44Z' });
+    expect(totals.sessionWorkedSec).toBe(15);
+    expect(totals.workedTodaySec).toBe(60 + 15);
+  });
+
+  it('does not invent an earlier session from the server’s rounding', () => {
+    // Only the running session today: 5:30 exact, 5 minutes on the server.
+    const status = workingSnapshot('2026-11-27T10:05:30Z', {
+      session: { id: 'only', startedAt: '2026-11-27T10:00:00Z', breaks: [] },
+      today: {
+        date: '2026-11-27',
+        workedMinutes: 5,
+        breakMinutes: 0,
+        targetMinutes: 480,
+        firstStartAt: '2026-11-27T10:00:00Z',
+      },
+    });
+    const { totals } = derive({ snapshot: stored(status), now: '2026-11-27T10:05:30Z' });
+    expect(totals.workedTodaySec).toBe(330);
   });
 
   it('counts a session that crosses midnight toward the day it started', () => {
