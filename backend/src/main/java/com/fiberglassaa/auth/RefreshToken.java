@@ -71,6 +71,11 @@ public class RefreshToken {
         this.replacedById = successorId;
     }
 
+    /** After a retried rotation: point this (already rotated) token at the newest pair of its family. */
+    void repointTo(UUID successorId) {
+        this.replacedById = successorId;
+    }
+
     boolean isActive(Instant now) {
         return revokedAt == null && expiresAt.isAfter(now);
     }

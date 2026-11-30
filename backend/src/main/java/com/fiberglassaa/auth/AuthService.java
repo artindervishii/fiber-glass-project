@@ -126,8 +126,10 @@ public class AuthService {
             throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
         }
         RefreshToken current = token;
+        RefreshToken predecessor = null;
         if (token.getRevokedAt() != null) {
-            current = retriedRotationOrRevoke(token, now);
+            current = unusedSuccessorOrRevoke(token, now);
+            predecessor = token;
         }
         if (!current.getExpiresAt().isAfter(now)) {
             throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
@@ -139,29 +141,46 @@ public class AuthService {
         }
         Issued issued = issue(account, current.getFamilyId(), current.getDeviceId(), current.getDeviceName(), now);
         current.rotateTo(issued.refreshTokenId(), now);
+        if (predecessor != null) {
+            // A further retry with the same old token then finds the pair issued now.
+            predecessor.repointTo(issued.refreshTokenId());
+        }
         return issued.response();
     }
 
     /**
-     * A revoked token was presented. Within the grace period after its rotation, and only if its successor
-     * was never used, treat it as a retry after a lost response and continue from the successor.
-     * Anything else is reuse: the whole family is revoked.
+     * A revoked token was presented (from its own device: checked before). If it was rotated within the
+     * grace period and its successor was never used, the app lost the refresh response (connection dropped,
+     * app killed before saving): continue from the successor. The session can never outlive the successor's
+     * own expiry, so a short-lived client type gains nothing from the grace. A used successor, or a token past
+     * the grace, is reuse and revokes the whole family.
      */
-    private RefreshToken retriedRotationOrRevoke(RefreshToken token, Instant now) {
-        boolean recentlyRotated = token.getRevokedReason() == RevocationReason.ROTATED
-                && token.getReplacedById() != null
-                && !token.getRevokedAt().plus(properties.refreshReuseGrace()).isBefore(now);
-        if (recentlyRotated) {
-            Optional<RefreshToken> successor = tokenRepository.findByIdForUpdate(token.getReplacedById());
-            if (successor.isPresent() && successor.get().isActive(now)) {
-                return successor.get();
+    private RefreshToken unusedSuccessorOrRevoke(RefreshToken token, Instant now) {
+        if (token.getRevokedReason() != RevocationReason.ROTATED || token.getReplacedById() == null) {
+            throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
+        }
+        if (token.getRevokedAt().plus(properties.refreshReuseGrace()).isBefore(now)) {
+            throw reuse(token, "after the grace period");
+        }
+        RefreshToken successor = tokenRepository.findByIdForUpdate(token.getReplacedById())
+                .orElseThrow(() -> new ApiException(ErrorCode.AUTH_REFRESH_INVALID));
+        if (successor.getRevokedAt() != null) {
+            if (successor.getRevokedReason() == RevocationReason.ROTATED) {
+                throw reuse(token, "after its successor was used");
             }
+            throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
         }
-        if (token.getRevokedReason() == RevocationReason.ROTATED) {
-            log.warn("Reuse of rotated refresh token in family {}; revoking the family", token.getFamilyId());
-            refreshTokens.revokeFamily(token.getFamilyId(), RevocationReason.REUSE_DETECTED);
+        if (!successor.getExpiresAt().isAfter(now)) {
+            // The session simply ran out; nothing was reused.
+            throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
         }
-        throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
+        return successor;
+    }
+
+    private ApiException reuse(RefreshToken token, String when) {
+        log.warn("Rotated refresh token of family {} presented {}; revoking the family", token.getFamilyId(), when);
+        refreshTokens.revokeFamily(token.getFamilyId(), RevocationReason.REUSE_DETECTED);
+        return new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
     }
 
     @Transactional

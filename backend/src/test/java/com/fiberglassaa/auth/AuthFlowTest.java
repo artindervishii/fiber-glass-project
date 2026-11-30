@@ -109,14 +109,18 @@ class AuthFlowTest {
     @Test
     void tooManyLoginsFromOneAddressAreRateLimited() throws Exception {
         String ip = AuthTestClient.randomIp();
-        for (int i = 0; i < 20; i++) {
-            auth.loginRaw("nobody-" + i + "@example.test", "x", "d", ip)
-                    .andExpect(jsonPath("$.code").value("AUTH_INVALID_CREDENTIALS"));
+        // Windows are whole minutes, so the run may cross one boundary: within 41 attempts the limit of 20
+        // per minute must trip, and never before the 21st attempt (exact window rules: RequestThrottleTest).
+        int firstRefused = -1;
+        for (int i = 0; i < 41 && firstRefused < 0; i++) {
+            MvcResult result = auth.loginRaw("nobody-" + i + "@example.test", "x", "d", ip).andReturn();
+            if (result.getResponse().getStatus() == 429) {
+                firstRefused = i;
+                assertThat(result.getResponse().getHeader(HttpHeaders.RETRY_AFTER)).isNotBlank();
+                assertThat(result.getResponse().getContentAsString()).contains("\"code\":\"RATE_LIMITED\"");
+            }
         }
-        auth.loginRaw("nobody@example.test", "x", "d", ip)
-                .andExpect(status().isTooManyRequests())
-                .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
-                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        assertThat(firstRefused).isGreaterThanOrEqualTo(20);
     }
 
     @Test
@@ -150,6 +154,82 @@ class AuthFlowTest {
 
         mvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, retried.bearer())).andExpect(status().isOk());
         auth.refresh(retried);
+    }
+
+    @Test
+    void oldTokenHoursLaterContinuesTheFamilyWhileItsSuccessorIsUnused() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens first = auth.login(account.email(), TestData.PASSWORD);
+        auth.refresh(first);
+        // The app died before saving that response and is reopened two hours later.
+        ageRotation(first, "2 hours");
+
+        Tokens reopened = auth.refresh(first);
+
+        assertThat(familyOf(reopened)).isEqualTo(familyOf(first));
+        mvc.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, reopened.bearer())).andExpect(status().isOk());
+        auth.refresh(reopened);
+        assertThat(reuseRevocations(account)).isZero();
+    }
+
+    @Test
+    void oldTokenAfterItsSuccessorWasUsedRevokesTheFamily() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens first = auth.login(account.email(), TestData.PASSWORD);
+        Tokens second = auth.refresh(first);
+        Tokens third = auth.refresh(second);
+        ageRotation(first, "2 hours");
+
+        auth.refreshRaw(first.refreshToken(), first.deviceId())
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        auth.refreshRaw(third.refreshToken(), third.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        assertThat(reuseRevocations(account)).isPositive();
+    }
+
+    @Test
+    void oldTokenAfterTheGraceRevokesTheFamily() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens first = auth.login(account.email(), TestData.PASSWORD);
+        Tokens second = auth.refresh(first);
+        ageRotation(first, "8 days");
+
+        auth.refreshRaw(first.refreshToken(), first.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        // The unused successor dies with the family.
+        auth.refreshRaw(second.refreshToken(), second.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        assertThat(reuseRevocations(account)).isPositive();
+    }
+
+    @Test
+    void repeatedRetriesWithTheSameOldTokenWorkUntilANewerTokenIsUsed() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens first = auth.login(account.email(), TestData.PASSWORD);
+        auth.refresh(first);
+        // Two crashes in a row before the app could save the new token.
+        auth.refresh(first);
+        Tokens third = auth.refresh(first);
+
+        Tokens used = auth.refresh(third);
+
+        auth.refreshRaw(first.refreshToken(), first.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        auth.refreshRaw(used.refreshToken(), used.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+    }
+
+    @Test
+    void oldTokenFromAnotherDeviceRevokesTheFamily() throws Exception {
+        Account account = data.account("EMPLOYEE");
+        Tokens first = auth.login(account.email(), TestData.PASSWORD);
+        Tokens second = auth.refresh(first);
+
+        auth.refreshRaw(first.refreshToken(), "another-device")
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
+        auth.refreshRaw(second.refreshToken(), second.deviceId())
+                .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
     }
 
     @Test
@@ -206,6 +286,23 @@ class AuthFlowTest {
         auth.loginRaw(account.email(), TestData.PASSWORD, "d", AuthTestClient.randomIp())
                 .andExpect(jsonPath("$.code").value("AUTH_INVALID_CREDENTIALS"));
         auth.login(account.email(), "new-password-1");
+    }
+
+    /** Moves the rotation of the token back in time, as if the app was reopened that much later. */
+    private void ageRotation(Tokens tokens, String interval) {
+        int updated = jdbc.update("update refresh_tokens set revoked_at = revoked_at - cast(? as interval) "
+                + "where token_hash = ? and revoked_reason = 'ROTATED'", interval, TokenHashing.sha256(tokens.refreshToken()));
+        assertThat(updated).isEqualTo(1);
+    }
+
+    private UUID familyOf(Tokens tokens) {
+        return jdbc.queryForObject("select family_id from refresh_tokens where token_hash = ?", UUID.class,
+                TokenHashing.sha256(tokens.refreshToken()));
+    }
+
+    private int reuseRevocations(Account account) {
+        return jdbc.queryForObject("select count(*) from refresh_tokens where user_id = ? "
+                + "and revoked_reason = 'REUSE_DETECTED'", Integer.class, account.userId());
     }
 
     private List<String> failFiveTimes(String login) throws Exception {
