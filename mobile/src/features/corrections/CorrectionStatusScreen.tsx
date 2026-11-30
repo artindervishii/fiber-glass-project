@@ -19,6 +19,7 @@ import {
 import { useEmployeeTimeZone } from '@/features/hours/api';
 import { DetailRow } from '@/features/hours/components/DetailRow';
 import { QueryView } from '@/features/hours/components/QueryView';
+import { usePullToRefresh } from '@/features/hours/components/usePullToRefresh';
 import { ResultHeader } from '@/features/hours/components/ResultHeader';
 import { formatDateTime } from '@/features/hours/datetime';
 import { requestStatusChip } from '@/features/hours/presentation';
@@ -39,9 +40,11 @@ export function CorrectionStatusScreen({ id, sent }: { id: string; sent: boolean
   const router = useRouter();
   const theme = useTheme();
   const correction = useCorrection(id);
+  const refresh = usePullToRefresh(() => correction.refetch());
   return (
     <Screen
       header={sent ? undefined : <ScreenHeader title={t('status.title')} onBack={() => router.back()} />}
+      refreshControl={refresh}
       testID="correction-status"
     >
       <QueryView

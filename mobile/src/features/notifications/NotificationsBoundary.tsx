@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useCertificateQueueRunner } from '@/features/leave/certificates/hooks';
 
 import { configureForegroundPresentation } from './push';
-import { usePushRegistration, usePushResponses } from './usePushHandling';
+import { usePushRegistration, usePushResponses, useRefreshOnNewNotifications } from './usePushHandling';
 
 configureForegroundPresentation();
 
@@ -15,6 +15,7 @@ configureForegroundPresentation();
 export function NotificationsBoundary({ children }: { children: ReactNode }) {
   usePushRegistration();
   usePushResponses();
+  useRefreshOnNewNotifications();
   useCertificateQueueRunner();
   return <>{children}</>;
 }

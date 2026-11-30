@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import type { TFunction } from 'i18next';
 import {
@@ -28,7 +29,7 @@ import {
   StatusChip,
   Text,
 } from '@/components';
-import { useCorrection, useCreateCorrection } from '@/features/corrections/api';
+import { correctionKeys, useCorrection, useCreateCorrection } from '@/features/corrections/api';
 import { dayCorrectionState, proposalHighlight, requestAgainBody } from '@/features/corrections/requestAgain';
 import type { TimeCorrection } from '@/features/corrections/types';
 import { useMyProfile } from '@/features/profile/api';
@@ -38,6 +39,7 @@ import { useTheme } from '@/theme';
 import { useTimesheetDay } from './api';
 import { DetailRow } from './components/DetailRow';
 import { QueryView } from './components/QueryView';
+import { usePullToRefresh } from './components/usePullToRefresh';
 import { SessionTimeline } from './components/SessionTimeline';
 import { leaveChip, OPEN_TOTAL, primaryStatus, statusChip, type DayChip } from './presentation';
 import { timelineEntries } from './timeline';
@@ -48,9 +50,14 @@ export function DayDetailsScreen({ date }: { date: string }) {
   const router = useRouter();
   const theme = useTheme();
   const day = useTimesheetDay(date);
+  const client = useQueryClient();
+  const refresh = usePullToRefresh(() =>
+    Promise.all([day.refetch(), client.invalidateQueries({ queryKey: correctionKeys.all })]),
+  );
   return (
     <Screen
       header={<ScreenHeader title={formatWeekdayDate(parseLocalDate(date))} onBack={() => router.back()} />}
+      refreshControl={refresh}
       testID="day-details"
     >
       <QueryView

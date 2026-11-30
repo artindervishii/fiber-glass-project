@@ -4,7 +4,7 @@ import type { NotificationResponse } from 'expo-notifications';
 import type { ReactNode } from 'react';
 
 import { presentationFor } from '../push';
-import { usePushResponses } from '../usePushHandling';
+import { usePushResponses, useRefreshOnNewNotifications } from '../usePushHandling';
 
 const mockPush = jest.fn();
 const mockMarkRead = jest.fn(async () => undefined);
@@ -38,7 +38,7 @@ jest.mock('@/features/auth', () => ({
 }));
 jest.mock('../api', () => ({
   markReadQuietly: (...args: unknown[]) => mockMarkRead(...(args as [])),
-  notificationKeys: { all: ['notifications'] },
+  notificationKeys: { all: ['notifications'], unreadCount: ['notifications', 'unread-count'] },
 }));
 jest.mock('@/features/leave/certificates/viewer', () => ({ clearViewedDocuments: jest.fn() }));
 
@@ -141,5 +141,26 @@ describe('usePushResponses', () => {
     await act(async () => mockResponseListener?.(tapped));
     await act(async () => mockResponseListener?.(tapped));
     expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useRefreshOnNewNotifications', () => {
+  it('refetches hours, leave and corrections when the unread count goes up', async () => {
+    const client = new QueryClient();
+    const spy = jest.spyOn(client, 'invalidateQueries');
+    const local = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    await renderHook(() => useRefreshOnNewNotifications(), { wrapper: local });
+    await act(async () => client.setQueryData(['notifications', 'unread-count'], 2));
+    await act(async () => client.setQueryData(['notifications', 'unread-count'], 1));
+    expect(spy).not.toHaveBeenCalled();
+    await act(async () => client.setQueryData(['notifications', 'unread-count'], 3));
+    expect(spy.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([
+      ['timesheets'],
+      ['leave'],
+      ['corrections'],
+    ]);
+    client.clear();
   });
 });

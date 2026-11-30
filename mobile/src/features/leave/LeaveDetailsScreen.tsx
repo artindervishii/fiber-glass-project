@@ -21,6 +21,7 @@ import {
 } from '@/components';
 import { DetailRow } from '@/features/hours/components/DetailRow';
 import { QueryView } from '@/features/hours/components/QueryView';
+import { usePullToRefresh } from '@/features/hours/components/usePullToRefresh';
 import { formatDateTime } from '@/features/hours/datetime';
 import { requestStatusChip } from '@/features/hours/presentation';
 import { useMyProfile } from '@/features/profile/api';
@@ -45,11 +46,13 @@ export function LeaveDetailsScreen({ id }: { id: string }) {
   const router = useRouter();
   const theme = useTheme();
   const request = useLeaveRequest(id);
+  const refresh = usePullToRefresh(() => request.refetch());
   // Viewed medical documents never outlive the screen.
   useEffect(() => () => clearViewedDocuments(), []);
   return (
     <Screen
       header={<ScreenHeader title={t('details.title')} onBack={() => router.back()} />}
+      refreshControl={refresh}
       testID="leave-details"
     >
       <QueryView
