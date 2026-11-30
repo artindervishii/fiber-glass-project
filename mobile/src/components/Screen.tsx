@@ -106,18 +106,14 @@ export function Screen({
     </View>
   );
 
-  const content = (
-    <>
-      {body}
-      {footer && footerMode === 'pinned' ? (
-        <View
-          style={[column, { paddingTop: theme.space[12], paddingBottom: padBottom, gap: theme.space[12] }]}
-        >
-          {footer}
-        </View>
-      ) : null}
-    </>
-  );
+  // Pinned buttons stay outside the keyboard-avoiding area: the keyboard covers them while typing, so the
+  // fields keep the space (forms submit from the keyboard's Go key).
+  const pinnedFooter =
+    footer && footerMode === 'pinned' ? (
+      <View style={[column, { paddingTop: theme.space[12], paddingBottom: padBottom, gap: theme.space[12] }]}>
+        {footer}
+      </View>
+    ) : null;
 
   return (
     <View
@@ -127,11 +123,12 @@ export function Screen({
       {header ? <View style={styles.header}>{header}</View> : null}
       {keyboardAware ? (
         <KeyboardAvoidingView behavior="padding" style={styles.flex}>
-          {content}
+          {body}
         </KeyboardAvoidingView>
       ) : (
-        content
+        body
       )}
+      {pinnedFooter}
     </View>
   );
 }

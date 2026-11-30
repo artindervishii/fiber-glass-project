@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { View, type TextInput } from 'react-native';
 import { z } from 'zod';
 
 import { api, errorMessage, fieldErrorMessage, toApiError, unwrap, type ApiError } from '@/api';
@@ -40,6 +40,7 @@ export function ChangePasswordScreen() {
     defaultValues: { currentPassword: '', newPassword: '', repeatPassword: '' },
   });
   const { errors, isSubmitting } = form.formState;
+  const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
 
   const message = (key: string | undefined) =>
     key ? t(`changePassword.validation.${key as ValidationKey}`, { min: MIN_PASSWORD_LENGTH }) : undefined;
@@ -100,18 +101,29 @@ export function ChangePasswordScreen() {
         <InlineBanner tone="danger" title={errorMessage(serverError, tErrors)} />
       ) : null}
       <View style={{ gap: theme.space[16] }}>
-        {fields.map((f) => (
+        {fields.map((f, index) => (
           <Controller
             key={f.name}
             control={form.control}
             name={f.name}
             render={({ field }) => (
               <TextField
+                ref={(input) => {
+                  inputs.current[index] = input;
+                }}
+                returnKeyType={index < fields.length - 1 ? 'next' : 'go'}
+                submitBehavior={index < fields.length - 1 ? 'submit' : 'blurAndSubmit'}
+                onSubmitEditing={() =>
+                  index < fields.length - 1 ? inputs.current[index + 1]?.focus() : void submit()
+                }
                 label={f.label}
                 leftIcon={Lock}
                 secure
                 value={field.value}
-                onChangeText={field.onChange}
+                onChangeText={(text) => {
+                  if (serverError) setServerError(null);
+                  field.onChange(text);
+                }}
                 onBlur={field.onBlur}
                 autoComplete={f.autoComplete}
                 autoCapitalize="none"
