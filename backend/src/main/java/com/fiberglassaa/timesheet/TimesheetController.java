@@ -1,7 +1,6 @@
 package com.fiberglassaa.timesheet;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.timesheet.api.TimesheetDayResponse;
 import com.fiberglassaa.timesheet.api.TimesheetMonthResponse;
 import com.fiberglassaa.timesheet.api.TimesheetWeekResponse;
@@ -25,24 +24,30 @@ public class TimesheetController {
 
     private static final String MONTH_PATTERN = "^\\d{4}-(0[1-9]|1[0-2])$";
 
+    private final TimesheetService timesheets;
+
+    TimesheetController(TimesheetService timesheets) {
+        this.timesheets = timesheets;
+    }
+
     @GetMapping("/me/timesheets/week")
     @Operation(summary = "My week (ISO week containing the date)")
     public TimesheetWeekResponse getMyTimesheetWeek(
             @Parameter(example = "2026-11-27") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        throw ApiException.notImplemented();
+        return timesheets.myWeek(date);
     }
 
     @GetMapping("/me/timesheets/month")
     @Operation(summary = "My month")
     public TimesheetMonthResponse getMyTimesheetMonth(
             @Parameter(example = "2026-11") @RequestParam @Pattern(regexp = MONTH_PATTERN) String month) {
-        throw ApiException.notImplemented();
+        return timesheets.myMonth(month);
     }
 
     @GetMapping("/me/timesheets/days/{date}")
     @Operation(summary = "My day with sessions, breaks and locations")
     public TimesheetDayResponse getMyTimesheetDay(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        throw ApiException.notImplemented();
+        return timesheets.myDay(date);
     }
 
     @GetMapping("/employees/{employeeId}/timesheets/week")
@@ -50,7 +55,7 @@ public class TimesheetController {
     public TimesheetWeekResponse getEmployeeTimesheetWeek(
             @PathVariable UUID employeeId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        throw ApiException.notImplemented();
+        return timesheets.employeeWeek(employeeId, date);
     }
 
     @GetMapping("/employees/{employeeId}/timesheets/month")
@@ -58,7 +63,7 @@ public class TimesheetController {
     public TimesheetMonthResponse getEmployeeTimesheetMonth(
             @PathVariable UUID employeeId,
             @RequestParam @Pattern(regexp = MONTH_PATTERN) String month) {
-        throw ApiException.notImplemented();
+        return timesheets.employeeMonth(employeeId, month);
     }
 
     @GetMapping("/employees/{employeeId}/timesheets/days/{date}")
@@ -66,6 +71,6 @@ public class TimesheetController {
     public TimesheetDayResponse getEmployeeTimesheetDay(
             @PathVariable UUID employeeId,
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        throw ApiException.notImplemented();
+        return timesheets.employeeDay(employeeId, date);
     }
 }
