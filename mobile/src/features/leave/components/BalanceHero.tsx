@@ -44,7 +44,8 @@ export function BalanceHero({ balance }: { balance: LeaveBalance }) {
         {
           borderRadius: HERO_RADIUS,
           backgroundColor: theme.colors.surfaceBrand,
-          borderColor: theme.colors.brandNavy,
+          // Dark mode outlines the card against the dark background; in light mode the edge is the card itself.
+          borderColor: theme.scheme === 'dark' ? theme.colors.borderDefault : theme.colors.surfaceBrand,
           paddingVertical: theme.space[16] + theme.space[2],
           paddingHorizontal: theme.space[20],
           gap: theme.space[12],

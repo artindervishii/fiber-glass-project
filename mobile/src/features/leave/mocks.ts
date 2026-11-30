@@ -4,6 +4,7 @@
  * rejected) so the notification flow can be walked. Deleted before release.
  */
 import { addDays } from 'date-fns';
+import { randomUUID } from 'expo-crypto';
 
 import { defineMocks, json, problem } from '@/api/mocks';
 import { MOCK_HOLIDAYS } from '@/features/hours/mocks';
@@ -32,7 +33,7 @@ const uploadedDocuments = new Map<string, LeaveDocument>();
 const sessionRequestIds = new Set<string>();
 
 function uuid(): string {
-  return globalThis.crypto?.randomUUID?.() ?? `1ea5e000-0000-4000-8000-${String(Date.now()).slice(-12)}`;
+  return randomUUID();
 }
 
 function isWorkingDay(iso: string): boolean {

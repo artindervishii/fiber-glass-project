@@ -44,15 +44,33 @@ function readRegistration(): StoredRegistration | null {
   }
 }
 
-/** Foreground pushes show as a banner too; no sound, no badge. */
+export interface Presentation {
+  shouldShowBanner: boolean;
+  shouldShowList: boolean;
+  shouldPlaySound: boolean;
+  shouldSetBadge: boolean;
+}
+
+/**
+ * How a notification shows while the app is open. Attendance's local notifications (contract with
+ * Home: `data.source === 'attendance'`) stay quiet when they are the ongoing "Working / On break"
+ * notice and alert for reminders; pushes show as a banner without sound or badge.
+ */
+export function presentationFor(data: unknown): Presentation {
+  const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
+  if (record.source === 'attendance' && record.presentation === 'ongoing') {
+    return { shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false };
+  }
+  if (record.source === 'attendance' && record.presentation === 'reminder') {
+    return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
+  }
+  return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false };
+}
+
+/** The app's only notification handler. */
 export function configureForegroundPresentation(): void {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: false,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async (notification) => presentationFor(notification.request.content.data),
   });
 }
 
@@ -137,16 +155,10 @@ export async function requestPushPermission(userId: string): Promise<boolean> {
   return true;
 }
 
-/** Removes this device's registration on the server (logout); the local record is always cleared. */
-export async function unregisterDevice(): Promise<void> {
-  const previous = readRegistration();
-  Storage.removeItemSync(REGISTRATION_KEY);
-  if (!previous) return;
-  const deviceId = await getDeviceId();
-  await unwrap(api.DELETE('/api/v1/me/devices/{deviceId}', { params: { path: { deviceId } } }));
-}
-
-/** Forgets the local registration record (after another user signed in on this device). */
+/**
+ * Forgets the local registration record on sign-out. The server drops this device's registration
+ * when the refresh token is revoked (`/auth/logout`), and the next user registers anew.
+ */
 export function forgetRegistration(): void {
   Storage.removeItemSync(REGISTRATION_KEY);
 }

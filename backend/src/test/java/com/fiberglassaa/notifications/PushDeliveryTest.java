@@ -126,12 +126,11 @@ class PushDeliveryTest {
         publish(new DailyLimitReached(me.employeeId(), UUID.randomUUID(), LocalDate.parse("2026-11-30")));
 
         // Correction: category switched off. Leave: unknown request, nothing to tell. Quiet hours mute the rest,
-        // except timer reminders (missed clock-out, daily limit).
+        // except the missed clock-out reminder. The daily limit is the app's own local reminder: nothing here.
         assertThat(count("select count(*) from notifications where employee_id = ?", me.employeeId())).isEqualTo(2);
         assertThat(jdbc.queryForList("select body from push_outbox where employee_id = ? order by created_at",
                 String.class, me.employeeId()))
-                .containsExactly("A working day has no clock-out. Open the app to check.",
-                        "Are you still working? Open the app to confirm.");
+                .containsExactly("A working day has no clock-out. Open the app to check.");
     }
 
     @Test

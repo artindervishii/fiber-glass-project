@@ -40,6 +40,13 @@ export function routeForTarget(target: NotificationTarget): TargetRoute {
   }
 }
 
+/** Attendance's own local notifications (and their Break/Resume/Stop actions): Home handles their taps. */
+export function isAttendanceNotification(data: unknown): boolean {
+  return (
+    Boolean(data) && typeof data === 'object' && (data as Record<string, unknown>).source === 'attendance'
+  );
+}
+
 /** Reads the target and notification id from a push payload's `data`; null when it carries none. */
 export function parsePushData(data: unknown): { notificationId?: string; target: NotificationTarget } | null {
   if (!data || typeof data !== 'object') return null;
