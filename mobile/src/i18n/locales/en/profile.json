@@ -1,10 +1,105 @@
 {
   "title": "Profile",
+  "employeeId": "Employee ID · {{number}}",
+  "sections": {
+    "employment": "Employment",
+    "settings": "Settings",
+    "support": "Support"
+  },
+  "employment": {
+    "team": "Team",
+    "supervisor": "Supervisor",
+    "company": "Company",
+    "contractedHours": "Contracted hours",
+    "contractedValue": "{{hours}} h per week · {{days}}",
+    "notAssigned": "Not assigned"
+  },
+  "settings": {
+    "language": "Language",
+    "appearance": "Appearance",
+    "notifications": "Notifications",
+    "biometricFace": "Sign in with Face ID",
+    "biometricFingerprint": "Sign in with fingerprint",
+    "on": "On",
+    "off": "Off",
+    "biometricConfirm": "Confirm to turn on quick sign-in"
+  },
+  "support": {
+    "help": "Help and support",
+    "privacy": "Privacy and location",
+    "version": "App version"
+  },
   "logout": {
     "action": "Log out",
     "title": "Log out?",
     "body": "You’ll need your employee ID and password to sign in again. Entries saved on this device stay safe.",
     "confirm": "Log out",
     "cancel": "Stay signed in"
-  }
+  },
+  "appearance": {
+    "title": "Appearance",
+    "lightCaption": "Best in direct sunlight",
+    "darkCaption": "Easier on the eyes on early and night shifts",
+    "systemCaption": "Follows your phone automatically"
+  },
+  "language": {
+    "title": "Language",
+    "changesTitle": "Changes right away",
+    "changesBody": "Dates and times follow your language, for example {{example}}."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "tellMeAbout": "Tell me about",
+    "leaveUpdates": "Leave decisions",
+    "leaveUpdatesCaption": "Approved or rejected requests",
+    "correctionUpdates": "Correction decisions",
+    "correctionUpdatesCaption": "Changes to your recorded hours",
+    "clockOutReminders": "Clock-out reminder",
+    "clockOutRemindersCaption": "If the timer still runs past the daily limit",
+    "companyNews": "Company news",
+    "companyNewsCaption": "Briefings and announcements",
+    "syncProblems": "Sync problems",
+    "syncProblemsCaption": "When an entry cannot be sent",
+    "quietHours": "Quiet hours",
+    "quietHoursLabel": "Mute from {{start}} to {{end}}",
+    "quietHoursCaption": "Timer reminders still come through",
+    "saveFailed": "Couldn’t save the change. Check your connection and try again."
+  },
+  "privacy": {
+    "title": "Privacy and location",
+    "headline": "Your location is saved twice a day",
+    "start": "When you start work",
+    "startCaption": "One position, with the time",
+    "stop": "When you stop work",
+    "stopCaption": "One position, with the time",
+    "never": "Never in between",
+    "neverCaption": "Not during the shift, on breaks or after work",
+    "whyLabel": "Why",
+    "why": "It confirms the job site for payroll and client billing.",
+    "whoLabel": "Who can see it",
+    "who": "You and your supervisor, on that day’s timesheet.",
+    "permissionLabel": "Location permission",
+    "permissionGranted": "Allowed while using the app",
+    "permissionDenied": "Not allowed",
+    "permissionUnknown": "Not asked yet",
+    "on": "On",
+    "off": "Off",
+    "openSettings": "Open phone settings",
+    "readNotice": "Read the privacy notice",
+    "noticeTitle": "Privacy notice",
+    "noticeBody": "Your company’s privacy notice explains which data is kept, for how long, and your rights. Ask HR for it.",
+    "noticeContact": "Questions? Write to {{email}}."
+  },
+  "help": {
+    "title": "Help and support",
+    "intro": "For questions about your hours, leave or the app, your supervisor and the office are there to help.",
+    "callSupervisor": "Call {{name}}",
+    "supervisorCaption": "Your supervisor",
+    "callOffice": "Call the office",
+    "emailSupport": "Write to support",
+    "passwordTitle": "Forgot your password?",
+    "passwordBody": "Your administrator resets it. You choose a new one the next time you sign in.",
+    "noContact": "Ask your supervisor or the office in person."
+  },
+  "loadFailed": "We couldn’t load your profile."
 }

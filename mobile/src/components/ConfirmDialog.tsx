@@ -1,4 +1,5 @@
 import { LogOut, type LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 
@@ -25,6 +26,8 @@ export interface ConfirmDialogProps {
   icon?: LucideIcon;
   /** Shows the confirm button as loading and blocks dismissal. */
   confirming?: boolean;
+  /** Extra content between the text and the buttons (e.g. warnings other features register). */
+  children?: ReactNode;
   testID?: string;
 }
 
@@ -45,6 +48,7 @@ export function ConfirmDialog({
   tone = 'danger',
   icon = LogOut,
   confirming = false,
+  children,
   testID,
 }: ConfirmDialogProps) {
   const theme = useTheme();
@@ -106,6 +110,9 @@ export function ConfirmDialog({
               </Text>
             ) : null}
           </View>
+          {children ? (
+            <View style={{ gap: theme.space[8], marginTop: theme.space[16] }}>{children}</View>
+          ) : null}
           <View style={{ gap: theme.space[12], marginTop: theme.space[20] }}>
             <AppButton
               label={confirmLabel}

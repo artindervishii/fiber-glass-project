@@ -11,8 +11,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MOCKS_ENABLED, queryClient, wireQueryManagers } from '@/api';
 import { loadFeatureMocks } from '@/api/mocks';
 import { ToastHost } from '@/components';
-import { bootSession, useSessionStore, type SessionStatus } from '@/features/auth';
+import { bootSession, useAutoLock, useSessionStore, type SessionStatus } from '@/features/auth';
+import { UnlockOverlay } from '@/features/auth/UnlockOverlay';
 import { NotificationsBoundary } from '@/features/notifications/NotificationsBoundary';
+import { registerProfileCleanup } from '@/features/profile/api';
 import { i18next, initI18n } from '@/i18n';
 import { SyncBoundary } from '@/offline/SyncBoundary';
 import { fontAssets, hydrateThemePreference, ThemeProvider, useTheme } from '@/theme';
@@ -25,16 +27,20 @@ initI18n();
 wireQueryManagers();
 if (MOCKS_ENABLED) loadFeatureMocks();
 
-/** Where each session status may be: auth screens or the app. */
-function targetFor(status: SessionStatus): '/login' | '/change-password' | '/unlock' | '/' | null {
+registerProfileCleanup();
+
+/**
+ * Where each session status may be. A locked session keeps the app mounted underneath the unlock
+ * overlay, so the user returns to where they were.
+ */
+function targetFor(status: SessionStatus): '/login' | '/change-password' | '/' | null {
   switch (status) {
     case 'signedOut':
       return '/login';
     case 'mustChangePassword':
       return '/change-password';
-    case 'locked':
-      return '/unlock';
     case 'signedIn':
+    case 'locked':
       return '/';
     default:
       return null;
@@ -47,7 +53,8 @@ function RootNavigator() {
   const status = useSessionStore((s) => s.status);
   const segments = useSegments();
   const router = useRouter();
-  const signedIn = status === 'signedIn';
+  const signedIn = status === 'signedIn' || status === 'locked';
+  useAutoLock();
 
   useEffect(() => {
     const target = targetFor(status);
@@ -74,6 +81,7 @@ function RootNavigator() {
     >
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="profile" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
@@ -114,6 +122,7 @@ export default function RootLayout() {
               <SyncBoundary>
                 <NotificationsBoundary>
                   <RootNavigator />
+                  <UnlockOverlay />
                   <ToastHost />
                 </NotificationsBoundary>
               </SyncBoundary>

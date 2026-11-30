@@ -10,6 +10,8 @@ export interface SessionUser {
   employeeId?: string;
   displayName: string;
   language: AuthUser['language'];
+  /** Employee number ("FG-2041"), added once the profile has loaded. */
+  employeeNumber?: string;
 }
 
 /**

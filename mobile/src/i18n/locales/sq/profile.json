@@ -1,10 +1,105 @@
 {
   "title": "Profili",
+  "employeeId": "ID e punonjësit · {{number}}",
+  "sections": {
+    "employment": "Punësimi",
+    "settings": "Cilësimet",
+    "support": "Ndihma"
+  },
+  "employment": {
+    "team": "Ekipi",
+    "supervisor": "Përgjegjësi",
+    "company": "Kompania",
+    "contractedHours": "Orët sipas kontratës",
+    "contractedValue": "{{hours}} orë në javë · {{days}}",
+    "notAssigned": "Pa caktuar"
+  },
+  "settings": {
+    "language": "Gjuha",
+    "appearance": "Pamja",
+    "notifications": "Njoftimet",
+    "biometricFace": "Identifikohu me Face ID",
+    "biometricFingerprint": "Identifikohu me gjurmë",
+    "on": "Aktiv",
+    "off": "Joaktiv",
+    "biometricConfirm": "Konfirmo për të aktivizuar identifikimin e shpejtë"
+  },
+  "support": {
+    "help": "Ndihma dhe mbështetja",
+    "privacy": "Privatësia dhe vendndodhja",
+    "version": "Versioni i aplikacionit"
+  },
   "logout": {
     "action": "Dil",
     "title": "Të dalësh?",
     "body": "Do të të duhen ID-ja e punonjësit dhe fjalëkalimi për t’u identifikuar sërish. Regjistrimet e ruajtura në këtë pajisje mbeten të sigurta.",
     "confirm": "Dil",
     "cancel": "Qëndro i identifikuar"
-  }
+  },
+  "appearance": {
+    "title": "Pamja",
+    "lightCaption": "Më e mira në diell të fortë",
+    "darkCaption": "Më e butë për sytë në turnet e hershme dhe të natës",
+    "systemCaption": "Ndjek telefonin automatikisht"
+  },
+  "language": {
+    "title": "Gjuha",
+    "changesTitle": "Ndryshon menjëherë",
+    "changesBody": "Datat dhe oraret ndjekin gjuhën tënde, për shembull {{example}}."
+  },
+  "notifications": {
+    "title": "Njoftimet",
+    "tellMeAbout": "Më njofto për",
+    "leaveUpdates": "Vendimet për lejet",
+    "leaveUpdatesCaption": "Kërkesa të miratuara ose të refuzuara",
+    "correctionUpdates": "Vendimet për korrigjimet",
+    "correctionUpdatesCaption": "Ndryshime në orët e regjistruara",
+    "clockOutReminders": "Kujtesë për daljen",
+    "clockOutRemindersCaption": "Nëse kohëmatësi vazhdon pas kufirit ditor",
+    "companyNews": "Lajmet e kompanisë",
+    "companyNewsCaption": "Udhëzime dhe njoftime",
+    "syncProblems": "Probleme sinkronizimi",
+    "syncProblemsCaption": "Kur një regjistrim nuk mund të dërgohet",
+    "quietHours": "Orët e qeta",
+    "quietHoursLabel": "Pa zë nga {{start}} deri {{end}}",
+    "quietHoursCaption": "Kujtesat e kohëmatësit vijnë gjithsesi",
+    "saveFailed": "Ndryshimi nuk u ruajt. Kontrollo lidhjen dhe provo përsëri."
+  },
+  "privacy": {
+    "title": "Privatësia dhe vendndodhja",
+    "headline": "Vendndodhja jote ruhet dy herë në ditë",
+    "start": "Kur fillon punën",
+    "startCaption": "Një pozicion, me orën",
+    "stop": "Kur mbaron punën",
+    "stopCaption": "Një pozicion, me orën",
+    "never": "Kurrë në mes",
+    "neverCaption": "As gjatë turnit, as në pushime, as pas punës",
+    "whyLabel": "Pse",
+    "why": "Konfirmon kantierin për pagat dhe faturimin e klientit.",
+    "whoLabel": "Kush e sheh",
+    "who": "Ti dhe përgjegjësi yt, në fletën e orëve të asaj dite.",
+    "permissionLabel": "Leja e vendndodhjes",
+    "permissionGranted": "E lejuar gjatë përdorimit",
+    "permissionDenied": "E palejuar",
+    "permissionUnknown": "Ende pa u pyetur",
+    "on": "Aktive",
+    "off": "Joaktive",
+    "openSettings": "Hap cilësimet e telefonit",
+    "readNotice": "Lexo njoftimin e privatësisë",
+    "noticeTitle": "Njoftimi i privatësisë",
+    "noticeBody": "Njoftimi i privatësisë i kompanisë shpjegon cilat të dhëna ruhen, për sa kohë dhe të drejtat e tua. Kërkoja burimeve njerëzore.",
+    "noticeContact": "Pyetje? Shkruaj në {{email}}."
+  },
+  "help": {
+    "title": "Ndihma dhe mbështetja",
+    "intro": "Për pyetje rreth orëve, lejeve ose aplikacionit, të ndihmojnë përgjegjësi dhe zyra.",
+    "callSupervisor": "Telefono {{name}}",
+    "supervisorCaption": "Përgjegjësi yt",
+    "callOffice": "Telefono zyrën",
+    "emailSupport": "Shkruaj mbështetjes",
+    "passwordTitle": "Ke harruar fjalëkalimin?",
+    "passwordBody": "Administratori e rivendos. Herën tjetër që identifikohesh zgjedh një të ri.",
+    "noContact": "Pyet përgjegjësin ose zyrën drejtpërdrejt."
+  },
+  "loadFailed": "Profili nuk u ngarkua."
 }

@@ -1,10 +1,105 @@
 {
   "title": "Profil",
+  "employeeId": "Personalnr. · {{number}}",
+  "sections": {
+    "employment": "Beschäftigung",
+    "settings": "Einstellungen",
+    "support": "Hilfe"
+  },
+  "employment": {
+    "team": "Team",
+    "supervisor": "Vorgesetzte",
+    "company": "Firma",
+    "contractedHours": "Vertragsstunden",
+    "contractedValue": "{{hours}} Std. pro Woche · {{days}}",
+    "notAssigned": "Nicht zugeordnet"
+  },
+  "settings": {
+    "language": "Sprache",
+    "appearance": "Darstellung",
+    "notifications": "Benachrichtigungen",
+    "biometricFace": "Mit Face ID anmelden",
+    "biometricFingerprint": "Mit Fingerabdruck anmelden",
+    "on": "An",
+    "off": "Aus",
+    "biometricConfirm": "Bestätigen, um die schnelle Anmeldung einzuschalten"
+  },
+  "support": {
+    "help": "Hilfe und Support",
+    "privacy": "Datenschutz und Standort",
+    "version": "App-Version"
+  },
   "logout": {
     "action": "Abmelden",
     "title": "Abmelden?",
     "body": "Für die nächste Anmeldung brauchst du Personalnummer und Passwort. Auf diesem Gerät gespeicherte Einträge bleiben erhalten.",
     "confirm": "Abmelden",
     "cancel": "Angemeldet bleiben"
-  }
+  },
+  "appearance": {
+    "title": "Darstellung",
+    "lightCaption": "Am besten in direkter Sonne",
+    "darkCaption": "Schont die Augen bei Früh- und Nachtschichten",
+    "systemCaption": "Folgt automatisch deinem Handy"
+  },
+  "language": {
+    "title": "Sprache",
+    "changesTitle": "Gilt sofort",
+    "changesBody": "Datum und Uhrzeit folgen deiner Sprache, zum Beispiel {{example}}."
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "tellMeAbout": "Benachrichtige mich über",
+    "leaveUpdates": "Urlaubsentscheidungen",
+    "leaveUpdatesCaption": "Genehmigte oder abgelehnte Anträge",
+    "correctionUpdates": "Korrekturentscheidungen",
+    "correctionUpdatesCaption": "Änderungen an deinen erfassten Stunden",
+    "clockOutReminders": "Erinnerung ans Ausstempeln",
+    "clockOutRemindersCaption": "Wenn der Timer nach dem Tageslimit noch läuft",
+    "companyNews": "Firmennews",
+    "companyNewsCaption": "Unterweisungen und Mitteilungen",
+    "syncProblems": "Sync-Probleme",
+    "syncProblemsCaption": "Wenn ein Eintrag nicht gesendet werden kann",
+    "quietHours": "Ruhezeiten",
+    "quietHoursLabel": "Stumm von {{start}} bis {{end}}",
+    "quietHoursCaption": "Timer-Erinnerungen kommen trotzdem",
+    "saveFailed": "Die Änderung wurde nicht gespeichert. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "privacy": {
+    "title": "Datenschutz und Standort",
+    "headline": "Dein Standort wird zweimal am Tag gespeichert",
+    "start": "Wenn du die Arbeit beginnst",
+    "startCaption": "Eine Position, mit Uhrzeit",
+    "stop": "Wenn du die Arbeit beendest",
+    "stopCaption": "Eine Position, mit Uhrzeit",
+    "never": "Nie dazwischen",
+    "neverCaption": "Nicht während der Schicht, in Pausen oder nach der Arbeit",
+    "whyLabel": "Warum",
+    "why": "So wird die Baustelle für Lohn- und Kundenabrechnung bestätigt.",
+    "whoLabel": "Wer ihn sieht",
+    "who": "Du und deine Vorgesetzten, auf dem Stundenzettel dieses Tages.",
+    "permissionLabel": "Standortberechtigung",
+    "permissionGranted": "Erlaubt, während die App läuft",
+    "permissionDenied": "Nicht erlaubt",
+    "permissionUnknown": "Noch nicht gefragt",
+    "on": "An",
+    "off": "Aus",
+    "openSettings": "Handy-Einstellungen öffnen",
+    "readNotice": "Datenschutzhinweis lesen",
+    "noticeTitle": "Datenschutzhinweis",
+    "noticeBody": "Der Datenschutzhinweis deiner Firma erklärt, welche Daten wie lange gespeichert werden und welche Rechte du hast. Frag die Personalabteilung danach.",
+    "noticeContact": "Fragen? Schreib an {{email}}."
+  },
+  "help": {
+    "title": "Hilfe und Support",
+    "intro": "Bei Fragen zu Stunden, Urlaub oder der App helfen dir deine Vorgesetzten und das Büro.",
+    "callSupervisor": "{{name}} anrufen",
+    "supervisorCaption": "Deine Vorgesetzten",
+    "callOffice": "Büro anrufen",
+    "emailSupport": "Support schreiben",
+    "passwordTitle": "Passwort vergessen?",
+    "passwordBody": "Deine Verwaltung setzt es zurück. Bei der nächsten Anmeldung wählst du ein neues.",
+    "noContact": "Frag deine Vorgesetzten oder das Büro direkt."
+  },
+  "loadFailed": "Dein Profil konnte nicht geladen werden."
 }

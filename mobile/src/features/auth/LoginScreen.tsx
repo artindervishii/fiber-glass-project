@@ -1,9 +1,17 @@
 import { StatusBar } from 'expo-status-bar';
-import { ChevronDown, Globe, Lock, User } from 'lucide-react-native';
+import { ChevronDown, Fingerprint, Globe, Lock, ScanFace, User } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type TextInput,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useErrorMessage } from '@/api';
@@ -20,9 +28,11 @@ import {
 import { currentLanguage } from '@/i18n';
 import { useTheme, withAlpha } from '@/theme';
 
+import { BiometricDialog } from './components/BiometricDialog';
 import { LanguageSheet } from './components/LanguageSheet';
 import { LoginStrands } from './components/LoginStrands';
 import { useSessionStore } from './session';
+import { useBiometricUnlock } from './useBiometricUnlock';
 import { useLoginForm, type LoginFieldError } from './useLoginForm';
 
 const CHIP_BORDER_ALPHA = 0.28;
@@ -30,13 +40,28 @@ const CHIP_RADIUS = 10;
 /** "3 attempts left" appears once 3 or fewer remain (CLAUDE.md, design decisions). */
 const MAX_ATTEMPTS_SHOWN = 3;
 
-export function LoginScreen() {
+export interface LoginScreenProps {
+  /** `unlock`: a stored session waits for biometrics or the password (design/screens/login/face-id). */
+  mode?: 'login' | 'unlock';
+}
+
+export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation(['auth', 'common']);
   const describeError = useErrorMessage();
-  const { control, errors, submitting, serverError, clearServerError, submit } = useLoginForm();
+  const sessionUser = useSessionStore((s) => s.user);
+  const unlocking = mode === 'unlock';
+  const { control, errors, submitting, serverError, clearServerError, submit } = useLoginForm(
+    unlocking ? (sessionUser?.employeeNumber ?? '') : '',
+  );
+  const biometric = useBiometricUnlock(unlocking);
   const signedOutReason = useSessionStore((s) => s.signedOutReason);
+  const who = sessionUser
+    ? sessionUser.employeeNumber
+      ? `${sessionUser.displayName} (${sessionUser.employeeNumber})`
+      : sessionUser.displayName
+    : '';
   const [languageOpen, setLanguageOpen] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -65,7 +90,10 @@ export function LoginScreen() {
           return { title: t('auth:login.errorTitle'), body: describeError(serverError) };
       }
     }
-    if (signedOutReason === 'expired') {
+    if (unlocking && biometric.failed) {
+      return { title: t('auth:unlock.failedTitle'), body: t('auth:unlock.failed') };
+    }
+    if (!unlocking && signedOutReason === 'expired') {
       return { title: t('auth:session.expiredTitle'), body: t('auth:session.expired') };
     }
     return null;
@@ -230,6 +258,16 @@ export function LoginScreen() {
                 style={{ marginTop: theme.space[6] }}
                 testID="login-submit"
               />
+              {unlocking && biometric.kind !== 'none' ? (
+                <AppButton
+                  label={biometric.kind === 'face' ? t('auth:login.faceId') : t('auth:login.fingerprint')}
+                  icon={biometric.kind === 'face' ? ScanFace : Fingerprint}
+                  variant="secondary"
+                  disabled={submitting}
+                  onPress={biometric.start}
+                  testID="login-biometric"
+                />
+              ) : null}
 
               <View style={styles.spacer} />
               {submitting ? (
@@ -261,6 +299,16 @@ export function LoginScreen() {
       </KeyboardAvoidingView>
 
       <LanguageSheet visible={languageOpen} onClose={() => setLanguageOpen(false)} />
+      <BiometricDialog
+        visible={unlocking && biometric.prompting && Platform.OS === 'ios'}
+        kind={biometric.kind}
+        who={who}
+        onUsePassword={() => {
+          biometric.cancel();
+          passwordRef.current?.focus();
+        }}
+        onCancel={biometric.cancel}
+      />
       <BottomSheet
         visible={forgotOpen}
         onClose={() => setForgotOpen(false)}

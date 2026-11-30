@@ -84,6 +84,7 @@ function isSessionUser(value: unknown): value is SessionUser {
   return (
     typeof v.id === 'string' &&
     (v.employeeId === undefined || typeof v.employeeId === 'string') &&
+    (v.employeeNumber === undefined || typeof v.employeeNumber === 'string') &&
     typeof v.displayName === 'string' &&
     (v.language === 'en' || v.language === 'de' || v.language === 'sq')
   );
