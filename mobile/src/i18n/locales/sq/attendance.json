@@ -1,1 +1,212 @@
-{}
+{
+  "greeting": {
+    "morning": "Mirëmëngjes, {{name}}",
+    "afternoon": "Mirëdita, {{name}}",
+    "evening": "Mirëmbrëma, {{name}}",
+    "onBreak": "Pushim të mbarë, {{name}}"
+  },
+  "chip": {
+    "notWorking": "Jo në punë",
+    "starting": "Po fillon",
+    "working": "Në punë",
+    "onBreak": "Në pushim",
+    "completed": "Përfunduar",
+    "onDevice": "Në pajisje",
+    "overtime": "Orë shtesë + {{duration}} orë"
+  },
+  "hero": {
+    "workedToday": "Punuar sot",
+    "workingTime": "Koha e punës",
+    "breakTime": "Koha e pushimit",
+    "hours": "orë",
+    "workingSubline": "Fillimi {{time}} · Pushim {{duration}} orë",
+    "workingSublineNoBreak": "Fillimi {{time}} · Ende pa pushim",
+    "workingSublineGps": "Fillimi {{time}} · Pozicioni GPS u ruajt",
+    "breakSubline": "Pushimi nga {{time}} · Punuar sot {{duration}} orë",
+    "completedSubline": "{{start}} – {{end}} · Pushim {{duration}} orë",
+    "pausedTitle": "Koha e punës është ndalur",
+    "pausedCaption_one": "Pushimet nën {{count}} minutë nuk regjistrohen.",
+    "pausedCaption_other": "Pushimet nën {{count}} minuta nuk regjistrohen.",
+    "pausedCaptionSeconds": "Pushimet nën {{count}} sekonda nuk regjistrohen.",
+    "locationSavedAt": "U ruajt në fillim · {{time}}",
+    "startFlagged": "Filloi pa vendndodhje · shënuar për kontroll",
+    "siteFromLastSync": "Vendi i punës nga sinkronizimi i fundit · {{time}}",
+    "change": "Ndrysho",
+    "noJobSite": "Asnjë vend pune i zgjedhur",
+    "noJobSiteCaption": "Prek për të zgjedhur ku punon",
+    "savedOnDevice": "U ruajt në pajisjen tënde",
+    "savedOnDeviceCaption": "Do të sinkronizojmë automatikisht kur të jesh sërish online.",
+    "waitingToSync": "Në pritje të sinkronizimit",
+    "waitingToSyncCaption": "Regjistrimet e tua shkojnë në zyrë pas pak.",
+    "syncFailed": "Sinkronizimi dështoi",
+    "syncFailedCaption": "Regjistrimet e tua janë të sigurta në këtë telefon. Prek për të parë.",
+    "savedAndSynced": "U ruajt dhe u sinkronizua",
+    "syncedCaption": "{{site}} · {{time}}",
+    "syncedCaptionNoSite": "U sinkronizua {{time}}"
+  },
+  "week": {
+    "title": "Këtë javë",
+    "today": "Sot",
+    "leave": "Leje",
+    "open": "Hapur",
+    "a11yDay": "{{day}}, {{value}}",
+    "a11yHours": "{{value}} orë"
+  },
+  "actions": {
+    "startWork": "Fillo punën",
+    "startBreak": "Fillo pushimin",
+    "resumeWork": "Vazhdo punën",
+    "stopWork": "Përfundo punën",
+    "locating": "Po merret vendndodhja…",
+    "startAnother": "Fillo një seancë tjetër"
+  },
+  "hint": {
+    "location": "Vendndodhja ruhet një herë kur fillon.",
+    "locating": "Zakonisht zgjat 2 deri në 5 sekonda.",
+    "offline": "GPS punon edhe pa internet.",
+    "missedClockOut": "Mund të fillosh sot para se të korrigjosh dje.",
+    "noLocationNeeded": "Vendndodhja ruhet një herë kur fillon, nëse është e disponueshme."
+  },
+  "offline": {
+    "title": "Je offline",
+    "body": "Regjistrimi i kohës funksionon. Regjistrimet ruhen në pajisjen tënde."
+  },
+  "statusError": {
+    "title": "Dita jote nuk u ngarkua",
+    "body": "Regjistrimi i kohës funksionon. Regjistrimet ruhen në pajisjen tënde.",
+    "retry": "Provo përsëri"
+  },
+  "breakDue": {
+    "title_one": "{{count}} orë pa pushim",
+    "title_other": "{{count}} orë pa pushim",
+    "titleExtended": "Koha për një pushim më të gjatë",
+    "body": "Tani kërkohet një pushim prej {{minutes}} minutash. Një prekje e fillon.",
+    "bodyExtended": "Pas {{hours}} orësh, pushimet duhet të bëjnë gjithsej {{minutes}} minuta. Një prekje e fillon."
+  },
+  "nearLimit": {
+    "title_one": "{{count}} minutë deri në kufirin ditor",
+    "title_other": "{{count}} minuta deri në kufirin ditor",
+    "body": "Maksimumi ligjor është {{hours}} orë në ditë. Përfundo dhe ndalo punën."
+  },
+  "missed": {
+    "title": "Harrove të përfundosh punën",
+    "body": "{{date}} · filloi në {{time}}, pa mbarim. Dita është shënuar e paplotë.",
+    "action": "Kërko korrigjim",
+    "later": "Më vonë"
+  },
+  "jobSites": {
+    "title": "Ku po punon sot?",
+    "subtitleNearest": "Më të afërtit së pari, nga pozicioni yt",
+    "subtitle": "Vendet ku je caktuar",
+    "footer": "Prek një vend për ta ndryshuar. Vendet i krijon përgjegjësi yt.",
+    "metersAway": "{{value}} m larg",
+    "kilometers": "{{value}} km",
+    "assignedToday": "caktuar sot",
+    "empty": "Ende nuk je caktuar në asnjë vend pune. Pyet përgjegjësin."
+  },
+  "started": {
+    "title": "Puna filloi",
+    "subtitle": "{{date}} · {{time}}",
+    "positionSaved": "Pozicioni u ruajt",
+    "accuracy": "saktë deri në {{meters}} m · ruajtur një herë",
+    "placeAccuracy": "{{place}} · saktë deri në {{meters}} m · ruajtur një herë",
+    "flaggedTitle": "Filloi pa vendndodhje",
+    "flaggedCaption": "Koha u regjistrua. Përgjegjësi konfirmon vendin e punës.",
+    "startTime": "Fillimi {{time}}",
+    "gotIt": "Në rregull",
+    "autoClose": "Mbyllet vetë pas 3 sekondash.",
+    "undo": "E fillove gabimisht? Anulo",
+    "undone": "Fillimi u anulua.",
+    "mapLabel": "Pozicioni yt kur fillove"
+  },
+  "stop": {
+    "title": "Përfundon punën për sot?",
+    "subtitle": "Kontrollo ditën para se të konfirmosh.",
+    "worked": "Punuar",
+    "range": "Fillimi – Mbarimi",
+    "break": "Pushim",
+    "jobSite": "Vendi i punës",
+    "endLocation": "Vendndodhja e mbarimit: {{address}}. Ruhet një herë kur konfirmon.",
+    "endLocationNoAddress": "Vendndodhja ruhet një herë kur konfirmon.",
+    "locating": "Po merret vendndodhja e mbarimit…",
+    "noGpsTitle": "Tani nuk ka sinjal GPS",
+    "noGpsBody": "Mund ta përfundosh gjithsesi. Koha ruhet dhe përgjegjësi konfirmon vendndodhjen.",
+    "noPermissionTitle": "Qasja në vendndodhje është e fikur",
+    "confirm": "Konfirmo përfundimin",
+    "keepWorking": "Vazhdo punën"
+  },
+  "gps": {
+    "title": "Nuk e gjejmë vendndodhjen tënde",
+    "body": "Sinjali GPS është shumë i dobët këtu. Kjo ndodh në kanale, tunele dhe mes ndërtesave të larta.",
+    "bodyServicesOff": "Vendndodhja është e fikur në këtë telefon. Ndize dhe provo përsëri.",
+    "tipTitle": "Provo këtë",
+    "tipBody": "Dil në hapësirë të hapur, mbaje telefonin pa lëvizur disa sekonda dhe provo përsëri.",
+    "retry": "Provo përsëri",
+    "flag": "Fillo dhe shëno për kontroll",
+    "footer": "Fillimet e shënuara regjistrojnë kohën. {{name}} konfirmon vendin e punës.",
+    "footerNoSupervisor": "Fillimet e shënuara regjistrojnë kohën. Përgjegjësi konfirmon vendin e punës."
+  },
+  "permission": {
+    "title": "Qasja në vendndodhje është e fikur",
+    "body": "E ruajmë vendndodhjen kur fillon dhe kur përfundon, kurrë në mes. Pa të vendi i punës nuk konfirmohet, prandaj puna nuk mund të fillojë.",
+    "step1": "Hap Cilësimet",
+    "step2": "Prek Vendndodhja",
+    "step3": "Zgjidh “Gjatë përdorimit të aplikacionit”",
+    "openSettings": "Hap Cilësimet",
+    "notNow": "Jo tani",
+    "footer": "Nuk mund ta ndryshosh? Telefono përgjegjësin {{name}} në {{phone}} që të regjistrojë fillimin.",
+    "footerNoPhone": "Nuk mund ta ndryshosh? Kërkoji përgjegjësit të regjistrojë fillimin."
+  },
+  "limit": {
+    "title": "Ende në punë?",
+    "body": "Koha jote po numërohet prej {{hours}} orësh, që nga {{time}}. Ky është kufiri ligjor ditor.",
+    "stopNow": "Përfundo punën tani",
+    "stoppedEarlier": "Përfundova më herët",
+    "stillWorking": "Ende po punoj",
+    "footer": "Pa përgjigje? Koha ndalet në mesnatë dhe dita shënohet e paplotë."
+  },
+  "completed": {
+    "title": "Puna përfundoi",
+    "subtitle": "Punë e mirë sot, {{name}}.",
+    "subtitleLong": "Ishte ditë e gjatë, {{name}}.",
+    "totalWorked": "Gjithsej punuar · {{date}}",
+    "start": "Fillimi",
+    "end": "Mbarimi",
+    "break": "Pushim",
+    "endSavedSynced": "Vendndodhja e mbarimit u ruajt · sinkronizuar {{time}}",
+    "endMissingSynced": "U ruajt pa vendndodhje mbarimi · sinkronizuar {{time}}",
+    "limitTitle": "U arrit kufiri ditor",
+    "limitCaption": "Orët shtesë + {{duration}} orë janë regjistruar.",
+    "backHome": "Kthehu në Kreu",
+    "viewDetails": "Shiko detajet e sotme"
+  },
+  "notifyPrompt": {
+    "title": "Kujtesa gjatë punës?",
+    "body": "Të kujtojmë për pushimet dhe kufirin ditor, edhe kur aplikacioni është i mbyllur.",
+    "allow": "Lejo kujtesat",
+    "notNow": "Jo tani"
+  },
+  "notifications": {
+    "channelReminders": "Kujtesa pune",
+    "channelOngoing": "Regjistrimi i kohës",
+    "actionBreak": "Pushim",
+    "actionResume": "Vazhdo",
+    "actionStop": "Përfundo",
+    "breakDueTitle": "Koha për pushim",
+    "breakDueBody": "Tani kërkohet një pushim prej {{minutes}} minutash.",
+    "nearLimitTitle": "{{minutes}} minuta deri në kufirin ditor",
+    "nearLimitBody": "Përfundo dhe ndalo punën.",
+    "limitCheckTitle": "Ende në punë?",
+    "limitCheckBody": "Koha jote arriti {{duration}} orë. Hap aplikacionin për të konfirmuar ose përfunduar.",
+    "ongoingWorkingTitle": "Në punë · që nga {{time}}",
+    "ongoingWorkingBody": "{{worked}} orë sot",
+    "ongoingWorkingBodySite": "{{worked}} orë sot · {{site}}",
+    "ongoingBreakTitle": "Në pushim · që nga {{time}}",
+    "ongoingBreakBody": "Punuar sot {{worked}} orë"
+  },
+  "welcomeBack": "Mirë se u ktheve. Koha jote vazhdoi.",
+  "a11y": {
+    "notificationsBell": "Njoftimet",
+    "timer": "{{label}} {{value}}"
+  }
+}

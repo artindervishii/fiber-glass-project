@@ -1,1 +1,212 @@
-{}
+{
+  "greeting": {
+    "morning": "Guten Morgen, {{name}}",
+    "afternoon": "Guten Tag, {{name}}",
+    "evening": "Guten Abend, {{name}}",
+    "onBreak": "Schöne Pause, {{name}}"
+  },
+  "chip": {
+    "notWorking": "Nicht gestartet",
+    "starting": "Wird gestartet",
+    "working": "Arbeitszeit läuft",
+    "onBreak": "Pause",
+    "completed": "Beendet",
+    "onDevice": "Auf dem Gerät",
+    "overtime": "Überstunden + {{duration}} Std."
+  },
+  "hero": {
+    "workedToday": "Heute gearbeitet",
+    "workingTime": "Arbeitszeit",
+    "breakTime": "Pausenzeit",
+    "hours": "Std.",
+    "workingSubline": "Beginn {{time}} · Pause {{duration}} Std.",
+    "workingSublineNoBreak": "Beginn {{time}} · Noch keine Pause",
+    "workingSublineGps": "Beginn {{time}} · GPS-Position gespeichert",
+    "breakSubline": "Pause seit {{time}} · Heute gearbeitet {{duration}} Std.",
+    "completedSubline": "{{start}} – {{end}} · Pause {{duration}} Std.",
+    "pausedTitle": "Die Arbeitszeit ist pausiert",
+    "pausedCaption_one": "Pausen unter {{count}} Minute werden nicht erfasst.",
+    "pausedCaption_other": "Pausen unter {{count}} Minuten werden nicht erfasst.",
+    "pausedCaptionSeconds": "Pausen unter {{count}} Sekunden werden nicht erfasst.",
+    "locationSavedAt": "Standort beim Start gespeichert · {{time}}",
+    "startFlagged": "Ohne Standort gestartet · zur Prüfung markiert",
+    "siteFromLastSync": "Einsatzort vom letzten Abgleich · {{time}}",
+    "change": "Ändern",
+    "noJobSite": "Kein Einsatzort gewählt",
+    "noJobSiteCaption": "Tippe, um deinen Einsatzort zu wählen",
+    "savedOnDevice": "Auf deinem Gerät gespeichert",
+    "savedOnDeviceCaption": "Wir gleichen automatisch ab, sobald du wieder online bist.",
+    "waitingToSync": "Wartet auf Abgleich",
+    "waitingToSyncCaption": "Deine Einträge gehen gleich ans Büro.",
+    "syncFailed": "Abgleich fehlgeschlagen",
+    "syncFailedCaption": "Deine Einträge sind sicher auf diesem Gerät. Tippe für Details.",
+    "savedAndSynced": "Gespeichert und abgeglichen",
+    "syncedCaption": "{{site}} · {{time}}",
+    "syncedCaptionNoSite": "Abgeglichen {{time}}"
+  },
+  "week": {
+    "title": "Diese Woche",
+    "today": "Heute",
+    "leave": "Urlaub",
+    "open": "Offen",
+    "a11yDay": "{{day}}, {{value}}",
+    "a11yHours": "{{value}} Stunden"
+  },
+  "actions": {
+    "startWork": "Arbeit beginnen",
+    "startBreak": "Pause starten",
+    "resumeWork": "Weiterarbeiten",
+    "stopWork": "Arbeit beenden",
+    "locating": "Standort wird ermittelt…",
+    "startAnother": "Weitere Schicht starten"
+  },
+  "hint": {
+    "location": "Dein Standort wird beim Start einmal gespeichert.",
+    "locating": "Das dauert meist 2 bis 5 Sekunden.",
+    "offline": "GPS funktioniert auch ohne Internet.",
+    "missedClockOut": "Du kannst heute beginnen, bevor du gestern korrigierst.",
+    "noLocationNeeded": "Dein Standort wird beim Start einmal gespeichert, wenn verfügbar."
+  },
+  "offline": {
+    "title": "Du bist offline",
+    "body": "Die Zeiterfassung funktioniert trotzdem. Einträge werden auf deinem Gerät gespeichert."
+  },
+  "statusError": {
+    "title": "Dein Tag konnte nicht geladen werden",
+    "body": "Die Zeiterfassung funktioniert trotzdem. Einträge werden auf deinem Gerät gespeichert.",
+    "retry": "Erneut versuchen"
+  },
+  "breakDue": {
+    "title_one": "{{count}} Stunde ohne Pause",
+    "title_other": "{{count}} Stunden ohne Pause",
+    "titleExtended": "Zeit für eine längere Pause",
+    "body": "Jetzt ist eine Pause von {{minutes}} Minuten vorgeschrieben. Ein Tipp startet sie.",
+    "bodyExtended": "Nach {{hours}} Stunden müssen Pausen zusammen {{minutes}} Minuten ergeben. Ein Tipp startet sie."
+  },
+  "nearLimit": {
+    "title_one": "Noch {{count}} Minute bis zur Tagesgrenze",
+    "title_other": "Noch {{count}} Minuten bis zur Tagesgrenze",
+    "body": "Gesetzlich erlaubt sind höchstens {{hours}} Stunden am Tag. Komm zum Ende und beende die Arbeit."
+  },
+  "missed": {
+    "title": "Du hast vergessen, die Arbeit zu beenden",
+    "body": "{{date}} · Beginn {{time}}, kein Arbeitsende. Der Tag ist als unvollständig markiert.",
+    "action": "Korrektur beantragen",
+    "later": "Später"
+  },
+  "jobSites": {
+    "title": "Wo arbeitest du heute?",
+    "subtitleNearest": "Nächste zuerst, ab deinem Standort",
+    "subtitle": "Die Einsatzorte, denen du zugeteilt bist",
+    "footer": "Tippe auf einen Einsatzort, um zu wechseln. Einsatzorte legt deine Leitung an.",
+    "metersAway": "{{value}} m entfernt",
+    "kilometers": "{{value}} km",
+    "assignedToday": "heute zugeteilt",
+    "empty": "Dir ist noch kein Einsatzort zugeteilt. Frag deine Leitung."
+  },
+  "started": {
+    "title": "Arbeit begonnen",
+    "subtitle": "{{date}} · {{time}}",
+    "positionSaved": "Position gespeichert",
+    "accuracy": "auf {{meters}} m genau · einmal gespeichert",
+    "placeAccuracy": "{{place}} · auf {{meters}} m genau · einmal gespeichert",
+    "flaggedTitle": "Ohne Standort begonnen",
+    "flaggedCaption": "Die Zeit ist erfasst. Der Einsatzort wird von deiner Leitung bestätigt.",
+    "startTime": "Beginn {{time}}",
+    "gotIt": "Verstanden",
+    "autoClose": "Schließt sich nach 3 Sekunden.",
+    "undo": "Aus Versehen gestartet? Rückgängig",
+    "undone": "Start rückgängig gemacht.",
+    "mapLabel": "Deine Position beim Start"
+  },
+  "stop": {
+    "title": "Arbeit für heute beenden?",
+    "subtitle": "Prüfe deinen Tag, bevor du bestätigst.",
+    "worked": "Gearbeitet",
+    "range": "Beginn – Ende",
+    "break": "Pause",
+    "jobSite": "Einsatzort",
+    "endLocation": "Endstandort: {{address}}. Wird beim Bestätigen einmal gespeichert.",
+    "endLocationNoAddress": "Endstandort wird beim Bestätigen einmal gespeichert.",
+    "locating": "Endstandort wird ermittelt…",
+    "noGpsTitle": "Gerade kein GPS-Signal",
+    "noGpsBody": "Du kannst trotzdem beenden. Die Zeit wird gespeichert und deine Leitung bestätigt den Standort.",
+    "noPermissionTitle": "Standortzugriff ist aus",
+    "confirm": "Arbeitsende bestätigen",
+    "keepWorking": "Weiterarbeiten"
+  },
+  "gps": {
+    "title": "Wir finden deinen Standort nicht",
+    "body": "Das GPS-Signal ist hier zu schwach. Das passiert in Grabenverbau, Tunneln und zwischen hohen Gebäuden.",
+    "bodyServicesOff": "Die Standortdienste sind auf diesem Gerät aus. Schalte sie ein und versuche es erneut.",
+    "tipTitle": "Versuch das",
+    "tipBody": "Geh ins Freie, halte das Handy ein paar Sekunden still und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "flag": "Starten und zur Prüfung markieren",
+    "footer": "Markierte Starts erfassen die Zeit. {{name}} bestätigt den Einsatzort.",
+    "footerNoSupervisor": "Markierte Starts erfassen die Zeit. Deine Leitung bestätigt den Einsatzort."
+  },
+  "permission": {
+    "title": "Standortzugriff ist aus",
+    "body": "Wir speichern deinen Standort beim Start und beim Beenden, nie dazwischen. Ohne ihn kann der Einsatzort nicht bestätigt werden, deshalb kann die Arbeit nicht beginnen.",
+    "step1": "Einstellungen öffnen",
+    "step2": "Auf Standort tippen",
+    "step3": "„Während der App-Nutzung“ wählen",
+    "openSettings": "Einstellungen öffnen",
+    "notNow": "Nicht jetzt",
+    "footer": "Du kannst es nicht ändern? Ruf deine Leitung {{name}} unter {{phone}} an, um deinen Start zu erfassen.",
+    "footerNoPhone": "Du kannst es nicht ändern? Bitte deine Leitung, deinen Start zu erfassen."
+  },
+  "limit": {
+    "title": "Arbeitest du noch?",
+    "body": "Deine Zeit läuft seit {{hours}} Stunden, seit {{time}}. Das ist die gesetzliche Tagesgrenze.",
+    "stopNow": "Arbeit jetzt beenden",
+    "stoppedEarlier": "Ich habe früher aufgehört",
+    "stillWorking": "Ich arbeite noch",
+    "footer": "Keine Antwort? Die Zeit stoppt um Mitternacht und der Tag wird als unvollständig markiert."
+  },
+  "completed": {
+    "title": "Arbeit beendet",
+    "subtitle": "Gute Arbeit heute, {{name}}.",
+    "subtitleLong": "Das war ein langer Tag, {{name}}.",
+    "totalWorked": "Gesamt gearbeitet · {{date}}",
+    "start": "Beginn",
+    "end": "Ende",
+    "break": "Pause",
+    "endSavedSynced": "Endstandort gespeichert · abgeglichen {{time}}",
+    "endMissingSynced": "Ohne Endstandort gespeichert · abgeglichen {{time}}",
+    "limitTitle": "Tagesgrenze erreicht",
+    "limitCaption": "Überstunden + {{duration}} Std. sind erfasst.",
+    "backHome": "Zurück zum Start",
+    "viewDetails": "Heutige Details ansehen"
+  },
+  "notifyPrompt": {
+    "title": "Erinnerungen während der Arbeit?",
+    "body": "Wir erinnern dich an Pausen und die Tagesgrenze, auch wenn die App geschlossen ist.",
+    "allow": "Erinnerungen erlauben",
+    "notNow": "Nicht jetzt"
+  },
+  "notifications": {
+    "channelReminders": "Arbeitserinnerungen",
+    "channelOngoing": "Zeiterfassung",
+    "actionBreak": "Pause",
+    "actionResume": "Weiter",
+    "actionStop": "Beenden",
+    "breakDueTitle": "Zeit für deine Pause",
+    "breakDueBody": "Jetzt ist eine Pause von {{minutes}} Minuten vorgeschrieben.",
+    "nearLimitTitle": "Noch {{minutes}} Minuten bis zur Tagesgrenze",
+    "nearLimitBody": "Komm zum Ende und beende die Arbeit.",
+    "limitCheckTitle": "Arbeitest du noch?",
+    "limitCheckBody": "Deine Zeit hat {{duration}} Std. erreicht. Öffne die App, um zu bestätigen oder zu beenden.",
+    "ongoingWorkingTitle": "Arbeitszeit läuft · seit {{time}}",
+    "ongoingWorkingBody": "Heute {{worked}} Std.",
+    "ongoingWorkingBodySite": "Heute {{worked}} Std. · {{site}}",
+    "ongoingBreakTitle": "Pause · seit {{time}}",
+    "ongoingBreakBody": "Heute gearbeitet {{worked}} Std."
+  },
+  "welcomeBack": "Willkommen zurück. Deine Zeit lief weiter.",
+  "a11y": {
+    "notificationsBell": "Benachrichtigungen",
+    "timer": "{{label}} {{value}}"
+  }
+}
