@@ -24,7 +24,8 @@ export function computeFlags(derived: DerivedAttendance, totals: LiveTotals): Fl
   if (!rules || derived.state === 'NOT_WORKING' || !derived.session) return NONE;
   const flags = new Set<AttendanceFlag>();
   const workedMin = totals.workedTodaySec / 60;
-  const breakMin = totals.breakTodaySec / 60;
+  // Breaks and gaps between sessions both count, as on the server.
+  const breakMin = totals.restTodaySec / 60;
 
   const due = dueBreakRule(rules, workedMin, breakMin);
   if (due && derived.state === 'WORKING') flags.add('BREAK_DUE');
@@ -63,45 +64,53 @@ function dueBreakRule(
   return null;
 }
 
-export type ReminderKind = 'breakDue' | 'nearLimit' | 'limitCheck';
+export type ReminderKind = 'breakDue' | 'longBreakDue' | 'nearLimit' | 'limitCheck';
 
 export interface Reminder {
   kind: ReminderKind;
-  /** When to fire, device clock (epoch ms). */
+  /** When to fire, device clock (epoch ms). In the past when the reminder is already due. */
   atDeviceMs: number;
   /** Minutes in the text ("30-minute break", "30 minutes to the daily limit"). */
   minutes: number;
 }
 
 /**
- * Local notifications still ahead while working: they fire with the app closed. Recomputed on every
- * action (break pauses the clock, resume restarts it, stop clears them).
+ * Local notifications that still apply while working: they fire with the app closed. Recomputed on
+ * every action (break pauses the clock, resume restarts it, stop clears them) and every minute.
+ *
+ * A reminder whose time has passed stays in the list as long as its reason holds (still working, break
+ * still too short, limit not yet confirmed). Android may deliver it late, so it must not be cancelled
+ * just because its time went by; `scheduleReminders` leaves such reminders as they are.
  */
-export function upcomingReminders(derived: DerivedAttendance, totals: LiveTotals, nowMs: number): Reminder[] {
+export function activeReminders(derived: DerivedAttendance, totals: LiveTotals, nowMs: number): Reminder[] {
   const rules = derived.rules;
   if (!rules || derived.state !== 'WORKING' || !derived.session) return [];
   const worked = totals.workedTodaySec;
-  const breakMin = totals.breakTodaySec / 60;
+  const breakMin = totals.restTodaySec / 60;
   const at = (thresholdMin: number) => nowMs + (thresholdMin * 60 - worked) * 1000;
   const reminders: Reminder[] = [];
 
-  for (const tier of [
-    { after: rules.breakDueAfterMinutes, required: rules.requiredBreakMinutes },
-    { after: rules.extendedBreakDueAfterMinutes, required: rules.extendedRequiredBreakMinutes },
-  ]) {
-    if (tier.after > 0 && worked < tier.after * 60 && breakMin < tier.required) {
-      reminders.push({ kind: 'breakDue', atDeviceMs: at(tier.after), minutes: tier.required });
-      break;
+  const breakTiers: { kind: ReminderKind; after: number; required: number }[] = [
+    { kind: 'breakDue', after: rules.breakDueAfterMinutes, required: rules.requiredBreakMinutes },
+    {
+      kind: 'longBreakDue',
+      after: rules.extendedBreakDueAfterMinutes,
+      required: rules.extendedRequiredBreakMinutes,
+    },
+  ];
+  for (const tier of breakTiers) {
+    if (tier.after > 0 && breakMin < tier.required) {
+      reminders.push({ kind: tier.kind, atDeviceMs: at(tier.after), minutes: tier.required });
     }
   }
-  if (worked < rules.nearLimitMinutes * 60 && rules.nearLimitMinutes < rules.dailyLimitMinutes) {
+  if (rules.nearLimitMinutes < rules.dailyLimitMinutes && worked < rules.dailyLimitMinutes * 60) {
     reminders.push({
       kind: 'nearLimit',
       atDeviceMs: at(rules.nearLimitMinutes),
       minutes: rules.dailyLimitMinutes - rules.nearLimitMinutes,
     });
   }
-  if (worked < rules.dailyLimitMinutes * 60 && !derived.session.limitConfirmed) {
+  if (!derived.session.limitConfirmed) {
     reminders.push({
       kind: 'limitCheck',
       atDeviceMs: at(rules.dailyLimitMinutes),

@@ -3,7 +3,7 @@ import type { StoredSnapshot } from '@/offline/snapshot';
 import { RULES, snapshotFixture, workingSnapshot } from '@/offline/__tests__/fixtures';
 
 import { deriveAttendance, liveTotals, type DeriveInput } from '../derive';
-import { computeFlags, upcomingReminders } from '../flags';
+import { activeReminders, computeFlags, type Reminder } from '../flags';
 
 const TZ = 'Europe/Berlin';
 const ms = (iso: string) => Date.parse(iso);
@@ -206,6 +206,19 @@ describe('state from snapshot plus pending events', () => {
     expect(computeFlags(derived, totals).flags.size).toBe(0);
   });
 
+  it('after midnight, adds the open session to its start day’s earlier work, as the server reports it', () => {
+    // An earlier 2-hour session on the 27th, then a session from 22:00 Berlin still open at 00:30.
+    const status = workingSnapshot('2026-11-27T23:30:00Z', {
+      session: { id: 'night', startedAt: '2026-11-27T21:00:00Z', breaks: [] },
+      today: { date: '2026-11-27', workedMinutes: 120 + 150, breakMinutes: 0, targetMinutes: 480 },
+    });
+    const { derived, totals } = derive({ snapshot: stored(status), now: '2026-11-27T23:30:00Z' });
+    expect(derived.today).toBe('2026-11-28');
+    expect(derived.totalsDay).toBe('2026-11-27');
+    expect(totals.sessionWorkedSec).toBe(150 * 60);
+    expect(totals.workedTodaySec).toBe(270 * 60);
+  });
+
   it('counts a session that crosses midnight toward the day it started', () => {
     const { derived, totals } = derive({
       snapshot: stored(
@@ -291,6 +304,58 @@ describe('offline flags', () => {
     expect(computeFlags(confirmed.derived, confirmed.totals).flags.has('LIMIT_CHECK')).toBe(false);
   });
 
+  it('waits for the server’s own minutes before treating a missing limit check as answered', () => {
+    // The server rounds each session down: 600.5 exact minutes can still be 599 there, unflagged.
+    const snapshot = (workedMinutes: number) =>
+      workingSnapshot('2026-11-27T15:00:30Z', {
+        session: { id: 's', startedAt: '2026-11-27T05:00:00Z', breaks: [] },
+        today: { date: '2026-11-27', workedMinutes, breakMinutes: 0, targetMinutes: 480 },
+        flags: [],
+      });
+    const early = derive({ snapshot: stored(snapshot(599)), now: '2026-11-27T15:00:30Z' });
+    expect(early.derived.session?.limitConfirmed).toBe(false);
+    expect(computeFlags(early.derived, early.totals).flags.has('LIMIT_CHECK')).toBe(true);
+
+    const answered = derive({ snapshot: stored(snapshot(600)), now: '2026-11-27T15:00:30Z' });
+    expect(answered.derived.session?.limitConfirmed).toBe(true);
+  });
+
+  it('counts the gap between two sessions as rest, as the server does', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:00:00Z'),
+        event('WORK_STOP', '2026-11-27T10:00:00Z'),
+        event('WORK_START', '2026-11-27T10:30:00Z'),
+      ],
+      now: '2026-11-27T12:30:00Z',
+    });
+    expect(totals.workedTodaySec).toBe(360 * 60);
+    expect(totals.breakTodaySec).toBe(0);
+    expect(totals.restTodaySec).toBe(30 * 60);
+    expect(computeFlags(derived, totals).flags.has('BREAK_DUE')).toBe(false);
+    expect(activeReminders(derived, totals, ms('2026-11-27T12:30:00Z')).map((r) => r.kind)).not.toContain(
+      'breakDue',
+    );
+  });
+
+  it('takes the day’s first start from the snapshot for the rest between sessions', () => {
+    const status = workingSnapshot('2026-11-27T11:00:00Z', {
+      session: { id: 's', startedAt: '2026-11-27T09:00:00Z', breaks: [] },
+      today: {
+        date: '2026-11-27',
+        workedMinutes: 360,
+        breakMinutes: 0,
+        targetMinutes: 480,
+        firstStartAt: '2026-11-27T02:30:00Z',
+      },
+    });
+    const { derived, totals } = derive({ snapshot: stored(status), now: '2026-11-27T11:00:00Z' });
+    // 02:30 to 11:00 is 510 minutes, 360 of them worked.
+    expect(totals.restTodaySec).toBe(150 * 60);
+    expect(computeFlags(derived, totals).flags.has('BREAK_DUE')).toBe(false);
+  });
+
   it('shows no flags while not working', () => {
     const { derived, totals } = derive({ snapshot: stored(snapshotFixture()), now: '2026-11-27T10:00:00Z' });
     expect(computeFlags(derived, totals).flags.size).toBe(0);
@@ -298,27 +363,60 @@ describe('offline flags', () => {
 });
 
 describe('reminders', () => {
-  it('schedules break, near-limit and limit reminders from the rules while working', () => {
-    const { derived, totals } = derive({
-      snapshot: stored(snapshotFixture()),
-      events: [event('WORK_START', '2026-11-27T06:00:00Z')],
-      now: '2026-11-27T07:00:00Z',
-    });
-    const now = ms('2026-11-27T07:00:00Z');
-    const reminders = upcomingReminders(derived, totals, now);
-    expect(reminders.map((r) => [r.kind, new Date(r.atDeviceMs).toISOString(), r.minutes])).toEqual([
+  const summary = (reminders: Reminder[]) =>
+    reminders.map((r) => [r.kind, new Date(r.atDeviceMs).toISOString(), r.minutes]);
+  const at = (now: string, events: OutboxEvent[]) => {
+    const { derived, totals } = derive({ snapshot: stored(snapshotFixture()), events, now });
+    return activeReminders(derived, totals, ms(now));
+  };
+
+  it('schedules both break tiers, near-limit and limit reminders from the rules while working', () => {
+    expect(summary(at('2026-11-27T07:00:00Z', [event('WORK_START', '2026-11-27T06:00:00Z')]))).toEqual([
       ['breakDue', '2026-11-27T12:00:00.000Z', 30],
+      ['longBreakDue', '2026-11-27T15:00:00.000Z', 45],
       ['nearLimit', '2026-11-27T15:30:00.000Z', 30],
       ['limitCheck', '2026-11-27T16:00:00.000Z', 600],
     ]);
   });
 
+  it('keeps a reminder whose time has passed while its reason still holds', () => {
+    // Android may deliver the 6-hour reminder late; dropping it here would cancel it.
+    const reminders = at('2026-11-27T12:05:00Z', [event('WORK_START', '2026-11-27T06:00:00Z')]);
+    expect(summary(reminders)[0]).toEqual(['breakDue', '2026-11-27T12:00:00.000Z', 30]);
+  });
+
+  it('drops a break reminder once that break was taken', () => {
+    const reminders = at('2026-11-27T10:00:00Z', [
+      event('WORK_START', '2026-11-27T06:00:00Z'),
+      event('BREAK_START', '2026-11-27T09:00:00Z'),
+      event('BREAK_END', '2026-11-27T09:30:00Z'),
+    ]);
+    expect(summary(reminders).map(([kind, when]) => [kind, when])).toEqual([
+      ['longBreakDue', '2026-11-27T15:30:00.000Z'],
+      ['nearLimit', '2026-11-27T16:00:00.000Z'],
+      ['limitCheck', '2026-11-27T16:30:00.000Z'],
+    ]);
+  });
+
+  it('drops the near-limit reminder at the limit and the limit check once confirmed', () => {
+    const start = event('WORK_START', '2026-11-27T06:00:00Z');
+    expect(at('2026-11-27T16:05:00Z', [start]).map((r) => r.kind)).toEqual([
+      'breakDue',
+      'longBreakDue',
+      'limitCheck',
+    ]);
+    const confirmed = event('LIMIT_CONFIRMED', '2026-11-27T16:02:00Z');
+    expect(at('2026-11-27T16:05:00Z', [start, confirmed]).map((r) => r.kind)).toEqual([
+      'breakDue',
+      'longBreakDue',
+    ]);
+  });
+
   it('schedules nothing on a break (the clock is paused)', () => {
-    const { derived, totals } = derive({
-      snapshot: stored(snapshotFixture()),
-      events: [event('WORK_START', '2026-11-27T06:00:00Z'), event('BREAK_START', '2026-11-27T07:00:00Z')],
-      now: '2026-11-27T07:10:00Z',
-    });
-    expect(upcomingReminders(derived, totals, ms('2026-11-27T07:10:00Z'))).toEqual([]);
+    const events = [
+      event('WORK_START', '2026-11-27T06:00:00Z'),
+      event('BREAK_START', '2026-11-27T07:00:00Z'),
+    ];
+    expect(at('2026-11-27T07:10:00Z', events)).toEqual([]);
   });
 });

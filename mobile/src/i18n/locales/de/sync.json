@@ -43,7 +43,9 @@
     "limitConfirmed": "Arbeite noch · {{time}}",
     "withSite": "{{date}} · {{site}}",
     "dayCaption": "Alle Einträge · abgeglichen {{time}}",
-    "noLocation": "{{date}} · ohne Standort, zur Prüfung markiert"
+    "noLocation": "{{date}} · ohne Standort, zur Prüfung markiert",
+    "requestCorrection": "Korrektur beantragen",
+    "noLocationAccepted": "{{date}} · ohne Standort"
   },
   "when": {
     "today": "heute um {{time}}",

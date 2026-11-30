@@ -88,4 +88,22 @@ describe('sync screen rows', () => {
     ]);
     expect(sections.unsent).toEqual([]);
   });
+
+  it('files the correction for a rejected late stop on the day its session started', () => {
+    const sections = buildSyncSections(
+      [
+        event('WORK_START', '2026-11-26T20:00:00Z', 'SYNCED'),
+        event('WORK_STOP', '2026-11-27T00:30:00Z', 'REJECTED', {
+          resultCode: 'ATTENDANCE_INVALID_TRANSITION',
+        }),
+      ],
+      '2026-11-27',
+      TZ,
+    );
+    expect(sections.attention[0]).toMatchObject({
+      type: 'WORK_STOP',
+      status: 'rejected',
+      sessionDate: '2026-11-26',
+    });
+  });
 });

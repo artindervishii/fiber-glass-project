@@ -42,7 +42,8 @@
     "syncFailedCaption": "Your entries are safe on this phone. Tap to see.",
     "savedAndSynced": "Saved and synced",
     "syncedCaption": "{{site}} · {{time}}",
-    "syncedCaptionNoSite": "Synced {{time}}"
+    "syncedCaptionNoSite": "Synced {{time}}",
+    "startNoLocation": "Started without location"
   },
   "week": {
     "title": "This week",
@@ -117,7 +118,8 @@
     "autoClose": "Closes by itself in 3 seconds.",
     "undo": "Started by mistake? Undo",
     "undone": "Start undone.",
-    "mapLabel": "Your position when you started"
+    "mapLabel": "Your position when you started",
+    "noLocationCaption": "The time is recorded."
   },
   "stop": {
     "title": "Stop work for today?",

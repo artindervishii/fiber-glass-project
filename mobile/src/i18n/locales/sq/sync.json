@@ -43,7 +43,9 @@
     "limitConfirmed": "Ende në punë · {{time}}",
     "withSite": "{{date}} · {{site}}",
     "dayCaption": "Të gjitha regjistrimet · sinkronizuar {{time}}",
-    "noLocation": "{{date}} · pa vendndodhje, shënuar për kontroll"
+    "noLocation": "{{date}} · pa vendndodhje, shënuar për kontroll",
+    "requestCorrection": "Kërko korrigjim",
+    "noLocationAccepted": "{{date}} · pa vendndodhje"
   },
   "when": {
     "today": "sot në {{time}}",

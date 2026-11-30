@@ -3,7 +3,7 @@ import { loadOfflineUser, reloadOfflineEvents, useOfflineStore } from '@/offline
 import { requestSync } from '@/offline/sync';
 
 import { deriveAttendance, liveTotals, type DerivedAttendance, type JobSiteRef } from './derive';
-import { upcomingReminders } from './flags';
+import { activeReminders } from './flags';
 import { hideOngoing, ongoingContent, scheduleReminders, showOngoing } from './notifications';
 import { deviceTimeZone, employeeTimeZone } from './timeZone';
 
@@ -29,7 +29,7 @@ export async function refreshLocalNotifications(userId: string, nowMs: number = 
   try {
     const derived = currentAttendance(userId, nowMs);
     const totals = liveTotals(derived, nowMs);
-    await scheduleReminders(userId, upcomingReminders(derived, totals, nowMs), nowMs);
+    await scheduleReminders(userId, activeReminders(derived, totals, nowMs), nowMs);
     const content = ongoingContent(derived, totals, employeeTimeZone());
     if (content) await showOngoing(userId, content);
     else await hideOngoing();

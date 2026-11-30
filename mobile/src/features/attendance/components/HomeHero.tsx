@@ -138,7 +138,9 @@ export function HomeHero({
           : t('hero.workingSublineNoBreak', { time: time(session.startMs) });
     const locationCaption =
       session.startLocationStatus && session.startLocationStatus !== 'CAPTURED'
-        ? t('hero.startFlagged')
+        ? (derived.rules?.locationRequiredToStart ?? true)
+          ? t('hero.startFlagged')
+          : t('hero.startNoLocation')
         : t('hero.locationSavedAt', { time: time(session.startMs) });
     const site = session.jobSite?.name ? { id: session.jobSite.id, name: session.jobSite.name } : jobSite;
     const footer =

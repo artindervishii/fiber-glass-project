@@ -316,7 +316,7 @@ export function HomeScreen() {
           icon={Coffee}
           testID="home-break-due"
           title={
-            flags.breakDueAfterMinutes === rules.breakDueAfterMinutes && totals.breakTodaySec < 60
+            flags.breakDueAfterMinutes === rules.breakDueAfterMinutes && totals.restTodaySec < 60
               ? t('breakDue.title', { count: Math.round(rules.breakDueAfterMinutes / 6) / 10 })
               : t('breakDue.titleExtended')
           }
@@ -357,6 +357,7 @@ export function HomeScreen() {
         time={sheet?.kind === 'started' ? formatTime(sheet.event.occurredAtMs, timeZone) : ''}
         jobSiteName={sheet?.kind === 'started' ? sheet.event.jobSiteName : undefined}
         captured={sheet?.kind === 'started' ? sheet.captured : false}
+        flagged={sheet?.kind === 'started' ? sheet.flagged : false}
         accuracyMeters={sheet?.kind === 'started' ? sheet.accuracyMeters : undefined}
         address={sheet?.kind === 'started' ? sheet.address : null}
         onClose={flow.closeStarted}

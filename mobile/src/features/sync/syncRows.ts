@@ -20,6 +20,8 @@ export interface SyncRow {
   resultCode?: string;
   /** Latest server acknowledgement in the row. */
   syncedAtMs?: number;
+  /** For a stop: the day its session started (a correction is filed for that day). */
+  sessionDate?: string;
 }
 
 export interface SyncSections {
@@ -82,9 +84,12 @@ export function buildSyncSections(
   const openBreak: Partial<Record<keyof SyncSections, SyncRow>> = {};
   const sorted = [...events].sort((a, b) => a.occurredAtMs - b.occurredAtMs);
 
+  let lastStartDate: string | undefined;
   for (const event of sorted) {
     const bucket = bucketOf(event.status);
     const row = eventRow(event, timeZone);
+    if (event.type === 'WORK_START') lastStartDate = row.date;
+    if (event.type === 'WORK_STOP') row.sessionDate = lastStartDate ?? row.date;
     if (event.type === 'BREAK_END') {
       const start = openBreak[bucket];
       if (start) {

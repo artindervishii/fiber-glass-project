@@ -19,6 +19,8 @@ export interface WorkStartedSheetProps {
   jobSiteName?: string;
   /** Position saved; absent for a start flagged for review. */
   captured: boolean;
+  /** Without a position while the company requires one. */
+  flagged: boolean;
   accuracyMeters?: number;
   address: ShortAddress | null;
   onClose: () => void;
@@ -56,6 +58,7 @@ export function WorkStartedSheet({
   time,
   jobSiteName,
   captured,
+  flagged,
   accuracyMeters,
   address,
   onClose,
@@ -127,7 +130,11 @@ export function WorkStartedSheet({
             <View style={styles.flex}>
               <Text variant="bodyStrong">{captured ? positionTitle : t('started.flaggedTitle')}</Text>
               <Text variant="labelCaption" color="textTertiary">
-                {captured ? positionCaption : t('started.flaggedCaption')}
+                {captured
+                  ? positionCaption
+                  : flagged
+                    ? t('started.flaggedCaption')
+                    : t('started.noLocationCaption')}
               </Text>
             </View>
           </View>

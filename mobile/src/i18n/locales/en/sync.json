@@ -43,7 +43,9 @@
     "limitConfirmed": "Still working · {{time}}",
     "withSite": "{{date}} · {{site}}",
     "dayCaption": "All entries · synced {{time}}",
-    "noLocation": "{{date}} · without location, flagged for review"
+    "noLocation": "{{date}} · without location, flagged for review",
+    "requestCorrection": "Request correction",
+    "noLocationAccepted": "{{date}} · without location"
   },
   "when": {
     "today": "today at {{time}}",

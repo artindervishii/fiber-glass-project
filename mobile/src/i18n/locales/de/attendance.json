@@ -42,7 +42,8 @@
     "syncFailedCaption": "Deine Einträge sind sicher auf diesem Gerät. Tippe für Details.",
     "savedAndSynced": "Gespeichert und abgeglichen",
     "syncedCaption": "{{site}} · {{time}}",
-    "syncedCaptionNoSite": "Abgeglichen {{time}}"
+    "syncedCaptionNoSite": "Abgeglichen {{time}}",
+    "startNoLocation": "Ohne Standort gestartet"
   },
   "week": {
     "title": "Diese Woche",
@@ -117,7 +118,8 @@
     "autoClose": "Schließt sich nach 3 Sekunden.",
     "undo": "Aus Versehen gestartet? Rückgängig",
     "undone": "Start rückgängig gemacht.",
-    "mapLabel": "Deine Position beim Start"
+    "mapLabel": "Deine Position beim Start",
+    "noLocationCaption": "Die Zeit ist erfasst."
   },
   "stop": {
     "title": "Arbeit für heute beenden?",
