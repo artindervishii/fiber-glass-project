@@ -85,6 +85,17 @@ public final class TimesheetCalculator {
                          int overtimeMinutes, int remainingMinutes, int workingDays, int workedDays) {
     }
 
+    /**
+     * What needs attention in a period.
+     *
+     * @param missingMinutes shortfall of the days already over: per past workday (not in progress)
+     *                       max(0, target − worked − credited); future days and today are not missing yet
+     * @param openIssueDays  days with a missing clock-out or an event waiting for review
+     */
+    public record PeriodChecks(int missingMinutes, int openIssueDays, int missingClockOutDays,
+                               int correctionPendingDays, int needsReviewDays, int incompleteDays) {
+    }
+
     private TimesheetCalculator() {
     }
 
@@ -140,6 +151,30 @@ public final class TimesheetCalculator {
         int overtime = days.stream().mapToInt(Day::overtimeMinutes).sum();
         return new Totals(target, worked, credited, breaks, overtime, Math.max(0, target - worked - credited),
                 workingDays, workedDays);
+    }
+
+    /** Shortfall and status counts of the given days; {@code today} is the employee's current calendar day. */
+    public static PeriodChecks checks(List<Day> days, LocalDate today) {
+        int missing = 0;
+        int openIssues = 0;
+        int missingClockOut = 0;
+        int correctionPending = 0;
+        int needsReview = 0;
+        int incomplete = 0;
+        for (Day day : days) {
+            if (day.date().isBefore(today) && !day.inProgress() && day.targetMinutes() > 0) {
+                missing += Math.max(0, day.targetMinutes() - day.workedMinutes() - day.creditedMinutes());
+            }
+            List<DayStatus> statuses = day.statuses();
+            if (statuses.contains(DayStatus.MISSING_CLOCK_OUT) || statuses.contains(DayStatus.NEEDS_REVIEW)) {
+                openIssues++;
+            }
+            missingClockOut += statuses.contains(DayStatus.MISSING_CLOCK_OUT) ? 1 : 0;
+            correctionPending += statuses.contains(DayStatus.CORRECTION_PENDING) ? 1 : 0;
+            needsReview += statuses.contains(DayStatus.NEEDS_REVIEW) ? 1 : 0;
+            incomplete += statuses.contains(DayStatus.INCOMPLETE) ? 1 : 0;
+        }
+        return new PeriodChecks(missing, openIssues, missingClockOut, correctionPending, needsReview, incomplete);
     }
 
     /** Replaces the daily overtime of each day by its share of the week's overtime (days are whole weeks). */

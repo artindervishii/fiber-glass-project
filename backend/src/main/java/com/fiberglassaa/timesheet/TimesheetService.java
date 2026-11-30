@@ -38,6 +38,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.IsoFields;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -121,6 +122,26 @@ public class TimesheetService {
                     Map.of("date", date.toString(), "locations", true));
         }
         return day(employee, date, withLocations);
+    }
+
+    /** Totals and checks of one employee's period, computed exactly like the day, week and month views. */
+    public record PeriodSummary(TimesheetCalculator.Totals totals, TimesheetCalculator.PeriodChecks checks) {
+    }
+
+    /**
+     * Period figures for many employees (dashboard lists, exports), keyed by employee ID. Applies due
+     * auto-stops first, like the single-employee views. The caller checked access for every employee.
+     */
+    public Map<UUID, PeriodSummary> periodSummaries(Collection<EmployeeInfo> employees, LocalDate from, LocalDate to) {
+        List<UUID> ids = employees.stream().map(EmployeeInfo::id).toList();
+        records.openSessionsOf(ids).keySet().forEach(maintenance::refreshIfDue);
+        Map<UUID, PeriodSummary> result = new LinkedHashMap<>();
+        for (EmployeeInfo employee : employees) {
+            List<TimesheetCalculator.Day> days = compute(employee, from, to);
+            result.put(employee.id(), new PeriodSummary(TimesheetCalculator.totals(days),
+                    TimesheetCalculator.checks(days, employee.today(clock))));
+        }
+        return result;
     }
 
     /** The Home week strip for the ISO week containing {@code date}. The caller checked access. */
