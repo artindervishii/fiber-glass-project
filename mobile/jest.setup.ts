@@ -1,11 +1,22 @@
 // Global jest setup: in-memory stand-ins for native storage and device modules.
 import 'react-native-gesture-handler/jestSetup';
-import { Modal } from 'react-native';
+import * as ReactNative from 'react-native';
 
-// React Native loads Modal lazily on first access, and that first load (about 200 ms warm, seconds with a cold
-// transform cache under load) used to land inside the first test that opened a sheet or dialog and could push
-// it past Jest's 5 s timeout. Loading it here keeps it out of every test's time budget.
-void Modal;
+// React Native loads these components lazily on first access. Each first load costs 40–500 ms warm and
+// seconds with a cold transform cache under load, and it used to land inside the first test of a file that
+// rendered one (a sheet, a spinner, a field, a list), pushing that test past Jest's 5 s timeout. Loading them
+// here keeps that cost out of every test's time budget.
+const LAZY_COMPONENTS = [
+  'ActivityIndicator',
+  'FlatList',
+  'KeyboardAvoidingView',
+  'Modal',
+  'SectionList',
+  'StatusBar',
+  'Switch',
+  'TextInput',
+] as const;
+LAZY_COMPONENTS.forEach((name) => void ReactNative[name]);
 
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
