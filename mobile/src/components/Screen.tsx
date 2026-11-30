@@ -1,0 +1,143 @@
+import type { ReactElement, ReactNode } from 'react';
+import {
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  View,
+  type RefreshControlProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTheme, type ColorName } from '@/theme';
+
+/** Content column cap for foldables and tablets (handoff 3: "Cap the content column at 480 and centre it"). */
+export const MAX_CONTENT_WIDTH = 480;
+
+export interface ScreenProps {
+  children: ReactNode;
+  /** Fixed header (HomeHeader / ScreenHeader); never scrolls. */
+  header?: ReactNode;
+  /**
+   * Buttons at the bottom. `inline` (default) puts them after a spacer inside the scroll view, so spare
+   * height goes to the spacer and they scroll when space runs out. `pinned` keeps them fixed above the inset.
+   */
+  footer?: ReactNode;
+  footerMode?: 'inline' | 'pinned';
+  /** Default true. Without scroll the content fills the space (e.g. full-screen states). */
+  scroll?: boolean;
+  /** Safe-area edges this screen pads. Tab screens use ['top'] (the tab bar owns the bottom inset). */
+  edges?: ('top' | 'bottom')[];
+  /** Lifts content above the keyboard (forms). Default true. */
+  keyboardAware?: boolean;
+  refreshControl?: ReactElement<RefreshControlProps>;
+  background?: ColorName;
+  /** Gap between content blocks. Default 16. */
+  gap?: number;
+  contentStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+/** Screen scaffold: safe areas, 20 px margins, 480 px column, keyboard handling, header/footer regions. */
+export function Screen({
+  children,
+  header,
+  footer,
+  footerMode = 'inline',
+  scroll = true,
+  edges = ['top', 'bottom'],
+  keyboardAware = true,
+  refreshControl,
+  background = 'backgroundApp',
+  gap,
+  contentStyle,
+  testID,
+}: ScreenProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const padTop = edges.includes('top') ? insets.top : 0;
+  const padBottom = edges.includes('bottom') ? Math.max(insets.bottom, theme.space[16]) : theme.space[16];
+  const columnGap = gap ?? theme.space[16];
+
+  const column: StyleProp<ViewStyle> = [
+    styles.column,
+    { paddingHorizontal: theme.size.screenMargin, gap: columnGap },
+  ];
+
+  const inlineFooter =
+    footer && footerMode === 'inline' ? (
+      <View style={[styles.inlineFooter, { gap: theme.space[16], paddingTop: theme.space[16] }]}>
+        {footer}
+      </View>
+    ) : null;
+
+  const body = scroll ? (
+    <ScrollView
+      style={styles.flex}
+      contentContainerStyle={[
+        styles.scrollContent,
+        {
+          paddingTop: theme.space[4],
+          paddingBottom: footerMode === 'pinned' && footer ? theme.space[16] : padBottom,
+        },
+      ]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={[column, styles.grow, contentStyle]}>
+        {children}
+        {inlineFooter}
+      </View>
+    </ScrollView>
+  ) : (
+    <View
+      style={[
+        column,
+        styles.flex,
+        { paddingBottom: footerMode === 'pinned' && footer ? 0 : padBottom },
+        contentStyle,
+      ]}
+    >
+      {children}
+      {inlineFooter}
+    </View>
+  );
+
+  // Pinned buttons stay outside the keyboard-avoiding area: the keyboard covers them while typing, so the
+  // fields keep the space (forms submit from the keyboard's Go key).
+  const pinnedFooter =
+    footer && footerMode === 'pinned' ? (
+      <View style={[column, { paddingTop: theme.space[12], paddingBottom: padBottom, gap: theme.space[12] }]}>
+        {footer}
+      </View>
+    ) : null;
+
+  return (
+    <View
+      testID={testID}
+      style={[styles.flex, { backgroundColor: theme.colors[background], paddingTop: padTop }]}
+    >
+      {header ? <View style={styles.header}>{header}</View> : null}
+      {keyboardAware ? (
+        <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+          {body}
+        </KeyboardAvoidingView>
+      ) : (
+        body
+      )}
+      {pinnedFooter}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  grow: { flexGrow: 1 },
+  scrollContent: { flexGrow: 1 },
+  header: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
+  column: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
+  inlineFooter: { marginTop: 'auto' },
+});

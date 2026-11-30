@@ -1,0 +1,130 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router';
+import { useEffect } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { MOCKS_ENABLED, queryClient, wireQueryManagers } from '@/api';
+import { loadFeatureMocks } from '@/api/mocks';
+import { ToastHost } from '@/components';
+import { bootSession, useSessionStore, type SessionStatus } from '@/features/auth';
+import { NotificationsBoundary } from '@/features/notifications/NotificationsBoundary';
+import { i18next, initI18n } from '@/i18n';
+import { SyncBoundary } from '@/offline/SyncBoundary';
+import { fontAssets, hydrateThemePreference, ThemeProvider, useTheme } from '@/theme';
+
+void SplashScreen.preventAutoHideAsync();
+
+// Synchronous start-up: stored theme and language apply before the first frame.
+hydrateThemePreference();
+initI18n();
+wireQueryManagers();
+if (MOCKS_ENABLED) loadFeatureMocks();
+
+/** Where each session status may be: auth screens or the app. */
+function targetFor(status: SessionStatus): '/login' | '/change-password' | '/unlock' | '/' | null {
+  switch (status) {
+    case 'signedOut':
+      return '/login';
+    case 'mustChangePassword':
+      return '/change-password';
+    case 'locked':
+      return '/unlock';
+    case 'signedIn':
+      return '/';
+    default:
+      return null;
+  }
+}
+
+function RootNavigator() {
+  const theme = useTheme();
+  const reduceMotion = useReducedMotion();
+  const status = useSessionStore((s) => s.status);
+  const segments = useSegments();
+  const router = useRouter();
+  const signedIn = status === 'signedIn';
+
+  useEffect(() => {
+    const target = targetFor(status);
+    if (!target) return;
+    const first = segments[0];
+    if (__DEV__ && first === 'gallery') return;
+    const inAuth = first === '(auth)';
+    const current = `/${segments.slice(1).join('/')}`;
+    if (signedIn) {
+      if (inAuth) router.replace('/');
+    } else if (!inAuth || current !== target) {
+      router.replace(target);
+    }
+  }, [status, segments, router, signedIn]);
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.colors.backgroundApp },
+        animation: reduceMotion ? 'fade' : 'slide_from_right',
+        animationDuration: 250,
+      }}
+    >
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  const status = useSessionStore((s) => s.status);
+
+  useEffect(() => {
+    bootSession().catch((error: unknown) => {
+      console.error('Session boot failed', error);
+      useSessionStore.setState({ status: 'signedOut' });
+    });
+  }, []);
+
+  useEffect(() => {
+    if (fontError) console.error('Fonts failed to load; using system fonts', fontError);
+  }, [fontError]);
+
+  const ready = (fontsLoaded || Boolean(fontError)) && status !== 'booting';
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <I18nextProvider i18n={i18next}>
+          <ThemeProvider>
+            <QueryClientProvider client={queryClient}>
+              <SyncBoundary>
+                <NotificationsBoundary>
+                  <RootNavigator />
+                  <ToastHost />
+                </NotificationsBoundary>
+              </SyncBoundary>
+            </QueryClientProvider>
+          </ThemeProvider>
+        </I18nextProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

@@ -1,0 +1,10 @@
+{
+  "title": "Profili",
+  "logout": {
+    "action": "Dil",
+    "title": "Të dalësh?",
+    "body": "Do të të duhen ID-ja e punonjësit dhe fjalëkalimi për t’u identifikuar sërish. Regjistrimet e ruajtura në këtë pajisje mbeten të sigurta.",
+    "confirm": "Dil",
+    "cancel": "Qëndro i identifikuar"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "appName": "fiberglass-aa",
+  "tabs": {
+    "home": "Start",
+    "hours": "Stunden",
+    "leave": "Urlaub",
+    "profile": "Profil"
+  },
+  "actions": {
+    "retry": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "done": "Fertig",
+    "confirm": "Bestätigen",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "change": "Ändern",
+    "apply": "Übernehmen",
+    "remove": "Entfernen",
+    "replace": "Ersetzen"
+  },
+  "language": {
+    "title": "Sprache",
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "appearance": {
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "field": {
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "readOnly": "Von deiner Firma verwaltet"
+  },
+  "state": {
+    "loading": "Wird geladen…",
+    "offline": "Du bist offline. Änderungen werden auf diesem Handy gespeichert.",
+    "updated": "Aktualisiert"
+  },
+  "errorScreen": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Bitte versuche es erneut. Wenn es wieder passiert, wende dich an deine Vorgesetzten.",
+    "reference": "Referenz {{reference}}"
+  },
+  "upload": {
+    "emptyTitle": "Bescheinigung hinzufügen",
+    "emptyHint": "Foto oder PDF · bis 10 MB",
+    "uploading": "Wird hochgeladen…",
+    "progress": "{{done}} von {{total}} · {{percent}} %",
+    "uploaded": "Hochgeladen",
+    "failed": "Hochladen fehlgeschlagen",
+    "failedHint": "Prüfe deine Verbindung und versuche es erneut.",
+    "takePhoto": "Foto aufnehmen",
+    "chooseFile": "Datei hochladen",
+    "remove": "Datei entfernen",
+    "cancelUpload": "Hochladen abbrechen"
+  },
+  "dateRange": {
+    "title": "Zeitraum wählen",
+    "apply": "Daten übernehmen",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "workingDays_one": "{{count}} Arbeitstag",
+    "workingDays_other": "{{count}} Arbeitstage",
+    "pickEnd": "Wähle jetzt den letzten Tag"
+  },
+  "format": {
+    "weekNumber": "KW {{week}}",
+    "weekLabel": "KW {{week}} · {{range}}",
+    "hoursValue": "{{value}} Std.",
+    "ofTarget": "von {{value}} Std."
+  },
+  "a11y": {
+    "notifications": "Benachrichtigungen",
+    "unreadCount_one": "{{count}} ungelesene Benachrichtigung",
+    "unreadCount_other": "{{count}} ungelesene Benachrichtigungen",
+    "selected": "Ausgewählt",
+    "dismiss": "Schließen"
+  },
+  "languageName": {
+    "en": "Englisch",
+    "de": "Deutsch",
+    "sq": "Albanisch"
+  }
+}

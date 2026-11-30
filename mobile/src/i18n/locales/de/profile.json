@@ -1,0 +1,10 @@
+{
+  "title": "Profil",
+  "logout": {
+    "action": "Abmelden",
+    "title": "Abmelden?",
+    "body": "Für die nächste Anmeldung brauchst du Personalnummer und Passwort. Auf diesem Gerät gespeicherte Einträge bleiben erhalten.",
+    "confirm": "Abmelden",
+    "cancel": "Angemeldet bleiben"
+  }
+}

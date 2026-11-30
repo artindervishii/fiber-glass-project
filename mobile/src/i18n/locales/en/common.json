@@ -1,0 +1,89 @@
+{
+  "appName": "fiberglass-aa",
+  "tabs": {
+    "home": "Home",
+    "hours": "Hours",
+    "leave": "Leave",
+    "profile": "Profile"
+  },
+  "actions": {
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "done": "Done",
+    "confirm": "Confirm",
+    "back": "Back",
+    "continue": "Continue",
+    "change": "Change",
+    "apply": "Apply",
+    "remove": "Remove",
+    "replace": "Replace"
+  },
+  "language": {
+    "title": "Language",
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "appearance": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "field": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "readOnly": "Managed by your company"
+  },
+  "state": {
+    "loading": "Loading…",
+    "offline": "You're offline. Changes are saved on this phone.",
+    "updated": "Updated"
+  },
+  "errorScreen": {
+    "title": "Something went wrong",
+    "body": "Please try again. If it keeps happening, tell your supervisor.",
+    "reference": "Reference {{reference}}"
+  },
+  "upload": {
+    "emptyTitle": "Add certificate",
+    "emptyHint": "Photo or PDF · up to 10 MB",
+    "uploading": "Uploading…",
+    "progress": "{{done}} of {{total}} · {{percent}} %",
+    "uploaded": "Uploaded",
+    "failed": "Upload failed",
+    "failedHint": "Check your connection and try again.",
+    "takePhoto": "Take photo",
+    "chooseFile": "Upload file",
+    "remove": "Remove file",
+    "cancelUpload": "Cancel upload"
+  },
+  "dateRange": {
+    "title": "Select dates",
+    "apply": "Apply dates",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "workingDays_one": "{{count}} working day",
+    "workingDays_other": "{{count}} working days",
+    "pickEnd": "Now pick the last day"
+  },
+  "format": {
+    "weekNumber": "KW {{week}}",
+    "weekLabel": "KW {{week}} · {{range}}",
+    "hoursValue": "{{value}} h",
+    "ofTarget": "of {{value}} h"
+  },
+  "a11y": {
+    "notifications": "Notifications",
+    "unreadCount_one": "{{count}} unread notification",
+    "unreadCount_other": "{{count}} unread notifications",
+    "selected": "Selected",
+    "dismiss": "Dismiss"
+  },
+  "languageName": {
+    "en": "English",
+    "de": "German",
+    "sq": "Albanian"
+  }
+}
