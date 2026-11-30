@@ -1,0 +1,139 @@
+package com.fiberglassaa.notifications;
+
+import com.fiberglassaa.identity.EmployeePreferences;
+import com.fiberglassaa.identity.PreferencesDirectory;
+import com.fiberglassaa.notifications.api.NotificationTarget;
+import com.fiberglassaa.notifications.api.NotificationType;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Creates in-app notifications and queues their pushes. The in-app notification always exists; the push
+ * is queued only when push is configured, the employee has a device with a token, wants the category and
+ * is not in quiet hours (timer reminders ignore quiet hours).
+ */
+@Service
+class NotificationCenter {
+
+    private final NotificationRepository notifications;
+    private final PushOutboxRepository outbox;
+    private final PushDeviceRepository devices;
+    private final PreferencesDirectory preferences;
+    private final ExpoPushClient push;
+    private final JsonMapper json;
+    private final Clock clock;
+
+    NotificationCenter(NotificationRepository notifications, PushOutboxRepository outbox, PushDeviceRepository devices,
+                       PreferencesDirectory preferences, ExpoPushClient push, JsonMapper json, Clock clock) {
+        this.notifications = notifications;
+        this.outbox = outbox;
+        this.devices = devices;
+        this.preferences = preferences;
+        this.push = push;
+        this.json = json;
+        this.clock = clock;
+    }
+
+    /**
+     * A notification to create.
+     *
+     * @param sourceKey identifies the event per employee; a second draft with the same key is ignored
+     */
+    record Draft(UUID employeeId, NotificationType type, Map<String, String> params, @Nullable String title,
+                 @Nullable String body, NotificationTarget target, @Nullable String sourceKey, PushKind push) {
+
+        Draft {
+            params = Map.copyOf(params);
+        }
+    }
+
+    /** Creates the notifications (skipping ones already created for the same source) and queues pushes. */
+    @Transactional
+    List<Notification> deliver(List<Draft> drafts) {
+        if (drafts.isEmpty()) {
+            return List.of();
+        }
+        Instant now = clock.instant();
+        Set<UUID> employeeIds = drafts.stream().map(Draft::employeeId).collect(Collectors.toSet());
+        Pushable pushable = pushable(employeeIds);
+        List<Notification> created = new ArrayList<>();
+        for (Draft draft : drafts) {
+            if (draft.sourceKey() != null
+                    && notifications.existsByEmployeeIdAndSourceKey(draft.employeeId(), draft.sourceKey())) {
+                continue;
+            }
+            Notification notification = notifications.save(new Notification(draft.employeeId(), draft.type(),
+                    json.writeValueAsString(draft.params()), draft.title(), draft.body(), draft.target().screen(),
+                    draft.target().id(), draft.target().date(), draft.sourceKey(), now));
+            created.add(notification);
+            Map<String, String> data = new LinkedHashMap<>();
+            data.put("notificationId", notification.getId().toString());
+            data.putAll(targetData(draft.target()));
+            pushable.enqueue(draft.employeeId(), draft.push(), notification.getId(), data, now);
+        }
+        return created;
+    }
+
+    /** Queues a push without an in-app notification (e.g. the "Still working?" check). */
+    @Transactional
+    void pushOnly(UUID employeeId, PushKind kind, NotificationTarget target) {
+        pushable(Set.of(employeeId)).enqueue(employeeId, kind, null, targetData(target), clock.instant());
+    }
+
+    private Pushable pushable(Set<UUID> employeeIds) {
+        if (!push.enabled()) {
+            return new Pushable(Map.of(), Set.of());
+        }
+        Set<UUID> withDevice = devices.findByEmployeeIdInAndPushTokenIsNotNull(employeeIds).stream()
+                .map(PushDevice::getEmployeeId).collect(Collectors.toSet());
+        return new Pushable(withDevice.isEmpty() ? Map.of() : preferences.forEmployees(withDevice), withDevice);
+    }
+
+    /** Push decisions for one batch of employees. */
+    private final class Pushable {
+
+        private final Map<UUID, EmployeePreferences> preferencesByEmployee;
+        private final Set<UUID> withDevice;
+
+        Pushable(Map<UUID, EmployeePreferences> preferencesByEmployee, Set<UUID> withDevice) {
+            this.preferencesByEmployee = preferencesByEmployee;
+            this.withDevice = withDevice;
+        }
+
+        void enqueue(UUID employeeId, PushKind kind, @Nullable UUID notificationId, Map<String, String> data,
+                     Instant now) {
+            EmployeePreferences prefs = preferencesByEmployee.get(employeeId);
+            if (!withDevice.contains(employeeId) || prefs == null || !prefs.notifications().wants(kind.category())
+                    || (!kind.ignoresQuietHours() && prefs.inQuietHours(now))) {
+                return;
+            }
+            PushKind.Text text = kind.text(prefs.language());
+            outbox.save(new PushOutboxItem(employeeId, notificationId, text.title(), text.body(),
+                    json.writeValueAsString(data), now));
+        }
+    }
+
+    /** Where the app should go when the push is tapped: IDs and the screen only. */
+    private static Map<String, String> targetData(NotificationTarget target) {
+        Map<String, String> data = new LinkedHashMap<>();
+        data.put("screen", target.screen().name());
+        if (target.id() != null) {
+            data.put("targetId", target.id().toString());
+        }
+        if (target.date() != null) {
+            data.put("date", target.date().toString());
+        }
+        return data;
+    }
+}

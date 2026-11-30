@@ -1,7 +1,6 @@
 package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.notifications.api.AnnouncementResponse;
 import com.fiberglassaa.notifications.api.CreateAnnouncementRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,16 +21,22 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Announcements", description = "Company announcements and team updates. Publishing requires announcements.publish.")
 public class AnnouncementController {
 
+    private final AnnouncementService announcements;
+
+    public AnnouncementController(AnnouncementService announcements) {
+        this.announcements = announcements;
+    }
+
     @PostMapping("/announcements")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Publish an announcement", description = "Creates a notification for every recipient and sends a generic push.")
     public AnnouncementResponse publishAnnouncement(@Valid @RequestBody CreateAnnouncementRequest request) {
-        throw ApiException.notImplemented();
+        return announcements.publish(request);
     }
 
     @GetMapping("/me/announcements/{announcementId}")
     @Operation(summary = "Get an announcement I received", description = "Target of ANNOUNCEMENT and TEAM_UPDATE notifications.")
     public AnnouncementResponse getMyAnnouncement(@PathVariable UUID announcementId) {
-        throw ApiException.notImplemented();
+        return announcements.getMine(announcementId);
     }
 }
