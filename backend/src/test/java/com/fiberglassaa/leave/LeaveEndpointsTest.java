@@ -338,6 +338,52 @@ class LeaveEndpointsTest {
     }
 
     @Test
+    void listsFilterByDateRange() throws Exception {
+        LocalDate second = monday.plusWeeks(2);
+        LocalDate third = monday.plusWeeks(4);
+        String first = id(create(me, Map.of("type", "ANNUAL", "startDate", monday, "endDate", monday.plusDays(1)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String middle = id(create(me, Map.of("type", "ANNUAL", "startDate", second, "endDate", second.plusDays(1)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String last = id(create(me, range(third)).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+
+        // Management list: requests ending on or after "from" and starting on or before "to".
+        listFor(Map.of("from", second.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(2))
+                .andExpect(jsonPath("$.items[*].id", hasItem(middle)))
+                .andExpect(jsonPath("$.items[*].id", hasItem(last)));
+        listFor(Map.of("to", second.minusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(first));
+        listFor(Map.of("from", second.plusDays(1).toString(), "to", third.minusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(middle));
+        listFor(Map.of("from", third.plusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(0));
+
+        // Own list: the year filter sets both dates, no year sets none.
+        long inYear = java.util.stream.Stream.of(monday, second, third)
+                .filter(day -> day.getYear() == monday.getYear()).count();
+        mvc.perform(get("/api/v1/me/leave-requests").param("year", String.valueOf(monday.getYear()))
+                        .header(HttpHeaders.AUTHORIZATION, token(me)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(inYear));
+        mvc.perform(get("/api/v1/me/leave-requests").param("year", String.valueOf(monday.getYear() - 1))
+                        .header(HttpHeaders.AUTHORIZATION, token(me)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(0));
+        mvc.perform(get("/api/v1/me/leave-requests").param("status", "PENDING")
+                        .header(HttpHeaders.AUTHORIZATION, token(me)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(3));
+    }
+
+    @Test
     void hrEditsBalancesWithVersionsAndAudit() throws Exception {
         int year = monday.getYear() + 1;
 
@@ -371,6 +417,14 @@ class LeaveEndpointsTest {
         assertThat(jdbc.queryForObject("""
                 select count(*) from audit_events where action = 'LEAVE_BALANCE_UPDATED' and subject_employee_id = ?""",
                 Integer.class, me.employeeId())).isEqualTo(2);
+    }
+
+    /** HR's management list of {@code me}'s requests with the given query parameters. */
+    private ResultActions listFor(Map<String, String> params) throws Exception {
+        var request = get("/api/v1/leave-requests").param("employeeId", me.employeeId().toString())
+                .header(HttpHeaders.AUTHORIZATION, token(hr));
+        params.forEach(request::param);
+        return mvc.perform(request);
     }
 
     private ResultActions create(Account account, Map<String, Object> request) throws Exception {

@@ -58,12 +58,13 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
                                        @Param("statuses") Collection<LeaveRequestStatus> statuses,
                                        @Param("from") LocalDate from, @Param("to") LocalDate to);
 
+    /** Own requests; the optional dates are cast so PostgreSQL knows their type when they are null. */
     @Query("""
             select r from LeaveRequest r
             where r.employeeId = :employeeId
               and (:status is null or r.status = :status)
-              and (:from is null or r.endDate >= :from)
-              and (:to is null or r.startDate <= :to)""")
+              and (cast(:from as LocalDate) is null or r.endDate >= :from)
+              and (cast(:to as LocalDate) is null or r.startDate <= :to)""")
     Page<LeaveRequest> findOwn(@Param("employeeId") UUID employeeId, @Param("status") LeaveRequestStatus status,
                                @Param("from") LocalDate from, @Param("to") LocalDate to, Pageable pageable);
 
@@ -78,8 +79,8 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
               and (:filterByIds = false or r.employeeId in :employeeIds)
               and (:status is null or r.status = :status)
               and (:type is null or r.type = :type)
-              and (:from is null or r.endDate >= :from)
-              and (:to is null or r.startDate <= :to)""")
+              and (cast(:from as LocalDate) is null or r.endDate >= :from)
+              and (cast(:to as LocalDate) is null or r.startDate <= :to)""")
     Page<LeaveRequest> search(@Param("allowAll") boolean allowAll,
                               @Param("restrictToIds") Collection<UUID> restrictToIds,
                               @Param("excludedEmployeeId") UUID excludedEmployeeId,
