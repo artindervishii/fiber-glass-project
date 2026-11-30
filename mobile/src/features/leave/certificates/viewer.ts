@@ -44,3 +44,12 @@ export function clearViewedDocuments(): void {
     console.warn('Clearing viewed documents failed', error instanceof Error ? error.name : 'unknown');
   }
 }
+
+/** Opens a file that is still on this device (a queued or just uploaded certificate) with the system viewer. */
+export async function previewLocalFile(uri: string, mimeType: string): Promise<void> {
+  try {
+    await new File(uri).preview({ mimeType });
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
