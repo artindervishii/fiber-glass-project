@@ -7,6 +7,7 @@ import { useTheme } from '@/theme';
 const BORDER = 1;
 const BORDER_ERROR = 2;
 const PADDING = 14;
+const MIN_FONT_SCALE = 0.8;
 
 export interface DateFieldProps {
   label: string;
@@ -55,6 +56,9 @@ export function DateField({ label, value, placeholder, onPress, invalid = false,
           variant={value ? 'bodyStrong' : 'bodyInput'}
           color={value ? 'textPrimary' : 'textTertiary'}
           numberOfLines={1}
+          // Half-width fields on a 360 dp phone: shrink a long German date a little rather than cut it.
+          adjustsFontSizeToFit
+          minimumFontScale={MIN_FONT_SCALE}
           style={styles.flex}
         >
           {value ?? placeholder}
