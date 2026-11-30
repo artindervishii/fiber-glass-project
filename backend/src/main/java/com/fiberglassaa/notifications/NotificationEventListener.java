@@ -3,6 +3,7 @@ package com.fiberglassaa.notifications;
 import com.fiberglassaa.common.events.AnnouncementPublished;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
 import com.fiberglassaa.common.events.DailyLimitReached;
+import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
@@ -56,6 +57,11 @@ class NotificationEventListener {
     @TransactionalEventListener
     void on(AnnouncementPublished event) {
         safely("AnnouncementPublished", () -> events.announcementPublished(event));
+    }
+
+    @TransactionalEventListener
+    void on(DeviceSignedOut event) {
+        safely("DeviceSignedOut", () -> events.deviceSignedOut(event));
     }
 
     /** Part of the revoking transaction: if the registrations can't be removed, nothing is revoked. */

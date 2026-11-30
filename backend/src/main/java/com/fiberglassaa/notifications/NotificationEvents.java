@@ -4,6 +4,7 @@ import com.fiberglassaa.common.events.AnnouncementPublished;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
 import com.fiberglassaa.common.events.DailyLimitReached;
 import com.fiberglassaa.common.events.Decision;
+import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
@@ -153,6 +154,12 @@ class NotificationEvents {
         if (removed > 0) {
             log.info("Removed {} push registrations of user {} ({})", removed, event.userId(), event.reason());
         }
+    }
+
+    /** Logging out on a device ends its push registration for that user (the next user registers anew). */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void deviceSignedOut(DeviceSignedOut event) {
+        devices.deleteByUserAndDevice(event.userId(), event.deviceId());
     }
 
     private static String fingerprint(List<UUID> eventIds) {

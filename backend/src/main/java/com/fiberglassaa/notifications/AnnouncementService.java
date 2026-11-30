@@ -15,7 +15,6 @@ import com.fiberglassaa.notifications.api.AnnouncementResponse;
 import com.fiberglassaa.notifications.api.CreateAnnouncementRequest;
 import com.fiberglassaa.organization.TeamDirectory;
 import java.time.Clock;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -78,15 +77,12 @@ public class AnnouncementService {
             if (teamIds.isEmpty()) {
                 throw ApiException.invalidField("teamIds", FieldErrorCode.REQUIRED);
             }
-            Set<UUID> members = teams.membersOf(teamIds);
-            Map<UUID, String> names = new HashMap<>();
-            teams.teamsOf(members).values().forEach(team -> names.put(team.id(), team.name()));
-            if (!names.keySet().containsAll(teamIds)) {
-                // Unknown teams and teams without members look the same: the update would reach nobody there.
+            Map<UUID, IdName> known = teams.refs(teamIds);
+            if (!known.keySet().containsAll(teamIds)) {
                 throw ApiException.invalidField("teamIds", FieldErrorCode.NOT_ALLOWED);
             }
-            targetTeams = teamIds.stream().map(id -> new AnnouncementTeam(id, names.get(id))).toList();
-            audience = employees.findAll(members).values().stream().filter(EmployeeInfo::active)
+            targetTeams = teamIds.stream().map(id -> new AnnouncementTeam(id, known.get(id).name())).toList();
+            audience = employees.findAll(teams.membersOf(teamIds)).values().stream().filter(EmployeeInfo::active)
                     .map(EmployeeInfo::id).collect(Collectors.toSet());
         }
         if (author != null) {

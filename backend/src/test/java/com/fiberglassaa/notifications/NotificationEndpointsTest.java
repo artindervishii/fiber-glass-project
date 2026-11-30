@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fiberglassaa.AuthTestClient;
 import com.fiberglassaa.IntegrationTest;
 import com.fiberglassaa.TestData;
 import com.fiberglassaa.TestData.Account;
@@ -65,6 +66,9 @@ class NotificationEndpointsTest {
 
     @Autowired
     TransactionTemplate transactions;
+
+    @Autowired
+    AuthTestClient auth;
 
     Account me;
     Account colleague;
@@ -221,6 +225,19 @@ class NotificationEndpointsTest {
     }
 
     @Test
+    void loggingOutOnADeviceEndsItsPushRegistration() throws Exception {
+        AuthTestClient.Tokens session = auth.login(me.email(), TestData.PASSWORD);
+        registerDevice(me, session.deviceId(), "ExponentPushToken[logout00000000000001]").andExpect(status().isNoContent());
+        registerDevice(me, "other-phone", "ExponentPushToken[logout00000000000002]").andExpect(status().isNoContent());
+
+        mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + session.refreshToken() + "\"}"))
+                .andExpect(status().isNoContent());
+
+        assertThat(devices(me)).containsExactly("other-phone");
+    }
+
+    @Test
     void companyAnnouncementReachesEveryActiveEmployeeButTheAuthor() throws Exception {
         Account hr = data.account("HR_MANAGER", "EMPLOYEE");
         jdbc.update("update employees set job_title = 'HR Manager' where id = ?", hr.employeeId());
@@ -287,6 +304,11 @@ class NotificationEndpointsTest {
         announce(hr, Map.of("title", "x", "body", "y", "audience", "TEAMS", "teamIds", List.of(UUID.randomUUID())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].code").value("NOT_ALLOWED"));
+        // A team without members is a valid audience; the update just reaches nobody.
+        announce(hr, Map.of("title", "x", "body", "y", "audience", "TEAMS",
+                "teamIds", List.of(data.team(TestData.unique("Empty crew"), true))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.recipientCount").value(0));
         announce(hr, Map.of("title", "x", "body", "y", "audience", "ALL", "teamIds", List.of(team)))
                 .andExpect(status().isBadRequest());
         announce(hr, Map.of("title", "x", "body", "y", "audience", "TEAMS", "teamIds", List.of(team),
