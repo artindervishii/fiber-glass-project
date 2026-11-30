@@ -132,7 +132,7 @@
     },
     "/api/v1/attendance/events" : {
       "get" : {
-        "description" : "Typically status=NEEDS_REVIEW. Newest first.",
+        "description" : "Typically status=NEEDS_REVIEW. Newest first; sort: occurredAt, receivedAt. Viewing is audited.",
         "operationId" : "listAttendanceEvents",
         "parameters" : [ {
           "in" : "query",
@@ -220,7 +220,7 @@
     },
     "/api/v1/attendance/events/{eventId}/resolve" : {
       "post" : {
-        "description" : "Recomputes the affected day.",
+        "description" : "Recomputes the affected day. CONFLICT unless the event needs review; a system stop can only be accepted.",
         "operationId" : "resolveAttendanceEvent",
         "parameters" : [ {
           "in" : "path",
@@ -279,7 +279,7 @@
     },
     "/api/v1/attendance/status" : {
       "get" : {
-        "description" : "Scoped to supervised teams unless attendance.read.all.",
+        "description" : "Scoped to supervised teams unless attendance.read.all. Sort: displayName.",
         "operationId" : "listAttendanceStatus",
         "parameters" : [ {
           "in" : "query",
@@ -2408,7 +2408,7 @@
     },
     "/api/v1/me/attendance/events/sync" : {
       "post" : {
-        "description" : "Idempotent per clientEventId. Per-event outcomes; the batch only fails on auth or validation.",
+        "description" : "Idempotent per clientEventId. Per-event outcomes; the batch only fails on auth or validation. A replay of an event that counts returns DUPLICATE; a replay of a rejected or flagged event returns that verdict again.",
         "operationId" : "syncMyAttendanceEvents",
         "requestBody" : {
           "content" : {
@@ -3540,6 +3540,56 @@
           }
         },
         "summary" : "Submit a correction request",
+        "tags" : [ "Time corrections" ]
+      }
+    },
+    "/api/v1/me/time-corrections/preview" : {
+      "post" : {
+        "description" : "The day's worked minutes now and if approved, from the same calculation as the approval. Stores nothing. Same errors as submitting: CORRECTION_INVALID, VALIDATION_FAILED, CONFLICT.",
+        "operationId" : "previewMyTimeCorrection",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTimeCorrectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimeCorrectionPreviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Preview a correction request",
         "tags" : [ "Time corrections" ]
       }
     },
@@ -8493,6 +8543,25 @@
         },
         "required" : [ "active", "id", "memberCount", "name", "supervisors" ]
       },
+      "TimeCorrectionPreviewResponse" : {
+        "type" : "object",
+        "description" : "The day's worked minutes now and if the correction were approved (\"New total for this day 8:30 h\"). Computed by the same code as the approval.",
+        "properties" : {
+          "currentWorkedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Worked minutes of the day as recorded now.",
+            "example" : 0
+          },
+          "requestedWorkedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Worked minutes of the day once the correction is approved.",
+            "example" : 510
+          }
+        },
+        "required" : [ "currentWorkedMinutes", "requestedWorkedMinutes" ]
+      },
       "TimeCorrectionResponse" : {
         "type" : "object",
         "properties" : {
@@ -8929,11 +8998,12 @@
       },
       "TodaySummary" : {
         "type" : "object",
-        "description" : "Totals for the employee's current working day, as of serverTime.",
+        "description" : "Totals for the employee's current working day, as of serverTime. The day of an open session is the day it started.",
         "properties" : {
           "breakMinutes" : {
             "type" : "integer",
             "format" : "int32",
+            "description" : "Includes an open break up to serverTime.",
             "example" : 30
           },
           "date" : {
@@ -8954,6 +9024,7 @@
           "workedMinutes" : {
             "type" : "integer",
             "format" : "int32",
+            "description" : "Includes the open session up to serverTime (without its breaks). A missing clock-out counts 0.",
             "example" : 242
           }
         },
@@ -9380,7 +9451,7 @@
           "workedMinutes" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Recorded work.",
+            "description" : "Recorded work, including the open session up to serverTime.",
             "example" : 507
           }
         },
@@ -9421,7 +9492,7 @@
           "workedMinutes" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Recorded work.",
+            "description" : "Recorded work, including the open session up to serverTime.",
             "example" : 1039
           }
         },

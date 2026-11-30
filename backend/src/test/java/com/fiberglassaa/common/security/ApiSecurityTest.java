@@ -63,11 +63,12 @@ class ApiSecurityTest {
     }
 
     @Test
-    void authenticatedCallReachesStubEndpoint() throws Exception {
+    void authenticatedCallReachesTheService() throws Exception {
         String token = tokens.accessToken(UUID.randomUUID(), UUID.randomUUID(), "EMPLOYEE");
+        // The token passed security; the service then finds no such employee.
         mvc.perform(get("/api/v1/me/attendance/status").header(HttpHeaders.AUTHORIZATION, bearer(token)))
-                .andExpect(status().isNotImplemented())
-                .andExpect(jsonPath("$.code").value("NOT_IMPLEMENTED"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
     @Test

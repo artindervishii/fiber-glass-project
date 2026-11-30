@@ -1,1 +1,76 @@
-{}
+{
+  "title": "Gjendja e sinkronizimit",
+  "pending": {
+    "title_one": "{{count}} regjistrim në pritje",
+    "title_other": "{{count}} regjistrime në pritje",
+    "body": "Janë të sigurta në këtë pajisje dhe dërgohen sapo të jesh sërish online.",
+    "bodyOnline": "Janë të sigurta në këtë pajisje dhe po dërgohen tani."
+  },
+  "synced": {
+    "title": "Gjithçka është sinkronizuar",
+    "body": "Zyra i ka të gjitha regjistrimet e tua. Sinkronizimi i fundit {{when}}.",
+    "bodyNever": "Zyra i ka të gjitha regjistrimet e tua."
+  },
+  "failed": {
+    "title": "Sinkronizimi dështoi",
+    "body": "Nuk arritëm te serveri. Regjistrimet e tua janë ende të sigurta në këtë pajisje."
+  },
+  "attention": {
+    "title": "Disa regjistrime duhen parë",
+    "body": "Zyra i ruajti dhe përgjegjësi i kontrollon. Asgjë nuk u fshi."
+  },
+  "section": {
+    "onDevice": "Në këtë pajisje",
+    "notSent": "Ende pa u dërguar",
+    "attention": "Duhen parë",
+    "sent": "Dërguar në zyrë"
+  },
+  "status": {
+    "waiting": "Në pritje",
+    "sending": "Po dërgohet",
+    "synced": "Sinkronizuar",
+    "failed": "Dështoi",
+    "rejected": "Nuk u pranua",
+    "review": "Në kontroll"
+  },
+  "row": {
+    "start": "Fillimi i punës · {{time}}",
+    "stop": "Përfundimi i punës · {{time}}",
+    "break": "Pushim · {{start}} – {{end}}",
+    "breakStarted": "Pushimi filloi · {{time}}",
+    "breakEnded": "Pushimi mbaroi · {{time}}",
+    "void": "Fillimi u anulua · {{time}}",
+    "limitConfirmed": "Ende në punë · {{time}}",
+    "withSite": "{{date}} · {{site}}",
+    "dayCaption": "Të gjitha regjistrimet · sinkronizuar {{time}}",
+    "noLocation": "{{date}} · pa vendndodhje, shënuar për kontroll"
+  },
+  "when": {
+    "today": "sot në {{time}}",
+    "yesterday": "dje në {{time}}",
+    "date": "{{date}} në {{time}}"
+  },
+  "footer": {
+    "offline": "Pa lidhje · sinkronizimi i fundit {{when}}",
+    "offlineNever": "Pa lidhje",
+    "lastSync": "Sinkronizimi i fundit {{when}}",
+    "failed_one": "U provua {{count}} herë · përpjekja e fundit {{time}}",
+    "failed_other": "U provua {{count}} herë · përpjekja e fundit {{time}}",
+    "reference": "referenca {{reference}}"
+  },
+  "syncNow": "Sinkronizo tani",
+  "syncing": "Po sinkronizohet…",
+  "tryAgain": "Provo përsëri",
+  "contactSupport": "Kontakto mbështetjen",
+  "toast": {
+    "backOnline_one": "Sërish online · {{count}} regjistrim u sinkronizua",
+    "backOnline_other": "Sërish online · {{count}} regjistrime u sinkronizuan",
+    "needsAttention_one": "{{count}} regjistrim duhet parë. Shiko gjendjen e sinkronizimit.",
+    "needsAttention_other": "{{count}} regjistrime duhen parë. Shiko gjendjen e sinkronizimit.",
+    "view": "Shiko"
+  },
+  "logout": {
+    "unsynced_one": "{{count}} regjistrim kohe nuk është sinkronizuar ende. Mbetet në këtë telefon dhe dërgohet pasi të hysh sërish.",
+    "unsynced_other": "{{count}} regjistrime kohe nuk janë sinkronizuar ende. Mbeten në këtë telefon dhe dërgohen pasi të hysh sërish."
+  }
+}

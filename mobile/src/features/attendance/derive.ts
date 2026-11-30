@@ -1,0 +1,352 @@
+import type { components } from '@/api/schema';
+import { UNSENT_STATUSES, type OutboxEvent } from '@/offline/outbox';
+import { clockOffsetMs, type AttendanceStatus, type StoredSnapshot } from '@/offline/snapshot';
+
+export type AttendanceRules = components['schemas']['AttendanceRules'];
+export type JobSiteRef = components['schemas']['JobSiteRef'];
+export type LocationStatus = components['schemas']['LocationInput']['status'];
+export type AttendanceState = AttendanceStatus['state'];
+
+/** All instants below are on the server's clock (epoch ms): device times are shifted by the clock offset. */
+export interface DerivedBreak {
+  startMs: number;
+  endMs?: number;
+}
+
+export interface DerivedSession {
+  /** Server ID of the session (absent while the start is only on this phone). */
+  serverId?: string;
+  startMs: number;
+  /** Calendar day the session counts toward (the day it started, employee time zone). */
+  date: string;
+  jobSite?: JobSiteRef;
+  startLocationStatus?: LocationStatus;
+  breaks: DerivedBreak[];
+  /** The start is only on this phone so far. */
+  startPending: boolean;
+  /** clientEventId of a local start (for the 3-second Undo). */
+  startClientEventId?: string;
+  /** "I'm still working" was answered for this session. */
+  limitConfirmed: boolean;
+}
+
+export interface CompletedSession {
+  startMs: number;
+  endMs: number;
+  workedSec: number;
+  breakSec: number;
+  jobSite?: JobSiteRef;
+  stopLocationStatus?: LocationStatus;
+  /** Ended on this phone; the stop is not on the server yet. */
+  stopPending: boolean;
+  stopClientEventId?: string;
+}
+
+export interface DerivedAttendance {
+  state: AttendanceState;
+  session?: DerivedSession;
+  /** Work and breaks of today's finished sessions (not the running one), seconds. */
+  completedWorkedSec: number;
+  completedBreakSec: number;
+  /** The most recent finished session today, if any. */
+  lastCompleted?: CompletedSession;
+  /** Rules from the last snapshot; absent before the first one arrives. */
+  rules?: AttendanceRules;
+  /** Today's target in minutes from the last snapshot (0 on days off). */
+  targetMinutes?: number;
+  /** Server clock minus device clock. */
+  offsetMs: number;
+  /** Today in the employee's time zone. */
+  today: string;
+  /** Events on this phone the server has not acknowledged. */
+  unsentCount: number;
+  /** Missing clock-outs from the snapshot. */
+  openIssues: AttendanceStatus['openIssues'];
+  suggestedJobSite?: JobSiteRef;
+}
+
+const DATE_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+
+/** `YYYY-MM-DD` of an instant in a time zone. */
+export function isoDateInZone(ms: number, timeZone: string): string {
+  let formatter = DATE_FORMATTERS.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    DATE_FORMATTERS.set(timeZone, formatter);
+  }
+  const parts = formatter.formatToParts(new Date(ms));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+function parseMs(iso: string | undefined): number | undefined {
+  if (!iso) return undefined;
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? undefined : ms;
+}
+
+/** Work and break seconds of a session at `atMs` (breaks clipped to the session and to `atMs`). */
+export function sessionTotals(
+  session: { startMs: number; breaks: readonly DerivedBreak[] },
+  atMs: number,
+): { workedSec: number; breakSec: number } {
+  const end = Math.max(session.startMs, atMs);
+  let breakMs = 0;
+  for (const b of session.breaks) {
+    const from = Math.max(b.startMs, session.startMs);
+    const to = Math.min(b.endMs ?? end, end);
+    if (to > from) breakMs += to - from;
+  }
+  const totalMs = end - session.startMs;
+  return { workedSec: Math.max(0, (totalMs - breakMs) / 1000), breakSec: breakMs / 1000 };
+}
+
+/** Breaks under the minimum are discarded (they count as work); the running break always counts. */
+function keepBreak(b: DerivedBreak, minBreakSeconds: number): boolean {
+  return b.endMs === undefined || (b.endMs - b.startMs) / 1000 >= minBreakSeconds;
+}
+
+export interface DeriveInput {
+  snapshot: StoredSnapshot | null;
+  /** Recent outbox rows of the signed-in user (any status). */
+  events: readonly OutboxEvent[];
+  /** Device clock now. */
+  nowMs: number;
+  /** Employee time zone. */
+  timeZone: string;
+}
+
+/**
+ * What Home shows: the last server snapshot with this phone's unacknowledged events applied on top,
+ * in `occurredAt` order. Invalid transitions are skipped here exactly as the server would reject them.
+ */
+export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveInput): DerivedAttendance {
+  const offsetMs = snapshot ? clockOffsetMs(snapshot) : 0;
+  const status = snapshot?.status;
+  const rules = status?.policy;
+  const minBreakSeconds = rules?.minBreakSeconds ?? 0;
+  const serverNow = nowMs + offsetMs;
+  const today = isoDateInZone(serverNow, timeZone);
+  const snapshotIsToday = status?.today.date === today;
+
+  let state: AttendanceState = status?.state ?? 'NOT_WORKING';
+  let session: DerivedSession | undefined;
+  if (status?.session && state !== 'NOT_WORKING') {
+    const startMs = parseMs(status.session.startedAt) ?? serverNow;
+    session = {
+      serverId: status.session.id,
+      startMs,
+      date: isoDateInZone(startMs, timeZone),
+      ...(status.session.jobSite ? { jobSite: status.session.jobSite } : {}),
+      ...(status.session.startLocationStatus
+        ? { startLocationStatus: status.session.startLocationStatus }
+        : {}),
+      breaks: status.session.breaks.map((b) => ({
+        startMs: parseMs(b.startedAt) ?? startMs,
+        ...(b.endedAt ? { endMs: parseMs(b.endedAt) } : {}),
+      })),
+      startPending: false,
+      limitConfirmed: false,
+    };
+  } else {
+    state = 'NOT_WORKING';
+  }
+
+  // Today's finished work as of the snapshot. `today.workedMinutes` includes the running session up
+  // to `serverTime`; take that part out so the live timer is computed from timestamps.
+  let completedWorkedSec = 0;
+  let completedBreakSec = 0;
+  if (status && snapshotIsToday) {
+    completedWorkedSec = status.today.workedMinutes * 60;
+    completedBreakSec = status.today.breakMinutes * 60;
+    if (session && session.date === today) {
+      const atSnapshot = sessionTotals(session, snapshot?.serverTimeMs ?? serverNow);
+      completedWorkedSec = Math.max(0, completedWorkedSec - atSnapshot.workedSec);
+      completedBreakSec = Math.max(0, completedBreakSec - atSnapshot.breakSec);
+      // Minute rounding on the server: under a minute left means no earlier session.
+      if (completedWorkedSec < 60) completedWorkedSec = 0;
+      if (completedBreakSec < 60) completedBreakSec = 0;
+    }
+  }
+
+  let lastCompleted: CompletedSession | undefined;
+  const last = status?.lastCompletedSession;
+  if (last && snapshotIsToday) {
+    const startMs = parseMs(last.startedAt);
+    const endMs = parseMs(last.endedAt);
+    if (startMs !== undefined && endMs !== undefined && isoDateInZone(startMs, timeZone) === today) {
+      lastCompleted = {
+        startMs,
+        endMs,
+        workedSec: last.workedMinutes * 60,
+        breakSec: last.breakMinutes * 60,
+        ...(last.jobSite ? { jobSite: last.jobSite } : {}),
+        ...(last.stopLocationStatus ? { stopLocationStatus: last.stopLocationStatus } : {}),
+        stopPending: false,
+      };
+    }
+  }
+
+  const unsent = events.filter((e) => UNSENT_STATUSES.includes(e.status));
+  const voided = new Set(unsent.filter((e) => e.type === 'VOID').map((e) => e.voidsClientEventId));
+  const byId = new Map(events.map((e) => [e.clientEventId, e]));
+  const toServer = (deviceMs: number) => deviceMs + offsetMs;
+
+  for (const event of unsent) {
+    if (voided.has(event.clientEventId)) continue;
+    const at = toServer(event.occurredAtMs);
+    switch (event.type) {
+      case 'WORK_START':
+        if (state === 'NOT_WORKING') {
+          state = 'WORKING';
+          session = {
+            startMs: at,
+            date: isoDateInZone(at, timeZone),
+            ...(event.jobSiteId ? { jobSite: { id: event.jobSiteId, name: event.jobSiteName ?? '' } } : {}),
+            ...(event.location ? { startLocationStatus: event.location.status } : {}),
+            breaks: [],
+            startPending: true,
+            startClientEventId: event.clientEventId,
+            limitConfirmed: false,
+          };
+        }
+        break;
+      case 'BREAK_START':
+        if (state === 'WORKING' && session) {
+          state = 'ON_BREAK';
+          session.breaks.push({ startMs: at });
+        }
+        break;
+      case 'BREAK_END':
+        if (state === 'ON_BREAK' && session) {
+          state = 'WORKING';
+          const open = session.breaks.findLast((b) => b.endMs === undefined);
+          if (open) open.endMs = Math.max(open.startMs, at);
+          session.breaks = session.breaks.filter((b) => keepBreak(b, minBreakSeconds));
+        }
+        break;
+      case 'WORK_STOP':
+        if (state !== 'NOT_WORKING' && session) {
+          const open = session.breaks.findLast((b) => b.endMs === undefined);
+          if (open) open.endMs = Math.max(open.startMs, at);
+          const kept = { ...session, breaks: session.breaks.filter((b) => keepBreak(b, minBreakSeconds)) };
+          const totals = sessionTotals(kept, at);
+          if (kept.date === today) {
+            completedWorkedSec += totals.workedSec;
+            completedBreakSec += totals.breakSec;
+            lastCompleted = {
+              startMs: kept.startMs,
+              endMs: at,
+              workedSec: totals.workedSec,
+              breakSec: totals.breakSec,
+              ...(kept.jobSite ? { jobSite: kept.jobSite } : {}),
+              ...(event.location ? { stopLocationStatus: event.location.status } : {}),
+              stopPending: true,
+              stopClientEventId: event.clientEventId,
+            };
+          }
+          state = 'NOT_WORKING';
+          session = undefined;
+        }
+        break;
+      case 'VOID': {
+        // Undo of a start the server already has: the session it opened goes away.
+        // The server keeps the start's occurredAt as sent, so compare it unshifted.
+        const target = event.voidsClientEventId ? byId.get(event.voidsClientEventId) : undefined;
+        if (
+          target &&
+          session &&
+          !session.startPending &&
+          Math.abs(target.occurredAtMs - session.startMs) < 1000
+        ) {
+          state = 'NOT_WORKING';
+          session = undefined;
+        }
+        break;
+      }
+      case 'LIMIT_CONFIRMED':
+        break;
+    }
+  }
+
+  if (session) {
+    const startMs = session.startMs;
+    const tolerance = Math.abs(offsetMs) + 1000;
+    const confirmedLocally = events.some(
+      (e) => e.type === 'LIMIT_CONFIRMED' && e.status !== 'REJECTED' && e.occurredAtMs >= startMs - tolerance,
+    );
+    // The server stops reporting LIMIT_CHECK once someone answered (this phone or another device).
+    const atSnapshotMs = snapshot?.serverTimeMs ?? serverNow;
+    const confirmedOnServer =
+      Boolean(status && rules) &&
+      !session.startPending &&
+      !status?.flags.includes('LIMIT_CHECK') &&
+      snapshotIsToday &&
+      (completedWorkedSec + sessionTotals(session, atSnapshotMs).workedSec) / 60 >=
+        (rules?.dailyLimitMinutes ?? Infinity);
+    session.limitConfirmed = confirmedLocally || confirmedOnServer;
+  }
+
+  return {
+    state,
+    ...(session ? { session } : {}),
+    completedWorkedSec,
+    completedBreakSec,
+    ...(lastCompleted ? { lastCompleted } : {}),
+    ...(rules ? { rules } : {}),
+    ...(status && snapshotIsToday ? { targetMinutes: status.today.targetMinutes } : {}),
+    offsetMs,
+    today,
+    unsentCount: unsent.length,
+    openIssues: status?.openIssues ?? [],
+    ...(status?.suggestedJobSite ? { suggestedJobSite: status.suggestedJobSite } : {}),
+  };
+}
+
+export interface LiveTotals {
+  /** Server clock now (device clock + offset). */
+  serverNowMs: number;
+  /** Today's work including the running session, seconds. */
+  workedTodaySec: number;
+  breakTodaySec: number;
+  /** Running session only. */
+  sessionWorkedSec: number;
+  sessionBreakSec: number;
+  /** Length of the running break, seconds (0 when not on break). */
+  currentBreakSec: number;
+  currentBreakStartMs?: number;
+}
+
+/** Live numbers at the device time `nowMs`, derived from timestamps every time (never counted up). */
+export function liveTotals(derived: DerivedAttendance, nowMs: number): LiveTotals {
+  const serverNowMs = nowMs + derived.offsetMs;
+  const session = derived.session;
+  if (!session) {
+    return {
+      serverNowMs,
+      workedTodaySec: derived.completedWorkedSec,
+      breakTodaySec: derived.completedBreakSec,
+      sessionWorkedSec: 0,
+      sessionBreakSec: 0,
+      currentBreakSec: 0,
+    };
+  }
+  const totals = sessionTotals(session, serverNowMs);
+  const open =
+    derived.state === 'ON_BREAK' ? session.breaks.findLast((b) => b.endMs === undefined) : undefined;
+  const countsToday = session.date === derived.today;
+  return {
+    serverNowMs,
+    workedTodaySec: (countsToday ? derived.completedWorkedSec : 0) + totals.workedSec,
+    breakTodaySec: (countsToday ? derived.completedBreakSec : 0) + totals.breakSec,
+    sessionWorkedSec: totals.workedSec,
+    sessionBreakSec: totals.breakSec,
+    currentBreakSec: open ? Math.max(0, (serverNowMs - open.startMs) / 1000) : 0,
+    ...(open ? { currentBreakStartMs: open.startMs } : {}),
+  };
+}
