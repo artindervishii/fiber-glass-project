@@ -20,6 +20,7 @@ import com.fiberglassaa.corrections.api.ApproveTimeCorrectionRequest;
 import com.fiberglassaa.corrections.api.CorrectionStatus;
 import com.fiberglassaa.corrections.api.CreateTimeCorrectionRequest;
 import com.fiberglassaa.corrections.api.RejectTimeCorrectionRequest;
+import com.fiberglassaa.corrections.api.TimeCorrectionPreviewResponse;
 import com.fiberglassaa.corrections.api.TimeCorrectionResponse;
 import com.fiberglassaa.corrections.api.TimeValues;
 import com.fiberglassaa.identity.EmployeeDirectory;
@@ -95,24 +96,27 @@ public class TimeCorrectionService {
         return toResponse(corrections.findByIdAndEmployeeId(correctionId, me).orElseThrow(TimeCorrectionService::notFound));
     }
 
+    /** The day's worked minutes now and if the request were approved; nothing is stored. */
+    @Transactional(readOnly = true)
+    public TimeCorrectionPreviewResponse preview(CreateTimeCorrectionRequest request) {
+        UUID me = accessScope.requireSelf(GlobalPermission.CORRECTIONS_REQUEST);
+        AttendanceCorrections.Preview preview = previewChecked(me, request);
+        return new TimeCorrectionPreviewResponse(preview.currentWorkedMinutes(), preview.requestedWorkedMinutes());
+    }
+
     @Transactional
     public TimeCorrectionResponse create(CreateTimeCorrectionRequest request) {
         UUID me = accessScope.requireSelf(GlobalPermission.CORRECTIONS_REQUEST);
-        requireValuesForType(request);
-        if (request.sessionId() != null
-                && corrections.existsBySessionIdAndStatus(request.sessionId(), CorrectionStatus.PENDING)) {
-            throw ApiException.conflict("A correction for this session is already pending.");
-        }
+        // Same checks and calculation as the preview, so "New total for this day" matches the submitted request.
+        AttendanceCorrections.Preview preview = previewChecked(me, request);
         TimeValues requested = request.requested();
-        AttendanceCorrections.Check check = attendance.check(me, new AttendanceCorrections.Change(request.date(),
-                request.sessionId(), requested.startAt(), requested.endAt(), requested.breakMinutes()));
-        TimeValues original = check.originalStartAt() == null && check.originalEndAt() == null
-                && check.originalBreakMinutes() == null
+        TimeValues original = preview.originalStartAt() == null && preview.originalEndAt() == null
+                && preview.originalBreakMinutes() == null
                 ? null
-                : new TimeValues(check.originalStartAt(), check.originalEndAt(), check.originalBreakMinutes());
+                : new TimeValues(preview.originalStartAt(), preview.originalEndAt(), preview.originalBreakMinutes());
         TimeCorrection correction = corrections.saveAndFlush(new TimeCorrection(me, request.date(), request.sessionId(),
                 request.type(), request.reasonCode(), request.note(), original, requested,
-                check.requestedWorkedMinutes(), clock.instant()));
+                preview.requestedWorkedMinutes(), clock.instant()));
         Map<String, Object> details = new LinkedHashMap<>();
         details.put("type", request.type().name());
         details.put("reason", request.reasonCode().name());
@@ -205,6 +209,18 @@ public class TimeCorrectionService {
         publisher.publishEvent(new TimeCorrectionDecided(correction.getId(), correction.getEmployeeId(),
                 correction.getWorkDate(), Decision.REJECTED, now, currentUser.current().employeeId()));
         return toResponse(correction);
+    }
+
+    /** Field checks, the one-pending-request rule and the attendance checks, then the approval run as a preview. */
+    private AttendanceCorrections.Preview previewChecked(UUID me, CreateTimeCorrectionRequest request) {
+        requireValuesForType(request);
+        if (request.sessionId() != null
+                && corrections.existsBySessionIdAndStatus(request.sessionId(), CorrectionStatus.PENDING)) {
+            throw ApiException.conflict("A correction for this session is already pending.");
+        }
+        TimeValues requested = request.requested();
+        return attendance.preview(me, new AttendanceCorrections.Change(request.date(), request.sessionId(),
+                requested.startAt(), requested.endAt(), requested.breakMinutes()));
     }
 
     /** Required values per correction type; field errors for the form. */

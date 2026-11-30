@@ -22,12 +22,13 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 /**
- * Checks and applies time corrections to attendance records for the corrections module. An approval never
+ * Previews and applies time corrections to attendance records for the corrections module. An approval never
  * edits what a device sent: it moves an event's effective time, sets a corrected break total, confirms a
- * system stop or adds correction events, then recomputes the day. Invalid requests fail with
- * CORRECTION_INVALID.
+ * system stop or adds correction events, then recomputes the day. A preview runs the same code and rolls
+ * it back. Invalid requests fail with CORRECTION_INVALID.
  */
 @Service
 public class AttendanceCorrections {
@@ -38,11 +39,13 @@ public class AttendanceCorrections {
     }
 
     /**
-     * The recorded values of the session (all null without a session) and the day's worked minutes if the
-     * change is applied (null while the session would still have no end).
+     * What approving a change would do, computed by running the approval itself and rolling it back:
+     * the session's recorded values (all null without a session), the day's worked minutes now and the
+     * day's worked minutes once approved.
      */
-    public record Check(@Nullable Instant originalStartAt, @Nullable Instant originalEndAt,
-                        @Nullable Integer originalBreakMinutes, @Nullable Integer requestedWorkedMinutes) {
+    public record Preview(@Nullable Instant originalStartAt, @Nullable Instant originalEndAt,
+                          @Nullable Integer originalBreakMinutes, int currentWorkedMinutes,
+                          int requestedWorkedMinutes) {
     }
 
     private final AttendanceRecords records;
@@ -70,12 +73,24 @@ public class AttendanceCorrections {
         this.clock = clock;
     }
 
-    /** Validates the change against the recorded day. */
-    @Transactional(readOnly = true)
-    public Check check(UUID employeeId, Change change) {
+    /**
+     * Checks the change and computes the day as it would be after approval, through the same code as
+     * {@link #apply}, in its own transaction that is always rolled back: nothing is stored or audited.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public Preview preview(UUID employeeId, Change change) {
+        // Before taking the lock: the refresh runs in its own transaction and takes it too.
         maintenance.refreshIfDue(employeeId);
         EmployeeInfo employee = employees.get(employeeId);
-        return validate(employee, change, clock.instant()).check();
+        locks.lock(employeeId);
+        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        Instant now = clock.instant();
+        int current = workedMinutes(employeeId, change.date(), now);
+        Applied applied = applyChange(employee, UUID.randomUUID(), change, now);
+        int requested = workedMinutes(employeeId, change.date(), now);
+        SessionView before = applied.before();
+        return new Preview(before == null ? null : before.startedAt(), before == null ? null : before.clockOutAt(),
+                applied.originalBreakMinutes(), current, requested);
     }
 
     /**
@@ -87,8 +102,27 @@ public class AttendanceCorrections {
         // Before taking the lock: the refresh runs in its own transaction and takes it too.
         maintenance.refreshIfDue(employeeId);
         EmployeeInfo employee = employees.get(employeeId);
-        locks.lock(employeeId);
         Instant now = clock.instant();
+        Applied applied = applyChange(employee, correctionId, change, now);
+        SessionView before = applied.before();
+        SessionView after = applied.after();
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("correctionId", correctionId.toString());
+        details.put("before", values(before == null ? null : before.startedAt(),
+                before == null ? null : before.clockOutAt(), applied.originalBreakMinutes()));
+        details.put("after", values(after.startedAt(), after.clockOutAt(), SessionMath.breakMinutes(after, now)));
+        audit.record("ATTENDANCE_CORRECTED", "WORK_SESSION", after.id(), employeeId, details);
+        return after.id();
+    }
+
+    /** The session before and after, and its break total before the change. */
+    private record Applied(@Nullable SessionView before, SessionView after, @Nullable Integer originalBreakMinutes) {
+    }
+
+    /** Locks, checks, changes the events and recomputes the day; shared by approval and preview. */
+    private Applied applyChange(EmployeeInfo employee, UUID correctionId, Change change, Instant now) {
+        UUID employeeId = employee.id();
+        locks.lock(employeeId);
         Validated validated = validate(employee, change, now);
         String zone = employee.timeZone().getId();
         SessionView session = validated.session();
@@ -140,16 +174,18 @@ public class AttendanceCorrections {
                 || (validated.endAt() != null && !validated.endAt().equals(after.clockOutAt()))) {
             throw invalid("The corrected session conflicts with recorded attendance.");
         }
-        Map<String, Object> details = new LinkedHashMap<>();
-        details.put("correctionId", correctionId.toString());
-        details.put("before", values(session == null ? null : session.startedAt(),
-                session == null ? null : session.clockOutAt(), validated.check().originalBreakMinutes()));
-        details.put("after", values(after.startedAt(), after.clockOutAt(), SessionMath.breakMinutes(after, now)));
-        audit.record("ATTENDANCE_CORRECTED", "WORK_SESSION", sessionId, employeeId, details);
-        return sessionId;
+        return new Applied(session, after, validated.originalBreakMinutes());
     }
 
-    private record Validated(@Nullable SessionView session, Instant startAt, @Nullable Instant endAt, Check check) {
+    /** Worked minutes of the work day as the timesheet shows them (sum of its sessions). */
+    private int workedMinutes(UUID employeeId, LocalDate date, Instant now) {
+        return records.sessions(employeeId, date, date).stream()
+                .mapToInt(session -> SessionMath.workedMinutes(session, now))
+                .sum();
+    }
+
+    private record Validated(@Nullable SessionView session, Instant startAt, @Nullable Instant endAt,
+                             @Nullable Integer originalBreakMinutes) {
     }
 
     private Validated validate(EmployeeInfo employee, Change change, Instant now) {
@@ -205,20 +241,7 @@ public class AttendanceCorrections {
             }
         }
 
-        Integer requestedWorked = null;
-        if (end != null) {
-            long worked = Duration.between(start, end).toSeconds() - breakMinutes * 60L;
-            int otherMinutes = 0;
-            for (SessionView other : nearby) {
-                if (other.workDate().equals(date) && (session == null || !other.id().equals(session.id()))) {
-                    otherMinutes += SessionMath.workedMinutes(other, now);
-                }
-            }
-            requestedWorked = otherMinutes + SessionMath.minutes(worked);
-        }
-        Check check = new Check(session == null ? null : session.startedAt(),
-                session == null ? null : session.clockOutAt(), originalBreak, requestedWorked);
-        return new Validated(session, start, end, check);
+        return new Validated(session, start, end, originalBreak);
     }
 
     private static boolean changes(SessionView session, Change change, @Nullable Integer originalBreak) {

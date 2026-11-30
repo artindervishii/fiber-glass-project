@@ -4,6 +4,7 @@ import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.corrections.api.CorrectionStatus;
 import com.fiberglassaa.corrections.api.CreateTimeCorrectionRequest;
+import com.fiberglassaa.corrections.api.TimeCorrectionPreviewResponse;
 import com.fiberglassaa.corrections.api.TimeCorrectionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -46,6 +47,14 @@ public class MyTimeCorrectionController {
     @Operation(summary = "Submit a correction request", description = "Errors: CORRECTION_INVALID, VALIDATION_FAILED.")
     public TimeCorrectionResponse createMyTimeCorrection(@Valid @RequestBody CreateTimeCorrectionRequest request) {
         return corrections.create(request);
+    }
+
+    @PostMapping("/preview")
+    @Operation(summary = "Preview a correction request",
+            description = "The day's worked minutes now and if approved, from the same calculation as the approval. "
+                    + "Stores nothing. Same errors as submitting: CORRECTION_INVALID, VALIDATION_FAILED, CONFLICT.")
+    public TimeCorrectionPreviewResponse previewMyTimeCorrection(@Valid @RequestBody CreateTimeCorrectionRequest request) {
+        return corrections.preview(request);
     }
 
     @GetMapping("/{correctionId}")

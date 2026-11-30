@@ -119,6 +119,83 @@ class TimeCorrectionIntegrationTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void thePreviewEqualsTheDayAfterApprovalAndStoresNothing() throws Exception {
+        UUID session = missedClockOut();
+        Map<String, Object> body = request("2026-11-26", session, "MISSING_END", null, "2026-11-26T16:20", 45,
+                "FORGOT_TO_STOP");
+        int eventsBefore = count("select count(*) from attendance_events where employee_id = ?", worker.employeeId());
+        int auditBefore = count("select count(*) from audit_events where subject_employee_id = ?", worker.employeeId());
+
+        String preview = api.postRaw(api.employee(worker), MINE + "/preview", body)
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertThat(AttendanceTestClient.<Integer>read(preview, "$.currentWorkedMinutes")).isZero();
+        int requested = read(preview, "$.requestedWorkedMinutes");
+        assertThat(requested).isEqualTo(510);
+        assertThat(count("select count(*) from attendance_events where employee_id = ?", worker.employeeId()))
+                .isEqualTo(eventsBefore);
+        assertThat(count("select count(*) from audit_events where subject_employee_id = ?", worker.employeeId()))
+                .isEqualTo(auditBefore);
+        assertThat(count("select count(*) from time_corrections where employee_id = ?", worker.employeeId())).isZero();
+        assertThat(AttendanceTestClient.<List<String>>read(api.day(worker, "2026-11-26"), "$.statuses"))
+                .contains("MISSING_CLOCK_OUT");
+
+        String created = create(worker, body).andExpect(status().isCreated()).andReturn().getResponse()
+                .getContentAsString();
+        assertThat(AttendanceTestClient.<Integer>read(created, "$.requestedWorkedMinutes")).isEqualTo(requested);
+        api.postRaw(api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE"), REVIEW + "/{id}/approve", Map.of(),
+                UUID.fromString(read(created, "$.id"))).andExpect(status().isOk());
+        assertThat(AttendanceTestClient.<Integer>read(api.day(worker, "2026-11-26"), "$.workedMinutes"))
+                .isEqualTo(requested);
+    }
+
+    @Test
+    void aBreakPreviewMatchesTheApprovedDayWithOtherSessions() throws Exception {
+        clock.setBerlin("2026-11-26T18:00");
+        String synced = api.sync(worker, located(WORK_START, "2026-11-26T06:00", site),
+                located(WORK_STOP, "2026-11-26T08:00"), located(WORK_START, "2026-11-26T09:00", site),
+                event(BREAK_START, "2026-11-26T12:00"), event(BREAK_END, "2026-11-26T12:30"),
+                located(WORK_STOP, "2026-11-26T17:00"));
+        UUID session = UUID.fromString(read(synced, "$.results[2].eventId"));
+        Map<String, Object> body = request("2026-11-26", session, "WRONG_BREAK", null, null, 60, "FORGOT_BREAK");
+
+        String preview = api.postRaw(api.employee(worker), MINE + "/preview", body)
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(AttendanceTestClient.<Integer>read(preview, "$.currentWorkedMinutes")).isEqualTo(120 + 450);
+        assertThat(AttendanceTestClient.<Integer>read(preview, "$.requestedWorkedMinutes")).isEqualTo(120 + 420);
+
+        String created = create(worker, body).andExpect(status().isCreated()).andReturn().getResponse()
+                .getContentAsString();
+        api.postRaw(api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE"), REVIEW + "/{id}/approve", Map.of(),
+                UUID.fromString(read(created, "$.id"))).andExpect(status().isOk());
+        assertThat(AttendanceTestClient.<Integer>read(api.day(worker, "2026-11-26"), "$.workedMinutes"))
+                .isEqualTo(AttendanceTestClient.<Integer>read(preview, "$.requestedWorkedMinutes"));
+    }
+
+    @Test
+    void thePreviewFailsLikeTheRequest() throws Exception {
+        clock.setBerlin("2026-11-26T17:00");
+        String synced = api.sync(worker, located(WORK_START, "2026-11-24T07:00", site),
+                located(WORK_STOP, "2026-11-24T15:00"));
+        UUID session = UUID.fromString(read(synced, "$.results[0].eventId"));
+        String bearer = api.employee(worker);
+
+        api.postRaw(bearer, MINE + "/preview", request("2026-11-24", null, "MISSING_START", "2026-11-24T14:00",
+                        "2026-11-24T16:00", null, "FORGOT_TO_START"))
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("CORRECTION_INVALID"));
+        api.postRaw(bearer, MINE + "/preview", request("2026-11-24", session, "MISSING_END", null, null, null,
+                        "FORGOT_TO_STOP"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("requested.endAt"));
+        create(worker, request("2026-11-24", session, "WRONG_TIMES", null, "2026-11-24T15:30", null, "OTHER"))
+                .andExpect(status().isCreated());
+        api.postRaw(bearer, MINE + "/preview", request("2026-11-24", session, "WRONG_BREAK", null, null, 30,
+                "FORGOT_BREAK")).andExpect(status().isConflict());
+        api.postRaw(api.bearer(data.account("PAYROLL"), "PAYROLL"), MINE + "/preview",
+                request("2026-11-24", session, "WRONG_BREAK", null, null, 30, "FORGOT_BREAK"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void aForgottenSessionIsAdded() throws Exception {
         clock.setBerlin("2026-11-26T17:00");
         String created = create(worker, request("2026-11-25", null, "MISSING_START", "2026-11-25T08:00",
