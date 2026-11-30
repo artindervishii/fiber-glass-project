@@ -92,7 +92,7 @@
     "kindPhoto": "Photo",
     "kindPdf": "PDF",
     "remove": "Remove",
-    "failedKept": "The photo is still on this device. Try again, or send the request and it follows later.",
+    "failedKept": "The file is still on this device. Try again, or send the request and it follows later.",
     "takePhoto": "Take photo",
     "uploadFile": "Upload file",
     "sourceTitle": "Upload a certificate",
