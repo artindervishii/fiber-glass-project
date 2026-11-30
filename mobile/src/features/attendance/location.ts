@@ -1,0 +1,123 @@
+import * as Location from 'expo-location';
+
+import type { LocationInput } from '@/offline/outbox';
+
+/**
+ * Location is taken once at Start Work and once at Stop Work, in the foreground. Nothing is tracked
+ * in between and coordinates are never logged.
+ */
+
+/** The drawn "usually 2 to 5 seconds": wait a little longer before offering "Try again". */
+export const START_FIX_TIMEOUT_MS = 8_000;
+/** Stop is never blocked: the fix runs while the confirmation sheet is open. */
+export const STOP_FIX_TIMEOUT_MS = 8_000;
+const GEOCODE_TIMEOUT_MS = 4_000;
+
+export type LocationPermission = { status: 'granted' | 'denied' | 'undetermined'; canAskAgain: boolean };
+
+export async function getLocationPermission(): Promise<LocationPermission> {
+  const response = await Location.getForegroundPermissionsAsync();
+  return { status: response.status, canAskAgain: response.canAskAgain };
+}
+
+export async function requestLocationPermission(): Promise<LocationPermission> {
+  const response = await Location.requestForegroundPermissionsAsync();
+  return { status: response.status, canAskAgain: response.canAskAgain };
+}
+
+/** Asks only when the system still allows asking; otherwise reports what it is. */
+export async function ensureLocationPermission(): Promise<LocationPermission> {
+  const current = await getLocationPermission();
+  if (current.status === 'granted' || !current.canAskAgain) return current;
+  return requestLocationPermission();
+}
+
+export interface Coordinates {
+  latitude: number;
+  longitude: number;
+  accuracyMeters?: number;
+}
+
+export type FixResult =
+  | { kind: 'captured'; location: LocationInput & { status: 'CAPTURED' }; coords: Coordinates }
+  /** Permission is off: the event says PERMISSION_DENIED. */
+  | { kind: 'denied' }
+  /** No fix in time, location services off or another failure: the event says UNAVAILABLE. */
+  | { kind: 'unavailable'; reason: 'timeout' | 'servicesOff' | 'error' };
+
+class FixTimeout extends Error {}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new FixTimeout()), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+/** One foreground GPS fix with a timeout. Never asks for permission (the caller decides when). */
+export async function captureFix(timeoutMs: number): Promise<FixResult> {
+  const permission = await getLocationPermission();
+  if (permission.status !== 'granted') return { kind: 'denied' };
+  if (!(await Location.hasServicesEnabledAsync())) return { kind: 'unavailable', reason: 'servicesOff' };
+  try {
+    const position = await withTimeout(
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
+      timeoutMs,
+    );
+    const { latitude, longitude, accuracy } = position.coords;
+    const accuracyMeters = accuracy === null || accuracy === undefined ? undefined : Math.round(accuracy);
+    const coords: Coordinates = {
+      latitude,
+      longitude,
+      ...(accuracyMeters !== undefined ? { accuracyMeters } : {}),
+    };
+    return { kind: 'captured', location: { status: 'CAPTURED', ...coords }, coords };
+  } catch (error) {
+    if (error instanceof FixTimeout) return { kind: 'unavailable', reason: 'timeout' };
+    // The error text can contain provider details; never coordinates. Log the kind only.
+    console.warn('Location fix failed', error instanceof Error ? error.name : 'unknown');
+    return { kind: 'unavailable', reason: 'error' };
+  }
+}
+
+export interface ShortAddress {
+  /** "Georg-Schumann-Straße 118" */
+  street: string;
+  /** "04155 Leipzig" */
+  place?: string;
+}
+
+/**
+ * Optional street address for display and for the event. Needs the platform geocoder (usually
+ * online); a failure or timeout returns null and never holds up recording.
+ */
+export async function reverseGeocode(coords: Coordinates): Promise<ShortAddress | null> {
+  try {
+    const [result] = await withTimeout(
+      Location.reverseGeocodeAsync({ latitude: coords.latitude, longitude: coords.longitude }),
+      GEOCODE_TIMEOUT_MS,
+    );
+    if (!result) return null;
+    const street = [result.street, result.streetNumber].filter(Boolean).join(' ') || result.name || '';
+    const place = [result.postalCode, result.city].filter(Boolean).join(' ');
+    if (!street && !place) return null;
+    return { street: street || place, ...(street && place ? { place } : {}) };
+  } catch (error) {
+    // No geocoder or no network: the address is optional by design.
+    console.warn('Reverse geocoding unavailable', error instanceof Error ? error.name : 'unknown');
+    return null;
+  }
+}
+
+export function formatAddress(address: ShortAddress): string {
+  return address.place ? `${address.street}, ${address.place}` : address.street;
+}

@@ -1,1 +1,212 @@
-{}
+{
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "onBreak": "Enjoy your break, {{name}}"
+  },
+  "chip": {
+    "notWorking": "Not working",
+    "starting": "Starting",
+    "working": "Working",
+    "onBreak": "On break",
+    "completed": "Completed",
+    "onDevice": "On device",
+    "overtime": "Overtime + {{duration}} h"
+  },
+  "hero": {
+    "workedToday": "Worked today",
+    "workingTime": "Working time",
+    "breakTime": "Break time",
+    "hours": "hours",
+    "workingSubline": "Started {{time}} · Break {{duration}} h",
+    "workingSublineNoBreak": "Started {{time}} · No break yet",
+    "workingSublineGps": "Started {{time}} · GPS position saved",
+    "breakSubline": "Break started {{time}} · Worked today {{duration}} h",
+    "completedSubline": "{{start}} – {{end}} · Break {{duration}} h",
+    "pausedTitle": "Working time is paused",
+    "pausedCaption_one": "Breaks under {{count}} minute are not recorded.",
+    "pausedCaption_other": "Breaks under {{count}} minutes are not recorded.",
+    "pausedCaptionSeconds": "Breaks under {{count}} seconds are not recorded.",
+    "locationSavedAt": "Location saved at start · {{time}}",
+    "startFlagged": "Started without location · flagged for review",
+    "siteFromLastSync": "Job site from last sync · {{time}}",
+    "change": "Change",
+    "noJobSite": "No job site selected",
+    "noJobSiteCaption": "Tap to choose where you work",
+    "savedOnDevice": "Saved on your device",
+    "savedOnDeviceCaption": "We’ll sync automatically when you’re back online.",
+    "waitingToSync": "Waiting to sync",
+    "waitingToSyncCaption": "Your entries go to the office in a moment.",
+    "syncFailed": "Sync failed",
+    "syncFailedCaption": "Your entries are safe on this phone. Tap to see.",
+    "savedAndSynced": "Saved and synced",
+    "syncedCaption": "{{site}} · {{time}}",
+    "syncedCaptionNoSite": "Synced {{time}}"
+  },
+  "week": {
+    "title": "This week",
+    "today": "Today",
+    "leave": "Leave",
+    "open": "Open",
+    "a11yDay": "{{day}}, {{value}}",
+    "a11yHours": "{{value}} hours"
+  },
+  "actions": {
+    "startWork": "Start Work",
+    "startBreak": "Start Break",
+    "resumeWork": "Resume Work",
+    "stopWork": "Stop Work",
+    "locating": "Getting your location…",
+    "startAnother": "Start another session"
+  },
+  "hint": {
+    "location": "Your location is saved once when you start.",
+    "locating": "This usually takes 2 to 5 seconds.",
+    "offline": "GPS works without internet.",
+    "missedClockOut": "You can start today before fixing yesterday.",
+    "noLocationNeeded": "Your location is saved once when you start, if available."
+  },
+  "offline": {
+    "title": "You’re offline",
+    "body": "Time tracking still works. Entries are saved on your device."
+  },
+  "statusError": {
+    "title": "Couldn’t load your day",
+    "body": "Time tracking still works. Entries are saved on your device.",
+    "retry": "Try again"
+  },
+  "breakDue": {
+    "title_one": "{{count}} hour without a break",
+    "title_other": "{{count}} hours without a break",
+    "titleExtended": "Time for a longer break",
+    "body": "A {{minutes}}-minute break is required now. One tap starts it.",
+    "bodyExtended": "After {{hours}} hours, breaks must add up to {{minutes}} minutes. One tap starts it."
+  },
+  "nearLimit": {
+    "title_one": "{{count}} minute to the daily limit",
+    "title_other": "{{count}} minutes to the daily limit",
+    "body": "The legal maximum is {{hours}} hours a day. Finish up and stop work."
+  },
+  "missed": {
+    "title": "You forgot to stop work",
+    "body": "{{date}} · started {{time}}, no clock-out. The day is marked incomplete.",
+    "action": "Request Correction",
+    "later": "Later"
+  },
+  "jobSites": {
+    "title": "Where are you working today?",
+    "subtitleNearest": "Nearest first, from your position",
+    "subtitle": "The sites you are assigned to",
+    "footer": "Tap a site to switch. Sites are set up by your supervisor.",
+    "metersAway": "{{value}} m away",
+    "kilometers": "{{value}} km",
+    "assignedToday": "assigned today",
+    "empty": "No job sites are assigned to you yet. Ask your supervisor."
+  },
+  "started": {
+    "title": "Work started",
+    "subtitle": "{{date}} · {{time}}",
+    "positionSaved": "Position saved",
+    "accuracy": "accurate to {{meters}} m · saved once",
+    "placeAccuracy": "{{place}} · accurate to {{meters}} m · saved once",
+    "flaggedTitle": "Started without location",
+    "flaggedCaption": "The time is recorded. Your supervisor confirms the job site.",
+    "startTime": "Start time {{time}}",
+    "gotIt": "Got it",
+    "autoClose": "Closes by itself in 3 seconds.",
+    "undo": "Started by mistake? Undo",
+    "undone": "Start undone.",
+    "mapLabel": "Your position when you started"
+  },
+  "stop": {
+    "title": "Stop work for today?",
+    "subtitle": "Check your day before you confirm.",
+    "worked": "Worked",
+    "range": "Start – End",
+    "break": "Break",
+    "jobSite": "Job site",
+    "endLocation": "End location: {{address}}. Saved once when you confirm.",
+    "endLocationNoAddress": "Your end location is saved once when you confirm.",
+    "locating": "Getting your end location…",
+    "noGpsTitle": "No GPS signal right now",
+    "noGpsBody": "You can still stop. The time is saved and your supervisor confirms the location.",
+    "noPermissionTitle": "Location access is off",
+    "confirm": "Confirm Stop Work",
+    "keepWorking": "Keep working"
+  },
+  "gps": {
+    "title": "We can’t find your location",
+    "body": "The GPS signal is too weak here. That happens in trench boxes, tunnels and between tall buildings.",
+    "bodyServicesOff": "Location is turned off on this phone. Turn it on and try again.",
+    "tipTitle": "Try this",
+    "tipBody": "Step into the open, hold the phone still for a few seconds and try again.",
+    "retry": "Try again",
+    "flag": "Start and flag for review",
+    "footer": "Flagged starts record the time. {{name}} confirms the job site.",
+    "footerNoSupervisor": "Flagged starts record the time. Your supervisor confirms the job site."
+  },
+  "permission": {
+    "title": "Location access is off",
+    "body": "We save your location when you start and when you stop, never in between. Without it the job site can’t be confirmed, so work can’t start.",
+    "step1": "Open Settings",
+    "step2": "Tap Location",
+    "step3": "Choose “While using the app”",
+    "openSettings": "Open Settings",
+    "notNow": "Not now",
+    "footer": "Can’t change it? Call your supervisor {{name}} on {{phone}} to record your start.",
+    "footerNoPhone": "Can’t change it? Ask your supervisor to record your start."
+  },
+  "limit": {
+    "title": "Still working?",
+    "body": "Your timer has been running for {{hours}} hours, since {{time}}. That is the legal daily limit.",
+    "stopNow": "Stop work now",
+    "stoppedEarlier": "I stopped earlier",
+    "stillWorking": "I’m still working",
+    "footer": "No answer? The timer stops at midnight and the day is marked incomplete."
+  },
+  "completed": {
+    "title": "Work completed",
+    "subtitle": "Good job today, {{name}}.",
+    "subtitleLong": "That was a long day, {{name}}.",
+    "totalWorked": "Total worked · {{date}}",
+    "start": "Start",
+    "end": "End",
+    "break": "Break",
+    "endSavedSynced": "End location saved · synced {{time}}",
+    "endMissingSynced": "Saved without end location · synced {{time}}",
+    "limitTitle": "Daily limit reached",
+    "limitCaption": "Overtime + {{duration}} h is recorded.",
+    "backHome": "Back to Home",
+    "viewDetails": "View today’s details"
+  },
+  "notifyPrompt": {
+    "title": "Reminders while you work?",
+    "body": "We remind you about breaks and the daily limit, even when the app is closed.",
+    "allow": "Allow reminders",
+    "notNow": "Not now"
+  },
+  "notifications": {
+    "channelReminders": "Work reminders",
+    "channelOngoing": "Time tracking",
+    "actionBreak": "Break",
+    "actionResume": "Resume",
+    "actionStop": "Stop",
+    "breakDueTitle": "Time for your break",
+    "breakDueBody": "A {{minutes}}-minute break is required now.",
+    "nearLimitTitle": "{{minutes}} minutes to the daily limit",
+    "nearLimitBody": "Finish up and stop work.",
+    "limitCheckTitle": "Still working?",
+    "limitCheckBody": "Your timer has reached {{duration}} h. Open the app to confirm or stop.",
+    "ongoingWorkingTitle": "Working · since {{time}}",
+    "ongoingWorkingBody": "{{worked}} h today",
+    "ongoingWorkingBodySite": "{{worked}} h today · {{site}}",
+    "ongoingBreakTitle": "On break · since {{time}}",
+    "ongoingBreakBody": "Worked today {{worked}} h"
+  },
+  "welcomeBack": "Welcome back. Your timer kept running.",
+  "a11y": {
+    "notificationsBell": "Notifications",
+    "timer": "{{label}} {{value}}"
+  }
+}

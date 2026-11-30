@@ -1,1 +1,75 @@
-{}
+{
+  "title": "Abgleichstatus",
+  "pending": {
+    "title_one": "{{count}} Eintrag wartet auf Abgleich",
+    "title_other": "{{count}} Einträge warten auf Abgleich",
+    "body": "Sie sind sicher auf diesem Gerät und gehen raus, sobald du wieder online bist.",
+    "bodyOnline": "Sie sind sicher auf diesem Gerät und werden jetzt gesendet."
+  },
+  "synced": {
+    "title": "Alles ist abgeglichen",
+    "body": "Das Büro hat alle deine Einträge. Letzter Abgleich {{when}}.",
+    "bodyNever": "Das Büro hat alle deine Einträge."
+  },
+  "failed": {
+    "title": "Abgleich fehlgeschlagen",
+    "body": "Wir konnten den Server nicht erreichen. Deine Einträge sind weiterhin sicher auf diesem Gerät."
+  },
+  "attention": {
+    "title": "Einige Einträge brauchen einen Blick",
+    "body": "Das Büro hat sie gespeichert und deine Leitung prüft sie. Nichts wurde gelöscht."
+  },
+  "section": {
+    "onDevice": "Auf diesem Gerät",
+    "notSent": "Noch nicht gesendet",
+    "attention": "Braucht einen Blick",
+    "sent": "Ans Büro gesendet"
+  },
+  "status": {
+    "waiting": "Wartet",
+    "sending": "Wird gesendet",
+    "synced": "Abgeglichen",
+    "failed": "Fehlgeschlagen",
+    "rejected": "Nicht angenommen",
+    "review": "In Prüfung"
+  },
+  "row": {
+    "start": "Arbeitsbeginn · {{time}}",
+    "stop": "Arbeitsende · {{time}}",
+    "break": "Pause · {{start}} – {{end}}",
+    "breakStarted": "Pause begonnen · {{time}}",
+    "breakEnded": "Pause beendet · {{time}}",
+    "void": "Start rückgängig · {{time}}",
+    "limitConfirmed": "Arbeite noch · {{time}}",
+    "withSite": "{{date}} · {{site}}",
+    "dayCaption": "Alle Einträge · abgeglichen {{time}}",
+    "noLocation": "{{date}} · ohne Standort, zur Prüfung markiert"
+  },
+  "when": {
+    "today": "heute um {{time}}",
+    "yesterday": "gestern um {{time}}",
+    "date": "{{date}} um {{time}}"
+  },
+  "footer": {
+    "offline": "Keine Verbindung · letzter Abgleich {{when}}",
+    "offlineNever": "Keine Verbindung",
+    "lastSync": "Letzter Abgleich {{when}}",
+    "failed_one": "{{count}} Versuch · letzter um {{time}}",
+    "failed_other": "{{count}} Versuche · letzter um {{time}}",
+    "reference": "Referenz {{reference}}"
+  },
+  "syncNow": "Jetzt abgleichen",
+  "syncing": "Wird abgeglichen…",
+  "tryAgain": "Erneut versuchen",
+  "contactSupport": "Support kontaktieren",
+  "toast": {
+    "backOnline_one": "Wieder online · {{count}} Eintrag abgeglichen",
+    "backOnline_other": "Wieder online · {{count}} Einträge abgeglichen",
+    "needsAttention_one": "{{count}} Eintrag braucht einen Blick. Siehe Abgleichstatus.",
+    "needsAttention_other": "{{count}} Einträge brauchen einen Blick. Siehe Abgleichstatus."
+  },
+  "logout": {
+    "unsynced_one": "{{count}} Zeiteintrag ist noch nicht abgeglichen. Er bleibt auf diesem Gerät und wird nach der nächsten Anmeldung gesendet.",
+    "unsynced_other": "{{count}} Zeiteinträge sind noch nicht abgeglichen. Sie bleiben auf diesem Gerät und werden nach der nächsten Anmeldung gesendet."
+  }
+}

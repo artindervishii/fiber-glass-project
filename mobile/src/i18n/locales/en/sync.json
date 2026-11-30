@@ -1,1 +1,75 @@
-{}
+{
+  "title": "Sync status",
+  "pending": {
+    "title_one": "{{count}} entry waiting to sync",
+    "title_other": "{{count}} entries waiting to sync",
+    "body": "They are safe on this device and go out as soon as you’re back online.",
+    "bodyOnline": "They are safe on this device and are being sent now."
+  },
+  "synced": {
+    "title": "Everything is synced",
+    "body": "The office has all your entries. Last sync {{when}}.",
+    "bodyNever": "The office has all your entries."
+  },
+  "failed": {
+    "title": "Sync failed",
+    "body": "We couldn’t reach the server. Your entries are still safe on this device."
+  },
+  "attention": {
+    "title": "Some entries need a look",
+    "body": "The office stored them and your supervisor checks them. Nothing was deleted."
+  },
+  "section": {
+    "onDevice": "On this device",
+    "notSent": "Not sent yet",
+    "attention": "Needs a look",
+    "sent": "Sent to the office"
+  },
+  "status": {
+    "waiting": "Waiting",
+    "sending": "Sending",
+    "synced": "Synced",
+    "failed": "Failed",
+    "rejected": "Not accepted",
+    "review": "In review"
+  },
+  "row": {
+    "start": "Start work · {{time}}",
+    "stop": "Stop work · {{time}}",
+    "break": "Break · {{start}} – {{end}}",
+    "breakStarted": "Break started · {{time}}",
+    "breakEnded": "Break ended · {{time}}",
+    "void": "Start undone · {{time}}",
+    "limitConfirmed": "Still working · {{time}}",
+    "withSite": "{{date}} · {{site}}",
+    "dayCaption": "All entries · synced {{time}}",
+    "noLocation": "{{date}} · without location, flagged for review"
+  },
+  "when": {
+    "today": "today at {{time}}",
+    "yesterday": "yesterday at {{time}}",
+    "date": "{{date}} at {{time}}"
+  },
+  "footer": {
+    "offline": "No connection · last sync {{when}}",
+    "offlineNever": "No connection",
+    "lastSync": "Last sync {{when}}",
+    "failed_one": "Tried {{count}} time · last attempt {{time}}",
+    "failed_other": "Tried {{count}} times · last attempt {{time}}",
+    "reference": "reference {{reference}}"
+  },
+  "syncNow": "Sync now",
+  "syncing": "Syncing…",
+  "tryAgain": "Try again",
+  "contactSupport": "Contact support",
+  "toast": {
+    "backOnline_one": "Back online · {{count}} entry synced",
+    "backOnline_other": "Back online · {{count}} entries synced",
+    "needsAttention_one": "{{count}} entry needs a look. See Sync status.",
+    "needsAttention_other": "{{count}} entries need a look. See Sync status."
+  },
+  "logout": {
+    "unsynced_one": "{{count}} time entry is not synced yet. It stays on this phone and is sent after you sign in again.",
+    "unsynced_other": "{{count}} time entries are not synced yet. They stay on this phone and are sent after you sign in again."
+  }
+}
