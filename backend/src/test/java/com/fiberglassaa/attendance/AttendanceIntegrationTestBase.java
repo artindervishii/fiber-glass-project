@@ -2,7 +2,6 @@ package com.fiberglassaa.attendance;
 
 import com.fiberglassaa.IntegrationTest;
 import com.fiberglassaa.TestData;
-import com.fiberglassaa.timesheet.LeaveDayLookup;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,12 +10,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.event.RecordApplicationEvents;
 
 /**
  * Shared setup for the attendance, timesheet and correction integration tests: one application context
- * with a movable clock, the leave lookup mocked until the leave module provides it, and recorded events.
+ * with a movable clock and recorded application events.
  */
 @IntegrationTest
 @RecordApplicationEvents
@@ -44,9 +42,6 @@ public abstract class AttendanceIntegrationTestBase {
 
     @Autowired
     protected JdbcTemplate jdbc;
-
-    @MockitoBean
-    protected LeaveDayLookup leaveDays;
 
     /** A job site of an ACTIVE project the employee is assigned to from 2026-01-01. */
     protected UUID assignedJobSite(UUID employeeId) {

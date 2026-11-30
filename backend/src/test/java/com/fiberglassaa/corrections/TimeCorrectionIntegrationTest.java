@@ -103,7 +103,12 @@ class TimeCorrectionIntegrationTest extends AttendanceIntegrationTestBase {
 
         assertThat(applicationEvents.stream(TimeCorrectionDecided.class)
                 .filter(e -> e.correctionId().equals(correction)))
-                .singleElement().satisfies(e -> assertThat(e.decision()).isEqualTo(Decision.APPROVED));
+                .singleElement().satisfies(e -> {
+                    assertThat(e.decision()).isEqualTo(Decision.APPROVED);
+                    assertThat(e.date()).isEqualTo(java.time.LocalDate.of(2026, 11, 26));
+                    assertThat(e.employeeId()).isEqualTo(worker.employeeId());
+                    assertThat(e.decidedByEmployeeId()).isEqualTo(supervisor.employeeId());
+                });
         assertThat(count("select count(*) from audit_events where entity_id = ? and action in "
                 + "('TIME_CORRECTION_REQUESTED', 'TIME_CORRECTION_APPROVED')", correction)).isEqualTo(2);
         assertThat(count("select count(*) from audit_events where entity_id = ? and action = 'ATTENDANCE_CORRECTED'",

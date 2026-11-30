@@ -12,6 +12,7 @@ import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.security.AccessScope;
+import com.fiberglassaa.common.security.CurrentUserProvider;
 import com.fiberglassaa.common.security.EmployeeFilter;
 import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.ScopedPermission;
@@ -53,6 +54,7 @@ public class TimeCorrectionService {
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "submittedAt");
 
     private final AccessScope accessScope;
+    private final CurrentUserProvider currentUser;
     private final EmployeeDirectory employees;
     private final TeamDirectory teams;
     private final AttendanceCorrections attendance;
@@ -61,10 +63,11 @@ public class TimeCorrectionService {
     private final ApplicationEventPublisher publisher;
     private final Clock clock;
 
-    TimeCorrectionService(AccessScope accessScope, EmployeeDirectory employees, TeamDirectory teams,
+    TimeCorrectionService(AccessScope accessScope, CurrentUserProvider currentUser, EmployeeDirectory employees, TeamDirectory teams,
                           AttendanceCorrections attendance, TimeCorrectionRepository corrections, AuditService audit,
                           ApplicationEventPublisher publisher, Clock clock) {
         this.accessScope = accessScope;
+        this.currentUser = currentUser;
         this.employees = employees;
         this.teams = teams;
         this.attendance = attendance;
@@ -175,7 +178,7 @@ public class TimeCorrectionService {
         audit.record("TIME_CORRECTION_APPROVED", "TIME_CORRECTION", correction.getId(), correction.getEmployeeId(),
                 details);
         publisher.publishEvent(new TimeCorrectionDecided(correction.getId(), correction.getEmployeeId(),
-                Decision.APPROVED, now));
+                correction.getWorkDate(), Decision.APPROVED, now, currentUser.current().employeeId()));
         return toResponse(correction);
     }
 
@@ -200,7 +203,7 @@ public class TimeCorrectionService {
         audit.record("TIME_CORRECTION_REJECTED", "TIME_CORRECTION", correction.getId(), correction.getEmployeeId(),
                 details);
         publisher.publishEvent(new TimeCorrectionDecided(correction.getId(), correction.getEmployeeId(),
-                Decision.REJECTED, now));
+                correction.getWorkDate(), Decision.REJECTED, now, currentUser.current().employeeId()));
         return toResponse(correction);
     }
 

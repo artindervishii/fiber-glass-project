@@ -8,9 +8,6 @@ import static com.fiberglassaa.attendance.api.AttendanceEventType.BREAK_START;
 import static com.fiberglassaa.attendance.api.AttendanceEventType.WORK_START;
 import static com.fiberglassaa.attendance.api.AttendanceEventType.WORK_STOP;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,8 +17,7 @@ import com.fiberglassaa.attendance.AttendanceIntegrationTestBase;
 import com.fiberglassaa.attendance.AttendanceTestClient;
 import com.fiberglassaa.attendance.MutableClock;
 import com.fiberglassaa.identity.RolePermissionService;
-import com.fiberglassaa.leave.api.LeaveRequestStatus;
-import com.fiberglassaa.leave.api.LeaveType;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -60,8 +56,7 @@ class TimesheetIntegrationTest extends AttendanceIntegrationTestBase {
     @Test
     void computesTheWeekWithLeaveMissingClockOutAndToday() throws Exception {
         recordDrawnWeek();
-        when(leaveDays.leaveDays(eq(worker.employeeId()), any(), any())).thenReturn(List.of(
-                new LeaveEntry(LocalDate.of(2026, 11, 25), LeaveType.ANNUAL, LeaveRequestStatus.APPROVED, true)));
+        approvedAnnualLeave(worker.employeeId(), LocalDate.of(2026, 11, 25));
 
         String week = api.fetch(api.employee(worker), "/api/v1/me/timesheets/week?date=2026-11-27");
 
@@ -180,6 +175,20 @@ class TimesheetIntegrationTest extends AttendanceIntegrationTestBase {
                 event(BREAK_END, "2026-11-26T12:55"),
                 located(WORK_START, "2026-11-27T07:12", site), event(BREAK_START, "2026-11-27T09:30"),
                 event(BREAK_END, "2026-11-27T10:00"));
+    }
+
+    /** An approved one-day annual leave request, stored like the leave module stores it. */
+    private void approvedAnnualLeave(UUID employeeId, LocalDate day) {
+        UUID request = UUID.randomUUID();
+        String number = "L-2026-" + (100000 + ThreadLocalRandom.current().nextInt(900000));
+        Timestamp decided = Timestamp.from(clock.instant());
+        jdbc.update("""
+                insert into leave_requests (id, request_number, employee_id, type, start_date, end_date, working_days,
+                    unpaid_days, status, submitted_at, decided_at, decided_by_user_id)
+                values (?, ?, ?, 'ANNUAL', ?, ?, 1, 0, 'APPROVED', ?, ?, ?)""",
+                request, number, employeeId, day, day, decided, decided, supervisor.userId());
+        jdbc.update("insert into leave_request_days (leave_request_id, leave_date, paid) values (?, ?, true)",
+                request, day);
     }
 
     /** A custom role with timesheets.read.all only: hours, but no attendance locations. */

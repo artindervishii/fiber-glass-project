@@ -14,6 +14,7 @@ import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.corrections.CorrectionQueries;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
+import com.fiberglassaa.leave.LeaveCalendarService;
 import com.fiberglassaa.organization.AssignmentDirectory;
 import com.fiberglassaa.organization.AttendancePolicy;
 import com.fiberglassaa.organization.CompanySettingsService;
@@ -63,7 +64,7 @@ public class TimesheetService {
     private final WorkCalendarService workCalendar;
     private final AttendanceRecords records;
     private final AttendanceMaintenance maintenance;
-    private final LeaveDayLookup leaveDays;
+    private final LeaveCalendarService leaveCalendar;
     private final CorrectionQueries corrections;
     private final CompanySettingsService settings;
     private final TeamDirectory teams;
@@ -73,7 +74,7 @@ public class TimesheetService {
 
     TimesheetService(AccessScope accessScope, CurrentUserProvider currentUser, EmployeeDirectory employees,
                      WorkCalendarService workCalendar, AttendanceRecords records, AttendanceMaintenance maintenance,
-                     LeaveDayLookup leaveDays,
+                     LeaveCalendarService leaveCalendar,
                      CorrectionQueries corrections, CompanySettingsService settings, TeamDirectory teams,
                      AssignmentDirectory assignments, AuditService audit, Clock clock) {
         this.accessScope = accessScope;
@@ -82,7 +83,7 @@ public class TimesheetService {
         this.workCalendar = workCalendar;
         this.records = records;
         this.maintenance = maintenance;
-        this.leaveDays = leaveDays;
+        this.leaveCalendar = leaveCalendar;
         this.corrections = corrections;
         this.settings = settings;
         this.teams = teams;
@@ -238,9 +239,15 @@ public class TimesheetService {
         }
         TimesheetCalculator.Input input = new TimesheetCalculator.Input(employee.timeZone(), employee.today(clock),
                 clock.instant(), from, to, targets, holidays, records.sessions(employee.id(), from, to),
-                leaveDays.leaveDays(employee.id(), from, to), corrections.pendingDates(employee.id(), from, to),
+                leaveDays(employee.id(), from, to), corrections.pendingDates(employee.id(), from, to),
                 TimesheetCalculator.Rules.of(policy()));
         return TimesheetCalculator.days(input);
+    }
+
+    private List<LeaveEntry> leaveDays(UUID employeeId, LocalDate from, LocalDate to) {
+        return leaveCalendar.leaveDays(employeeId, from, to).stream()
+                .map(day -> new LeaveEntry(day.date(), day.type(), day.status(), day.paid()))
+                .toList();
     }
 
     private static boolean employed(EmployeeInfo employee, LocalDate date) {
