@@ -1,0 +1,110 @@
+import { useQueryClient } from '@tanstack/react-query';
+import * as Notifications from 'expo-notifications';
+import { useRootNavigationState, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
+
+import { toApiError } from '@/api';
+import { onSignedOut, useSessionStore } from '@/features/auth';
+import { clearViewedDocuments } from '@/features/leave/certificates/viewer';
+
+import { markReadQuietly, notificationKeys } from './api';
+import { forgetRegistration, registerDeviceIfPermitted } from './push';
+import { parsePushData, routeForTarget, type TargetRoute } from './targets';
+
+function useSignedInUserId(): string | undefined {
+  return useSessionStore((s) => (s.status === 'signedIn' || s.status === 'locked' ? s.user?.id : undefined));
+}
+
+/**
+ * Keeps this device registered for the signed-in user: on sign-in, when the app returns to the
+ * foreground (the permission may have been granted in the meantime, e.g. by Home's first Start Work)
+ * and when the push token changes.
+ */
+export function usePushRegistration(): void {
+  const userId = useSignedInUserId();
+  useEffect(() => {
+    if (!userId) return;
+    const register = (force = false) =>
+      registerDeviceIfPermitted(userId, { force }).catch((error: unknown) =>
+        console.warn('Device registration failed', toApiError(error).kind),
+      );
+    void register();
+    const app = AppState.addEventListener('change', (status) => {
+      if (status === 'active') void register();
+    });
+    const token = Notifications.addPushTokenListener(() => void register(true));
+    return () => {
+      app.remove();
+      token.remove();
+    };
+  }, [userId]);
+
+  useEffect(
+    () =>
+      onSignedOut(() => {
+        // Nothing of the previous user stays in the tray or the cache.
+        forgetRegistration();
+        clearViewedDocuments();
+        Notifications.dismissAllNotificationsAsync().catch((error: unknown) =>
+          console.warn(
+            'Clearing presented notifications failed',
+            error instanceof Error ? error.name : 'unknown',
+          ),
+        );
+      }),
+    [],
+  );
+}
+
+/**
+ * Opens the screen a tapped push is about, on a warm start (listener) and a cold start (last
+ * response), once someone is signed in and the navigator is ready. Arriving pushes refresh the unread
+ * count and the list.
+ */
+export function usePushResponses(): void {
+  const router = useRouter();
+  const client = useQueryClient();
+  const userId = useSignedInUserId();
+  const navigationReady = Boolean(useRootNavigationState()?.key);
+  const pending = useRef<{ route: TargetRoute; notificationId?: string } | null>(null);
+  const handled = useRef(new Set<string>());
+
+  const flush = useCallback(() => {
+    const next = pending.current;
+    if (!next || !userId || !navigationReady) return;
+    pending.current = null;
+    router.push(next.route);
+    if (next.notificationId) void markReadQuietly(client, next.notificationId);
+  }, [router, client, userId, navigationReady]);
+
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    flushRef.current = flush;
+    flush();
+  }, [flush]);
+
+  useEffect(() => {
+    const handle = (response: Notifications.NotificationResponse) => {
+      const key = response.notification.request.identifier;
+      if (handled.current.has(key)) return;
+      handled.current.add(key);
+      const parsed = parsePushData(response.notification.request.content.data);
+      pending.current = parsed
+        ? { route: routeForTarget(parsed.target), notificationId: parsed.notificationId }
+        : { route: { pathname: '/notifications' } };
+      Notifications.clearLastNotificationResponse();
+      flushRef.current();
+    };
+    const last = Notifications.getLastNotificationResponse();
+    if (last) handle(last);
+    const responses = Notifications.addNotificationResponseReceivedListener(handle);
+    const received = Notifications.addNotificationReceivedListener(() => {
+      void client.invalidateQueries({ queryKey: notificationKeys.all });
+    });
+    return () => {
+      responses.remove();
+      received.remove();
+    };
+  }, [client]);
+}

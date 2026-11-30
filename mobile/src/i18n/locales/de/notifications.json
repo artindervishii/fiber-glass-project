@@ -1,1 +1,71 @@
-{}
+{
+  "title": "Benachrichtigungen",
+  "markAllRead": "Alle gelesen",
+  "markedRead_one": "{{count}} als gelesen markiert",
+  "markedRead_other": "{{count}} als gelesen markiert",
+  "undo": "Rückgängig",
+  "unread": "Ungelesen",
+  "more": "Ältere anzeigen",
+  "emptyTitle": "Alles erledigt",
+  "emptyBody": "Genehmigungen, Erinnerungen und Neuigkeiten aus der Firma erscheinen hier.",
+  "settings": "Benachrichtigungseinstellungen",
+  "group": {
+    "today": "Heute",
+    "todayNew_one": "Heute · {{count}} neu",
+    "todayNew_other": "Heute · {{count}} neu",
+    "yesterday": "Gestern",
+    "earlier": "Früher"
+  },
+  "workingDays_one": "{{count}} Arbeitstag",
+  "workingDays_other": "{{count}} Arbeitstage",
+  "approvedBy": "Genehmigt von {{name}}",
+  "type": {
+    "LEAVE_APPROVED": {
+      "title": "Urlaubsantrag genehmigt"
+    },
+    "LEAVE_REJECTED": {
+      "title": "Urlaubsantrag abgelehnt",
+      "body": "Sieh dir die Antwort an."
+    },
+    "CORRECTION_APPROVED": {
+      "title": "Korrektur genehmigt",
+      "body": "Deine Stunden sind aktualisiert."
+    },
+    "CORRECTION_REJECTED": {
+      "title": "Korrektur nicht genehmigt",
+      "body": "Sieh dir die Antwort an."
+    },
+    "MISSED_CLOCK_OUT": {
+      "title": "Arbeitsende vergessen",
+      "body": "{{date}} hat kein Arbeitsende. Beantrage eine Korrektur.",
+      "bodyNoDate": "Ein Tag hat kein Arbeitsende. Beantrage eine Korrektur."
+    },
+    "SYNC_PROBLEM": {
+      "title": "Synchronisierungsproblem",
+      "body_one": "{{count}} Eintrag konnte nicht gesendet werden. Öffnen, um es erneut zu versuchen.",
+      "body_other": "{{count}} Einträge konnten nicht gesendet werden. Öffnen, um es erneut zu versuchen."
+    },
+    "ANNOUNCEMENT": {
+      "title": "Firmen-News"
+    },
+    "TEAM_UPDATE": {
+      "title": "Team-Update"
+    }
+  },
+  "news": {
+    "title": "Firmen-News",
+    "company": "Deine Firma",
+    "allCrews": "Alle Kolonnen",
+    "gotIt": "Verstanden"
+  },
+  "channel": {
+    "name": "Neuigkeiten"
+  },
+  "softPrompt": {
+    "leave": "Benachrichtigen, sobald entschieden ist",
+    "correction": "Benachrichtigen, sobald entschieden ist",
+    "centre": "Benachrichtigungen einschalten",
+    "body": "Genehmigungen und Erinnerungen erreichen dich auch bei geschlossener App.",
+    "action": "Einschalten"
+  }
+}

@@ -1,0 +1,57 @@
+import { isIsoDate } from '@/features/hours/period';
+
+import { TARGET_SCREENS, type NotificationTarget } from './types';
+
+/** Route a notification opens, in expo-router's object form. */
+export type TargetRoute =
+  | { pathname: '/' }
+  | { pathname: '/notifications' }
+  | { pathname: '/leave/[id]'; params: { id: string } }
+  | { pathname: '/hours/day/[date]'; params: { date: string } }
+  | { pathname: '/hours/corrections/[id]'; params: { id: string } }
+  | { pathname: '/notifications/announcement/[id]'; params: { id: string } };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Screen each notification is about. A target without the id or date it needs opens the notification
+ * centre instead, so a malformed payload never leads to a broken screen.
+ */
+export function routeForTarget(target: NotificationTarget): TargetRoute {
+  const id = target.id && UUID.test(target.id) ? target.id : undefined;
+  const date = isIsoDate(target.date) ? target.date : undefined;
+  switch (target.screen) {
+    case 'HOME':
+      return { pathname: '/' };
+    case 'LEAVE_REQUEST':
+      return id ? { pathname: '/leave/[id]', params: { id } } : { pathname: '/notifications' };
+    case 'DAY':
+      return date ? { pathname: '/hours/day/[date]', params: { date } } : { pathname: '/notifications' };
+    case 'TIME_CORRECTION':
+      // The day shows the decision with its banner (and "Request again"); without a date, the request.
+      if (date) return { pathname: '/hours/day/[date]', params: { date } };
+      return id ? { pathname: '/hours/corrections/[id]', params: { id } } : { pathname: '/notifications' };
+    case 'ANNOUNCEMENT':
+      return id
+        ? { pathname: '/notifications/announcement/[id]', params: { id } }
+        : { pathname: '/notifications' };
+    default:
+      return { pathname: '/notifications' };
+  }
+}
+
+/** Reads the target and notification id from a push payload's `data`; null when it carries none. */
+export function parsePushData(data: unknown): { notificationId?: string; target: NotificationTarget } | null {
+  if (!data || typeof data !== 'object') return null;
+  const record = data as Record<string, unknown>;
+  const screen = record.screen;
+  if (typeof screen !== 'string' || !(TARGET_SCREENS as readonly string[]).includes(screen)) return null;
+  const target: NotificationTarget = { screen: screen as NotificationTarget['screen'] };
+  if (typeof record.id === 'string') target.id = record.id;
+  if (typeof record.date === 'string') target.date = record.date;
+  const notificationId =
+    typeof record.notificationId === 'string' && UUID.test(record.notificationId)
+      ? record.notificationId
+      : undefined;
+  return { ...(notificationId ? { notificationId } : {}), target };
+}

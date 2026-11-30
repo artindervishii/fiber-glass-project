@@ -1,0 +1,152 @@
+import * as Application from 'expo-application';
+import Constants from 'expo-constants';
+import * as Notifications from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
+import Storage from 'expo-sqlite/kv-store';
+import { t } from 'i18next';
+import { Platform } from 'react-native';
+
+import { api, toApiError, unwrap } from '@/api';
+import { getDeviceId } from '@/features/auth';
+
+/**
+ * Push registration. The device is registered with `PUT /me/devices/{deviceId}` whenever notifications
+ * are allowed (on sign-in, on returning to the app, right after the permission is granted) and removed
+ * on logout. Push text is generic by contract; details only appear inside the app.
+ */
+
+export const ANDROID_CHANNEL_ID = 'default';
+const REGISTRATION_KEY = 'notifications.registration';
+const REFRESH_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+
+export type PushPermission = 'granted' | 'denied' | 'undetermined';
+
+interface StoredRegistration {
+  userId: string;
+  pushToken: string | null;
+  appVersion: string;
+  at: number;
+}
+
+function appVersion(): string {
+  return Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '0.0.0';
+}
+
+function readRegistration(): StoredRegistration | null {
+  const raw = Storage.getItemSync(REGISTRATION_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StoredRegistration;
+  } catch {
+    // A corrupt entry only means the next registration is not skipped.
+    Storage.removeItemSync(REGISTRATION_KEY);
+    return null;
+  }
+}
+
+/** Foreground pushes show as a banner too; no sound, no badge. */
+export function configureForegroundPresentation(): void {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
+/** Android needs a channel before the first notification; its name shows in the system settings. */
+export async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
+    name: t('notifications:channel.name'),
+    importance: AndroidImportance.HIGH,
+    lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
+    showBadge: true,
+  });
+}
+
+export async function getPushPermission(): Promise<{ status: PushPermission; canAskAgain: boolean }> {
+  const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+  return { status: status as PushPermission, canAskAgain };
+}
+
+/**
+ * Expo push token for this install. Needs the EAS project ID (`extra.eas.projectId`) and, on Android,
+ * Firebase credentials in the build; without them the device is registered with no token.
+ */
+async function getPushToken(): Promise<string | null> {
+  const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
+  const projectId = extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  if (!projectId) return null;
+  try {
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
+    return data;
+  } catch (error) {
+    console.warn('Push token unavailable', error instanceof Error ? error.name : 'unknown');
+    return null;
+  }
+}
+
+/**
+ * Registers this device for the signed-in user when notifications are allowed. Skipped when the same
+ * user, token and app version were registered in the last week. Returns whether a request was sent.
+ */
+export async function registerDeviceIfPermitted(userId: string, { force = false } = {}): Promise<boolean> {
+  const { status } = await getPushPermission();
+  if (status !== 'granted') return false;
+  await ensureAndroidChannel();
+  const pushToken = await getPushToken();
+  const version = appVersion();
+  const previous = readRegistration();
+  const fresh =
+    previous &&
+    previous.userId === userId &&
+    previous.pushToken === pushToken &&
+    previous.appVersion === version &&
+    Date.now() - previous.at < REFRESH_AFTER_MS;
+  if (fresh && !force) return false;
+
+  const deviceId = await getDeviceId();
+  await unwrap(
+    api.PUT('/api/v1/me/devices/{deviceId}', {
+      params: { path: { deviceId } },
+      body: {
+        platform: Platform.OS === 'ios' ? 'IOS' : 'ANDROID',
+        appVersion: version,
+        ...(pushToken ? { pushToken } : {}),
+      },
+    }),
+  );
+  const stored: StoredRegistration = { userId, pushToken, appVersion: version, at: Date.now() };
+  Storage.setItemSync(REGISTRATION_KEY, JSON.stringify(stored));
+  return true;
+}
+
+/** Asks for permission (the system dialog), then registers. Resolves whether notifications are on. */
+export async function requestPushPermission(userId: string): Promise<boolean> {
+  const { status } = await Notifications.requestPermissionsAsync();
+  if (status !== 'granted') return false;
+  try {
+    await registerDeviceIfPermitted(userId, { force: true });
+  } catch (error) {
+    // Allowed but not registered yet (offline): the next sign-in or app start registers again.
+    console.warn('Device registration failed', toApiError(error).kind);
+  }
+  return true;
+}
+
+/** Removes this device's registration on the server (logout); the local record is always cleared. */
+export async function unregisterDevice(): Promise<void> {
+  const previous = readRegistration();
+  Storage.removeItemSync(REGISTRATION_KEY);
+  if (!previous) return;
+  const deviceId = await getDeviceId();
+  await unwrap(api.DELETE('/api/v1/me/devices/{deviceId}', { params: { path: { deviceId } } }));
+}
+
+/** Forgets the local registration record (after another user signed in on this device). */
+export function forgetRegistration(): void {
+  Storage.removeItemSync(REGISTRATION_KEY);
+}

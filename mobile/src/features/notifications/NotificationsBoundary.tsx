@@ -1,9 +1,20 @@
 import type { ReactNode } from 'react';
 
+import { useCertificateQueueRunner } from '@/features/leave/certificates/hooks';
+
+import { configureForegroundPresentation } from './push';
+import { usePushRegistration, usePushResponses } from './usePushHandling';
+
+configureForegroundPresentation();
+
 /**
- * Mount point for push registration and notification response handling (owned by the notifications
- * session after gate G2). Mounted once in the root layout; renders its children unchanged.
+ * Mounted once in the root layout: push registration and taps on pushes (cold and warm start), the
+ * unread count on arriving pushes, and the background queue that sends sick-leave certificates.
+ * Renders its children unchanged.
  */
 export function NotificationsBoundary({ children }: { children: ReactNode }) {
+  usePushRegistration();
+  usePushResponses();
+  useCertificateQueueRunner();
   return <>{children}</>;
 }
