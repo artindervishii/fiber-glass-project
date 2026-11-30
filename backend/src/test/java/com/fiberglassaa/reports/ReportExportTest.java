@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,7 @@ class ReportExportTest extends AttendanceIntegrationTestBase {
     Account supervisor;
     Account outsider;
     UUID team;
+    String customRole;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -61,6 +63,16 @@ class ReportExportTest extends AttendanceIntegrationTestBase {
         api.sync(outsider, located(WORK_START, "2026-11-24T07:00"), located(WORK_STOP, "2026-11-24T15:00"));
         leave(worker, "SICK", LocalDate.of(2026, 11, 25));
         leave(outsider, "ANNUAL", LocalDate.of(2026, 11, 25));
+    }
+
+    /** The shared database keeps only the seeded roles (other tests list them). */
+    @AfterEach
+    void removeCustomRole() {
+        if (customRole != null) {
+            jdbc.update("delete from role_permissions where role_id = (select id from roles where code = ?)", customRole);
+            jdbc.update("delete from roles where code = ?", customRole);
+            rolePermissions.reload();
+        }
     }
 
     @Test
@@ -205,6 +217,7 @@ class ReportExportTest extends AttendanceIntegrationTestBase {
                 select r.id, p.id from roles r, permissions p where r.code = ? and p.code = 'timesheets.read.all'""",
                 code);
         rolePermissions.reload();
+        customRole = code;
         return code;
     }
 }
