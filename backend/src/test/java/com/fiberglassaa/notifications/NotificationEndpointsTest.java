@@ -137,7 +137,8 @@ class NotificationEndpointsTest {
                 .andExpect(jsonPath("$.items[0].params.startDate").value(monday.toString()))
                 .andExpect(jsonPath("$.items[0].params.endDate").value(monday.plusDays(1).toString()))
                 .andExpect(jsonPath("$.items[0].params.workingDays").value("2"))
-                .andExpect(jsonPath("$.items[0].params.decidedByName").value("Test " + supervisor.employeeNumber()))
+                .andExpect(jsonPath("$.items[0].params.reviewerName").value("Test " + supervisor.employeeNumber()))
+                .andExpect(jsonPath("$.items[0].params.length()").value(5))
                 .andExpect(jsonPath("$.items[0].target.screen").value("LEAVE_REQUEST"))
                 .andExpect(jsonPath("$.items[0].target.id").value(leave));
     }
@@ -186,55 +187,70 @@ class NotificationEndpointsTest {
     }
 
     @Test
-    void devicesAreRegisteredPerUserAndATokenBelongsToOneRegistration() throws Exception {
+    void aDeviceBelongsToOneUserAndATokenToOneDevice() throws Exception {
         String token = "ExponentPushToken[abcdefghijklmnop0123]";
+        String phone = TestData.unique("phone");
+        String tablet = TestData.unique("tablet");
 
-        registerDevice(me, "phone-1", token).andExpect(status().isNoContent());
-        registerDevice(me, "phone-1", token).andExpect(status().isNoContent());
-        assertThat(devices(me)).containsExactly("phone-1");
-        // The phone changes hands: the token moves to the colleague's registration.
-        registerDevice(colleague, "phone-1", token).andExpect(status().isNoContent());
+        registerDevice(me, phone, token).andExpect(status().isNoContent());
+        registerDevice(me, phone, token).andExpect(status().isNoContent());
+        assertThat(devices(me)).containsExactly(phone);
+        // The phone changes hands: the registration moves to the colleague, even before they allow pushes.
+        registerDevice(colleague, phone, null).andExpect(status().isNoContent());
         assertThat(devices(me)).isEmpty();
-        assertThat(devices(colleague)).containsExactly("phone-1");
+        assertThat(devices(colleague)).containsExactly(phone);
+        assertThat(jdbc.queryForObject("select push_token from push_devices where device_id = ?", String.class, phone))
+                .isNull();
 
-        registerDevice(me, "tablet", null).andExpect(status().isNoContent());
-        registerDevice(me, "tablet", "not-a-token")
+        // The same token showing up on another device (app reinstalled) leaves the old device.
+        registerDevice(colleague, phone, token).andExpect(status().isNoContent());
+        registerDevice(me, tablet, token).andExpect(status().isNoContent());
+        assertThat(devices(colleague)).isEmpty();
+        assertThat(devices(me)).containsExactly(tablet);
+
+        registerDevice(me, tablet, "not-a-token")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("pushToken"));
         // Deleting is owner-only: the colleague can't remove my tablet.
-        mvc.perform(delete("/api/v1/me/devices/{id}", "tablet").header(HttpHeaders.AUTHORIZATION, token(colleague)))
+        mvc.perform(delete("/api/v1/me/devices/{id}", tablet).header(HttpHeaders.AUTHORIZATION, token(colleague)))
                 .andExpect(status().isNoContent());
-        assertThat(devices(me)).containsExactly("tablet");
-        mvc.perform(delete("/api/v1/me/devices/{id}", "tablet").header(HttpHeaders.AUTHORIZATION, token(me)))
+        assertThat(devices(me)).containsExactly(tablet);
+        mvc.perform(delete("/api/v1/me/devices/{id}", tablet).header(HttpHeaders.AUTHORIZATION, token(me)))
                 .andExpect(status().isNoContent());
         assertThat(devices(me)).isEmpty();
-        mvc.perform(put("/api/v1/me/devices/{id}", "phone-1").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/v1/me/devices/{id}", phone).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"platform\":\"IOS\",\"appVersion\":\"1.0.0\"}"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void revokedSessionsDropThePushRegistrationsOfTheUser() throws Exception {
-        registerDevice(me, "phone-1", "ExponentPushToken[revoked0000000000001]").andExpect(status().isNoContent());
-        registerDevice(colleague, "phone-2", "ExponentPushToken[revoked0000000000002]").andExpect(status().isNoContent());
+    void aDisabledAccountLosesItsPushRegistrationsAPasswordResetDoesNot() throws Exception {
+        String myPhone = TestData.unique("phone");
+        String colleaguePhone = TestData.unique("phone");
+        registerDevice(me, myPhone, "ExponentPushToken[revoked" + myPhone.substring(6) + "]")
+                .andExpect(status().isNoContent());
+        registerDevice(colleague, colleaguePhone, null).andExpect(status().isNoContent());
+
+        publish(new UserSessionsRevoked(me.userId(), SessionRevocationReason.PASSWORD_RESET));
+        assertThat(devices(me)).containsExactly(myPhone);
 
         publish(new UserSessionsRevoked(me.userId(), SessionRevocationReason.ACCOUNT_DISABLED));
-
         assertThat(devices(me)).isEmpty();
-        assertThat(devices(colleague)).containsExactly("phone-2");
+        assertThat(devices(colleague)).containsExactly(colleaguePhone);
     }
 
     @Test
     void loggingOutOnADeviceEndsItsPushRegistration() throws Exception {
         AuthTestClient.Tokens session = auth.login(me.email(), TestData.PASSWORD);
         registerDevice(me, session.deviceId(), "ExponentPushToken[logout00000000000001]").andExpect(status().isNoContent());
-        registerDevice(me, "other-phone", "ExponentPushToken[logout00000000000002]").andExpect(status().isNoContent());
+        String otherPhone = TestData.unique("phone");
+        registerDevice(me, otherPhone, "ExponentPushToken[logout00000000000002]").andExpect(status().isNoContent());
 
         mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"refreshToken\":\"" + session.refreshToken() + "\"}"))
                 .andExpect(status().isNoContent());
 
-        assertThat(devices(me)).containsExactly("other-phone");
+        assertThat(devices(me)).containsExactly(otherPhone);
     }
 
     @Test
@@ -260,8 +276,7 @@ class NotificationEndpointsTest {
                 .andExpect(jsonPath("$.items[0].type").value("ANNOUNCEMENT"))
                 .andExpect(jsonPath("$.items[0].title").value("Winter safety briefing"))
                 .andExpect(jsonPath("$.items[0].body").value("All crews attend the briefing."))
-                .andExpect(jsonPath("$.items[0].params.locationName").value("Leipzig depot"))
-                .andExpect(jsonPath("$.items[0].params.eventStartsAt").value("2026-11-30T05:45:00Z"))
+                .andExpect(jsonPath("$.items[0].params").isEmpty())
                 .andExpect(jsonPath("$.items[0].target.screen").value("ANNOUNCEMENT"))
                 .andExpect(jsonPath("$.items[0].target.id").value(id));
         mvc.perform(get("/api/v1/me/announcements/{id}", id).header(HttpHeaders.AUTHORIZATION, token(me)))
@@ -304,11 +319,12 @@ class NotificationEndpointsTest {
         announce(hr, Map.of("title", "x", "body", "y", "audience", "TEAMS", "teamIds", List.of(UUID.randomUUID())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].code").value("NOT_ALLOWED"));
-        // A team without members is a valid audience; the update just reaches nobody.
+        // A team without members would reach nobody.
         announce(hr, Map.of("title", "x", "body", "y", "audience", "TEAMS",
-                "teamIds", List.of(data.team(TestData.unique("Empty crew"), true))))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.recipientCount").value(0));
+                "teamIds", List.of(team, data.team(TestData.unique("Empty crew"), true))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("teamIds"))
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("NOT_ALLOWED"));
         announce(hr, Map.of("title", "x", "body", "y", "audience", "ALL", "teamIds", List.of(team)))
                 .andExpect(status().isBadRequest());
         announce(hr, Map.of("title", "x", "body", "y", "audience", "TEAMS", "teamIds", List.of(team),

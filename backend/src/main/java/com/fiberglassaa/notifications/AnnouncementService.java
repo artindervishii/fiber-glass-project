@@ -29,8 +29,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Company announcements (every active employee) and team updates (members of the given teams). The audience
- * is fixed when publishing; only its members can open the announcement. The author is not part of it.
+ * Company announcements (every active employee) and team updates (active members of the given teams). The
+ * audience and the team names are stored as published; only the audience can open the announcement. The author
+ * is not part of it.
  */
 @Service
 public class AnnouncementService {
@@ -78,11 +79,15 @@ public class AnnouncementService {
                 throw ApiException.invalidField("teamIds", FieldErrorCode.REQUIRED);
             }
             Map<UUID, IdName> known = teams.refs(teamIds);
-            if (!known.keySet().containsAll(teamIds)) {
+            Set<UUID> members = teams.membersOf(teamIds);
+            Set<UUID> teamsWithMembers = teams.teamsOf(members).values().stream().map(IdName::id)
+                    .collect(Collectors.toSet());
+            // Unknown teams and teams without members are refused: the update would reach nobody there.
+            if (!known.keySet().containsAll(teamIds) || !teamsWithMembers.containsAll(teamIds)) {
                 throw ApiException.invalidField("teamIds", FieldErrorCode.NOT_ALLOWED);
             }
             targetTeams = teamIds.stream().map(id -> new AnnouncementTeam(id, known.get(id).name())).toList();
-            audience = employees.findAll(teams.membersOf(teamIds)).values().stream().filter(EmployeeInfo::active)
+            audience = employees.findAll(members).values().stream().filter(EmployeeInfo::active)
                     .map(EmployeeInfo::id).collect(Collectors.toSet());
         }
         if (author != null) {

@@ -11,17 +11,14 @@ import org.springframework.data.repository.query.Param;
 
 interface PushDeviceRepository extends JpaRepository<PushDevice, UUID> {
 
-    Optional<PushDevice> findByUserIdAndDeviceId(UUID userId, String deviceId);
+    Optional<PushDevice> findByDeviceId(String deviceId);
 
     List<PushDevice> findByEmployeeIdInAndPushTokenIsNotNull(Collection<UUID> employeeIds);
 
-    /** Removes the token's registrations except the one of this user and device. */
+    /** Removes the token from every registration of another device (e.g. after an app reinstall). */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("""
-            delete from PushDevice d
-            where d.pushToken = :token and (d.userId <> :userId or d.deviceId <> :deviceId)""")
-    int deleteOtherRegistrationsOfToken(@Param("token") String token, @Param("userId") UUID userId,
-                                        @Param("deviceId") String deviceId);
+    @Query("delete from PushDevice d where d.pushToken = :token and d.deviceId <> :deviceId")
+    int deleteOtherRegistrationsOfToken(@Param("token") String token, @Param("deviceId") String deviceId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from PushDevice d where d.userId = :userId and d.deviceId = :deviceId")

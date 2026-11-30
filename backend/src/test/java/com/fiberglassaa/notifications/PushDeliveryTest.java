@@ -71,6 +71,8 @@ class PushDeliveryTest {
     TransactionTemplate transactions;
 
     Account me;
+    String phone;
+    String tablet;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -78,8 +80,10 @@ class PushDeliveryTest {
         jdbc.update("delete from push_outbox");
         jdbc.update("delete from push_tickets");
         me = data.account("EMPLOYEE");
-        register("phone", "ExponentPushToken[phone" + me.employeeNumber() + "]");
-        register("tablet", "ExponentPushToken[tablet" + me.employeeNumber() + "]");
+        phone = TestData.unique("phone");
+        tablet = TestData.unique("tablet");
+        register(phone, "ExponentPushToken[phone" + me.employeeNumber() + "]");
+        register(tablet, "ExponentPushToken[tablet" + me.employeeNumber() + "]");
     }
 
     @Test
@@ -100,8 +104,8 @@ class PushDeliveryTest {
         Message message = captor.getValue().getFirst();
         assertThat(message.title()).isEqualTo("Koha e punës");
         assertThat(message.body()).doesNotContain("26").doesNotContain(me.employeeNumber());
-        assertThat(message.data()).containsEntry("screen", "DAY").containsKey("notificationId")
-                .doesNotContainKey("date");
+        assertThat(message.data()).containsEntry("screen", "DAY").containsEntry("date", "2026-11-26")
+                .containsKey("notificationId").doesNotContainKey("id").hasSize(3);
         assertThat(count("select count(*) from push_outbox where employee_id = ?", me.employeeId())).isZero();
         assertThat(count("select count(*) from push_tickets t join push_devices d on d.id = t.device_id where d.user_id = ?",
                 me.userId())).isEqualTo(2);
@@ -141,7 +145,7 @@ class PushDeliveryTest {
         publish(new MissedClockOutDetected(me.employeeId(), UUID.randomUUID(), LocalDate.parse("2026-11-26")));
         dispatcher.dispatch();
 
-        assertThat(devices()).containsExactly("tablet");
+        assertThat(devices()).containsExactly(tablet);
 
         // The receipt for the tablet says it's gone too.
         String ticket = jdbc.queryForObject("select ticket_id from push_tickets", String.class);

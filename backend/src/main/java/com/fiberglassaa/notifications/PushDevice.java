@@ -13,7 +13,10 @@ import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 import org.jspecify.annotations.Nullable;
 
-/** A device of a signed-in user that may receive pushes. No token while the user hasn't allowed notifications. */
+/**
+ * A device that may receive the pushes of the user who registered it last. No token while the user hasn't
+ * allowed notifications: the registration exists but receives nothing.
+ */
 @Entity
 @Table(name = "push_devices")
 public class PushDevice {
@@ -28,7 +31,7 @@ public class PushDevice {
     @Column(name = "employee_id", nullable = false)
     private UUID employeeId;
 
-    @Column(name = "device_id", nullable = false, length = 100)
+    @Column(name = "device_id", nullable = false, unique = true, length = 100)
     private String deviceId;
 
     @Enumerated(EnumType.STRING)
@@ -61,7 +64,10 @@ public class PushDevice {
         this.updatedAt = now;
     }
 
-    void update(UUID employeeId, DevicePlatform platform, @Nullable String pushToken, String appVersion, Instant now) {
+    /** Updates the registration; a different user takes the device over. */
+    void update(UUID userId, UUID employeeId, DevicePlatform platform, @Nullable String pushToken, String appVersion,
+                Instant now) {
+        this.userId = userId;
         this.employeeId = employeeId;
         this.platform = platform;
         this.pushToken = pushToken;

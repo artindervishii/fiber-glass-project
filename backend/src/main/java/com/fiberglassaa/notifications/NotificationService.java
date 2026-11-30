@@ -84,8 +84,9 @@ public class NotificationService {
     }
 
     /**
-     * Registers or updates the caller's device. A push token is kept on one registration only: registering
-     * it here removes it from any other user or device.
+     * Registers or updates the caller's device. A device belongs to one user: if it was registered by someone
+     * else, the registration moves to the caller. A push token is kept on one device only. Without a token the
+     * registration exists but receives no pushes.
      */
     @Transactional
     public void registerDevice(String deviceId, RegisterDeviceRequest request) {
@@ -98,15 +99,17 @@ public class NotificationService {
         }
         Instant now = clock.instant();
         if (token != null) {
-            devices.deleteOtherRegistrationsOfToken(token, userId, id);
+            devices.deleteOtherRegistrationsOfToken(token, id);
         }
-        PushDevice device = devices.findByUserIdAndDeviceId(userId, id)
-                .orElseGet(() -> new PushDevice(userId, employeeId, id, now));
-        device.update(employeeId, request.platform(), token, request.appVersion().strip(), now);
+        PushDevice device = devices.findByDeviceId(id).orElseGet(() -> new PushDevice(userId, employeeId, id, now));
+        device.update(userId, employeeId, request.platform(), token, request.appVersion().strip(), now);
         devices.save(device);
     }
 
-    /** Removes the caller's registration of the device (e.g. at logout). Nothing happens for unknown devices. */
+    /**
+     * Removes the caller's registration of the device (e.g. at logout). Nothing happens for unknown devices or
+     * devices registered by someone else.
+     */
     @Transactional
     public void unregisterDevice(String deviceId) {
         devices.deleteByUserAndDevice(accessScope.currentUserId(), requireDeviceId(deviceId));

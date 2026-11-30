@@ -25,8 +25,8 @@ create index ix_notifications_employee_created on notifications (employee_id, cr
 create index ix_notifications_employee_unread on notifications (employee_id) where read_at is null;
 create unique index ux_notifications_source on notifications (employee_id, source_key) where source_key is not null;
 
--- Push registrations, one per user and device. A push token belongs to one registration only, so a phone
--- that changes hands never receives the previous user's notifications.
+-- Push registrations. A device belongs to at most one user (registering it as another user moves it), and a
+-- push token to one registration only, so a phone that changes hands never receives the previous user's pushes.
 create table push_devices (
     id          uuid primary key default uuidv7(),
     user_id     uuid         not null references users (id) on delete cascade,
@@ -38,11 +38,12 @@ create table push_devices (
     created_at  timestamptz  not null,
     updated_at  timestamptz  not null,
     version     bigint       not null default 0,
-    constraint uq_push_devices_user_device unique (user_id, device_id),
+    constraint uq_push_devices_device unique (device_id),
     constraint ck_push_devices_platform check (platform in ('ANDROID', 'IOS'))
 );
 
 create unique index ux_push_devices_token on push_devices (push_token) where push_token is not null;
+create index ix_push_devices_user on push_devices (user_id);
 create index ix_push_devices_employee on push_devices (employee_id);
 
 -- Pushes waiting to be sent (transactional outbox). Texts are already localised and generic.

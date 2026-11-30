@@ -7,6 +7,7 @@ import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.SessionRevocationReason;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.UserSessionsRevoked;
 import com.fiberglassaa.identity.EmployeeDirectory;
@@ -72,7 +73,7 @@ class NotificationEvents {
         params.put("workingDays", String.valueOf(request.workingDays()));
         if (request.decidedByEmployeeId() != null) {
             employees.find(request.decidedByEmployeeId()).map(EmployeeInfo::displayName)
-                    .ifPresent(name -> params.put("decidedByName", name));
+                    .ifPresent(name -> params.put("reviewerName", name));
         }
         boolean approved = event.decision() == Decision.APPROVED;
         center.deliver(List.of(new Draft(event.employeeId(),
@@ -124,16 +125,8 @@ class NotificationEvents {
         }
         Announcement announcement = found.get();
         boolean team = announcement.getAudience() == AnnouncementAudience.TEAMS;
-        Map<String, String> params = new LinkedHashMap<>();
-        if (announcement.getEventStartsAt() != null) {
-            params.put("eventStartsAt", announcement.getEventStartsAt().toString());
-        }
-        if (announcement.getEventEndsAt() != null) {
-            params.put("eventEndsAt", announcement.getEventEndsAt().toString());
-        }
-        if (announcement.getLocationName() != null) {
-            params.put("locationName", announcement.getLocationName());
-        }
+        // Announcements carry their own title and body; event details are on the announcement itself.
+        Map<String, String> params = Map.of();
         NotificationTarget target = new NotificationTarget(TargetScreen.ANNOUNCEMENT, announcement.getId(), null);
         List<Draft> drafts = announcements.findRecipientIds(announcement.getId()).stream()
                 .map(recipient -> new Draft(recipient, team ? NotificationType.TEAM_UPDATE : NotificationType.ANNOUNCEMENT,
@@ -144,15 +137,18 @@ class NotificationEvents {
     }
 
     /**
-     * A disabled account or a password reset ends every session of the user, so none of their devices is
-     * signed in any more: their push registrations go too (the app registers again after the next login).
-     * Runs inside the transaction that revokes the sessions.
+     * A disabled account receives no pushes: all of the user's registrations go, inside the transaction that
+     * revokes the sessions. After a password reset the registrations stay (the employee signs in again on the
+     * same phones).
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void sessionsRevoked(UserSessionsRevoked event) {
+        if (event.reason() != SessionRevocationReason.ACCOUNT_DISABLED) {
+            return;
+        }
         int removed = devices.deleteAllOfUser(event.userId());
         if (removed > 0) {
-            log.info("Removed {} push registrations of user {} ({})", removed, event.userId(), event.reason());
+            log.info("Removed {} push registrations of disabled user {}", removed, event.userId());
         }
     }
 
