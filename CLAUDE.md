@@ -38,7 +38,7 @@ Workforce app for a fibre-optic construction company: an Expo employee app (`mob
 
 ## Database
 - UUID primary keys, `timestamptz` for instants (stored UTC), `date` for calendar days, `version bigint` on editable rows, FK + unique + check constraints, indexes on FKs and time ranges.
-- Migration version ranges (avoid clashes between parallel branches): backend-core `V1`–`V199`, attendance/timesheet/corrections `V300`–`V399`, leave/documents/notifications `V400`–`V499`, orchestrator `V900`+. `spring.flyway.out-of-order=true` in the `dev` profile only.
+- Migration version ranges (avoid clashes between parallel branches): backend-core `V1`–`V199`, attendance/timesheet/corrections `V300`–`V399`, leave/documents/notifications `V400`–`V499`, admin-dashboard backend extensions `V500`–`V599`, orchestrator `V900`+. `spring.flyway.out-of-order=true` in the `dev` profile only.
 - Never edit a migration that is already on `main`; add a new one.
 
 ## API contract
