@@ -2,7 +2,7 @@ import type { OutboxEvent, OutboxStatus } from '@/offline/outbox';
 import type { StoredSnapshot } from '@/offline/snapshot';
 import { RULES, snapshotFixture, workingSnapshot } from '@/offline/__tests__/fixtures';
 
-import { deriveAttendance, liveTotals, type DeriveInput } from '../derive';
+import { daySummary, deriveAttendance, liveTotals, type DeriveInput } from '../derive';
 import { activeReminders, computeFlags, type Reminder } from '../flags';
 
 const TZ = 'Europe/Berlin';
@@ -418,5 +418,49 @@ describe('reminders', () => {
       event('BREAK_START', '2026-11-27T07:00:00Z'),
     ];
     expect(at('2026-11-27T07:10:00Z', events)).toEqual([]);
+  });
+});
+
+describe('day summary next to the day total', () => {
+  it('adds up for a second session: first start, gaps as break, total worked', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:00:00Z'),
+        event('BREAK_START', '2026-11-27T08:00:00Z'),
+        event('BREAK_END', '2026-11-27T08:15:00Z'),
+        event('WORK_STOP', '2026-11-27T10:00:00Z'),
+        event('WORK_START', '2026-11-27T10:45:00Z'),
+      ],
+      now: '2026-11-27T12:00:00Z',
+    });
+    const day = daySummary(derived, totals);
+    expect(day).toEqual({ startMs: ms('2026-11-27T06:00:00Z'), breakSec: 60 * 60 });
+    // 6 h since the first start, 1 h of it breaks and the gap: 5 h worked.
+    expect(totals.workedTodaySec).toBe(5 * 3600);
+  });
+
+  it('ends at the last stop once the day is finished', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:00:00Z'),
+        event('WORK_STOP', '2026-11-27T10:00:00Z'),
+        event('WORK_START', '2026-11-27T10:30:00Z'),
+        event('WORK_STOP', '2026-11-27T14:30:00Z'),
+      ],
+      now: '2026-11-27T18:00:00Z',
+    });
+    // The evening after the stop is not a break.
+    expect(daySummary(derived, totals)).toEqual({
+      startMs: ms('2026-11-27T06:00:00Z'),
+      endMs: ms('2026-11-27T14:30:00Z'),
+      breakSec: 30 * 60,
+    });
+  });
+
+  it('is empty before anything started today', () => {
+    const { derived, totals } = derive({ snapshot: stored(snapshotFixture()), now: '2026-11-27T05:00:00Z' });
+    expect(daySummary(derived, totals)).toBeNull();
   });
 });

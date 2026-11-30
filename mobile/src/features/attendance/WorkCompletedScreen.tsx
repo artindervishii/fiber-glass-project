@@ -11,6 +11,7 @@ import { formatDuration, formatTime, formatWeekdayDate } from '@/i18n/format';
 import { useOfflineStore } from '@/offline/store';
 import { useTheme } from '@/theme';
 
+import { daySummary } from './derive';
 import { useAttendanceModel, useHomeWeek } from './useAttendanceModel';
 
 /** "Work completed" after Stop Work (design/screens/home/f-work-completed, field/completed-offline, field/stopped-at-10h-check). */
@@ -43,6 +44,8 @@ export function WorkCompletedScreen() {
   const firstName = profile.data?.firstName ?? user?.displayName.split(' ')[0] ?? '';
   const rules = derived.rules;
   const workedMin = totals.workedTodaySec / 60;
+  // The total is the day's, so start, end and break are the day's too: they add up to it.
+  const day = daySummary(derived, totals);
   const reachedLimit = rules ? workedMin >= rules.dailyLimitMinutes - 1 : false;
   const target = derived.targetMinutes ?? rules?.overtimeAfterMinutes;
   const overtimeMin = target !== undefined ? Math.max(0, workedMin - target) : 0;
@@ -126,11 +129,13 @@ export function WorkCompletedScreen() {
         stats={
           last
             ? [
-                { label: t('completed.start'), value: formatTime(last.startMs, timeZone) },
+                { label: t('completed.start'), value: formatTime(day?.startMs ?? last.startMs, timeZone) },
                 { label: t('completed.end'), value: formatTime(last.endMs, timeZone) },
                 {
                   label: t('completed.break'),
-                  value: tc('format.hoursValue', { value: formatDuration(totals.breakTodaySec / 60) }),
+                  value: tc('format.hoursValue', {
+                    value: formatDuration((day?.breakSec ?? totals.breakTodaySec) / 60),
+                  }),
                 },
               ]
             : undefined

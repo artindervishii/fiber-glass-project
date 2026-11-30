@@ -32,6 +32,7 @@ jest.mock('expo-background-task', () => ({
 }));
 jest.mock('expo-notifications', () => ({
   registerTaskAsync: jest.fn(),
+  getLastNotificationResponse: () => null,
   AndroidImportance: { LOW: 2, HIGH: 4 },
   AndroidNotificationVisibility: { PUBLIC: 1 },
 }));

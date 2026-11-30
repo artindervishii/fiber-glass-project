@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { HeroCard, StatusChip, type HeroFooter } from '@/components';
 import { formatDuration, formatTime, formatTimer } from '@/i18n/format';
 
-import type { JobSiteRef } from '../derive';
+import { daySummary, type JobSiteRef } from '../derive';
 import type { AttendanceModel } from '../useAttendanceModel';
 
 /** The small green "live" dot of the Working chip (drawn as a dot, not a play glyph). */
@@ -128,14 +128,18 @@ export function HomeHero({
   }
 
   if (phase === 'working' && session) {
-    const breakMin = totals.breakTodaySec / 60;
+    // The timer is the day's total, so the start and break beside it are the day's too (as drawn,
+    // they add up); in a second session the first start and the gap between sessions count.
+    const day = daySummary(derived, totals);
+    const startedAt = time(day?.startMs ?? session.startMs);
+    const breakMin = (day?.breakSec ?? totals.breakTodaySec) / 60;
     const onDevice = session.startPending && sync === 'onDevice';
     const subline =
       onDevice && session.startLocationStatus === 'CAPTURED'
-        ? t('hero.workingSublineGps', { time: time(session.startMs) })
+        ? t('hero.workingSublineGps', { time: startedAt })
         : breakMin >= 1
-          ? t('hero.workingSubline', { time: time(session.startMs), duration: formatDuration(breakMin) })
-          : t('hero.workingSublineNoBreak', { time: time(session.startMs) });
+          ? t('hero.workingSubline', { time: startedAt, duration: formatDuration(breakMin) })
+          : t('hero.workingSublineNoBreak', { time: startedAt });
     const locationCaption =
       session.startLocationStatus && session.startLocationStatus !== 'CAPTURED'
         ? (derived.rules?.locationRequiredToStart ?? true)
@@ -188,6 +192,7 @@ export function HomeHero({
 
   if (phase === 'dayCompleted' && derived.lastCompleted) {
     const last = derived.lastCompleted;
+    const day = daySummary(derived, totals);
     const site = last.jobSite?.name;
     const footer: HeroFooter = syncFooter() ?? {
       icon: CloudCheck,
@@ -205,9 +210,9 @@ export function HomeHero({
         value={formatDuration(totals.workedTodaySec / 60)}
         unit={t('hero.hours')}
         subline={t('hero.completedSubline', {
-          start: time(last.startMs),
+          start: time(day?.startMs ?? last.startMs),
           end: time(last.endMs),
-          duration: formatDuration(totals.breakTodaySec / 60),
+          duration: formatDuration((day?.breakSec ?? totals.breakTodaySec) / 60),
         })}
         footer={footer}
       />

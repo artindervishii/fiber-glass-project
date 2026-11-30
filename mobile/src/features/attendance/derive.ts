@@ -375,3 +375,32 @@ export function liveTotals(derived: DerivedAttendance, nowMs: number): LiveTotal
     ...(open ? { currentBreakStartMs: open.startMs } : {}),
   };
 }
+
+/** The day as the hero shows it next to the day's total worked time. */
+export interface DaySummary {
+  /** The day's first start (server clock). */
+  startMs: number;
+  /** The last session's end once nothing is running; absent while working or on a break. */
+  endMs?: number;
+  /** Everything since the first start that was not work: breaks and the gaps between sessions. */
+  breakSec: number;
+}
+
+/**
+ * Start, end and break for the day's total, so the three always add up (end − start − break =
+ * worked), with one session or several. Null before anything started today.
+ */
+export function daySummary(derived: DerivedAttendance, totals: LiveTotals): DaySummary | null {
+  const own = derived.session?.startMs ?? derived.lastCompleted?.startMs;
+  if (own === undefined) return null;
+  const startMs = Math.min(own, derived.dayFirstStartMs ?? own);
+  if (derived.session) return { startMs, breakSec: totals.restTodaySec };
+  const last = derived.lastCompleted;
+  if (!last) return null;
+  const spanSec = Math.max(0, (last.endMs - startMs) / 1000);
+  return {
+    startMs,
+    endMs: last.endMs,
+    breakSec: Math.max(totals.breakTodaySec, spanSec - totals.workedTodaySec),
+  };
+}
