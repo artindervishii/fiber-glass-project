@@ -29,6 +29,9 @@ class MeEndpointTest {
     @Autowired
     TestData data;
 
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @Test
     void profileShowsTeamSupervisorContractAndCompany() throws Exception {
         Account me = data.account("EMPLOYEE");
@@ -71,6 +74,10 @@ class MeEndpointTest {
                 .andExpect(jsonPath("$.language").value("sq"))
                 .andExpect(jsonPath("$.notificationPreferences.correctionUpdates").value(false))
                 .andExpect(jsonPath("$.notificationPreferences.quietHours.start").value("21:30"));
+        // Stored as the local time the employee chose, independent of the server's time zone.
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+                "select quiet_hours_start::text from user_preferences where user_id = ?", String.class, me.userId()))
+                .isEqualTo("21:30:00");
         mvc.perform(put("/api/v1/me/preferences").header(HttpHeaders.AUTHORIZATION, tokens.bearer())
                         .contentType(MediaType.APPLICATION_JSON).content(body.replace("\"sq\"", "\"fr\"")))
                 .andExpect(status().isBadRequest())

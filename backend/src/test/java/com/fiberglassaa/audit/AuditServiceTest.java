@@ -60,6 +60,9 @@ class AuditServiceTest {
                 .containsEntry("subject_employee_id", subject)
                 .containsEntry("request_id", "req-audit-0001")
                 .containsEntry("days", "4");
+        // Stored at the right UTC moment whatever the JVM's time zone is.
+        assertThat(jdbc.queryForObject("select abs(extract(epoch from (occurred_at - now()))) < 60 from audit_events"
+                + " where entity_id = ?", Boolean.class, entity)).isTrue();
     }
 
     @Test
