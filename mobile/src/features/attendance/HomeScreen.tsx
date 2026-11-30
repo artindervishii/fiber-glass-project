@@ -166,11 +166,12 @@ export function HomeScreen() {
   const stopSummary = useMemo(() => {
     const session = derived.session;
     return {
-      worked: formatDuration(totals.workedTodaySec / 60),
+      // The session being stopped (one per day normally, so this is also the day).
+      worked: formatDuration(totals.sessionWorkedSec / 60),
       range: session
         ? `${formatTime(session.startMs, timeZone)} – ${formatTime(totals.serverNowMs, timeZone)}`
         : '',
-      breakTotal: formatDuration(totals.breakTodaySec / 60),
+      breakTotal: formatDuration(totals.sessionBreakSec / 60),
       jobSiteName: session?.jobSite?.name,
     };
   }, [derived.session, totals, timeZone]);
