@@ -83,8 +83,8 @@ function isSessionUser(value: unknown): value is SessionUser {
   const v = value as Record<string, unknown>;
   return (
     typeof v.id === 'string' &&
-    typeof v.employeeId === 'string' &&
+    (v.employeeId === undefined || typeof v.employeeId === 'string') &&
     typeof v.displayName === 'string' &&
-    typeof v.language === 'string'
+    (v.language === 'en' || v.language === 'de' || v.language === 'sq')
   );
 }

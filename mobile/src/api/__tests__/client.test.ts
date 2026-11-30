@@ -120,6 +120,13 @@ describe('error classification', () => {
     expect(errorMessageKey(apiErrorFromResponse(503, null))).toBe('server');
   });
 
+  it('reads remainingAttempts on invalid credentials when present', () => {
+    expect(
+      apiErrorFromResponse(401, { code: 'AUTH_INVALID_CREDENTIALS', remainingAttempts: 3 }).remainingAttempts,
+    ).toBe(3);
+    expect(apiErrorFromResponse(401, { code: 'AUTH_INVALID_CREDENTIALS' }).remainingAttempts).toBeNull();
+  });
+
   it('ignores unknown codes', () => {
     expect(apiErrorFromResponse(400, { code: 'SOMETHING_NEW' }).code).toBeNull();
   });

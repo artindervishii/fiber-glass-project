@@ -72,14 +72,21 @@ const componentTextStyles = {
 export type ComponentTextVariant = keyof typeof componentTextStyles;
 export type AnyTextVariant = TextVariant | ComponentTextVariant;
 
-function resolveRaw(raw: RawTextStyle, display: boolean): ResolvedTextStyle {
+/**
+ * Styles that show numbers which change in place (timers, totals, strand values) use tabular figures so
+ * digits do not shift. Running text keeps proportional figures: Inter's tabular feature also widens
+ * hyphens ("Leipzig-Gohlis", "FG-2041").
+ */
+const TABULAR = /^(display|numeral)|^labelStrandValue$|^labelBadge$/;
+
+function resolveRaw(raw: RawTextStyle, display: boolean, tabular: boolean): ResolvedTextStyle {
   return {
     style: {
       fontFamily: fontFamilyFor(raw.fontFamily, raw.fontWeight),
       fontSize: raw.fontSize,
       lineHeight: raw.lineHeight,
       letterSpacing: raw.letterSpacing,
-      fontVariant: ['tabular-nums'],
+      ...(tabular ? { fontVariant: ['tabular-nums'] as TextStyle['fontVariant'] } : null),
     },
     maxFontSizeMultiplier: display ? MAX_FONT_SCALE_DISPLAY : MAX_FONT_SCALE,
   };
@@ -89,13 +96,13 @@ export const textStyles = {
   ...(Object.fromEntries(
     (Object.keys(rawTextStyles) as TextVariant[]).map((variant) => [
       variant,
-      resolveRaw(rawTextStyles[variant], variant.startsWith('display')),
+      resolveRaw(rawTextStyles[variant], variant.startsWith('display'), TABULAR.test(variant)),
     ]),
   ) as Record<TextVariant, ResolvedTextStyle>),
   ...(Object.fromEntries(
     (Object.keys(componentTextStyles) as ComponentTextVariant[]).map((variant) => [
       variant,
-      resolveRaw(componentTextStyles[variant], variant === 'wordmark'),
+      resolveRaw(componentTextStyles[variant], variant === 'wordmark', TABULAR.test(variant)),
     ]),
   ) as Record<ComponentTextVariant, ResolvedTextStyle>),
 };

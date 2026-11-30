@@ -27,6 +27,8 @@ import { useLoginForm, type LoginFieldError } from './useLoginForm';
 
 const CHIP_BORDER_ALPHA = 0.28;
 const CHIP_RADIUS = 10;
+/** "3 attempts left" appears once 3 or fewer remain (CLAUDE.md, design decisions). */
+const MAX_ATTEMPTS_SHOWN = 3;
 
 export function LoginScreen() {
   const theme = useTheme();
@@ -40,11 +42,34 @@ export function LoginScreen() {
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const fieldError = (key: LoginFieldError | undefined) => (key ? t(`auth:validation.${key}`) : undefined);
-  const bannerText = serverError
-    ? describeError(serverError)
-    : signedOutReason === 'expired'
-      ? t('auth:session.expired')
-      : null;
+  const banner = loginBanner();
+  const invalidCredentials = serverError?.code === 'AUTH_INVALID_CREDENTIALS';
+
+  /** Error banner shown in place of the title (design/screens/login/invalid-credentials). */
+  function loginBanner(): { title: string; body: string } | null {
+    if (serverError) {
+      switch (serverError.code) {
+        case 'AUTH_INVALID_CREDENTIALS': {
+          const attempts = serverError.remainingAttempts;
+          const attemptsText =
+            attempts !== null && attempts <= MAX_ATTEMPTS_SHOWN
+              ? ' ' + t('auth:login.attemptsLeft', { count: attempts })
+              : '';
+          return { title: t('auth:login.invalidTitle'), body: t('auth:login.invalidBody') + attemptsText };
+        }
+        case 'AUTH_ACCOUNT_LOCKED':
+          return { title: t('auth:login.lockedTitle'), body: describeError(serverError) };
+        case 'AUTH_ACCOUNT_DISABLED':
+          return { title: t('auth:login.disabledTitle'), body: describeError(serverError) };
+        default:
+          return { title: t('auth:login.errorTitle'), body: describeError(serverError) };
+      }
+    }
+    if (signedOutReason === 'expired') {
+      return { title: t('auth:session.expiredTitle'), body: t('auth:session.expired') };
+    }
+    return null;
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.surfaceBrand }]}>
@@ -66,6 +91,7 @@ export function LoginScreen() {
             <View style={[styles.column, { paddingHorizontal: theme.space[16] }]}>
               <Pressable
                 onPress={() => setLanguageOpen(true)}
+                disabled={submitting}
                 accessibilityRole="button"
                 accessibilityLabel={`${t('common:language.title')}: ${t(`common:language.${currentLanguage()}`)}`}
                 testID="login-language"
@@ -78,6 +104,7 @@ export function LoginScreen() {
                     paddingHorizontal: theme.space[12],
                     borderColor: withAlpha(theme.colors.textOnBrand.slice(0, 7), CHIP_BORDER_ALPHA),
                     backgroundColor: pressed ? theme.colors.overlayOnBrandChip : undefined,
+                    opacity: submitting ? 0 : 1,
                   },
                 ]}
               >
@@ -124,16 +151,18 @@ export function LoginScreen() {
                 { paddingHorizontal: theme.space[24], gap: theme.space[16] },
               ]}
             >
-              <View style={{ gap: theme.space[4], marginBottom: theme.space[6] }}>
-                <Text variant="headingH1" accessibilityRole="header">
-                  {t('auth:login.title')}
-                </Text>
-                <Text variant="bodyDefault" color="textSecondary">
-                  {t('auth:login.subtitle')}
-                </Text>
-              </View>
-
-              {bannerText ? <InlineBanner tone="danger" title={bannerText} testID="login-error" /> : null}
+              {banner ? (
+                <InlineBanner tone="danger" title={banner.title} body={banner.body} testID="login-error" />
+              ) : (
+                <View style={{ gap: theme.space[4], marginBottom: theme.space[6] }}>
+                  <Text variant="headingH1" accessibilityRole="header">
+                    {t('auth:login.title')}
+                  </Text>
+                  <Text variant="bodyDefault" color="textSecondary">
+                    {t('auth:login.subtitle')}
+                  </Text>
+                </View>
+              )}
 
               <Controller
                 control={control}
@@ -158,7 +187,7 @@ export function LoginScreen() {
                     returnKeyType="next"
                     submitBehavior="submit"
                     onSubmitEditing={() => passwordRef.current?.focus()}
-                    editable={!submitting}
+                    disabled={submitting}
                     testID="login-id"
                   />
                 )}
@@ -180,13 +209,14 @@ export function LoginScreen() {
                     }}
                     onBlur={field.onBlur}
                     error={fieldError(errors.password?.message as LoginFieldError | undefined)}
+                    invalid={invalidCredentials}
                     autoCapitalize="none"
                     autoCorrect={false}
                     autoComplete="current-password"
                     textContentType="password"
                     returnKeyType="go"
                     onSubmitEditing={() => void submit()}
-                    editable={!submitting}
+                    disabled={submitting}
                     testID="login-password"
                   />
                 )}
@@ -202,18 +232,29 @@ export function LoginScreen() {
               />
 
               <View style={styles.spacer} />
-              <View style={{ gap: theme.space[2] }}>
-                <AppButton
-                  label={t('auth:login.forgotPassword')}
-                  variant="text"
-                  size="compact"
-                  onPress={() => setForgotOpen(true)}
-                  testID="login-forgot"
-                />
-                <Text variant="labelCaption" color="textTertiary" align="center">
-                  {t('auth:login.accountsNote')}
+              {submitting ? (
+                <Text
+                  variant="labelCaption"
+                  color="textTertiary"
+                  align="center"
+                  accessibilityLiveRegion="polite"
+                >
+                  {t('auth:login.checking')}
                 </Text>
-              </View>
+              ) : (
+                <View style={{ gap: theme.space[2] }}>
+                  <AppButton
+                    label={t('auth:login.forgotPassword')}
+                    variant="text"
+                    size="compact"
+                    onPress={() => setForgotOpen(true)}
+                    testID="login-forgot"
+                  />
+                  <Text variant="labelCaption" color="textTertiary" align="center">
+                    {t('auth:login.accountsNote')}
+                  </Text>
+                </View>
+              )}
             </View>
           </View>
         </ScrollView>

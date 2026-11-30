@@ -51,6 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-sqlite',
     'expo-font',
     'expo-background-task',
+    './plugins/withAndroidShortObjectPaths',
     [
       'expo-splash-screen',
       {

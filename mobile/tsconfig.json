@@ -7,7 +7,6 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["jest", "expo/types"],
     "paths": {
-      "@/api/schema": ["./src/api/schema.d.ts", "./src/api/schema.fallback.d.ts"],
       "@/*": ["./src/*"]
     }
   },

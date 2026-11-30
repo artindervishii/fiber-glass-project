@@ -25,6 +25,8 @@ export interface TextFieldProps extends Omit<
   label: string;
   /** Error message under the field (already localized). Shows the error state. */
   error?: string | null;
+  /** Error border without a message under the field (e.g. the password after wrong credentials). */
+  invalid?: boolean;
   /** Helper text under the field when there is no error. */
   helper?: string;
   /** Password field with a visibility toggle. */
@@ -52,6 +54,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
   {
     label,
     error,
+    invalid = false,
     helper,
     secure = false,
     disabled = false,
@@ -75,7 +78,10 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const inactive = disabled || readOnly;
-  const hasError = Boolean(error) && !inactive;
+  const hasMessage = Boolean(error) && !inactive;
+  const hasError = (hasMessage || invalid) && !inactive;
+  // The eye toggle needs a value to reveal; an empty secure field in error shows the alert icon instead.
+  const showToggle = secure && !inactive && Boolean(value);
 
   const borderColor = hasError
     ? theme.colors.statusDanger
@@ -100,7 +106,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
 
   return (
     <View style={[styles.container, { gap: theme.space[6] }, containerStyle]}>
-      <Text variant="labelField" color={disabled ? 'textDisabled' : 'textPrimary'}>
+      <Text variant="labelField" color={disabled ? 'textTertiary' : 'textPrimary'}>
         {label}
       </Text>
       <View
@@ -150,7 +156,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
             multiline ? styles.multiline : null,
           ]}
         />
-        {secure && !inactive ? (
+        {showToggle ? (
           <Pressable
             onPress={() => setRevealed((v) => !v)}
             accessibilityRole="button"
@@ -161,10 +167,12 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
             <Icon icon={revealed ? EyeOff : Eye} size={24} color={theme.colors.textSecondary} />
           </Pressable>
         ) : null}
-        {hasError && !secure ? <Icon icon={CircleAlert} size={24} color={theme.colors.statusDanger} /> : null}
+        {hasMessage && !showToggle ? (
+          <Icon icon={CircleAlert} size={24} color={theme.colors.statusDanger} />
+        ) : null}
         {right}
       </View>
-      {hasError ? (
+      {hasMessage ? (
         <View style={[styles.message, { gap: theme.space[6] }]} accessibilityLiveRegion="polite">
           <Icon icon={TriangleAlert} size={16} color={theme.colors.statusDangerText} />
           <Text variant="labelCaption" color="statusDangerText" style={styles.messageText}>

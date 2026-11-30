@@ -8,13 +8,22 @@ import { haptics } from '@/components';
 
 import { signIn } from './session';
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Employee numbers like "FG-2041": letters, digits, dots, dashes, underscores; at least 3 characters. */
+const EMPLOYEE_NUMBER = /^[A-Za-z0-9][A-Za-z0-9._-]{2,}$/;
+
+export function isValidLogin(value: string): boolean {
+  const login = value.trim();
+  return login.includes('@') ? EMAIL.test(login) : EMPLOYEE_NUMBER.test(login);
+}
+
 export const loginSchema = z.object({
-  login: z.string().trim().min(1, 'loginRequired'),
+  login: z.string().trim().min(1, 'loginRequired').refine(isValidLogin, 'loginInvalid'),
   password: z.string().min(1, 'passwordRequired'),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
-export type LoginFieldError = 'loginRequired' | 'passwordRequired';
+export type LoginFieldError = 'loginRequired' | 'loginInvalid' | 'passwordRequired';
 
 /**
  * Login form state: validates on blur and on submit (never while typing), signs in and exposes the
@@ -39,7 +48,6 @@ export function useLoginForm() {
         const apiError = isApiError(error) ? error : toApiError(error);
         setServerError(apiError);
         haptics.warning();
-        if (apiError.code === 'AUTH_INVALID_CREDENTIALS') form.resetField('password');
       }
     },
     () => haptics.warning(),

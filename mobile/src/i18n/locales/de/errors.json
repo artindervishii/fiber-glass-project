@@ -23,7 +23,8 @@
     "DOCUMENT_TOO_LARGE": "Die Datei ist größer als 10 MB.",
     "DOCUMENT_TYPE_NOT_ALLOWED": "Bitte wähle ein Foto oder eine PDF-Datei.",
     "RATE_LIMITED": "Zu viele Versuche. Bitte warte einen Moment.",
-    "INTERNAL_ERROR": "Bei uns ist etwas schiefgelaufen. Bitte versuche es erneut."
+    "INTERNAL_ERROR": "Bei uns ist etwas schiefgelaufen. Bitte versuche es erneut.",
+    "NOT_IMPLEMENTED": "Das ist noch nicht verfügbar."
   },
   "network": "Keine Verbindung. Prüfe dein Internet und versuche es erneut.",
   "timeout": "Der Server hat zu lange gebraucht. Bitte versuche es erneut.",

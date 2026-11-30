@@ -50,9 +50,18 @@ export function problem(
   status: number,
   code: string,
   fieldErrors: { field: string; code: string }[] = [],
+  extensions: Record<string, unknown> = {},
 ): Response {
   return new Response(
-    JSON.stringify({ type: 'about:blank', title: code, status, code, reference: 'MOCK-0000', fieldErrors }),
+    JSON.stringify({
+      type: 'about:blank',
+      title: code,
+      status,
+      code,
+      reference: 'MOCK-0000',
+      fieldErrors,
+      ...extensions,
+    }),
     { status, headers: { 'Content-Type': 'application/problem+json' } },
   );
 }

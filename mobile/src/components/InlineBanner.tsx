@@ -98,7 +98,7 @@ export function InlineBanner({ tone, title, body, action, icon, style, testID }:
           backgroundColor: theme.colors[spec.fill],
           borderRadius: theme.radius.control,
           paddingVertical: theme.space[12],
-          paddingHorizontal: theme.space[16],
+          paddingHorizontal: theme.space[12] + theme.space[2],
           gap: theme.space[12],
         },
         style,
@@ -110,7 +110,7 @@ export function InlineBanner({ tone, title, body, action, icon, style, testID }:
           {title}
         </Text>
         {body ? (
-          <Text variant="labelCaption" color={spec.body}>
+          <Text variant="bodySmall" color={spec.body}>
             {body}
           </Text>
         ) : null}
@@ -133,6 +133,6 @@ export function InlineBanner({ tone, title, body, action, icon, style, testID }:
 }
 
 const styles = StyleSheet.create({
-  banner: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
+  banner: { flexDirection: 'row', alignItems: 'flex-start', alignSelf: 'stretch' },
   texts: { flex: 1 },
 });

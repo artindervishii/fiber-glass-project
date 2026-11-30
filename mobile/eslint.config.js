@@ -26,7 +26,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.js', '*.config.ts', 'jest.setup.ts'],
+    files: ['scripts/**/*.mjs', 'plugins/**/*.js', '*.config.js', '*.config.ts', 'jest.setup.ts'],
     rules: { 'no-console': 'off', '@typescript-eslint/no-require-imports': 'off' },
   },
 ]);

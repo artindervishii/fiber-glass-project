@@ -23,7 +23,8 @@
     "DOCUMENT_TOO_LARGE": "Skedari është më i madh se 10 MB.",
     "DOCUMENT_TYPE_NOT_ALLOWED": "Të lutem zgjidh një foto ose një PDF.",
     "RATE_LIMITED": "Shumë përpjekje. Të lutem prit pak.",
-    "INTERNAL_ERROR": "Diçka shkoi keq nga ana jonë. Të lutem provo përsëri."
+    "INTERNAL_ERROR": "Diçka shkoi keq nga ana jonë. Të lutem provo përsëri.",
+    "NOT_IMPLEMENTED": "Kjo nuk është ende e disponueshme."
   },
   "network": "Nuk ka lidhje. Kontrollo internetin dhe provo përsëri.",
   "timeout": "Serveri u vonua shumë. Të lutem provo përsëri.",

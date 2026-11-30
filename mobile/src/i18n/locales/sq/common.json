@@ -80,5 +80,10 @@
     "unreadCount_other": "{{count}} njoftime të palexuara",
     "selected": "E zgjedhur",
     "dismiss": "Mbyll"
+  },
+  "languageName": {
+    "en": "Anglisht",
+    "de": "Gjermanisht",
+    "sq": "Shqip"
   }
 }

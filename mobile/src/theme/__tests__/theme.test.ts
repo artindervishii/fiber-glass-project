@@ -63,6 +63,8 @@ describe('tokens and typography', () => {
     expect(textStyles.bodyDefault.maxFontSizeMultiplier).toBe(1.3);
     expect(textStyles.displayTimer.maxFontSizeMultiplier).toBe(1.15);
     expect(textStyles.displayTimer.style.fontVariant).toEqual(['tabular-nums']);
+    expect(textStyles.numeralRow.style.fontVariant).toEqual(['tabular-nums']);
+    expect(textStyles.bodyStrong.style.fontVariant).toBeUndefined();
     expect(textStyles.labelButton.style).toMatchObject({
       fontFamily: 'Inter_700Bold',
       fontSize: 17,

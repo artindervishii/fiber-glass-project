@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
@@ -8,18 +9,20 @@ import { Text } from './Text';
 
 export interface RadioRowProps {
   label: string;
-  /** Second line ("Follows your phone setting"). */
+  /** Second line ("English", "Follows your phone setting"). */
   caption?: string;
   selected: boolean;
   onPress: () => void;
+  /** Element before the label (e.g. a language code tile or an icon). */
+  leading?: ReactNode;
   testID?: string;
 }
 
-const OUTER = 20;
+const OUTER = 22;
 const INNER = 10;
 
-/** Single-choice row (language, appearance) with the radio from the selection controls board. */
-export function RadioRow({ label, caption, selected, onPress, testID }: RadioRowProps) {
+/** Single-choice list row (language, appearance) with the radio at the trailing edge, as on the profile screens. */
+export function RadioRow({ label, caption, selected, onPress, leading, testID }: RadioRowProps) {
   const theme = useTheme();
   const grouped = useInListGroup();
   return (
@@ -36,21 +39,14 @@ export function RadioRow({ label, caption, selected, onPress, testID }: RadioRow
         styles.row,
         {
           gap: theme.space[12],
-          minHeight: theme.size.button,
-          paddingVertical: theme.space[8],
+          minHeight: theme.size.button + theme.space[8],
+          paddingVertical: theme.space[12],
           backgroundColor: pressed ? theme.colors.surfacePressed : undefined,
         },
         grouped ? { marginHorizontal: -theme.space[16], paddingHorizontal: theme.space[16] } : null,
       ]}
     >
-      <View
-        style={[
-          styles.outer,
-          { borderColor: selected ? theme.colors.accentDefault : theme.colors.borderStrong },
-        ]}
-      >
-        {selected ? <View style={[styles.inner, { backgroundColor: theme.colors.accentDefault }]} /> : null}
-      </View>
+      {leading}
       <View style={styles.texts}>
         <Text variant="bodyStrong">{label}</Text>
         {caption ? (
@@ -58,6 +54,14 @@ export function RadioRow({ label, caption, selected, onPress, testID }: RadioRow
             {caption}
           </Text>
         ) : null}
+      </View>
+      <View
+        style={[
+          styles.outer,
+          { borderColor: selected ? theme.colors.accentDefault : theme.colors.borderStrong },
+        ]}
+      >
+        {selected ? <View style={[styles.inner, { backgroundColor: theme.colors.accentDefault }]} /> : null}
       </View>
     </Pressable>
   );

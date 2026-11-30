@@ -1,13 +1,15 @@
 import type { components } from '@/api/schema';
 
-export type AuthResponse = components['schemas']['AuthResponse'];
+export type AuthResponse = components['schemas']['TokenResponse'];
+export type AuthUser = components['schemas']['AuthUser'];
 
 /** The signed-in user as returned by login/refresh (`user`), cached for offline start. */
 export interface SessionUser {
   id: string;
-  employeeId: string;
+  /** Absent for accounts without an employee record. */
+  employeeId?: string;
   displayName: string;
-  language: string;
+  language: AuthUser['language'];
 }
 
 /**

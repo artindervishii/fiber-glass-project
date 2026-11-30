@@ -80,5 +80,10 @@
     "unreadCount_other": "{{count}} ungelesene Benachrichtigungen",
     "selected": "Ausgewählt",
     "dismiss": "Schließen"
+  },
+  "languageName": {
+    "en": "Englisch",
+    "de": "Deutsch",
+    "sq": "Albanisch"
   }
 }

@@ -80,5 +80,10 @@
     "unreadCount_other": "{{count}} unread notifications",
     "selected": "Selected",
     "dismiss": "Dismiss"
+  },
+  "languageName": {
+    "en": "English",
+    "de": "German",
+    "sq": "Albanian"
   }
 }

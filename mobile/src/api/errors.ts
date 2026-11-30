@@ -26,6 +26,7 @@ export const API_ERROR_CODES = [
   'DOCUMENT_TYPE_NOT_ALLOWED',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
+  'NOT_IMPLEMENTED',
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
@@ -50,6 +51,8 @@ export class ApiError extends Error {
   readonly code: ApiErrorCode | null;
   readonly fieldErrors: FieldError[];
   readonly reference: string | null;
+  /** Sign-in attempts left before the account locks (only on AUTH_INVALID_CREDENTIALS, when the server sends it). */
+  readonly remainingAttempts: number | null;
 
   constructor(init: {
     kind: ApiErrorKind;
@@ -57,6 +60,7 @@ export class ApiError extends Error {
     code?: ApiErrorCode | null;
     fieldErrors?: FieldError[];
     reference?: string | null;
+    remainingAttempts?: number | null;
     cause?: unknown;
   }) {
     // The message is for logs only; users see a localized text from `errorMessage()`.
@@ -72,6 +76,7 @@ export class ApiError extends Error {
     this.code = init.code ?? null;
     this.fieldErrors = init.fieldErrors ?? [];
     this.reference = init.reference ?? null;
+    this.remainingAttempts = init.remainingAttempts ?? null;
   }
 
   /** True when the request never reached the server or got no answer; worth retrying later. */
@@ -105,7 +110,18 @@ export function apiErrorFromResponse(status: number, body: unknown): ApiError {
   const code = isApiErrorCode(problem.code) ? problem.code : null;
   const reference = typeof problem.reference === 'string' ? problem.reference : null;
   const kind: ApiErrorKind = status >= 500 && code !== 'INTERNAL_ERROR' && !reference ? 'server' : 'http';
-  return new ApiError({ kind, status, code, reference, fieldErrors: asFieldErrors(problem.fieldErrors) });
+  const remainingAttempts =
+    typeof problem.remainingAttempts === 'number' && Number.isFinite(problem.remainingAttempts)
+      ? problem.remainingAttempts
+      : null;
+  return new ApiError({
+    kind,
+    status,
+    code,
+    reference,
+    remainingAttempts,
+    fieldErrors: asFieldErrors(problem.fieldErrors),
+  });
 }
 
 /** Normalises anything thrown by fetch or our code into an ApiError. */

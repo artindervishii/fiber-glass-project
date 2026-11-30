@@ -32,6 +32,7 @@ function tokens(mustChangePassword: boolean) {
 }
 
 let passwordChangeRequired = false;
+let attemptsLeft = 5;
 
 export default defineMocks([
   {
@@ -46,8 +47,11 @@ export default defineMocks([
         password !== MOCK_PASSWORD ||
         !['FG-2041', 'FG-RESET', 'ARBEN.KRASNIQI@FIBERGLASS-AA.DE'].includes(id)
       ) {
-        return problem(401, 'AUTH_INVALID_CREDENTIALS');
+        attemptsLeft = Math.max(0, attemptsLeft - 1);
+        if (attemptsLeft === 0) return problem(423, 'AUTH_ACCOUNT_LOCKED');
+        return problem(401, 'AUTH_INVALID_CREDENTIALS', [], { remainingAttempts: attemptsLeft });
       }
+      attemptsLeft = 5;
       passwordChangeRequired = id === 'FG-RESET';
       return json(200, tokens(passwordChangeRequired));
     },
