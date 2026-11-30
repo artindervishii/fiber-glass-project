@@ -1,1 +1,14 @@
-{}
+{
+  "type": {
+    "ANNUAL": "Annual leave",
+    "SICK": "Sick leave",
+    "UNPAID": "Unpaid leave",
+    "OTHER": "Other leave"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled"
+  }
+}

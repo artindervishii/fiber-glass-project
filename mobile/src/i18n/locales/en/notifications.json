@@ -1,1 +1,12 @@
-{}
+{
+  "channel": {
+    "name": "Updates"
+  },
+  "softPrompt": {
+    "leave": "Get notified when it’s decided",
+    "correction": "Get notified when it’s decided",
+    "centre": "Turn on notifications",
+    "body": "Approvals and reminders reach you even when the app is closed.",
+    "action": "Turn on"
+  }
+}

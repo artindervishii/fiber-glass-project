@@ -1,1 +1,107 @@
-{}
+{
+  "title": "Hours",
+  "mode": {
+    "week": "Week",
+    "month": "Month"
+  },
+  "nav": {
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
+  "summary": {
+    "percent": "{{value}} %",
+    "remaining": "Remaining {{value}} h",
+    "missing": "Missing {{value}} h",
+    "overtime": "Overtime {{value}} h",
+    "overtimeLabel": "Overtime",
+    "missingLabel": "Missing",
+    "breaksLabel": "Breaks",
+    "workDaysLabel": "Work days",
+    "plusValue": "+ {{value}} h",
+    "minusValue": "– {{value}} h",
+    "hoursValue": "{{value}} h",
+    "workDaysValue": "{{worked}} of {{total}}",
+    "a11y": "{{counted}} of {{target}} hours, {{percent}} percent"
+  },
+  "day": {
+    "now": "now",
+    "today": "Today",
+    "todayWorking": "Today · working",
+    "todayNothing": "Today · nothing recorded yet",
+    "break": "Break {{value}}",
+    "weekend": "{{date}} · Weekend",
+    "holiday": "{{date}} · {{name}}",
+    "publicHoliday": "Public holiday",
+    "dayOff": "{{date}} · Day off",
+    "noTime": "{{date}} · No time recorded"
+  },
+  "time": {
+    "today": "Today, {{time}}",
+    "yesterday": "Yesterday, {{time}}",
+    "dateTime": "{{date}}, {{time}}"
+  },
+  "status": {
+    "MISSING_CLOCK_OUT": "Missing clock-out",
+    "INCOMPLETE": "Incomplete",
+    "CORRECTION_PENDING": "Correction pending",
+    "NEEDS_REVIEW": "Needs review"
+  },
+  "calendar": {
+    "recorded": "Recorded",
+    "leave": "Leave",
+    "dayOff": "Day off",
+    "open": "Open"
+  },
+  "empty": {
+    "title": "No hours yet this week",
+    "body": "Start work from Home and each day will light up here.",
+    "action": "Go to Home"
+  },
+  "location": {
+    "saved": "Location saved",
+    "unavailable": "No location saved · flagged for review",
+    "permissionDenied": "Location access was off"
+  },
+  "timeline": {
+    "clockIn": "Clock-in",
+    "clockOut": "Clock-out",
+    "break": "Break · {{value}} h",
+    "breakRunning": "On break",
+    "since": "Since {{time}}",
+    "working": "Working now",
+    "corrected": "corrected",
+    "clockOutMissing": "Clock-out missing",
+    "clockOutMissingCaption": "No end time or location was saved",
+    "requestedNotApproved": "Requested {{time}} · not approved"
+  },
+  "details": {
+    "totalWorked": "Total worked",
+    "creditedLeave": "Leave credited",
+    "recordedSynced": "Recorded · synced",
+    "noTime": "No time recorded",
+    "jobSite": "Job site",
+    "leave": "Leave",
+    "holiday": "Public holiday",
+    "breakTotal": "Break total",
+    "target": "Daily target",
+    "overtime": "Overtime",
+    "supervisor": "Your supervisor",
+    "missingTitle": "No clock-out recorded",
+    "missingBody": "You started at {{time}} but never stopped. Request a correction so this day counts.",
+    "missingBodyNoStart": "This day has no end time. Request a correction so it counts.",
+    "rejectedTitle": "Correction not approved",
+    "rejectedBody": "{{name}}: {{response}}",
+    "rejectedNoResponse": "Your supervisor did not approve the requested times.",
+    "pendingTitle": "Correction requested",
+    "pendingBody": "Waiting for {{name}}. Your recorded times stay unchanged until it is approved.",
+    "reviewTitle": "Flagged for review",
+    "reviewBody": "Your supervisor checks this entry. It counts toward your hours until then.",
+    "requestCorrection": "Request Correction",
+    "requestAgainWith": "Request again with {{value}}",
+    "breakValue": "{{value}} h break",
+    "viewRequest": "View correction request",
+    "call": "Call {{name}}"
+  }
+}

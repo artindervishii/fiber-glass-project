@@ -1,1 +1,14 @@
-{}
+{
+  "type": {
+    "ANNUAL": "Pushim vjetor",
+    "SICK": "Leje mjekësore",
+    "UNPAID": "Leje pa pagesë",
+    "OTHER": "Leje tjetër"
+  },
+  "status": {
+    "PENDING": "Në pritje",
+    "APPROVED": "Miratuar",
+    "REJECTED": "Refuzuar",
+    "CANCELLED": "Anuluar"
+  }
+}

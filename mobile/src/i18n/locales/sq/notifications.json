@@ -1,1 +1,12 @@
-{}
+{
+  "channel": {
+    "name": "Përditësime"
+  },
+  "softPrompt": {
+    "leave": "Merr njoftim kur të vendoset",
+    "correction": "Merr njoftim kur të vendoset",
+    "centre": "Aktivizo njoftimet",
+    "body": "Miratimet dhe kujtesat të arrijnë edhe kur aplikacioni është i mbyllur.",
+    "action": "Aktivizo"
+  }
+}

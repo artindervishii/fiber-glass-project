@@ -1,1 +1,67 @@
-{}
+{
+  "form": {
+    "title": "Request correction",
+    "recorded": "Recorded · {{date}}",
+    "start": "Start",
+    "end": "End",
+    "break": "Break",
+    "missing": "Missing",
+    "breakValue": "{{value}} h",
+    "correctStart": "Correct start",
+    "correctEnd": "Correct end",
+    "suggested": "Suggested: your crew stopped at {{time}}. Tap the time to change it.",
+    "breakTotal": "Break in total",
+    "breakLess": "Shorter break",
+    "breakMore": "Longer break",
+    "reason": "Reason",
+    "note": "What happened? · optional",
+    "notePlaceholder": "A few words for your supervisor",
+    "newTotal": "New total for this day",
+    "reviewedBy": "{{name}} reviews your request.",
+    "reviewedBySupervisor": "Your supervisor reviews your request.",
+    "fixToSend": "Fix the highlighted fields to send the request.",
+    "submit": "Submit Request",
+    "sending": "Sending…"
+  },
+  "reason": {
+    "FORGOT_TO_START": "Forgot to start",
+    "FORGOT_TO_STOP": "Forgot to stop",
+    "FORGOT_BREAK": "Forgot the break",
+    "BATTERY_EMPTY": "Battery empty",
+    "NO_SIGNAL": "No signal",
+    "OTHER": "Other reason"
+  },
+  "validation": {
+    "START_REQUIRED": "Enter the start time.",
+    "START_INVALID": "Enter the start as hours and minutes, e.g. 07:05.",
+    "END_REQUIRED": "Enter the end time.",
+    "END_INVALID": "Enter the end as hours and minutes, e.g. 16:20.",
+    "END_BEFORE_START": "The end time must be after the start, {{start}}.",
+    "BREAK_TOO_LONG": "The break must be shorter than the time worked.",
+    "REASON_REQUIRED": "Choose a reason.",
+    "NOTE_TOO_LONG": "The note is too long."
+  },
+  "status": {
+    "title": "Correction request",
+    "sentTitle": "Correction request sent",
+    "requestedTimes": "Requested times",
+    "newTotal": "New total",
+    "approvalStatus": "Approval status",
+    "submitted": "Submitted",
+    "waiting": "Waiting for supervisor",
+    "waitingCaption": "{{name}} reviews your request",
+    "yourSupervisor": "Your supervisor",
+    "decision": "Decision",
+    "decisionCaption": "You’ll get a notification",
+    "approvedBy": "Approved by {{name}}",
+    "rejectedBy": "Not approved by {{name}}",
+    "cancelled": "Request cancelled",
+    "unchangedUntilApproved": "Your recorded times stay unchanged until the request is approved.",
+    "backToHours": "Back to Hours",
+    "viewDay": "View day details",
+    "cancel": "Cancel Request",
+    "keep": "Keep request",
+    "cancelTitle": "Cancel this request?",
+    "cancelBody": "Your recorded times stay as they are. You can send a new request later."
+  }
+}

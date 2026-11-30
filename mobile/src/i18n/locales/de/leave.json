@@ -1,1 +1,14 @@
-{}
+{
+  "type": {
+    "ANNUAL": "Jahresurlaub",
+    "SICK": "Krankheit",
+    "UNPAID": "Unbezahlter Urlaub",
+    "OTHER": "Sonstige Abwesenheit"
+  },
+  "status": {
+    "PENDING": "Offen",
+    "APPROVED": "Genehmigt",
+    "REJECTED": "Abgelehnt",
+    "CANCELLED": "Zurückgezogen"
+  }
+}

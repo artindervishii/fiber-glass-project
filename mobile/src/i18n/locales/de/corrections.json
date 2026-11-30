@@ -1,1 +1,67 @@
-{}
+{
+  "form": {
+    "title": "Korrektur beantragen",
+    "recorded": "Erfasst · {{date}}",
+    "start": "Beginn",
+    "end": "Ende",
+    "break": "Pause",
+    "missing": "Fehlt",
+    "breakValue": "{{value}} Std.",
+    "correctStart": "Richtiger Beginn",
+    "correctEnd": "Richtiges Ende",
+    "suggested": "Vorschlag: Deine Kolonne hat um {{time}} aufgehört. Tippe auf die Zeit, um sie zu ändern.",
+    "breakTotal": "Pause gesamt",
+    "breakLess": "Kürzere Pause",
+    "breakMore": "Längere Pause",
+    "reason": "Grund",
+    "note": "Was ist passiert? · optional",
+    "notePlaceholder": "Ein paar Worte für deine Vorgesetzten",
+    "newTotal": "Neue Summe für diesen Tag",
+    "reviewedBy": "{{name}} prüft deinen Antrag.",
+    "reviewedBySupervisor": "Deine Vorgesetzten prüfen deinen Antrag.",
+    "fixToSend": "Korrigiere die markierten Felder, um den Antrag zu senden.",
+    "submit": "Antrag senden",
+    "sending": "Wird gesendet…"
+  },
+  "reason": {
+    "FORGOT_TO_START": "Beginn vergessen",
+    "FORGOT_TO_STOP": "Ende vergessen",
+    "FORGOT_BREAK": "Pause vergessen",
+    "BATTERY_EMPTY": "Akku leer",
+    "NO_SIGNAL": "Kein Netz",
+    "OTHER": "Anderer Grund"
+  },
+  "validation": {
+    "START_REQUIRED": "Gib den Beginn ein.",
+    "START_INVALID": "Gib den Beginn als Stunden und Minuten ein, z. B. 07:05.",
+    "END_REQUIRED": "Gib das Ende ein.",
+    "END_INVALID": "Gib das Ende als Stunden und Minuten ein, z. B. 16:20.",
+    "END_BEFORE_START": "Das Ende muss nach dem Beginn liegen, {{start}}.",
+    "BREAK_TOO_LONG": "Die Pause muss kürzer sein als die Arbeitszeit.",
+    "REASON_REQUIRED": "Wähle einen Grund.",
+    "NOTE_TOO_LONG": "Die Notiz ist zu lang."
+  },
+  "status": {
+    "title": "Korrekturantrag",
+    "sentTitle": "Korrekturantrag gesendet",
+    "requestedTimes": "Beantragte Zeiten",
+    "newTotal": "Neue Summe",
+    "approvalStatus": "Genehmigung",
+    "submitted": "Gesendet",
+    "waiting": "Wartet auf Vorgesetzte",
+    "waitingCaption": "{{name}} prüft deinen Antrag",
+    "yourSupervisor": "Deine Vorgesetzten",
+    "decision": "Entscheidung",
+    "decisionCaption": "Du bekommst eine Benachrichtigung",
+    "approvedBy": "Genehmigt von {{name}}",
+    "rejectedBy": "Nicht genehmigt von {{name}}",
+    "cancelled": "Antrag zurückgezogen",
+    "unchangedUntilApproved": "Deine erfassten Zeiten bleiben bis zur Genehmigung unverändert.",
+    "backToHours": "Zurück zu Stunden",
+    "viewDay": "Tagesdetails ansehen",
+    "cancel": "Antrag zurückziehen",
+    "keep": "Antrag behalten",
+    "cancelTitle": "Antrag zurückziehen?",
+    "cancelBody": "Deine erfassten Zeiten bleiben, wie sie sind. Du kannst später einen neuen Antrag senden."
+  }
+}
