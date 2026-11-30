@@ -1,0 +1,324 @@
+import type { OutboxEvent, OutboxStatus } from '@/offline/outbox';
+import type { StoredSnapshot } from '@/offline/snapshot';
+import { RULES, snapshotFixture, workingSnapshot } from '@/offline/__tests__/fixtures';
+
+import { deriveAttendance, liveTotals, type DeriveInput } from '../derive';
+import { computeFlags, upcomingReminders } from '../flags';
+
+const TZ = 'Europe/Berlin';
+const ms = (iso: string) => Date.parse(iso);
+
+function stored(status: StoredSnapshot['status'], receivedAt?: string): StoredSnapshot {
+  const serverTimeMs = ms(status.serverTime);
+  return { status, serverTimeMs, receivedAtMs: receivedAt ? ms(receivedAt) : serverTimeMs };
+}
+
+let seq = 0;
+function event(
+  type: OutboxEvent['type'],
+  at: string,
+  extra: Partial<OutboxEvent> = {},
+  status: OutboxStatus = 'SAVED',
+): OutboxEvent {
+  seq += 1;
+  return {
+    clientEventId: `evt-${seq}`,
+    userId: 'user-arben',
+    type,
+    occurredAt: new Date(ms(at)).toISOString(),
+    occurredAtMs: ms(at),
+    timeZone: TZ,
+    status,
+    attempts: 0,
+    createdAtMs: ms(at),
+    ...extra,
+  };
+}
+
+function derive(input: Partial<DeriveInput> & { now: string }) {
+  const derived = deriveAttendance({
+    snapshot: input.snapshot ?? null,
+    events: input.events ?? [],
+    nowMs: ms(input.now),
+    timeZone: TZ,
+  });
+  return { derived, totals: liveTotals(derived, ms(input.now)) };
+}
+
+describe('state from snapshot plus pending events', () => {
+  it('shows the server session and derives the timer from timestamps', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(
+        workingSnapshot('2026-11-27T10:00:00Z', {
+          today: { date: '2026-11-27', workedMinutes: 198, breakMinutes: 30, targetMinutes: 480 },
+        }),
+      ),
+      now: '2026-11-27T10:44:18Z',
+    });
+    expect(derived.state).toBe('WORKING');
+    // 06:12 → 10:44:18 minus the 30-minute break = 4:02:18
+    expect(totals.sessionWorkedSec).toBe(4 * 3600 + 2 * 60 + 18);
+    expect(totals.workedTodaySec).toBe(4 * 3600 + 2 * 60 + 18);
+    expect(totals.breakTodaySec).toBe(30 * 60);
+  });
+
+  it('shows elapsed time on the server clock when the phone clock is off', () => {
+    // Phone is 10 minutes behind: the snapshot arrived at phone time 09:50 while the server said 10:00.
+    const { totals } = derive({
+      snapshot: stored(
+        workingSnapshot('2026-11-27T10:00:00Z', {
+          today: { date: '2026-11-27', workedMinutes: 198, breakMinutes: 30, targetMinutes: 480 },
+        }),
+        '2026-11-27T09:50:00Z',
+      ),
+      now: '2026-11-27T10:34:18Z', // phone time; server time is 10:44:18
+    });
+    expect(totals.sessionWorkedSec).toBe(4 * 3600 + 2 * 60 + 18);
+  });
+
+  it('applies offline start, break and resume on top of a not-working snapshot', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:12:00Z', {
+          jobSiteId: 'site-3',
+          jobSiteName: 'Lot 3',
+          location: { status: 'CAPTURED' },
+        }),
+        event('BREAK_START', '2026-11-27T09:00:00Z'),
+        event('BREAK_END', '2026-11-27T09:30:00Z'),
+      ],
+      now: '2026-11-27T10:44:18Z',
+    });
+    expect(derived.state).toBe('WORKING');
+    expect(derived.session).toMatchObject({
+      startPending: true,
+      jobSite: { id: 'site-3', name: 'Lot 3' },
+      startLocationStatus: 'CAPTURED',
+    });
+    expect(derived.unsentCount).toBe(3);
+    expect(totals.workedTodaySec).toBe(4 * 3600 + 2 * 60 + 18);
+  });
+
+  it('is on break with the running break counted from its start', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(
+        workingSnapshot('2026-11-27T10:40:00Z', {
+          today: { date: '2026-11-27', workedMinutes: 238, breakMinutes: 30, targetMinutes: 480 },
+        }),
+      ),
+      events: [event('BREAK_START', '2026-11-27T10:44:00Z')],
+      now: '2026-11-27T10:56:45Z',
+    });
+    expect(derived.state).toBe('ON_BREAK');
+    expect(totals.currentBreakSec).toBe(12 * 60 + 45);
+    expect(totals.workedTodaySec).toBe(4 * 3600 + 2 * 60); // paused at 10:44
+  });
+
+  it('discards breaks under the minimum and counts them as work', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:00:00Z'),
+        event('BREAK_START', '2026-11-27T07:00:00Z'),
+        event('BREAK_END', '2026-11-27T07:00:40Z'),
+      ],
+      now: '2026-11-27T08:00:00Z',
+    });
+    expect(derived.session?.breaks).toEqual([]);
+    expect(totals.workedTodaySec).toBe(2 * 3600);
+    expect(RULES.minBreakSeconds).toBe(60);
+  });
+
+  it('finishes the day on an offline stop and keeps the totals', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(
+        workingSnapshot('2026-11-27T12:00:00Z', {
+          today: { date: '2026-11-27', workedMinutes: 318, breakMinutes: 30, targetMinutes: 480 },
+        }),
+      ),
+      events: [event('WORK_STOP', '2026-11-27T15:24:00Z', { location: { status: 'UNAVAILABLE' } })],
+      now: '2026-11-27T15:30:00Z',
+    });
+    expect(derived.state).toBe('NOT_WORKING');
+    expect(derived.lastCompleted).toMatchObject({
+      stopPending: true,
+      stopLocationStatus: 'UNAVAILABLE',
+      breakSec: 1800,
+    });
+    expect(derived.lastCompleted?.workedSec).toBe((8 * 60 + 42) * 60);
+    expect(totals.workedTodaySec).toBe((8 * 60 + 42) * 60);
+  });
+
+  it('skips invalid transitions as the server would', () => {
+    const { derived } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [event('BREAK_START', '2026-11-27T07:00:00Z'), event('WORK_STOP', '2026-11-27T07:10:00Z')],
+      now: '2026-11-27T08:00:00Z',
+    });
+    expect(derived.state).toBe('NOT_WORKING');
+    expect(derived.lastCompleted).toBeUndefined();
+  });
+
+  it('removes a start undone within 3 seconds, whether or not it was sent', () => {
+    const start = event('WORK_START', '2026-11-27T06:12:00Z');
+    const local = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [start, event('VOID', '2026-11-27T06:12:02Z', { voidsClientEventId: start.clientEventId })],
+      now: '2026-11-27T06:12:05Z',
+    });
+    expect(local.derived.state).toBe('NOT_WORKING');
+
+    const sent = { ...start, status: 'SYNCED' as const };
+    const remote = derive({
+      snapshot: stored(
+        workingSnapshot('2026-11-27T06:12:01Z', {
+          session: { id: 's', startedAt: '2026-11-27T06:12:00Z', breaks: [] },
+        }),
+      ),
+      events: [sent, event('VOID', '2026-11-27T06:12:02Z', { voidsClientEventId: start.clientEventId })],
+      now: '2026-11-27T06:12:05Z',
+    });
+    expect(remote.derived.state).toBe('NOT_WORKING');
+  });
+
+  it('ignores acknowledged events (the snapshot already has them)', () => {
+    const { derived } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [
+        event('WORK_START', '2026-11-27T06:12:00Z', {}, 'SYNCED'),
+        event('BREAK_START', '2026-11-27T07:00:00Z', {}, 'REJECTED'),
+      ],
+      now: '2026-11-27T08:00:00Z',
+    });
+    expect(derived.state).toBe('NOT_WORKING');
+    expect(derived.unsentCount).toBe(0);
+  });
+
+  it('starts from a blank state before the first snapshot (first launch offline)', () => {
+    const { derived, totals } = derive({
+      events: [event('WORK_START', '2026-11-27T06:12:00Z')],
+      now: '2026-11-27T07:12:00Z',
+    });
+    expect(derived.state).toBe('WORKING');
+    expect(derived.rules).toBeUndefined();
+    expect(totals.workedTodaySec).toBe(3600);
+    expect(computeFlags(derived, totals).flags.size).toBe(0);
+  });
+
+  it('counts a session that crosses midnight toward the day it started', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(
+        snapshotFixture({
+          serverTime: '2026-11-27T20:00:00Z',
+          today: { date: '2026-11-27', workedMinutes: 0, breakMinutes: 0, targetMinutes: 480 },
+        }),
+      ),
+      events: [event('WORK_START', '2026-11-27T21:00:00Z')], // 22:00 Berlin
+      now: '2026-11-27T23:30:00Z', // 00:30 next day
+    });
+    expect(derived.today).toBe('2026-11-28');
+    expect(derived.session?.date).toBe('2026-11-27');
+    expect(totals.sessionWorkedSec).toBe(2.5 * 3600);
+  });
+});
+
+describe('offline flags', () => {
+  const working = (workedMinutes: number, breakMinutes: number, events: OutboxEvent[] = []) => {
+    // Session started at 06:00Z; the server says `workedMinutes` at 06:00Z + worked + break.
+    const startMs = ms('2026-11-27T05:00:00Z');
+    const serverTimeMs = startMs + (workedMinutes + breakMinutes) * 60_000;
+    const breaks = breakMinutes
+      ? [
+          {
+            startedAt: '2026-11-27T08:00:00Z',
+            endedAt: new Date(ms('2026-11-27T08:00:00Z') + breakMinutes * 60_000).toISOString(),
+          },
+        ]
+      : [];
+    const status = workingSnapshot(new Date(serverTimeMs).toISOString(), {
+      session: { id: 's', startedAt: '2026-11-27T05:00:00Z', breaks },
+      today: { date: '2026-11-27', workedMinutes, breakMinutes, targetMinutes: 480 },
+      // What the server reports at that moment (it has not seen any confirmation yet).
+      flags: workedMinutes >= RULES.dailyLimitMinutes ? ['LIMIT_CHECK'] : [],
+    });
+    return derive({ snapshot: stored(status), events, now: new Date(serverTimeMs).toISOString() });
+  };
+
+  it('asks for the break after the break threshold without enough break', () => {
+    const { derived, totals } = working(360, 0);
+    const state = computeFlags(derived, totals);
+    expect([...state.flags]).toEqual(['BREAK_DUE']);
+    expect(state.breakRequiredMinutes).toBe(RULES.requiredBreakMinutes);
+  });
+
+  it('does not ask once the required break was taken', () => {
+    const { derived, totals } = working(400, 30);
+    expect(computeFlags(derived, totals).flags.has('BREAK_DUE')).toBe(false);
+  });
+
+  it('asks for the longer break at the extended tier', () => {
+    const { derived, totals } = working(545, 30);
+    const state = computeFlags(derived, totals);
+    expect(state.flags.has('BREAK_DUE')).toBe(true);
+    expect(state.breakRequiredMinutes).toBe(RULES.extendedRequiredBreakMinutes);
+  });
+
+  it('shows overtime past the employee’s target, with the amount', () => {
+    const { derived, totals } = working(572, 45);
+    const state = computeFlags(derived, totals);
+    expect(state.flags.has('OVERTIME')).toBe(true);
+    expect(state.overtimeSec).toBe(92 * 60);
+    expect(state.flags.has('NEAR_LIMIT')).toBe(true);
+    expect(state.secondsToLimit).toBe(28 * 60);
+  });
+
+  it('uses the target from the rules, not a fixed 8 hours', () => {
+    const status = workingSnapshot('2026-11-27T11:00:00Z', {
+      policy: { ...RULES, overtimeAfterMinutes: 300 },
+      session: { id: 's', startedAt: '2026-11-27T05:00:00Z', breaks: [] },
+      today: { date: '2026-11-27', workedMinutes: 360, breakMinutes: 0, targetMinutes: 300 },
+    });
+    const { derived, totals } = derive({ snapshot: stored(status), now: '2026-11-27T11:00:00Z' });
+    expect(computeFlags(derived, totals).overtimeSec).toBe(60 * 60);
+  });
+
+  it('raises the limit check at the daily limit until it is confirmed', () => {
+    const before = working(600, 45);
+    expect(computeFlags(before.derived, before.totals).flags.has('LIMIT_CHECK')).toBe(true);
+    const confirmed = working(600, 45, [event('LIMIT_CONFIRMED', '2026-11-27T15:45:00Z')]);
+    expect(confirmed.derived.session?.limitConfirmed).toBe(true);
+    expect(computeFlags(confirmed.derived, confirmed.totals).flags.has('LIMIT_CHECK')).toBe(false);
+  });
+
+  it('shows no flags while not working', () => {
+    const { derived, totals } = derive({ snapshot: stored(snapshotFixture()), now: '2026-11-27T10:00:00Z' });
+    expect(computeFlags(derived, totals).flags.size).toBe(0);
+  });
+});
+
+describe('reminders', () => {
+  it('schedules break, near-limit and limit reminders from the rules while working', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [event('WORK_START', '2026-11-27T06:00:00Z')],
+      now: '2026-11-27T07:00:00Z',
+    });
+    const now = ms('2026-11-27T07:00:00Z');
+    const reminders = upcomingReminders(derived, totals, now);
+    expect(reminders.map((r) => [r.kind, new Date(r.atDeviceMs).toISOString(), r.minutes])).toEqual([
+      ['breakDue', '2026-11-27T12:00:00.000Z', 30],
+      ['nearLimit', '2026-11-27T15:30:00.000Z', 30],
+      ['limitCheck', '2026-11-27T16:00:00.000Z', 600],
+    ]);
+  });
+
+  it('schedules nothing on a break (the clock is paused)', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(snapshotFixture()),
+      events: [event('WORK_START', '2026-11-27T06:00:00Z'), event('BREAK_START', '2026-11-27T07:00:00Z')],
+      now: '2026-11-27T07:10:00Z',
+    });
+    expect(upcomingReminders(derived, totals, ms('2026-11-27T07:10:00Z'))).toEqual([]);
+  });
+});
