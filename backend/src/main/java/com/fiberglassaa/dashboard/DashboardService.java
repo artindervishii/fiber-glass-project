@@ -39,14 +39,13 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Counts for the dashboard start page. Read-only aggregation over other modules' services; every part uses the
- * caller's scope of its own permission (TEAM or ALL), so a supervisor only ever counts their teams.
+ * caller's scope of its own permission (TEAM or ALL), so a supervisor only ever counts their teams. No transaction
+ * of its own: each service call reads in its own, so nothing loaded before a due auto-stop is read back stale.
  */
 @Service
-@Transactional(readOnly = true)
 public class DashboardService {
 
     private final AccessScope accessScope;

@@ -134,6 +134,21 @@ class TimesheetSummaryIntegrationTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void aDueAutoStopIsAppliedBeforeTheRowIsComputed() throws Exception {
+        clock.setBerlin("2026-11-25T08:00");
+        api.sync(worker, located(WORK_START, "2026-11-25T07:00", site));
+        clock.setBerlin("2026-11-26T09:00");
+        String hr = api.bearer(data.account("HR_MANAGER"), "HR_MANAGER");
+
+        // The summary is the first read after the session became due for its system stop at midnight.
+        Map<String, Object> row = row(hr, "2026-11-23", "2026-11-29");
+        String week = api.fetch(hr, "/api/v1/employees/{id}/timesheets/week?date=2026-11-25", worker.employeeId());
+
+        assertThat(row.get("workedMinutes")).isEqualTo(0).isEqualTo(AttendanceTestClient.read(week, "$.workedMinutes"));
+        assertThat((Object) at(row, "$.statusDays.missingClockOut")).isEqualTo(1);
+    }
+
+    @Test
     void leftEmployeesOnlyAppearForPeriodsTheyWorkedIn() throws Exception {
         jdbc.update("update employees set left_on = ? where id = ?", LocalDate.of(2026, 10, 31), outsider.employeeId());
         String payroll = api.bearer(data.account("PAYROLL"), "PAYROLL");

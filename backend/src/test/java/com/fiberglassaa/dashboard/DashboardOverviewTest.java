@@ -20,7 +20,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * GET /dashboard/overview on Thursday 26 Nov 2026, 09:00 in Berlin. Crew: working, on break, not started, on
- * leave today, on leave next Monday, a missing clock-out from yesterday, and an outsider who is working.
+ * leave today, on leave next Monday, a session from yesterday that is due for its system stop, and an outsider
+ * who is working.
  */
 class DashboardOverviewTest extends AttendanceIntegrationTestBase {
 
@@ -39,7 +40,7 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
 
     @BeforeEach
     void setUp() throws Exception {
-        clock.setBerlin("2026-11-26T09:00");
+        clock.setBerlin("2026-11-25T08:00");
         supervisor = data.account("SUPERVISOR", "EMPLOYEE");
         working = data.account("EMPLOYEE");
         onBreak = data.account("EMPLOYEE");
@@ -59,10 +60,14 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
         // One hour a week of target: Monday's two hours and this morning's two hours are 3 h overtime.
         UUID tinySchedule = data.schedule(TestData.unique("Monday hour"), 60);
         jdbc.update("update employees set work_schedule_id = ? where id = ?", tinySchedule, working.employeeId());
+        // Same schedule: if the forgotten session were read as still running, it would add a day of overtime.
+        jdbc.update("update employees set work_schedule_id = ? where id = ?", tinySchedule, forgotToStop.employeeId());
+        // Synced while running; due for its system stop at midnight, which nothing applies before the overview.
+        api.sync(forgotToStop, located(WORK_START, "2026-11-25T07:00"));
+        clock.setBerlin("2026-11-26T09:00");
         api.sync(working, located(WORK_START, "2026-11-23T07:00"), located(WORK_STOP, "2026-11-23T09:00"),
                 located(WORK_START, "2026-11-26T07:00"));
         api.sync(onBreak, located(WORK_START, "2026-11-26T07:00"), event(BREAK_START, "2026-11-26T08:50"));
-        api.sync(forgotToStop, located(WORK_START, "2026-11-25T07:00"));
         api.sync(outsider, located(WORK_START, "2026-11-26T06:30"));
 
         leave(onLeaveToday, "APPROVED", LocalDate.of(2026, 11, 26));
@@ -78,8 +83,9 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance.workingNow").value(1))
                 .andExpect(jsonPath("$.attendance.onBreak").value(1))
-                // notStarted, onLeaveMonday, forgotToStop and the supervisor themself (team scope includes self).
-                .andExpect(jsonPath("$.attendance.notStartedToday").value(4))
+                // notStarted, onLeaveMonday and the supervisor themself (team scope includes self); forgotToStop
+                // has no target on Thursdays.
+                .andExpect(jsonPath("$.attendance.notStartedToday").value(3))
                 .andExpect(jsonPath("$.missingClockOuts").value(1))
                 .andExpect(jsonPath("$.pendingLeaveRequests").value(1))
                 .andExpect(jsonPath("$.leave.onLeaveToday").value(1))
@@ -101,7 +107,7 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
         api.getRaw(hr, OVERVIEW + "?teamId=" + team)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance.workingNow").value(1))
-                .andExpect(jsonPath("$.attendance.notStartedToday").value(3))
+                .andExpect(jsonPath("$.attendance.notStartedToday").value(2))
                 .andExpect(jsonPath("$.missingClockOuts").value(1))
                 .andExpect(jsonPath("$.pendingLeaveRequests").value(1))
                 .andExpect(jsonPath("$.overtimeMinutesThisWeek").value(180));
