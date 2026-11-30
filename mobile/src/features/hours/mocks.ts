@@ -21,7 +21,7 @@ const SITE = {
 };
 const ADDRESS = 'Georg-Schumann-Straße 118, Leipzig';
 
-const HOLIDAYS: Record<string, string> = {
+export const MOCK_HOLIDAYS: Record<string, string> = {
   '2026-01-01': 'Neujahr',
   '2026-04-03': 'Karfreitag',
   '2026-04-06': 'Ostermontag',
@@ -53,7 +53,7 @@ function isWeekend(date: string): boolean {
 /** Previous working day before today (the missed clock-out). */
 function missedDay(): string {
   let cursor = addDays(new Date(), -1);
-  while (isWeekend(toIsoDate(cursor)) || HOLIDAYS[toIsoDate(cursor)]) cursor = addDays(cursor, -1);
+  while (isWeekend(toIsoDate(cursor)) || MOCK_HOLIDAYS[toIsoDate(cursor)]) cursor = addDays(cursor, -1);
   return toIsoDate(cursor);
 }
 
@@ -97,7 +97,7 @@ function correctionStatuses(date: string): TimesheetDaySummary['statuses'] {
 export function mockDay(date: string): TimesheetDay {
   settleMockCorrections();
   const today = todayIso();
-  const holidayName = HOLIDAYS[date];
+  const holidayName = MOCK_HOLIDAYS[date];
   const dayType: TimesheetDay['dayType'] = holidayName ? 'HOLIDAY' : isWeekend(date) ? 'WEEKEND' : 'WORKDAY';
   const target = dayType === 'WORKDAY' ? TARGET : 0;
   const corrections = mockCorrections
