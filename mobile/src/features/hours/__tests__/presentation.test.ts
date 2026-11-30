@@ -52,6 +52,11 @@ describe('dayRowModel (week list)', () => {
 
   it('collapses weekends and holidays to one line', () => {
     expect(rows()[5]).toMatchObject({ variant: 'compact', weekday: 'Sat', caption: '28 Nov · Weekend' });
+    const sq = dayRowModel(week48().days[5]!, {
+      t: i18next.getFixedT('sq', ['hours', 'leave'] as const),
+      language: 'sq',
+    });
+    expect(sq.caption).toBe('28 nëntor · Fundjavë');
     const holiday = dayRowModel(
       summary({
         date: '2026-11-18',

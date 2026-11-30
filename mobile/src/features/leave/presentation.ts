@@ -2,7 +2,8 @@ import { t as translate } from 'i18next';
 import { Calendar, CalendarX, Plus, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import type { Language } from '@/i18n';
-import { formatShortDate, formatWeekdayShortDate, parseLocalDate } from '@/i18n/format';
+import { formatListDate } from '@/features/hours/presentation';
+import { formatWeekdayShort, formatWeekdayShortDate, parseLocalDate } from '@/i18n/format';
 import type { ColorName } from '@/theme';
 
 import type { LeaveRequest, LeaveType } from './types';
@@ -23,12 +24,19 @@ export function formatDateRange(
   const start = parseLocalDate(startIso);
   const end = parseLocalDate(endIso);
   const year = withYear ? ` ${endIso.slice(0, 4)}` : '';
-  if (startIso === endIso) return `${formatWeekdayShortDate(start, language)}${year}`;
+  if (startIso === endIso) {
+    // Albanian lists write the month out: "Pre, 4 dhjetor".
+    const single =
+      language === 'sq'
+        ? `${formatWeekdayShort(start, language)}, ${formatListDate(start, language)}`
+        : formatWeekdayShortDate(start, language);
+    return `${single}${year}`;
+  }
   const sameMonth = startIso.slice(0, 7) === endIso.slice(0, 7);
   const sameYear = startIso.slice(0, 4) === endIso.slice(0, 4);
-  const from = sameMonth ? dayOnly(start, language) : formatShortDate(start, language);
+  const from = sameMonth ? dayOnly(start, language) : formatListDate(start, language);
   const fromYear = withYear && !sameYear ? ` ${startIso.slice(0, 4)}` : '';
-  return `${from}${fromYear} – ${formatShortDate(end, language)}${year}`;
+  return `${from}${fromYear} – ${formatListDate(end, language)}${year}`;
 }
 
 /** Row caption: "23 – 31 Dec · 6 days". */
