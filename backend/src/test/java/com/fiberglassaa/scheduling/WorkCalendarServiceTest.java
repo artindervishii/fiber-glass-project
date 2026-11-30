@@ -25,7 +25,7 @@ class WorkCalendarServiceTest {
 
     @Test
     void saxonHolidayHasNoTargetForAFullTimeEmployee() {
-        UUID employee = data.employee("CAL-1");
+        UUID employee = data.employee(TestData.unique("CAL-1"));
 
         assertThat(calendar.targetMinutes(employee, LocalDate.of(2026, 11, 17))).isEqualTo(480);
         // Buß- und Bettag is a holiday in Saxony only.
@@ -35,15 +35,15 @@ class WorkCalendarServiceTest {
 
     @Test
     void regionDecidesWhichHolidaysApply() {
-        UUID elsewhere = data.employee("CAL-2", TestData.DEFAULT_SCHEDULE, "DE-BY", true);
+        UUID elsewhere = data.employee(TestData.unique("CAL-2"), TestData.DEFAULT_SCHEDULE, "DE-BY", true);
 
         assertThat(calendar.targetMinutes(elsewhere, LocalDate.of(2026, 11, 18))).isEqualTo(480);
     }
 
     @Test
     void monthTargetUsesTheEmployeesOwnSchedule() {
-        UUID schedule = data.schedule("Part time 30 h", 360, 360, 360, 360, 360, 0, 0);
-        UUID employee = data.employee("CAL-3", schedule, "DE-SN", true);
+        UUID schedule = data.schedule(TestData.unique("Part time 30 h"), 360, 360, 360, 360, 360, 0, 0);
+        UUID employee = data.employee(TestData.unique("CAL-3"), schedule, "DE-SN", true);
 
         int novemberTarget = calendar.targetMinutes(employee, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30))
                 .values().stream().mapToInt(Integer::intValue).sum();
@@ -58,7 +58,7 @@ class WorkCalendarServiceTest {
 
     @Test
     void workingDaysAndHolidaysForARange() {
-        UUID employee = data.employee("CAL-4");
+        UUID employee = data.employee(TestData.unique("CAL-4"));
 
         WorkingDays days = calendar.workingDays(employee, LocalDate.of(2026, 12, 21), LocalDate.of(2027, 1, 1));
 
@@ -69,7 +69,7 @@ class WorkCalendarServiceTest {
 
     @Test
     void rejectsInvertedOrHugeRanges() {
-        UUID employee = data.employee("CAL-5");
+        UUID employee = data.employee(TestData.unique("CAL-5"));
 
         assertThatThrownBy(() -> calendar.workingDays(employee, LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 1)))
                 .isInstanceOf(ApiException.class);

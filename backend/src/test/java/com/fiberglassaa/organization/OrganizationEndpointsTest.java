@@ -35,6 +35,9 @@ class OrganizationEndpointsTest {
     @Autowired
     JsonMapper json;
 
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @Test
     void adminSetsUpAJobSiteAndTheEmployeeSeesIt() throws Exception {
         Tokens admin = auth.login(data.account("ADMIN").email(), TestData.PASSWORD);
@@ -111,7 +114,15 @@ class OrganizationEndpointsTest {
     void schedulesAndHolidaysAreManagedByHr() throws Exception {
         Tokens hr = auth.login(data.account("HR_MANAGER").email(), TestData.PASSWORD);
         String name = TestData.unique("Part time");
+        try {
+            createScheduleAndHoliday(hr, name);
+        } finally {
+            // Other tests share this database; leave no extra schedule behind.
+            jdbc.update("delete from work_schedules where name = ?", name);
+        }
+    }
 
+    private void createScheduleAndHoliday(Tokens hr, String name) throws Exception {
         mvc.perform(post("/api/v1/work-schedules").header(HttpHeaders.AUTHORIZATION, hr.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\",\"days\":[{\"dayOfWeek\":\"MONDAY\",\"targetMinutes\":360},"

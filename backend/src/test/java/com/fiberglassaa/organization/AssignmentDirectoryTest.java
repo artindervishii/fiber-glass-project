@@ -26,8 +26,8 @@ class AssignmentDirectoryTest {
 
     @Test
     void explicitSiteAssignmentIsValidOnlyInsideItsDateRange() {
-        UUID employee = data.employee("ASG-1");
-        UUID project = data.project("P-ASG-1", "ACTIVE");
+        UUID employee = data.employee(TestData.unique("ASG-1"));
+        UUID project = data.project(TestData.unique("P-ASG-1"), "ACTIVE");
         UUID lot3 = data.jobSite(project, "Lot 3", true);
         UUID lot4 = data.jobSite(project, "Lot 4", true);
         data.assignment(employee, project, lot3, MONDAY, FRIDAY);
@@ -41,11 +41,11 @@ class AssignmentDirectoryTest {
 
     @Test
     void projectWideAssignmentCoversEveryActiveSiteOfTheProject() {
-        UUID employee = data.employee("ASG-2");
-        UUID project = data.project("P-ASG-2", "ACTIVE");
+        UUID employee = data.employee(TestData.unique("ASG-2"));
+        UUID project = data.project(TestData.unique("P-ASG-2"), "ACTIVE");
         UUID open = data.jobSite(project, "Open site", true);
         UUID closed = data.jobSite(project, "Closed site", false);
-        UUID otherProjectSite = data.jobSite(data.project("P-ASG-3", "ACTIVE"), "Elsewhere", true);
+        UUID otherProjectSite = data.jobSite(data.project(TestData.unique("P-ASG-3"), "ACTIVE"), "Elsewhere", true);
         data.assignment(employee, project, null, MONDAY, null);
 
         assertThat(assignments.isAssigned(employee, open, FRIDAY.plusYears(1))).isTrue();
@@ -55,8 +55,8 @@ class AssignmentDirectoryTest {
 
     @Test
     void completedProjectsNoLongerCount() {
-        UUID employee = data.employee("ASG-3");
-        UUID project = data.project("P-ASG-4", "COMPLETED");
+        UUID employee = data.employee(TestData.unique("ASG-3"));
+        UUID project = data.project(TestData.unique("P-ASG-4"), "COMPLETED");
         UUID site = data.jobSite(project, "Done", true);
         data.assignment(employee, project, site, MONDAY, null);
 
@@ -66,8 +66,8 @@ class AssignmentDirectoryTest {
 
     @Test
     void assignedJobSitesListExplicitAssignmentsFirst() {
-        UUID employee = data.employee("ASG-4");
-        UUID project = data.project("P-ASG-5", "ACTIVE");
+        UUID employee = data.employee(TestData.unique("ASG-4"));
+        UUID project = data.project(TestData.unique("P-ASG-5"), "ACTIVE");
         UUID lot3 = data.jobSite(project, "Lot 3", true);
         UUID depot = data.jobSite(project, "A depot", true);
         data.assignment(employee, project, null, MONDAY, null);
@@ -76,7 +76,7 @@ class AssignmentDirectoryTest {
         List<AssignedJobSite> friday = assignments.assignedJobSites(employee, FRIDAY);
         assertThat(friday).extracting(AssignedJobSite::id).containsExactly(lot3, depot);
         assertThat(friday).extracting(AssignedJobSite::assignedToday).containsExactly(true, false);
-        assertThat(friday.getFirst().projectName()).isEqualTo("Project P-ASG-5");
+        assertThat(friday.getFirst().projectName()).startsWith("Project P-ASG-5-");
 
         List<AssignedJobSite> monday = assignments.assignedJobSites(employee, MONDAY);
         assertThat(monday).extracting(AssignedJobSite::assignedToday).containsOnly(false);

@@ -22,12 +22,13 @@ class TeamDirectoryTest {
 
     @Test
     void supervisorSeesMembersOfActiveTeamsOnly() {
-        UUID supervisor = data.employee("SUP-1");
-        UUID member = data.employee("EMP-1");
-        UUID formerTeamMember = data.employee("EMP-2");
-        UUID outsider = data.employee("EMP-3");
-        UUID team = data.team("North crew", true);
-        UUID inactiveTeam = data.team("Old crew", false);
+        UUID supervisor = data.employee(TestData.unique("SUP-1"));
+        UUID member = data.employee(TestData.unique("EMP-1"));
+        UUID formerTeamMember = data.employee(TestData.unique("EMP-2"));
+        UUID outsider = data.employee(TestData.unique("EMP-3"));
+        UUID team = data.team(TestData.unique("North crew"), true);
+        String inactiveName = TestData.unique("Old crew");
+        UUID inactiveTeam = data.team(inactiveName, false);
         data.supervisor(team, supervisor);
         data.supervisor(inactiveTeam, supervisor);
         data.member(team, member);
@@ -42,19 +43,19 @@ class TeamDirectoryTest {
         assertThat(teams.refs(List.of(team, inactiveTeam, UUID.randomUUID())))
                 .as("active and inactive teams by ID, unknown IDs left out")
                 .containsOnlyKeys(team, inactiveTeam)
-                .hasEntrySatisfying(inactiveTeam, ref -> assertThat(ref.name()).isEqualTo("Old crew"));
+                .hasEntrySatisfying(inactiveTeam, ref -> assertThat(ref.name()).isEqualTo(inactiveName));
         assertThat(teams.refs(List.of())).isEmpty();
     }
 
     @Test
     void teamMatesAndSupervisorsOfAnEmployee() {
-        UUID supervisor = data.employee("SUP-2");
-        UUID workingSupervisor = data.employee("SUP-3");
-        UUID arben = data.employee("EMP-4");
-        UUID dardan = data.employee("EMP-5");
-        UUID otherCrew = data.employee("EMP-6");
-        UUID crew4 = data.team("Crew 4", true);
-        UUID crew5 = data.team("Crew 5", true);
+        UUID supervisor = data.employee(TestData.unique("SUP-2"));
+        UUID workingSupervisor = data.employee(TestData.unique("SUP-3"));
+        UUID arben = data.employee(TestData.unique("EMP-4"));
+        UUID dardan = data.employee(TestData.unique("EMP-5"));
+        UUID otherCrew = data.employee(TestData.unique("EMP-6"));
+        UUID crew4 = data.team(TestData.unique("Crew 4"), true);
+        UUID crew5 = data.team(TestData.unique("Crew 5"), true);
         data.member(crew4, arben);
         data.member(crew4, dardan);
         data.member(crew4, workingSupervisor);
@@ -66,7 +67,7 @@ class TeamDirectoryTest {
         assertThat(teams.supervisorsOf(arben)).containsExactlyInAnyOrder(supervisor, workingSupervisor);
         // A supervisor who is also a member is not their own supervisor.
         assertThat(teams.supervisorsOf(workingSupervisor)).containsExactly(supervisor);
-        assertThat(teams.teamOf(arben).orElseThrow().name()).isEqualTo("Crew 4");
+        assertThat(teams.teamOf(arben).orElseThrow().id()).isEqualTo(crew4);
         assertThat(teams.teamOf(supervisor)).isEmpty();
         assertThat(teams.teamsOf(List.of(arben, otherCrew, supervisor))).containsOnlyKeys(arben, otherCrew);
         assertThat(teams.membersOf(List.of(crew4))).containsExactlyInAnyOrder(arben, dardan, workingSupervisor);

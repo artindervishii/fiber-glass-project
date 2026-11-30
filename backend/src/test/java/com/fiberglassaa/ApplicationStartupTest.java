@@ -27,18 +27,42 @@ class ApplicationStartupTest {
     @Autowired
     JsonMapper jsonMapper;
 
+    // The test database is shared by every test class, and some add their own roles, schedules or
+    // holidays. These checks only look at the rows the migrations seed.
+
     @Test
-    void migrationsSeedRolesPermissionsAndDefaults() {
-        assertThat(jdbc.queryForList("select code from roles", String.class))
+    void migrationsSeedTheSystemRoles() {
+        assertThat(jdbc.queryForList("select code from roles where system", String.class))
                 .containsExactlyInAnyOrder("ADMIN", "EMPLOYEE", "HR_MANAGER", "PAYROLL", "SUPERVISOR", "SUPER_ADMIN");
+        assertThat(jdbc.queryForObject("""
+                select count(*) from role_permissions rp join roles r on r.id = rp.role_id
+                where r.code = 'SUPER_ADMIN'""", Integer.class))
+                .isEqualTo(jdbc.queryForObject("select count(*) from permissions", Integer.class));
+    }
+
+    @Test
+    void migrationsSeedTheDefaultScheduleAndPolicy() {
+        UUID defaultSchedule = TestData.DEFAULT_SCHEDULE;
+        assertThat(jdbc.queryForList(
+                "select day_of_week, target_minutes from work_schedule_days where work_schedule_id = ? order by day_of_week",
+                defaultSchedule))
+                .extracting(row -> row.get("day_of_week") + ":" + row.get("target_minutes"))
+                .containsExactly("1:480", "2:480", "3:480", "4:480", "5:480");
+        assertThat(jdbc.queryForObject("select default_work_schedule_id from company_settings where id = 1", UUID.class))
+                .isEqualTo(defaultSchedule);
         assertThat(jdbc.queryForObject("select daily_limit_minutes from company_settings where id = 1", Integer.class))
                 .isEqualTo(600);
-        assertThat(jdbc.queryForObject(
-                "select sum(target_minutes) from work_schedule_days d join work_schedules s on s.id = d.work_schedule_id",
-                Integer.class)).isEqualTo(2400);
-        assertThat(jdbc.queryForObject(
-                "select count(*) from public_holidays where region = 'DE-SN' and extract(year from holiday_date) = 2026",
-                Integer.class)).isEqualTo(11);
+    }
+
+    @Test
+    void migrationsSeedSaxonHolidays() {
+        assertThat(jdbc.queryForList("""
+                select holiday_date::text || ' ' || name from public_holidays
+                where region = 'DE-SN' and extract(year from holiday_date) = 2026""", String.class))
+                .contains("2026-01-01 Neujahr", "2026-04-03 Karfreitag", "2026-04-06 Ostermontag",
+                        "2026-05-01 Tag der Arbeit", "2026-05-14 Christi Himmelfahrt", "2026-05-25 Pfingstmontag",
+                        "2026-10-03 Tag der Deutschen Einheit", "2026-10-31 Reformationstag",
+                        "2026-11-18 Buß- und Bettag", "2026-12-25 1. Weihnachtstag", "2026-12-26 2. Weihnachtstag");
     }
 
     @Test
