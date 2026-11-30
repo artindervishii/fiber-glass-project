@@ -137,16 +137,10 @@ export async function requestPushPermission(userId: string): Promise<boolean> {
   return true;
 }
 
-/** Removes this device's registration on the server (logout); the local record is always cleared. */
-export async function unregisterDevice(): Promise<void> {
-  const previous = readRegistration();
-  Storage.removeItemSync(REGISTRATION_KEY);
-  if (!previous) return;
-  const deviceId = await getDeviceId();
-  await unwrap(api.DELETE('/api/v1/me/devices/{deviceId}', { params: { path: { deviceId } } }));
-}
-
-/** Forgets the local registration record (after another user signed in on this device). */
+/**
+ * Forgets the local registration record on sign-out. The server drops this device's registration
+ * when the refresh token is revoked (`/auth/logout`), and the next user registers anew.
+ */
 export function forgetRegistration(): void {
   Storage.removeItemSync(REGISTRATION_KEY);
 }

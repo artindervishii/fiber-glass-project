@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, View } from 'react-native';
 
-import { ListGroup, Screen, ScreenHeader, SegmentedControl, Skeleton } from '@/components';
+import { ListGroup, Screen, ScreenHeader, SegmentedControl, Skeleton, TimesheetRow } from '@/components';
 import { isLanguage } from '@/i18n';
 import { formatDuration, formatMonth, formatWeekLabel, parseLocalDate } from '@/i18n/format';
 import { useTheme } from '@/theme';
@@ -13,9 +13,14 @@ import { MonthCalendar } from './components/MonthCalendar';
 import { PeriodNavigator } from './components/PeriodNavigator';
 import { PeriodSummaryCard } from './components/PeriodSummaryCard';
 import { QueryView } from './components/QueryView';
-import { WeekDayRow } from './components/WeekDayRow';
 import { isPastPeriod, monthStart, weekStartOf } from './period';
-import { countedMinutes, dayRowModel, isEmptyPeriod, percentOfTarget } from './presentation';
+import {
+  countedMinutes,
+  dayRowModel,
+  isEmptyPeriod,
+  percentOfTarget,
+  type DayRowModel,
+} from './presentation';
 import type { TimesheetMonth, TimesheetWeek } from './types';
 import { useHoursNavigation, type HoursMode } from './useHoursNavigation';
 import { useToday } from './useToday';
@@ -116,7 +121,7 @@ function WeekContent({ week, today }: { week: TimesheetWeek; today: Date }) {
       ) : (
         <ListGroup testID="hours-week-days">
           {week.days.map((day) => (
-            <WeekDayRow key={day.date} row={dayRowModel(day, { t, timeZone, language })} onPress={openDay} />
+            <WeekRow key={day.date} row={dayRowModel(day, { t, timeZone, language })} onPress={openDay} />
           ))}
         </ListGroup>
       )}
@@ -178,6 +183,32 @@ function MonthContent({ month, today }: { month: TimesheetMonth; today: Date }) 
         onDayPress={(date) => router.push({ pathname: '/hours/day/[date]', params: { date } })}
       />
     </>
+  );
+}
+
+/** A day of the week list on the shared TimesheetRow (plain row inside the ListGroup). */
+function WeekRow({ row, onPress }: { row: DayRowModel; onPress: (date: string) => void }) {
+  const press = row.pressable ? () => onPress(row.date) : undefined;
+  const testID = `day-${row.date}`;
+  if (row.variant === 'compact') {
+    return (
+      <TimesheetRow weekday={row.weekday} offDayCaption={row.caption ?? ''} onPress={press} testID={testID} />
+    );
+  }
+  return (
+    <TimesheetRow
+      weekday={row.weekday}
+      day={row.day}
+      range={row.range ?? row.caption}
+      breakLabel={row.range ? row.caption : undefined}
+      total={row.total ?? ''}
+      totalTone={row.totalTone === 'danger' ? 'danger' : undefined}
+      status={row.chip}
+      today={row.today}
+      onPress={press}
+      accessibilityLabel={row.accessibilityLabel}
+      testID={testID}
+    />
   );
 }
 

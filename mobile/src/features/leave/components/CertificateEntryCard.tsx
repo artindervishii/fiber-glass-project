@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
-import { AppButton, CertificateUpload } from '@/components';
+import { useErrorMessage } from '@/api';
+import { CertificateUpload, showToast } from '@/components';
 import { isLanguage } from '@/i18n';
-import { useTheme } from '@/theme';
 
 import type { QueueEntry } from '../certificates/certificateQueue';
 import { formatFileSize, isPdf } from '../certificates/fileRules';
 import { useUploadProgress } from '../certificates/hooks';
+import { previewLocalFile } from '../certificates/viewer';
 
 export interface CertificateEntryCardProps {
   entry: QueueEntry;
@@ -17,41 +17,49 @@ export interface CertificateEntryCardProps {
 
 /** One queued certificate: uploading with progress, uploaded, or failed with retry (leave/uploading…). */
 export function CertificateEntryCard({ entry, onRetry, onRemove }: CertificateEntryCardProps) {
-  const theme = useTheme();
-  const { t, i18n } = useTranslation('leave');
+  const { t, i18n } = useTranslation(['leave', 'errors']);
+  const message = useErrorMessage();
   const language = isLanguage(i18n.language) ? i18n.language : 'en';
   const progress = useUploadProgress(entry.id);
   const size = formatFileSize(entry.sizeBytes, language);
-  const kind = t(isPdf(entry.mimeType) ? 'certificate.kindPdf' : 'certificate.kindPhoto');
+  const pdf = isPdf(entry.mimeType);
   const testID = `certificate-${entry.status}`;
 
   if (entry.status === 'uploaded') {
     return (
       <CertificateUpload
         state="attached"
-        file={{ name: entry.name, sizeLabel: `${kind} · ${size}` }}
+        file={{
+          name: entry.name,
+          sizeLabel: `${t(pdf ? 'leave:certificate.kindPdf' : 'leave:certificate.kindPhoto')} · ${size}`,
+        }}
+        previewUri={pdf ? undefined : entry.uri}
+        onPreview={() =>
+          previewLocalFile(entry.uri, entry.mimeType).catch((error: unknown) =>
+            showToast({ tone: 'error', message: message(error) }),
+          )
+        }
         onRemove={() => onRemove(entry.id)}
         testID={testID}
       />
     );
   }
   if (entry.status === 'failed') {
+    const code = entry.errorCode;
+    // A refused file says why; anything else (no signal, server trouble) is kept and sent later.
+    const hint =
+      code === 'DOCUMENT_TOO_LARGE' || code === 'DOCUMENT_TYPE_NOT_ALLOWED'
+        ? t(`errors:code.${code}`)
+        : t('leave:certificate.failedKept');
     return (
-      <View style={{ gap: theme.space[4] }}>
-        <CertificateUpload
-          state="failed"
-          file={{ name: entry.name, sizeLabel: size }}
-          onRetry={() => onRetry(entry.id)}
-          testID={testID}
-        />
-        <AppButton
-          label={t('certificate.remove')}
-          variant="text"
-          size="compact"
-          onPress={() => onRemove(entry.id)}
-          testID="certificate-remove"
-        />
-      </View>
+      <CertificateUpload
+        state="failed"
+        file={{ name: entry.name, sizeLabel: size }}
+        failedHint={hint}
+        onRetry={() => onRetry(entry.id)}
+        onRemove={() => onRemove(entry.id)}
+        testID={testID}
+      />
     );
   }
   return (
