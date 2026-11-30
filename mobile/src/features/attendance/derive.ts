@@ -58,6 +58,8 @@ export interface DerivedAttendance {
   offsetMs: number;
   /** Today in the employee's time zone. */
   today: string;
+  /** The day the totals belong to: an open session's start day, otherwise today. */
+  totalsDay: string;
   /** Events on this phone the server has not acknowledged. */
   unsentCount: number;
   /** Missing clock-outs from the snapshot. */
@@ -132,8 +134,6 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
   const minBreakSeconds = rules?.minBreakSeconds ?? 0;
   const serverNow = nowMs + offsetMs;
   const today = isoDateInZone(serverNow, timeZone);
-  const snapshotIsToday = status?.today.date === today;
-
   let state: AttendanceState = status?.state ?? 'NOT_WORKING';
   let session: DerivedSession | undefined;
   if (status?.session && state !== 'NOT_WORKING') {
@@ -157,6 +157,10 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     state = 'NOT_WORKING';
   }
 
+  // The server reports totals for the day an open session started (it may have crossed midnight).
+  const totalsDay = session?.date ?? today;
+  const snapshotIsToday = status?.today.date === totalsDay;
+
   // Today's finished work as of the snapshot. `today.workedMinutes` includes the running session up
   // to `serverTime`; take that part out so the live timer is computed from timestamps.
   let completedWorkedSec = 0;
@@ -164,7 +168,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
   if (status && snapshotIsToday) {
     completedWorkedSec = status.today.workedMinutes * 60;
     completedBreakSec = status.today.breakMinutes * 60;
-    if (session && session.date === today) {
+    if (session && session.date === totalsDay) {
       const atSnapshot = sessionTotals(session, snapshot?.serverTimeMs ?? serverNow);
       completedWorkedSec = Math.max(0, completedWorkedSec - atSnapshot.workedSec);
       completedBreakSec = Math.max(0, completedBreakSec - atSnapshot.breakSec);
@@ -179,7 +183,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
   if (last && snapshotIsToday) {
     const startMs = parseMs(last.startedAt);
     const endMs = parseMs(last.endedAt);
-    if (startMs !== undefined && endMs !== undefined && isoDateInZone(startMs, timeZone) === today) {
+    if (startMs !== undefined && endMs !== undefined && isoDateInZone(startMs, timeZone) === totalsDay) {
       lastCompleted = {
         startMs,
         endMs,
@@ -236,7 +240,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
           if (open) open.endMs = Math.max(open.startMs, at);
           const kept = { ...session, breaks: session.breaks.filter((b) => keepBreak(b, minBreakSeconds)) };
           const totals = sessionTotals(kept, at);
-          if (kept.date === today) {
+          if (kept.date === today || kept.date === totalsDay) {
             completedWorkedSec += totals.workedSec;
             completedBreakSec += totals.breakSec;
             lastCompleted = {
@@ -302,6 +306,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     ...(status && snapshotIsToday ? { targetMinutes: status.today.targetMinutes } : {}),
     offsetMs,
     today,
+    totalsDay,
     unsentCount: unsent.length,
     openIssues: status?.openIssues ?? [],
     ...(status?.suggestedJobSite ? { suggestedJobSite: status.suggestedJobSite } : {}),
@@ -339,7 +344,7 @@ export function liveTotals(derived: DerivedAttendance, nowMs: number): LiveTotal
   const totals = sessionTotals(session, serverNowMs);
   const open =
     derived.state === 'ON_BREAK' ? session.breaks.findLast((b) => b.endMs === undefined) : undefined;
-  const countsToday = session.date === derived.today;
+  const countsToday = session.date === derived.totalsDay;
   return {
     serverNowMs,
     workedTodaySec: (countsToday ? derived.completedWorkedSec : 0) + totals.workedSec,

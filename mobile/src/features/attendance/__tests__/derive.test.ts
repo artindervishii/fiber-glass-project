@@ -206,6 +206,19 @@ describe('state from snapshot plus pending events', () => {
     expect(computeFlags(derived, totals).flags.size).toBe(0);
   });
 
+  it('after midnight, adds the open session to its start day’s earlier work, as the server reports it', () => {
+    // An earlier 2-hour session on the 27th, then a session from 22:00 Berlin still open at 00:30.
+    const status = workingSnapshot('2026-11-27T23:30:00Z', {
+      session: { id: 'night', startedAt: '2026-11-27T21:00:00Z', breaks: [] },
+      today: { date: '2026-11-27', workedMinutes: 120 + 150, breakMinutes: 0, targetMinutes: 480 },
+    });
+    const { derived, totals } = derive({ snapshot: stored(status), now: '2026-11-27T23:30:00Z' });
+    expect(derived.today).toBe('2026-11-28');
+    expect(derived.totalsDay).toBe('2026-11-27');
+    expect(totals.sessionWorkedSec).toBe(150 * 60);
+    expect(totals.workedTodaySec).toBe(270 * 60);
+  });
+
   it('counts a session that crosses midnight toward the day it started', () => {
     const { derived, totals } = derive({
       snapshot: stored(

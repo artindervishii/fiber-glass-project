@@ -154,6 +154,23 @@ export function SyncStatusScreen() {
             <Text variant="labelCaption" color="textTertiary">
               {rowCaption(row)}
             </Text>
+            {row.type === 'WORK_STOP' && row.status === 'rejected' ? (
+              // E.g. the server already ended the session at midnight: fix the day by correction.
+              <AppButton
+                label={t('row.requestCorrection')}
+                variant="text"
+                size="compact"
+                fullWidth={false}
+                style={styles.rowAction}
+                testID={`sync-correct-${row.key}`}
+                onPress={() =>
+                  router.push({
+                    pathname: '/hours/correction',
+                    params: { date: row.sessionDate ?? row.date, reason: 'FORGOT_TO_STOP' },
+                  })
+                }
+              />
+            ) : null}
           </View>
           <StatusChip tone={chip.tone} icon={chip.icon} label={t(`status.${chip.key}`)} />
         </View>
@@ -280,4 +297,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   center: { textAlign: 'center' },
+  rowAction: { alignSelf: 'flex-start' },
 });
