@@ -2,7 +2,6 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.events.AnnouncementPublished;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
-import com.fiberglassaa.common.events.DailyLimitReached;
 import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
@@ -109,12 +108,6 @@ class NotificationEvents {
                 Map.of("count", String.valueOf(event.eventIds().size())), null, null,
                 new NotificationTarget(TargetScreen.HOME, null, null),
                 "SYNC:" + fingerprint(event.eventIds()), PushKind.SYNC_PROBLEM)));
-    }
-
-    /** The "Still working?" check has no entry in the notification centre: it is a push only. */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void dailyLimitReached(DailyLimitReached event) {
-        center.pushOnly(event.employeeId(), PushKind.DAILY_LIMIT, new NotificationTarget(TargetScreen.HOME, null, null));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

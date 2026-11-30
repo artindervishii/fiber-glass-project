@@ -2,7 +2,6 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.events.AnnouncementPublished;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
-import com.fiberglassaa.common.events.DailyLimitReached;
 import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
@@ -47,11 +46,6 @@ class NotificationEventListener {
     @TransactionalEventListener
     void on(AttendanceSyncProblem event) {
         safely("AttendanceSyncProblem", () -> events.syncProblem(event));
-    }
-
-    @TransactionalEventListener
-    void on(DailyLimitReached event) {
-        safely("DailyLimitReached", () -> events.dailyLimitReached(event));
     }
 
     @TransactionalEventListener

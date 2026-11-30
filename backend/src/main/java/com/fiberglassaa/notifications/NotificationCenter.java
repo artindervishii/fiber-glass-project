@@ -85,12 +85,6 @@ class NotificationCenter {
         return created;
     }
 
-    /** Queues a push without an in-app notification (e.g. the "Still working?" check). */
-    @Transactional
-    void pushOnly(UUID employeeId, PushKind kind, NotificationTarget target) {
-        pushable(Set.of(employeeId)).enqueue(employeeId, kind, null, targetData(target), clock.instant());
-    }
-
     private Pushable pushable(Set<UUID> employeeIds) {
         if (!push.enabled()) {
             return new Pushable(Map.of(), Set.of());
@@ -111,8 +105,7 @@ class NotificationCenter {
             this.withDevice = withDevice;
         }
 
-        void enqueue(UUID employeeId, PushKind kind, @Nullable UUID notificationId, Map<String, String> data,
-                     Instant now) {
+        void enqueue(UUID employeeId, PushKind kind, UUID notificationId, Map<String, String> data, Instant now) {
             EmployeePreferences prefs = preferencesByEmployee.get(employeeId);
             if (!withDevice.contains(employeeId) || prefs == null || !prefs.notifications().wants(kind.category())
                     || (!kind.ignoresQuietHours() && prefs.inQuietHours(now))) {
