@@ -46,6 +46,9 @@
     "description" : "Own leave balance and requests.",
     "name" : "Leave"
   }, {
+    "description" : "CSV exports for the dashboard: UTF-8 with BOM, ';' separated, decimal comma, CRLF, dates YYYY-MM-DD, times as local 'YYYY-MM-DD HH:mm' with a timeZone column, durations in minutes. Text cells starting with = + - @ get a leading apostrophe. Every export is audited (REPORT_EXPORTED).",
+    "name" : "Reports"
+  }, {
     "description" : "Holidays per region. Reading needs authentication; changes require schedules.manage.",
     "name" : "Public holidays"
   }, {
@@ -78,9 +81,82 @@
   }, {
     "description" : "Own time correction requests.",
     "name" : "Time corrections"
+  }, {
+    "description" : "Aggregated figures for the admin dashboard, within the caller's scope.",
+    "name" : "Dashboard"
   } ],
   "paths" : {
     "/api/v1/announcements" : {
+      "get" : {
+        "description" : "History for publishers (announcements.publish), newest first. Sort: publishedAt.",
+        "operationId" : "listAnnouncements",
+        "parameters" : [ {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePublishedAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "List published announcements",
+        "tags" : [ "Announcements" ]
+      },
       "post" : {
         "description" : "Creates a notification for every recipient and sends a generic push.",
         "operationId" : "publishAnnouncement",
@@ -127,6 +203,55 @@
           }
         },
         "summary" : "Publish an announcement",
+        "tags" : [ "Announcements" ]
+      }
+    },
+    "/api/v1/announcements/{announcementId}" : {
+      "get" : {
+        "description" : "Requires announcements.publish.",
+        "operationId" : "getAnnouncement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublishedAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Get a published announcement with its recipient and read counts",
         "tags" : [ "Announcements" ]
       }
     },
@@ -749,6 +874,56 @@
         },
         "summary" : "Update company settings and policies",
         "tags" : [ "Company settings" ]
+      }
+    },
+    "/api/v1/dashboard/overview" : {
+      "get" : {
+        "description" : "Each part needs its own permission with TEAM or ALL scope and is absent otherwise; FORBIDDEN when the caller has none of them. Only active employees count.",
+        "operationId" : "getDashboardOverview",
+        "parameters" : [ {
+          "description" : "Count only this team's members (never widens the caller's scope).",
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DashboardOverviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Counts for the dashboard start page",
+        "tags" : [ "Dashboard" ]
       }
     },
     "/api/v1/documents/{documentId}/content" : {
@@ -2030,6 +2205,119 @@
         "tags" : [ "Job sites" ]
       }
     },
+    "/api/v1/leave-calendar" : {
+      "get" : {
+        "description" : "Employees whose leave the caller may read (leave.read.team/all; FORBIDDEN otherwise), employed during the period, with their pending and approved leave days and the public holidays of their regions. Leave types are shown as stored (SICK included) because leave.read already shows them; no documents. Period up to 62 days (fieldErrors to: INVALID, TOO_LARGE). Sort: lastName, firstName, employeeNumber.",
+        "operationId" : "getLeaveCalendar",
+        "parameters" : [ {
+          "example" : "2026-12-01",
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "example" : "2026-12-31",
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Matches name, employee number or email.",
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeaveCalendarResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Leave calendar of the employees in scope",
+        "tags" : [ "Leave management" ]
+      }
+    },
     "/api/v1/leave-requests" : {
       "get" : {
         "description" : "Scoped to supervised teams unless leave.read.all.",
@@ -2354,6 +2642,46 @@
           }
         },
         "summary" : "Get the own profile",
+        "tags" : [ "Me" ]
+      }
+    },
+    "/api/v1/me/access" : {
+      "get" : {
+        "description" : "For showing or hiding UI (e.g. the admin dashboard); the server checks every request itself. Works for accounts without an employee record.",
+        "operationId" : "getMyAccess",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccessResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Get my effective roles and permissions",
         "tags" : [ "Me" ]
       }
     },
@@ -4324,6 +4652,271 @@
         "tags" : [ "Public holidays" ]
       }
     },
+    "/api/v1/reports/attendance.csv" : {
+      "get" : {
+        "description" : "One row per session of the employees GET /timesheets/summary lists for the same filters (timesheets.read team/all), with the day view's minutes and flags. Start/stop locations only for employees whose attendance the caller may read (attendance.read); empty otherwise.",
+        "operationId" : "exportAttendanceCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "employeeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : [ "boolean", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Export work sessions as CSV",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/reports/leave.csv" : {
+      "get" : {
+        "description" : "Same filters and scope as GET /leave-requests; needs leave.read team/all. No notes, responses or documents.",
+        "operationId" : "exportLeaveCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "CANCELLED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ANNUAL", "SICK", "UNPAID", "OTHER" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "employeeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Requests ending on or after this date.",
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }, {
+          "description" : "Requests starting on or before this date.",
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Export leave requests as CSV",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/reports/timesheets.csv" : {
+      "get" : {
+        "description" : "Same rows, filters and checks as GET /timesheets/summary (timesheets.read team/all, period up to 92 days), all pages.",
+        "operationId" : "exportTimesheetsCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "employeeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : [ "boolean", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Export the hours summary as CSV",
+        "tags" : [ "Reports" ]
+      }
+    },
     "/api/v1/roles" : {
       "get" : {
         "operationId" : "listRoles",
@@ -5265,6 +5858,128 @@
         "tags" : [ "Time correction review" ]
       }
     },
+    "/api/v1/timesheets/summary" : {
+      "get" : {
+        "description" : "One row per employee whose hours the caller may read (timesheets.read.team/all; FORBIDDEN otherwise), employed during the period. The figures equal the employee's week/month views for the same days. Period up to 92 days (fieldErrors to: INVALID, TOO_LARGE). Sort: lastName, firstName, employeeNumber.",
+        "operationId" : "getTimesheetSummary",
+        "parameters" : [ {
+          "example" : "2026-11-01",
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "example" : "2026-11-30",
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "FORBIDDEN when the employee is outside the caller's scope.",
+          "in" : "query",
+          "name" : "employeeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Matches name, employee number or email.",
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseTimesheetSummaryRow"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Hours of many employees for a period",
+        "tags" : [ "Timesheets" ]
+      }
+    },
     "/api/v1/work-schedules" : {
       "get" : {
         "operationId" : "listWorkSchedules",
@@ -5462,6 +6177,40 @@
   },
   "components" : {
     "schemas" : {
+      "AccessResponse" : {
+        "type" : "object",
+        "description" : "What the signed-in account may do. Only for showing or hiding UI: the server checks every request itself.",
+        "properties" : {
+          "canUseDashboard" : {
+            "type" : "boolean",
+            "description" : "True when the account holds an administration permission or may read or review other employees' records (TEAM or ALL scope)."
+          },
+          "employeeId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Absent for accounts without an employee record."
+          },
+          "permissions" : {
+            "type" : "array",
+            "description" : "Sorted by code.",
+            "items" : {
+              "$ref" : "#/components/schemas/EffectivePermission"
+            }
+          },
+          "roles" : {
+            "type" : "array",
+            "example" : [ "EMPLOYEE", "SUPERVISOR" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "canUseDashboard", "permissions", "roles", "userId" ]
+      },
       "AccountInfo" : {
         "type" : "object",
         "description" : "Login account of an employee.",
@@ -5492,6 +6241,30 @@
           }
         },
         "required" : [ "mustChangePassword", "status", "userId" ]
+      },
+      "AnnouncementAuthor" : {
+        "type" : "object",
+        "description" : "Who published an announcement.",
+        "properties" : {
+          "employeeId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Absent for accounts without an employee record."
+          },
+          "jobTitle" : {
+            "type" : "string",
+            "example" : "Site Supervisor"
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Markus Vogel"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "userId" ]
       },
       "AnnouncementResponse" : {
         "type" : "object",
@@ -6122,6 +6895,20 @@
         },
         "required" : [ "startedAt" ]
       },
+      "CalendarHoliday" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Buß- und Bettag"
+          }
+        },
+        "required" : [ "date", "name" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -6646,6 +7433,124 @@
         },
         "required" : [ "days", "name" ]
       },
+      "DashboardAttendance" : {
+        "type" : "object",
+        "description" : "Live attendance of the active employees in scope, each on their own current day.",
+        "properties" : {
+          "notStartedToday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Scheduled today (schedule target, no public holiday, no approved leave) without any session today and none running.",
+            "example" : 3
+          },
+          "onBreak" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 4
+          },
+          "workingNow" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 23
+          }
+        },
+        "required" : [ "notStartedToday", "onBreak", "workingNow" ]
+      },
+      "DashboardLeave" : {
+        "type" : "object",
+        "description" : "Employees on approved leave, each on their own current day.",
+        "properties" : {
+          "onLeaveNext7Days" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Employees with approved leave on at least one of the next seven days (today excluded).",
+            "example" : 5
+          },
+          "onLeaveToday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 2
+          }
+        },
+        "required" : [ "onLeaveNext7Days", "onLeaveToday" ]
+      },
+      "DashboardOverviewResponse" : {
+        "type" : "object",
+        "description" : "Counts for the dashboard start page, within the caller's scope. Each part is present only when the caller holds its permission with TEAM or ALL scope; expect the fields to grow with the design.",
+        "properties" : {
+          "attendance" : {
+            "$ref" : "#/components/schemas/DashboardAttendance",
+            "description" : "attendance.read"
+          },
+          "attendanceReviews" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "attendance.resolve: attendance events waiting for review (own events not counted).",
+            "example" : 1
+          },
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "example" : "2026-11-30T09:15:00Z"
+          },
+          "leave" : {
+            "$ref" : "#/components/schemas/DashboardLeave",
+            "description" : "leave.read"
+          },
+          "missingClockOuts" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "attendance.read: sessions without a clock-out (stopped by the system or still open past their day), oldest included.",
+            "example" : 2
+          },
+          "overtimeMinutesThisWeek" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "timesheets.read: overtime of the current ISO week under the company overtime rule.",
+            "example" : 315
+          },
+          "pendingCorrections" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "corrections.approve: time corrections waiting for a decision (own requests not counted).",
+            "example" : 3
+          },
+          "pendingLeaveRequests" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "leave.approve: leave requests waiting for a decision (own requests not counted).",
+            "example" : 4
+          }
+        },
+        "required" : [ "generatedAt" ]
+      },
+      "DayStatusCounts" : {
+        "type" : "object",
+        "description" : "Number of days in the period that carry each day status.",
+        "properties" : {
+          "correctionPending" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 1
+          },
+          "incomplete" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 2
+          },
+          "missingClockOut" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 1
+          },
+          "needsReview" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 0
+          }
+        },
+        "required" : [ "correctionPending", "incomplete", "missingClockOut", "needsReview" ]
+      },
       "DocumentResponse" : {
         "type" : "object",
         "description" : "Metadata of an uploaded document. Content only via GET /documents/{id}/content.",
@@ -6677,6 +7582,23 @@
           }
         },
         "required" : [ "category", "contentType", "fileName", "id", "sizeBytes", "uploadedAt" ]
+      },
+      "EffectivePermission" : {
+        "type" : "object",
+        "description" : "A permission the caller holds, collapsed to its widest scope.",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "Permission code without the scope suffix.",
+            "example" : "leave.approve"
+          },
+          "scope" : {
+            "type" : "string",
+            "description" : "Whose records it reaches: SELF (own), TEAM (members of supervised teams) or ALL. Absent for permissions that are not tied to employee records, e.g. employees.manage.",
+            "enum" : [ "SELF", "TEAM", "ALL" ]
+          }
+        },
+        "required" : [ "code" ]
       },
       "EmployeeCreatedResponse" : {
         "type" : "object",
@@ -7100,6 +8022,111 @@
         },
         "required" : [ "approvedUpcomingDays", "carriedOverDays", "employeeId", "entitlementDays", "pendingDays", "remainingDays", "totalDays", "usedDays", "version", "year" ]
       },
+      "LeaveCalendarDay" : {
+        "type" : "object",
+        "description" : "A working day covered by a pending or approved leave request. Weekends and public holidays inside a request are not leave days.",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "leaveRequestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paid" : {
+            "type" : "boolean",
+            "description" : "False for unpaid leave and annual days taken as unpaid."
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "PENDING or APPROVED.",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "CANCELLED" ]
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "SICK", "UNPAID", "OTHER" ]
+          }
+        },
+        "required" : [ "date", "leaveRequestId", "paid", "status", "type" ]
+      },
+      "LeaveCalendarEntry" : {
+        "type" : "object",
+        "description" : "One employee's row in the leave calendar; employees without leave have no days.",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "description" : "In date order.",
+            "items" : {
+              "$ref" : "#/components/schemas/LeaveCalendarDay"
+            }
+          },
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "holidayRegion" : {
+            "type" : "string",
+            "description" : "Public holidays of this region apply (see holidays).",
+            "example" : "DE-SN"
+          },
+          "team" : {
+            "$ref" : "#/components/schemas/IdName",
+            "description" : "Absent when the employee is in no team."
+          }
+        },
+        "required" : [ "days", "employee", "holidayRegion" ]
+      },
+      "LeaveCalendarResponse" : {
+        "type" : "object",
+        "description" : "A page of employees with their leave days in the period, plus the public holidays of the regions of the employees on this page.",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date",
+            "example" : "2026-12-01"
+          },
+          "holidays" : {
+            "type" : "array",
+            "description" : "One entry per region that occurs in items, by region.",
+            "items" : {
+              "$ref" : "#/components/schemas/RegionHolidays"
+            }
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LeaveCalendarEntry"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date",
+            "example" : "2026-12-31"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "from", "holidays", "items", "page", "size", "to", "totalItems", "totalPages" ]
+      },
       "LeaveDecisionRequest" : {
         "type" : "object",
         "properties" : {
@@ -7419,6 +8446,11 @@
       "LoginRequest" : {
         "type" : "object",
         "properties" : {
+          "clientType" : {
+            "type" : "string",
+            "description" : "MOBILE (default when absent) or WEB for a browser session through the dashboard server. WEB sessions get shorter token lifetimes; refreshes keep the type.",
+            "enum" : [ "MOBILE", "WEB" ]
+          },
           "deviceId" : {
             "type" : "string",
             "description" : "Stable ID the app generates once per installation.",
@@ -7990,6 +9022,39 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponsePublishedAnnouncementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PublishedAnnouncementResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseTeamMemberStatusResponse" : {
         "type" : "object",
         "properties" : {
@@ -8063,6 +9128,39 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TimeCorrectionResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseTimesheetSummaryRow" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimesheetSummaryRow"
             }
           },
           "page" : {
@@ -8268,6 +9366,67 @@
         },
         "required" : [ "date", "id", "name", "region", "version" ]
       },
+      "PublishedAnnouncementResponse" : {
+        "type" : "object",
+        "description" : "A published announcement as the publishers see it in the history (announcements.publish).",
+        "properties" : {
+          "audience" : {
+            "type" : "string",
+            "enum" : [ "ALL", "TEAMS" ]
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "eventEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "eventStartsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "locationAddress" : {
+            "type" : "string"
+          },
+          "locationName" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "publishedBy" : {
+            "$ref" : "#/components/schemas/AnnouncementAuthor"
+          },
+          "readCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Recipients who have opened or marked the notification as read.",
+            "example" : 31
+          },
+          "recipientCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Audience size when it was published (the author is not part of it).",
+            "example" : 42
+          },
+          "teams" : {
+            "type" : "array",
+            "description" : "Target teams with their names as published; empty for ALL.",
+            "items" : {
+              "$ref" : "#/components/schemas/IdName"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "audience", "body", "id", "publishedAt", "publishedBy", "readCount", "recipientCount", "teams", "title" ]
+      },
       "QuietHours" : {
         "type" : "object",
         "description" : "Mutes pushes in this local-time window. Timer reminders still come through.",
@@ -8306,6 +9465,24 @@
           }
         },
         "required" : [ "deviceId", "refreshToken" ]
+      },
+      "RegionHolidays" : {
+        "type" : "object",
+        "description" : "Public holidays of one region inside the calendar period.",
+        "properties" : {
+          "holidays" : {
+            "type" : "array",
+            "description" : "In date order.",
+            "items" : {
+              "$ref" : "#/components/schemas/CalendarHoliday"
+            }
+          },
+          "region" : {
+            "type" : "string",
+            "example" : "DE-SN"
+          }
+        },
+        "required" : [ "holidays", "region" ]
       },
       "RegisterDeviceRequest" : {
         "type" : "object",
@@ -8879,6 +10056,78 @@
           }
         },
         "required" : [ "breakMinutes", "creditedMinutes", "days", "employeeId", "endDate", "month", "overtimeMinutes", "remainingMinutes", "startDate", "targetMinutes", "weeks", "workedDays", "workedMinutes", "workingDays" ]
+      },
+      "TimesheetSummaryRow" : {
+        "type" : "object",
+        "description" : "One employee's hours for the requested period. The figures are the ones the week and month views (and the app) show for the same days.",
+        "properties" : {
+          "breakMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 810
+          },
+          "creditedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Paid leave credited at the day's target.",
+            "example" : 480
+          },
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "missingMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Shortfall of the days already over: per past workday max(0, target − worked − credited). Today and future days do not count.",
+            "example" : 95
+          },
+          "openIssues" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days with a missing clock-out or an attendance event waiting for review.",
+            "example" : 1
+          },
+          "overtimeMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Under the company overtime rule (default: per ISO week).",
+            "example" : 195
+          },
+          "remainingMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "max(0, target − worked − credited) of the whole period, future days included.",
+            "example" : 770
+          },
+          "statusDays" : {
+            "$ref" : "#/components/schemas/DayStatusCounts"
+          },
+          "targetMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 9600
+          },
+          "team" : {
+            "$ref" : "#/components/schemas/IdName",
+            "description" : "Absent when the employee is in no team."
+          },
+          "workedDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 17
+          },
+          "workedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 8350
+          },
+          "workingDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          }
+        },
+        "required" : [ "breakMinutes", "creditedMinutes", "employee", "missingMinutes", "openIssues", "overtimeMinutes", "remainingMinutes", "statusDays", "targetMinutes", "workedDays", "workedMinutes", "workingDays" ]
       },
       "TimesheetWeekResponse" : {
         "type" : "object",
