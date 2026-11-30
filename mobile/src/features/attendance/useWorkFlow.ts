@@ -47,6 +47,8 @@ export type FlowSheet =
       kind: 'started';
       event: OutboxEvent;
       captured: boolean;
+      /** Without a position while the company requires one: the supervisor confirms the site. */
+      flagged: boolean;
       accuracyMeters?: number;
       address: ShortAddress | null;
     }
@@ -118,6 +120,7 @@ export function useWorkFlow(params: {
         kind: 'started',
         event,
         captured: location.status === 'CAPTURED',
+        flagged: location.status !== 'CAPTURED' && (model.derived.rules?.locationRequiredToStart ?? true),
         ...(coords?.accuracyMeters !== undefined ? { accuracyMeters: coords.accuracyMeters } : {}),
         address: null,
       });
@@ -140,7 +143,7 @@ export function useWorkFlow(params: {
         askNotifyAfterStart.current = ask;
       });
     },
-    [userId, jobSite],
+    [userId, jobSite, model.derived.rules],
   );
 
   const locateAndStart = useCallback(async () => {
@@ -151,11 +154,15 @@ export function useWorkFlow(params: {
     } else if (fix.kind === 'denied') {
       haptics.warning();
       setSheet({ kind: 'permission' });
+    } else if (!(model.derived.rules?.locationRequiredToStart ?? true)) {
+      // Location is optional for this company: record the start without it.
+      setSheet(null);
+      commitStart({ status: 'UNAVAILABLE' });
     } else {
       haptics.warning();
       setSheet({ kind: 'gps', reason: fix.reason });
     }
-  }, [commitStart]);
+  }, [commitStart, model.derived.rules]);
 
   /** Start Work: permission → one GPS fix (2–5 s) → saved. Policy decides what happens without location. */
   const start = useCallback(async () => {
@@ -165,6 +172,10 @@ export function useWorkFlow(params: {
     // Location switched off on the phone: asking for permission now would only bring up the
     // system's own dialog, so go straight to "We can't find your location" (Try again / flag).
     if (!(await locationServicesEnabled())) {
+      if (!required) {
+        commitStart({ status: 'UNAVAILABLE' });
+        return;
+      }
       haptics.warning();
       setSheet({ kind: 'gps', reason: 'servicesOff' });
       return;

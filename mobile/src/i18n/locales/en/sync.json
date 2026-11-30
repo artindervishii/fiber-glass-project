@@ -44,7 +44,8 @@
     "withSite": "{{date}} · {{site}}",
     "dayCaption": "All entries · synced {{time}}",
     "noLocation": "{{date}} · without location, flagged for review",
-    "requestCorrection": "Request correction"
+    "requestCorrection": "Request correction",
+    "noLocationAccepted": "{{date}} · without location"
   },
   "when": {
     "today": "today at {{time}}",

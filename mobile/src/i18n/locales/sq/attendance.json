@@ -42,7 +42,8 @@
     "syncFailedCaption": "Regjistrimet e tua janë të sigurta në këtë telefon. Prek për të parë.",
     "savedAndSynced": "U ruajt dhe u sinkronizua",
     "syncedCaption": "{{site}} · {{time}}",
-    "syncedCaptionNoSite": "U sinkronizua {{time}}"
+    "syncedCaptionNoSite": "U sinkronizua {{time}}",
+    "startNoLocation": "Filloi pa vendndodhje"
   },
   "week": {
     "title": "Këtë javë",
@@ -117,7 +118,8 @@
     "autoClose": "Mbyllet vetë pas 3 sekondash.",
     "undo": "E fillove gabimisht? Anulo",
     "undone": "Fillimi u anulua.",
-    "mapLabel": "Pozicioni yt kur fillove"
+    "mapLabel": "Pozicioni yt kur fillove",
+    "noLocationCaption": "Koha u regjistrua."
   },
   "stop": {
     "title": "Përfundon punën për sot?",

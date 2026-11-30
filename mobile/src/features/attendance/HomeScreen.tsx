@@ -357,6 +357,7 @@ export function HomeScreen() {
         time={sheet?.kind === 'started' ? formatTime(sheet.event.occurredAtMs, timeZone) : ''}
         jobSiteName={sheet?.kind === 'started' ? sheet.event.jobSiteName : undefined}
         captured={sheet?.kind === 'started' ? sheet.captured : false}
+        flagged={sheet?.kind === 'started' ? sheet.flagged : false}
         accuracyMeters={sheet?.kind === 'started' ? sheet.accuracyMeters : undefined}
         address={sheet?.kind === 'started' ? sheet.address : null}
         onClose={flow.closeStarted}

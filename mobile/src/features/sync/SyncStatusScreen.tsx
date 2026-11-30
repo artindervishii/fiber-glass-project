@@ -134,7 +134,12 @@ export function SyncStatusScreen() {
       const verdict = new ApiError({ kind: 'http', status: 422, code: row.resultCode as ApiErrorCode });
       return `${dayLabel(row.date)} · ${errorText(verdict)}`;
     }
-    if (row.withoutLocation) return t('row.noLocation', { date: dayLabel(row.date) });
+    if (row.withoutLocation) {
+      // "Flagged for review" only when the server said so.
+      return row.status === 'review'
+        ? t('row.noLocation', { date: dayLabel(row.date) })
+        : t('row.noLocationAccepted', { date: dayLabel(row.date) });
+    }
     return row.jobSiteName
       ? t('row.withSite', { date: dayLabel(row.date), site: row.jobSiteName })
       : dayLabel(row.date);

@@ -44,7 +44,8 @@
     "withSite": "{{date}} · {{site}}",
     "dayCaption": "Të gjitha regjistrimet · sinkronizuar {{time}}",
     "noLocation": "{{date}} · pa vendndodhje, shënuar për kontroll",
-    "requestCorrection": "Kërko korrigjim"
+    "requestCorrection": "Kërko korrigjim",
+    "noLocationAccepted": "{{date}} · pa vendndodhje"
   },
   "when": {
     "today": "sot në {{time}}",

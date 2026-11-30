@@ -373,6 +373,17 @@ describe('Home actions', () => {
     expect(listEvents(USER)[0]?.location).toEqual({ status: 'PERMISSION_DENIED' });
   });
 
+  it('when location is optional, a missing fix or switched-off location starts without a sheet', async () => {
+    at('2026-11-27T06:10:00Z');
+    mockCapture.mockResolvedValue({ kind: 'unavailable', reason: 'timeout' });
+    setup(snapshotFixture({ policy: { ...RULES, locationRequiredToStart: false } }));
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-start'));
+    expect(screen.queryByText('We can’t find your location')).toBeNull();
+    expect(listEvents(USER)[0]?.location).toEqual({ status: 'UNAVAILABLE' });
+    expect(screen.getByText('The time is recorded.')).toBeTruthy();
+  });
+
   it('no GPS fix: Try again or start flagged for review', async () => {
     at('2026-11-27T06:10:00Z');
     mockCapture.mockResolvedValue({ kind: 'unavailable', reason: 'timeout' });
