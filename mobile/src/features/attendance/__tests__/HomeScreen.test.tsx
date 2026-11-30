@@ -1,0 +1,420 @@
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+
+import { renderWithProviders } from '@/components/__tests__/renderWithProviders';
+import { setDatabaseForTests } from '@/offline/db';
+import { appendEvent, listEvents, type OutboxEvent } from '@/offline/outbox';
+import { saveSnapshot, type AttendanceStatus } from '@/offline/snapshot';
+import { loadOfflineUser, setOnline, useOfflineStore } from '@/offline/store';
+import { RULES, snapshotFixture, workingSnapshot } from '@/offline/__tests__/fixtures';
+import { createMemoryDatabase } from '@/offline/__tests__/memoryDb';
+
+import { HomeScreen } from '../HomeScreen';
+
+const USER = 'user-arben';
+const mockPush = jest.fn();
+const mockCapture = jest.fn();
+const mockPermission = jest.fn();
+
+jest.mock('expo-router', () => ({
+  router: {
+    push: (...args: unknown[]) => mockPush(...args),
+    replace: jest.fn(),
+    back: jest.fn(),
+    canGoBack: () => true,
+  },
+  useFocusEffect: jest.fn(),
+}));
+jest.mock('@/features/auth', () => {
+  const actual = jest.requireActual('@/features/auth');
+  return {
+    ...actual,
+    useCurrentUser: () => ({ id: 'user-arben', displayName: 'Arben Krasniqi', language: 'en' }),
+  };
+});
+jest.mock('@/features/profile/api', () => ({
+  useMyProfile: () => ({
+    data: {
+      firstName: 'Arben',
+      timeZone: 'Europe/Berlin',
+      supervisor: { id: 's', name: 'Markus Vogel', phone: '0341 555 0142' },
+    },
+  }),
+}));
+jest.mock('../api', () => ({
+  useAttendanceStatusQuery: () => ({ isError: false, refetch: jest.fn() }),
+  useUnreadCount: () => ({ data: 3, refetch: jest.fn() }),
+  useWeekTimesheet: () => ({ data: undefined }),
+  useMyJobSites: () => ({
+    sites: [
+      {
+        id: 'site-3',
+        name: 'FTTH Leipzig-Gohlis · Lot 3',
+        address: 'Georg-Schumann-Straße 118',
+        assignedToday: true,
+        project: { id: 'p', name: 'FTTH' },
+      },
+    ],
+    fromCache: false,
+    isLoading: false,
+    refetch: jest.fn(),
+  }),
+}));
+jest.mock('@/offline/sync', () => ({
+  requestSync: jest.fn(async () => null),
+  activeUserId: () => 'user-arben',
+  ATTENDANCE_STATUS_KEY: ['attendance', 'status'],
+  TIMESHEETS_KEY: ['timesheets'],
+}));
+jest.mock('../notifications', () => ({
+  scheduleReminders: jest.fn(async () => undefined),
+  showOngoing: jest.fn(async () => undefined),
+  hideOngoing: jest.fn(async () => undefined),
+  ongoingContent: jest.fn(() => null),
+  shouldAskForNotifications: jest.fn(async () => false),
+  requestNotificationPermission: jest.fn(async () => false),
+  markNotificationQuestionAnswered: jest.fn(),
+}));
+jest.mock('../location', () => {
+  const actual = jest.requireActual('../location');
+  return {
+    ...actual,
+    ensureLocationPermission: () => mockPermission(),
+    getLocationPermission: () => mockPermission(),
+    captureFix: (ms: number) => mockCapture(ms),
+    reverseGeocode: async () => ({ street: 'Georg-Schumann-Straße 118', place: '04155 Leipzig' }),
+  };
+});
+
+let db: ReturnType<typeof createMemoryDatabase>;
+
+function at(iso: string) {
+  jest.setSystemTime(new Date(iso));
+}
+
+function setup(status: AttendanceStatus | null, events: (() => OutboxEvent)[] = []) {
+  if (status) saveSnapshot(USER, status, Date.parse(status.serverTime));
+  for (const add of events) add();
+  loadOfflineUser(USER);
+}
+
+async function renderHome() {
+  await renderWithProviders(<HomeScreen />);
+}
+
+const add =
+  (type: OutboxEvent['type'], iso: string, extra: Partial<Parameters<typeof appendEvent>[1]> = {}) =>
+  () =>
+    appendEvent(USER, { type, occurredAtMs: Date.parse(iso), timeZone: 'Europe/Berlin', ...extra });
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  db = createMemoryDatabase();
+  setDatabaseForTests(db);
+  setOnline(true);
+  mockPermission.mockResolvedValue({ status: 'granted', canAskAgain: true });
+  mockCapture.mockResolvedValue({
+    kind: 'captured',
+    location: { status: 'CAPTURED', latitude: 51.36, longitude: 12.37, accuracyMeters: 8 },
+    coords: { latitude: 51.36, longitude: 12.37, accuracyMeters: 8 },
+  });
+});
+
+afterEach(() => {
+  loadOfflineUser(null);
+  setDatabaseForTests(null);
+  db.close();
+  jest.useRealTimers();
+  mockPush.mockReset();
+});
+
+describe('Home states', () => {
+  it('not working: start button, job site with Change, the week so far', async () => {
+    at('2026-11-27T06:10:00Z');
+    setup(snapshotFixture());
+    await renderHome();
+    expect(screen.getByText('Good morning, Arben')).toBeTruthy();
+    expect(screen.getByText('Not working')).toBeTruthy();
+    expect(screen.getByText('0:00')).toBeTruthy();
+    expect(screen.getByText('Start Work')).toBeTruthy();
+    expect(screen.getByText('FTTH Leipzig-Gohlis · Lot 3')).toBeTruthy();
+    expect(screen.getByText('Your location is saved once when you start.')).toBeTruthy();
+    expect(screen.getByText('25:19')).toBeTruthy();
+    expect(screen.getByText('of 40:00 h')).toBeTruthy();
+    expect(screen.getByText('Leave')).toBeTruthy();
+    expect(screen.getByText('Open')).toBeTruthy();
+    expect(screen.getByText('Today')).toBeTruthy();
+  });
+
+  it('working: live timer from the saved start, break so far, break and stop buttons', async () => {
+    at('2026-11-27T10:44:18Z');
+    setup(
+      workingSnapshot('2026-11-27T10:44:18Z', {
+        today: { date: '2026-11-27', workedMinutes: 242, breakMinutes: 30, targetMinutes: 480 },
+      }),
+    );
+    await renderHome();
+    expect(screen.getByText('Working')).toBeTruthy();
+    expect(screen.getByText('04:02:18')).toBeTruthy();
+    expect(screen.getByText('Started 07:12 · Break 0:30 h')).toBeTruthy();
+    expect(screen.getByText('Location saved at start · 07:12')).toBeTruthy();
+    expect(screen.getByText('Start Break')).toBeTruthy();
+    expect(screen.getByText('Stop Work')).toBeTruthy();
+    expect(screen.getByText('29:21')).toBeTruthy();
+
+    // The timer is derived from timestamps: one second later it shows one second more.
+    await act(async () => {
+      jest.advanceTimersByTime(1010);
+    });
+    expect(screen.getByText('04:02:19')).toBeTruthy();
+  });
+
+  it('on break: orange hero with the break timer and Resume Work', async () => {
+    at('2026-11-27T10:56:45Z');
+    setup(
+      workingSnapshot('2026-11-27T10:44:00Z', {
+        today: { date: '2026-11-27', workedMinutes: 242, breakMinutes: 30, targetMinutes: 480 },
+      }),
+      [add('BREAK_START', '2026-11-27T10:44:00Z')],
+    );
+    await renderHome();
+    expect(screen.getByText('Enjoy your break, Arben')).toBeTruthy();
+    expect(screen.getByText('On break')).toBeTruthy();
+    expect(screen.getByText('00:12:45')).toBeTruthy();
+    expect(screen.getByText('Break started 11:44 · Worked today 4:02 h')).toBeTruthy();
+    expect(screen.getByText('Breaks under 1 minute are not recorded.')).toBeTruthy();
+    expect(screen.getByText('Resume Work')).toBeTruthy();
+  });
+
+  it('offline with an unsent start: offline banner, On device chip, saved on your device', async () => {
+    at('2026-11-27T06:12:42Z');
+    setup(snapshotFixture(), [
+      add('WORK_START', '2026-11-27T06:12:00Z', {
+        location: { status: 'CAPTURED' },
+        jobSiteId: 'site-3',
+        jobSiteName: 'FTTH Leipzig-Gohlis · Lot 3',
+      }),
+    ]);
+    setOnline(false);
+    useOfflineStore.setState({ lastOutcome: { kind: 'offline', pending: 1 } });
+    await renderHome();
+    expect(screen.getByText('You’re offline')).toBeTruthy();
+    expect(screen.getByText('On device')).toBeTruthy();
+    expect(screen.getByText('00:00:42')).toBeTruthy();
+    expect(screen.getByText('Started 07:12 · GPS position saved')).toBeTruthy();
+    expect(screen.getByText('Saved on your device')).toBeTruthy();
+  });
+
+  it('day completed: total, Saved and synced, Start another session', async () => {
+    at('2026-11-27T15:25:00Z');
+    setup(
+      snapshotFixture({
+        serverTime: '2026-11-27T15:24:30Z',
+        today: { date: '2026-11-27', workedMinutes: 507, breakMinutes: 45, targetMinutes: 480 },
+        lastCompletedSession: {
+          id: 's1',
+          startedAt: '2026-11-27T06:12:00Z',
+          endedAt: '2026-11-27T15:24:00Z',
+          workedMinutes: 507,
+          breakMinutes: 45,
+          jobSite: { id: 'site-3', name: 'FTTH Leipzig-Gohlis · Lot 3' },
+          stopLocationStatus: 'CAPTURED',
+        },
+      }),
+    );
+    await renderHome();
+    expect(screen.getByText('Completed')).toBeTruthy();
+    expect(within(screen.getByTestId('home-hero')).getByText('8:27')).toBeTruthy();
+    expect(screen.getByText('07:12 – 16:24 · Break 0:45 h')).toBeTruthy();
+    expect(screen.getByText('Saved and synced')).toBeTruthy();
+    expect(screen.getByText('Start another session')).toBeTruthy();
+  });
+
+  it('asks for the break after the break threshold', async () => {
+    at('2026-11-27T12:12:12Z');
+    setup(
+      workingSnapshot('2026-11-27T12:12:12Z', {
+        session: { id: 's', startedAt: '2026-11-27T06:12:00Z', breaks: [] },
+        today: { date: '2026-11-27', workedMinutes: 360, breakMinutes: 0, targetMinutes: 480 },
+      }),
+    );
+    await renderHome();
+    expect(screen.getByText('6 hours without a break')).toBeTruthy();
+    expect(screen.getByText('A 30-minute break is required now. One tap starts it.')).toBeTruthy();
+  });
+
+  it('shows overtime and the near-limit warning from the rules', async () => {
+    at('2026-11-26T16:22:41Z');
+    const status = workingSnapshot('2026-11-26T16:22:41Z', {
+      session: {
+        id: 's',
+        startedAt: '2026-11-26T06:05:00Z',
+        breaks: [{ startedAt: '2026-11-26T10:00:00Z', endedAt: '2026-11-26T10:45:00Z' }],
+      },
+      today: { date: '2026-11-26', workedMinutes: 572, breakMinutes: 45, targetMinutes: 480 },
+      flags: ['OVERTIME', 'NEAR_LIMIT'],
+    });
+    setup(status);
+    await renderHome();
+    expect(screen.getByText('Overtime + 1:32 h')).toBeTruthy();
+    expect(screen.getByText('28 minutes to the daily limit')).toBeTruthy();
+    expect(screen.getByText('The legal maximum is 10 hours a day. Finish up and stop work.')).toBeTruthy();
+    expect(screen.queryByText(/approval/)).toBeNull();
+  });
+
+  it('opens Still working? at the limit and records I’m still working', async () => {
+    at('2026-11-26T16:50:03Z');
+    setup(
+      workingSnapshot('2026-11-26T16:50:03Z', {
+        session: {
+          id: 's',
+          startedAt: '2026-11-26T06:05:00Z',
+          breaks: [{ startedAt: '2026-11-26T10:00:00Z', endedAt: '2026-11-26T10:45:00Z' }],
+        },
+        today: { date: '2026-11-26', workedMinutes: 600, breakMinutes: 45, targetMinutes: 480 },
+        flags: ['OVERTIME', 'LIMIT_CHECK'],
+      }),
+    );
+    await renderHome();
+    expect(screen.getByText('Still working?')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Your timer has been running for 10 hours, since 07:05. That is the legal daily limit.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('No answer? The timer stops at midnight and the day is marked incomplete.'),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('limit-confirm'));
+    expect(listEvents(USER).map((e) => e.type)).toEqual(['LIMIT_CONFIRMED']);
+  });
+
+  it('shows yesterday’s missed clock-out without blocking the start', async () => {
+    at('2026-11-27T06:04:00Z');
+    setup(
+      snapshotFixture({
+        serverTime: '2026-11-27T06:04:00Z',
+        openIssues: [
+          {
+            type: 'MISSING_CLOCK_OUT',
+            date: '2026-11-26',
+            sessionId: 'old',
+            startedAt: '2026-11-26T06:05:00Z',
+          },
+        ],
+      }),
+    );
+    await renderHome();
+    expect(screen.getByText('You forgot to stop work')).toBeTruthy();
+    expect(screen.getByText('You can start today before fixing yesterday.')).toBeTruthy();
+    expect(screen.getByText('Start Work')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Request Correction'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/hours/correction',
+      params: { date: '2026-11-26', reason: 'FORGOT_TO_STOP' },
+    });
+    await fireEvent.press(screen.getByText('Later'));
+    expect(screen.queryByText('You forgot to stop work')).toBeNull();
+  });
+});
+
+describe('Home actions', () => {
+  it('Start Work saves the start with the GPS fix and job site, and Undo voids it', async () => {
+    at('2026-11-27T06:12:00Z');
+    setup(snapshotFixture());
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-start'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const [start] = listEvents(USER);
+    expect(start).toMatchObject({
+      type: 'WORK_START',
+      status: 'SAVED',
+      jobSiteId: 'site-3',
+      location: { status: 'CAPTURED', accuracyMeters: 8 },
+      occurredAt: '2026-11-27T06:12:00.000Z',
+    });
+    expect(screen.getByText('Work started')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('work-started-undo'));
+    expect(listEvents(USER).map((e) => e.type)).toEqual(['WORK_START', 'VOID']);
+    expect(listEvents(USER)[1]?.voidsClientEventId).toBe(start?.clientEventId);
+    expect(screen.getByText('Start Work')).toBeTruthy();
+  });
+
+  it('without location permission shows the permission sheet and does not start', async () => {
+    at('2026-11-27T06:10:00Z');
+    mockPermission.mockResolvedValue({ status: 'denied', canAskAgain: false });
+    setup(snapshotFixture());
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-start'));
+    expect(screen.getByText('Location access is off')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Can’t change it? Call your supervisor Markus Vogel on 0341 555 0142 to record your start.',
+      ),
+    ).toBeTruthy();
+    expect(listEvents(USER)).toEqual([]);
+  });
+
+  it('starts without location when the company does not require it', async () => {
+    at('2026-11-27T06:10:00Z');
+    mockPermission.mockResolvedValue({ status: 'denied', canAskAgain: false });
+    setup(snapshotFixture({ policy: { ...RULES, locationRequiredToStart: false } }));
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-start'));
+    expect(listEvents(USER)[0]?.location).toEqual({ status: 'PERMISSION_DENIED' });
+  });
+
+  it('no GPS fix: Try again or start flagged for review', async () => {
+    at('2026-11-27T06:10:00Z');
+    mockCapture.mockResolvedValue({ kind: 'unavailable', reason: 'timeout' });
+    setup(snapshotFixture());
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-start'));
+    expect(screen.getByText('We can’t find your location')).toBeTruthy();
+    expect(
+      screen.getByText('Flagged starts record the time. Markus Vogel confirms the job site.'),
+    ).toBeTruthy();
+    expect(listEvents(USER)).toEqual([]);
+    await fireEvent.press(screen.getByTestId('gps-flag'));
+    expect(listEvents(USER)[0]).toMatchObject({ type: 'WORK_START', location: { status: 'UNAVAILABLE' } });
+  });
+
+  it('Break and Resume write to the outbox in one tap each', async () => {
+    at('2026-11-27T10:44:00Z');
+    setup(
+      workingSnapshot('2026-11-27T10:44:00Z', {
+        today: { date: '2026-11-27', workedMinutes: 242, breakMinutes: 30, targetMinutes: 480 },
+      }),
+    );
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-start-break'));
+    expect(screen.getByText('Resume Work')).toBeTruthy();
+    at('2026-11-27T11:00:00Z');
+    await fireEvent.press(screen.getByTestId('home-resume'));
+    expect(listEvents(USER).map((e) => e.type)).toEqual(['BREAK_START', 'BREAK_END']);
+    expect(screen.getByText('Start Break')).toBeTruthy();
+  });
+
+  it('Stop Work asks first, then saves the stop (without GPS too) and opens the result', async () => {
+    at('2026-11-27T15:24:06Z');
+    mockCapture.mockResolvedValue({ kind: 'unavailable', reason: 'timeout' });
+    setup(
+      workingSnapshot('2026-11-27T15:24:06Z', {
+        today: { date: '2026-11-27', workedMinutes: 507, breakMinutes: 30, targetMinutes: 480 },
+      }),
+    );
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-stop'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByText('Stop work for today?')).toBeTruthy();
+    expect(screen.getByText('07:12 – 16:24')).toBeTruthy();
+    expect(screen.getByText('No GPS signal right now')).toBeTruthy();
+    expect(listEvents(USER)).toEqual([]);
+    await fireEvent.press(screen.getByTestId('stop-confirm'));
+    expect(listEvents(USER)[0]).toMatchObject({ type: 'WORK_STOP', location: { status: 'UNAVAILABLE' } });
+    expect(mockPush).toHaveBeenCalledWith('/attendance/completed');
+  });
+});
