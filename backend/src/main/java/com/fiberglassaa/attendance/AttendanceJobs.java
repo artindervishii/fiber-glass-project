@@ -2,7 +2,6 @@ package com.fiberglassaa.attendance;
 
 import com.fiberglassaa.common.events.DailyLimitReached;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
-import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.organization.AttendancePolicy;
 import com.fiberglassaa.organization.CompanySettingsService;
 import java.time.Clock;
@@ -31,7 +30,6 @@ class AttendanceJobs {
     private static final Logger log = LoggerFactory.getLogger(AttendanceJobs.class);
 
     private final WorkSessionRepository sessions;
-    private final EmployeeDirectory employees;
     private final CompanySettingsService settings;
     private final AttendanceMaintenance maintenance;
     private final AttendanceAlerts alerts;
@@ -39,11 +37,10 @@ class AttendanceJobs {
     private final TransactionTemplate transactions;
     private final Clock clock;
 
-    AttendanceJobs(WorkSessionRepository sessions, EmployeeDirectory employees, CompanySettingsService settings,
+    AttendanceJobs(WorkSessionRepository sessions, CompanySettingsService settings,
                    AttendanceMaintenance maintenance, AttendanceAlerts alerts, ApplicationEventPublisher publisher,
                    PlatformTransactionManager transactionManager, Clock clock) {
         this.sessions = sessions;
-        this.employees = employees;
         this.settings = settings;
         this.maintenance = maintenance;
         this.alerts = alerts;
@@ -62,13 +59,15 @@ class AttendanceJobs {
 
     /** Ends (or flags as overdue) open sessions that are past their auto-stop time. */
     void applyAutoStops() {
-        AttendancePolicy policy = settings.attendancePolicy();
         Set<UUID> employeeIds = sessions.findByEndKind(SessionEndKind.OPEN).stream()
                 .map(WorkSession::getEmployeeId)
                 .collect(Collectors.toSet());
         for (UUID employeeId : employeeIds) {
-            perEmployee(employeeId, () -> employees.find(employeeId)
-                    .ifPresent(employee -> maintenance.refreshIfDue(employee, policy)));
+            try {
+                maintenance.refreshIfDue(employeeId);
+            } catch (DataAccessException ex) {
+                log.error("Auto-stop check failed for employee {}; retried on the next run", employeeId, ex);
+            }
         }
     }
 

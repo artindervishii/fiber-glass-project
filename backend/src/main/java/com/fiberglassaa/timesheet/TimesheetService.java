@@ -1,5 +1,6 @@
 package com.fiberglassaa.timesheet;
 
+import com.fiberglassaa.attendance.AttendanceMaintenance;
 import com.fiberglassaa.attendance.AttendanceRecords;
 import com.fiberglassaa.attendance.SessionView;
 import com.fiberglassaa.attendance.api.LocationResponse;
@@ -61,6 +62,7 @@ public class TimesheetService {
     private final EmployeeDirectory employees;
     private final WorkCalendarService workCalendar;
     private final AttendanceRecords records;
+    private final AttendanceMaintenance maintenance;
     private final LeaveDayLookup leaveDays;
     private final CorrectionQueries corrections;
     private final CompanySettingsService settings;
@@ -70,7 +72,8 @@ public class TimesheetService {
     private final Clock clock;
 
     TimesheetService(AccessScope accessScope, CurrentUserProvider currentUser, EmployeeDirectory employees,
-                     WorkCalendarService workCalendar, AttendanceRecords records, LeaveDayLookup leaveDays,
+                     WorkCalendarService workCalendar, AttendanceRecords records, AttendanceMaintenance maintenance,
+                     LeaveDayLookup leaveDays,
                      CorrectionQueries corrections, CompanySettingsService settings, TeamDirectory teams,
                      AssignmentDirectory assignments, AuditService audit, Clock clock) {
         this.accessScope = accessScope;
@@ -78,6 +81,7 @@ public class TimesheetService {
         this.employees = employees;
         this.workCalendar = workCalendar;
         this.records = records;
+        this.maintenance = maintenance;
         this.leaveDays = leaveDays;
         this.corrections = corrections;
         this.settings = settings;
@@ -251,11 +255,13 @@ public class TimesheetService {
     private EmployeeInfo self() {
         UUID me = accessScope.currentEmployeeId();
         accessScope.require(ScopedPermission.TIMESHEETS_READ, me);
+        maintenance.refreshIfDue(me);
         return employees.get(me);
     }
 
     private EmployeeInfo other(UUID employeeId) {
         accessScope.require(ScopedPermission.TIMESHEETS_READ, employeeId);
+        maintenance.refreshIfDue(employeeId);
         return employees.get(employeeId);
     }
 

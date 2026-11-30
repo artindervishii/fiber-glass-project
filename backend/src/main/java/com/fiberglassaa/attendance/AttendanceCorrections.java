@@ -46,6 +46,7 @@ public class AttendanceCorrections {
     }
 
     private final AttendanceRecords records;
+    private final AttendanceMaintenance maintenance;
     private final AttendanceEventRepository events;
     private final AttendanceLocks locks;
     private final AttendanceProjection projection;
@@ -54,10 +55,12 @@ public class AttendanceCorrections {
     private final AuditService audit;
     private final Clock clock;
 
-    AttendanceCorrections(AttendanceRecords records, AttendanceEventRepository events, AttendanceLocks locks,
+    AttendanceCorrections(AttendanceRecords records, AttendanceMaintenance maintenance,
+                          AttendanceEventRepository events, AttendanceLocks locks,
                           AttendanceProjection projection, EmployeeDirectory employees, CompanySettingsService settings,
                           AuditService audit, Clock clock) {
         this.records = records;
+        this.maintenance = maintenance;
         this.events = events;
         this.locks = locks;
         this.projection = projection;
@@ -70,6 +73,7 @@ public class AttendanceCorrections {
     /** Validates the change against the recorded day. */
     @Transactional(readOnly = true)
     public Check check(UUID employeeId, Change change) {
+        maintenance.refreshIfDue(employeeId);
         EmployeeInfo employee = employees.get(employeeId);
         return validate(employee, change, clock.instant()).check();
     }
@@ -80,6 +84,8 @@ public class AttendanceCorrections {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public UUID apply(UUID employeeId, UUID correctionId, Change change) {
+        // Before taking the lock: the refresh runs in its own transaction and takes it too.
+        maintenance.refreshIfDue(employeeId);
         EmployeeInfo employee = employees.get(employeeId);
         locks.lock(employeeId);
         Instant now = clock.instant();

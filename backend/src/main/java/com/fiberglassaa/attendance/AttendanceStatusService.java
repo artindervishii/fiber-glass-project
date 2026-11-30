@@ -85,14 +85,12 @@ public class AttendanceStatusService {
     }
 
     /** Today's state of the signed-in employee. Applies a due auto-stop first. */
-    @Transactional
+    @Transactional(readOnly = true)
     public AttendanceStatusResponse myStatus() {
         UUID me = accessScope.currentEmployeeId();
         accessScope.require(ScopedPermission.ATTENDANCE_READ, me);
-        EmployeeInfo employee = employees.get(me);
-        AttendancePolicy policy = settings.attendancePolicy();
-        maintenance.refreshIfDue(employee, policy);
-        return snapshot(employee, policy);
+        maintenance.refreshIfDue(me);
+        return snapshot(employees.get(me), settings.attendancePolicy());
     }
 
     /** Snapshot after the caller changed the employee's attendance (sync response). */
