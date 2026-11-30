@@ -86,7 +86,9 @@ export function GpsUnavailableSheet({
           title={t('gps.title')}
           body={reason === 'servicesOff' ? t('gps.bodyServicesOff') : t('gps.body')}
         />
-        <InlineBanner tone="info" icon={Info} title={t('gps.tipTitle')} body={t('gps.tipBody')} />
+        {reason === 'servicesOff' ? null : (
+          <InlineBanner tone="info" icon={Info} title={t('gps.tipTitle')} body={t('gps.tipBody')} />
+        )}
       </View>
     </BottomSheet>
   );

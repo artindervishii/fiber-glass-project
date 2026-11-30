@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppButton, Icon, Text } from '@/components';
 import { useTheme } from '@/theme';
@@ -51,13 +51,22 @@ export function MissedClockOutCard({
         <View style={styles.flex}>
           <AppButton label={t('missed.action')} size="compact" onPress={onRequestCorrection} />
         </View>
-        <AppButton
-          label={t('missed.later')}
-          variant="text"
-          size="compact"
-          fullWidth={false}
+        <Pressable
           onPress={onLater}
-        />
+          accessibilityRole="button"
+          testID="missed-later"
+          style={({ pressed }) => [
+            styles.later,
+            {
+              minHeight: theme.size.touchMinimum,
+              paddingHorizontal: theme.space[16],
+              borderRadius: theme.radius.control,
+            },
+            pressed ? { backgroundColor: theme.colors.statusDangerSubtlePressed } : null,
+          ]}
+        >
+          <Text variant="labelButtonCompact">{t('missed.later')}</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -68,4 +77,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   actions: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
+  later: { alignItems: 'center', justifyContent: 'center' },
 });

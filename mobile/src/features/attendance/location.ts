@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { Platform } from 'react-native';
 
 import type { LocationInput } from '@/offline/outbox';
 
@@ -23,6 +24,22 @@ export async function getLocationPermission(): Promise<LocationPermission> {
 export async function requestLocationPermission(): Promise<LocationPermission> {
   const response = await Location.requestForegroundPermissionsAsync();
   return { status: response.status, canAskAgain: response.canAskAgain };
+}
+
+/** Location switched on in the phone's settings. */
+export function locationServicesEnabled(): Promise<boolean> {
+  return Location.hasServicesEnabledAsync();
+}
+
+/** Android: the system dialog that turns location on. Elsewhere (or if declined) nothing happens. */
+export async function askToEnableLocation(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  try {
+    await Location.enableNetworkProviderAsync();
+  } catch (error) {
+    // Declined: the next fix reports that location is still off.
+    console.warn('Location was not turned on', error instanceof Error ? error.name : 'unknown');
+  }
 }
 
 /** Asks only when the system still allows asking; otherwise reports what it is. */

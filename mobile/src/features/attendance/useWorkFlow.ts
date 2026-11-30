@@ -18,9 +18,11 @@ import {
 import type { JobSiteRef } from './derive';
 import {
   captureFix,
+  askToEnableLocation,
   ensureLocationPermission,
   formatAddress,
   getLocationPermission,
+  locationServicesEnabled,
   reverseGeocode,
   START_FIX_TIMEOUT_MS,
   STOP_FIX_TIMEOUT_MS,
@@ -163,6 +165,13 @@ export function useWorkFlow(params: {
     if (!userId || starting) return;
     startTapAt.current = Date.now();
     const required = model.derived.rules?.locationRequiredToStart ?? true;
+    // Location switched off on the phone: asking for permission now would only bring up the
+    // system's own dialog, so go straight to "We can't find your location" (Try again / flag).
+    if (!(await locationServicesEnabled())) {
+      haptics.warning();
+      setSheet({ kind: 'gps', reason: 'servicesOff' });
+      return;
+    }
     const permission = await ensureLocationPermission();
     if (permission.status !== 'granted') {
       if (required) {
@@ -184,6 +193,13 @@ export function useWorkFlow(params: {
   const retryFix = useCallback(async () => {
     setRetrying(true);
     try {
+      if (!(await locationServicesEnabled())) await askToEnableLocation();
+      const permission = await ensureLocationPermission();
+      if (permission.status !== 'granted') {
+        haptics.warning();
+        setSheet({ kind: 'permission' });
+        return;
+      }
       await locateAndStart();
     } finally {
       setRetrying(false);

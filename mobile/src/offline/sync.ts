@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { t } from 'i18next';
 
 import { api, queryClient, unwrap } from '@/api';
@@ -48,6 +49,7 @@ function afterRun(
       message: t('sync:toast.needsAttention', { count: outcome.rejected + outcome.needsReview }),
       tone: 'error',
       position: 'bottom',
+      action: { label: t('sync:toast.view'), onPress: () => router.push('/sync') },
     });
   }
 }

@@ -18,7 +18,8 @@ import type { Reminder, ReminderKind } from './flags';
 export const NOTIFICATION_SOURCE = 'attendance';
 export const ONGOING_ID = 'attendance-ongoing';
 const REMINDER_CHANNEL = 'attendance-reminders';
-const ONGOING_CHANNEL = 'attendance-ongoing';
+/** Default importance without sound: shown expanded with its actions, never ringing. */
+const ONGOING_CHANNEL = 'attendance-tracking';
 export const CATEGORY_WORKING = 'attendance-working';
 export const CATEGORY_ON_BREAK = 'attendance-on-break';
 export const ACTION_BREAK = 'ATTENDANCE_BREAK';
@@ -77,7 +78,7 @@ export function prepareAttendanceNotifications(): Promise<void> {
         });
         await Notifications.setNotificationChannelAsync(ONGOING_CHANNEL, {
           name: t('attendance:notifications.channelOngoing'),
-          importance: AndroidImportance.LOW,
+          importance: AndroidImportance.DEFAULT,
           sound: null,
           enableVibrate: false,
           showBadge: false,

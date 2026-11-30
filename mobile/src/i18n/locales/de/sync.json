@@ -66,7 +66,8 @@
     "backOnline_one": "Wieder online · {{count}} Eintrag abgeglichen",
     "backOnline_other": "Wieder online · {{count}} Einträge abgeglichen",
     "needsAttention_one": "{{count}} Eintrag braucht einen Blick. Siehe Abgleichstatus.",
-    "needsAttention_other": "{{count}} Einträge brauchen einen Blick. Siehe Abgleichstatus."
+    "needsAttention_other": "{{count}} Einträge brauchen einen Blick. Siehe Abgleichstatus.",
+    "view": "Ansehen"
   },
   "logout": {
     "unsynced_one": "{{count}} Zeiteintrag ist noch nicht abgeglichen. Er bleibt auf diesem Gerät und wird nach der nächsten Anmeldung gesendet.",

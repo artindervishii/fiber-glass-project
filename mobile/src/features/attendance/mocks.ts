@@ -4,6 +4,10 @@
  * start or stop without a position NEEDS_REVIEW, and every batch returns the status snapshot.
  * Deleted before release.
  */
+import NetInfo from '@react-native-community/netinfo';
+import Storage from 'expo-sqlite/kv-store';
+
+import { ApiError } from '@/api/errors';
 import { defineMocks, json, problem } from '@/api/mocks';
 import type { components } from '@/api/schema';
 
@@ -81,9 +85,28 @@ interface Completed extends Omit<Session, 'startClientEventId'> {
   stopLocation: 'CAPTURED' | 'UNAVAILABLE' | 'PERMISSION_DENIED';
 }
 
-const seen = new Map<string, SyncResult>();
-let open: Session | null = null;
-let completed: Completed[] = [];
+/** The mock "server" keeps its state on the phone so it survives app restarts, like a real backend. */
+const STATE_KEY = 'dev.attendanceMockServer';
+const restored = JSON.parse(Storage.getItemSync(STATE_KEY) ?? 'null') as {
+  seen: [string, SyncResult][];
+  open: Session | null;
+  completed: Completed[];
+} | null;
+const seen = new Map<string, SyncResult>(restored?.seen ?? []);
+let open: Session | null = restored?.open ?? null;
+let completed: Completed[] = restored?.completed ?? [];
+
+function persist(): void {
+  Storage.setItemSync(STATE_KEY, JSON.stringify({ seen: [...seen], open, completed }));
+}
+
+/** Requests fail like a real network call when the phone has no connection (airplane mode). */
+async function requireConnection(): Promise<void> {
+  const state = await NetInfo.fetch();
+  if (state.isConnected === false || state.isInternetReachable === false) {
+    throw new ApiError({ kind: 'network' });
+  }
+}
 
 function dateInZone(ms: number): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -291,16 +314,25 @@ function apply(event: EventInput): SyncResult {
       break;
   }
   seen.set(event.clientEventId, result);
+  persist();
   return result;
 }
 
 export default defineMocks([
-  { method: 'GET', path: '/api/v1/me/attendance/status', handle: () => json(200, snapshot()) },
+  {
+    method: 'GET',
+    path: '/api/v1/me/attendance/status',
+    handle: async () => {
+      await requireConnection();
+      return json(200, snapshot());
+    },
+  },
   {
     method: 'POST',
     path: '/api/v1/me/attendance/events/sync',
     delayMs: 600,
-    handle: ({ body }) => {
+    handle: async ({ body }) => {
+      await requireConnection();
       const request = body as { deviceId?: string; events?: EventInput[] } | null;
       if (!request?.deviceId || !Array.isArray(request.events)) {
         return problem(400, 'VALIDATION_FAILED', [{ field: 'events', code: 'REQUIRED' }]);
@@ -312,7 +344,14 @@ export default defineMocks([
       return json(200, { results: request.events.map((e) => byId.get(e.clientEventId)), status: snapshot() });
     },
   },
-  { method: 'GET', path: '/api/v1/me/job-sites', handle: () => json(200, SITES) },
+  {
+    method: 'GET',
+    path: '/api/v1/me/job-sites',
+    handle: async () => {
+      await requireConnection();
+      return json(200, SITES);
+    },
+  },
 ]);
 
 /** Dev helper: start the mock day fresh (used by tests of the mocks only). */
@@ -320,4 +359,5 @@ export function resetAttendanceMock(): void {
   seen.clear();
   open = null;
   completed = [];
+  persist();
 }

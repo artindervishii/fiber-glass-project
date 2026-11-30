@@ -14,6 +14,7 @@ const USER = 'user-arben';
 const mockPush = jest.fn();
 const mockCapture = jest.fn();
 const mockPermission = jest.fn();
+const mockServices = jest.fn(() => true);
 
 jest.mock('expo-router', () => ({
   router: {
@@ -79,6 +80,8 @@ jest.mock('../location', () => {
   return {
     ...actual,
     ensureLocationPermission: () => mockPermission(),
+    locationServicesEnabled: async () => mockServices(),
+    askToEnableLocation: async () => undefined,
     getLocationPermission: () => mockPermission(),
     captureFix: (ms: number) => mockCapture(ms),
     reverseGeocode: async () => ({ street: 'Georg-Schumann-Straße 118', place: '04155 Leipzig' }),
@@ -111,7 +114,10 @@ beforeEach(() => {
   db = createMemoryDatabase();
   setDatabaseForTests(db);
   setOnline(true);
+  mockPermission.mockReset();
+  mockCapture.mockReset();
   mockPermission.mockResolvedValue({ status: 'granted', canAskAgain: true });
+  mockServices.mockReturnValue(true);
   mockCapture.mockResolvedValue({
     kind: 'captured',
     location: { status: 'CAPTURED', latitude: 51.36, longitude: 12.37, accuracyMeters: 8 },
@@ -378,6 +384,17 @@ describe('Home actions', () => {
     expect(listEvents(USER)).toEqual([]);
     await fireEvent.press(screen.getByTestId('gps-flag'));
     expect(listEvents(USER)[0]).toMatchObject({ type: 'WORK_START', location: { status: 'UNAVAILABLE' } });
+  });
+
+  it('with location switched off, offers Try again or a flagged start without asking for permission', async () => {
+    at('2026-11-27T06:10:00Z');
+    mockServices.mockReturnValue(false);
+    setup(snapshotFixture());
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('home-start'));
+    expect(screen.getByText('Location is turned off on this phone. Turn it on and try again.')).toBeTruthy();
+    expect(mockPermission).not.toHaveBeenCalled();
+    expect(listEvents(USER)).toEqual([]);
   });
 
   it('Break and Resume write to the outbox in one tap each', async () => {
