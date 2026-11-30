@@ -84,9 +84,11 @@ class NotificationEndpointsTest {
         UUID session = UUID.randomUUID();
         UUID correction = UUID.randomUUID();
         LocalDate day = LocalDate.parse("2026-11-26");
+        Account supervisor = data.account("SUPERVISOR", "EMPLOYEE");
         publish(new MissedClockOutDetected(me.employeeId(), session, day));
         publish(new MissedClockOutDetected(me.employeeId(), session, day));
-        publish(new TimeCorrectionDecided(correction, me.employeeId(), Decision.APPROVED, Instant.now()));
+        publish(new TimeCorrectionDecided(correction, me.employeeId(), LocalDate.parse("2026-11-10"), Decision.APPROVED,
+                Instant.now(), supervisor.employeeId()));
         publish(new AttendanceSyncProblem(me.employeeId(), List.of(UUID.randomUUID(), UUID.randomUUID())));
         publish(new AttendanceSyncProblem(me.employeeId(), List.of()));
 
@@ -98,6 +100,9 @@ class NotificationEndpointsTest {
                 .andExpect(jsonPath("$.items[0].params.count").value("2"))
                 .andExpect(jsonPath("$.items[0].target.screen").value("HOME"))
                 .andExpect(jsonPath("$.items[1].type").value("CORRECTION_APPROVED"))
+                .andExpect(jsonPath("$.items[1].params.date").value("2026-11-10"))
+                .andExpect(jsonPath("$.items[1].params.reviewerName").value("Test " + supervisor.employeeNumber()))
+                .andExpect(jsonPath("$.items[1].params.length()").value(2))
                 .andExpect(jsonPath("$.items[1].target.screen").value("TIME_CORRECTION"))
                 .andExpect(jsonPath("$.items[1].target.id").value(correction.toString()))
                 .andExpect(jsonPath("$.items[2].type").value("MISSED_CLOCK_OUT"))
@@ -108,6 +113,20 @@ class NotificationEndpointsTest {
                 .andExpect(jsonPath("$.items[2].title").doesNotExist());
         mvc.perform(get("/api/v1/me/notifications").header(HttpHeaders.AUTHORIZATION, token(colleague)))
                 .andExpect(jsonPath("$.totalItems").value(0));
+    }
+
+    @Test
+    void aCorrectionDecidedBySomeoneWithoutEmployeeRecordHasNoReviewerName() throws Exception {
+        UUID correction = UUID.randomUUID();
+
+        publish(new TimeCorrectionDecided(correction, me.employeeId(), LocalDate.parse("2026-11-12"), Decision.REJECTED,
+                Instant.now(), null));
+
+        mvc.perform(get("/api/v1/me/notifications").header(HttpHeaders.AUTHORIZATION, token(me)))
+                .andExpect(jsonPath("$.items[0].type").value("CORRECTION_REJECTED"))
+                .andExpect(jsonPath("$.items[0].params.date").value("2026-11-12"))
+                .andExpect(jsonPath("$.items[0].params.reviewerName").doesNotExist())
+                .andExpect(jsonPath("$.items[0].target.id").value(correction.toString()));
     }
 
     @Test

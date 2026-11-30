@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -71,10 +72,7 @@ class NotificationEvents {
         params.put("startDate", request.startDate().toString());
         params.put("endDate", request.endDate().toString());
         params.put("workingDays", String.valueOf(request.workingDays()));
-        if (request.decidedByEmployeeId() != null) {
-            employees.find(request.decidedByEmployeeId()).map(EmployeeInfo::displayName)
-                    .ifPresent(name -> params.put("reviewerName", name));
-        }
+        putReviewerName(params, request.decidedByEmployeeId());
         boolean approved = event.decision() == Decision.APPROVED;
         center.deliver(List.of(new Draft(event.employeeId(),
                 approved ? NotificationType.LEAVE_APPROVED : NotificationType.LEAVE_REJECTED, params, null, null,
@@ -84,9 +82,12 @@ class NotificationEvents {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void correctionDecided(TimeCorrectionDecided event) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("date", event.date().toString());
+        putReviewerName(params, event.decidedByEmployeeId());
         boolean approved = event.decision() == Decision.APPROVED;
         center.deliver(List.of(new Draft(event.employeeId(),
-                approved ? NotificationType.CORRECTION_APPROVED : NotificationType.CORRECTION_REJECTED, Map.of(), null,
+                approved ? NotificationType.CORRECTION_APPROVED : NotificationType.CORRECTION_REJECTED, params, null,
                 null, new NotificationTarget(TargetScreen.TIME_CORRECTION, event.correctionId(), null),
                 "CORRECTION:" + event.correctionId() + ":" + event.decision(), PushKind.CORRECTION_UPDATE)));
     }
@@ -156,6 +157,14 @@ class NotificationEvents {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void deviceSignedOut(DeviceSignedOut event) {
         devices.deleteByUserAndDevice(event.userId(), event.deviceId());
+    }
+
+    /** {@code reviewerName} when the reviewer has an employee record; left out otherwise. */
+    private void putReviewerName(Map<String, String> params, @Nullable UUID reviewerEmployeeId) {
+        if (reviewerEmployeeId != null) {
+            employees.find(reviewerEmployeeId).map(EmployeeInfo::displayName)
+                    .ifPresent(name -> params.put("reviewerName", name));
+        }
     }
 
     private static String fingerprint(List<UUID> eventIds) {

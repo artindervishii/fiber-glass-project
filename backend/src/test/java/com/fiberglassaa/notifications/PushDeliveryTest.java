@@ -119,7 +119,8 @@ class PushDeliveryTest {
                     quiet_hours_start, quiet_hours_end)
                 values (?, 'en', false, true, ?, ?)""", me.userId(), now.minusHours(1), now.plusHours(1));
 
-        publish(new TimeCorrectionDecided(UUID.randomUUID(), me.employeeId(), Decision.APPROVED, Instant.now()));
+        publish(new TimeCorrectionDecided(UUID.randomUUID(), me.employeeId(), LocalDate.parse("2026-11-10"),
+                Decision.APPROVED, Instant.now(), null));
         publish(new LeaveRequestDecided(UUID.randomUUID(), me.employeeId(), Decision.APPROVED, Instant.now()));
         publish(new MissedClockOutDetected(me.employeeId(), UUID.randomUUID(), LocalDate.parse("2026-11-26")));
         publish(new DailyLimitReached(me.employeeId(), UUID.randomUUID(), LocalDate.parse("2026-11-30")));
