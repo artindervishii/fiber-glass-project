@@ -2,7 +2,6 @@ package com.fiberglassaa.leave;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.leave.api.LeaveBalanceResponse;
 import com.fiberglassaa.leave.api.LeaveDecisionRequest;
 import com.fiberglassaa.leave.api.LeaveRequestResponse;
@@ -32,6 +31,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Leave management", description = "Leave review and balances (leave.read.*, leave.approve.*, leave.balances.manage.all).")
 public class LeaveManagementController {
 
+    private final LeaveManagementService leave;
+
+    public LeaveManagementController(LeaveManagementService leave) {
+        this.leave = leave;
+    }
+
     @GetMapping("/leave-requests")
     @Operation(summary = "List leave requests", description = "Scoped to supervised teams unless leave.read.all.")
     public PageResponse<LeaveRequestResponse> listLeaveRequests(
@@ -42,39 +47,39 @@ public class LeaveManagementController {
             @Parameter(description = "Requests ending on or after this date.") @RequestParam(required = false) @Nullable LocalDate from,
             @Parameter(description = "Requests starting on or before this date.") @RequestParam(required = false) @Nullable LocalDate to,
             @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return leave.list(status, type, employeeId, teamId, from, to, pageable);
     }
 
     @GetMapping("/leave-requests/{leaveRequestId}")
     @Operation(summary = "Get a leave request")
     public LeaveRequestResponse getLeaveRequest(@PathVariable UUID leaveRequestId) {
-        throw ApiException.notImplemented();
+        return leave.get(leaveRequestId);
     }
 
     @PostMapping("/leave-requests/{leaveRequestId}/approve")
     @Operation(summary = "Approve a leave request", description = "Updates the balance and notifies the employee.")
     public LeaveRequestResponse approveLeaveRequest(@PathVariable UUID leaveRequestId,
                                                     @Valid @RequestBody LeaveDecisionRequest request) {
-        throw ApiException.notImplemented();
+        return leave.approve(leaveRequestId, request);
     }
 
     @PostMapping("/leave-requests/{leaveRequestId}/reject")
     @Operation(summary = "Reject a leave request")
     public LeaveRequestResponse rejectLeaveRequest(@PathVariable UUID leaveRequestId,
                                                    @Valid @RequestBody LeaveDecisionRequest request) {
-        throw ApiException.notImplemented();
+        return leave.reject(leaveRequestId, request);
     }
 
     @GetMapping("/employees/{employeeId}/leave-balances/{year}")
     @Operation(summary = "Get an employee's leave balance")
     public LeaveBalanceResponse getEmployeeLeaveBalance(@PathVariable UUID employeeId, @PathVariable int year) {
-        throw ApiException.notImplemented();
+        return leave.balance(employeeId, year);
     }
 
     @PutMapping("/employees/{employeeId}/leave-balances/{year}")
     @Operation(summary = "Set an employee's entitlement and carry-over for a year")
     public LeaveBalanceResponse updateEmployeeLeaveBalance(@PathVariable UUID employeeId, @PathVariable int year,
                                                            @Valid @RequestBody UpdateLeaveBalanceRequest request) {
-        throw ApiException.notImplemented();
+        return leave.updateBalance(employeeId, year, request);
     }
 }
