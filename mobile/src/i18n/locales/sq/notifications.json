@@ -1,4 +1,63 @@
 {
+  "title": "Njoftimet",
+  "markAllRead": "Shëno të gjitha të lexuara",
+  "markedRead_one": "{{count}} u shënua si i lexuar",
+  "markedRead_other": "{{count}} u shënuan si të lexuara",
+  "undo": "Zhbëj",
+  "unread": "I palexuar",
+  "more": "Shfaq më të vjetrat",
+  "emptyTitle": "Je në rregull me gjithçka",
+  "emptyBody": "Miratimet, kujtesat dhe lajmet e kompanisë do të shfaqen këtu.",
+  "settings": "Cilësimet e njoftimeve",
+  "group": {
+    "today": "Sot",
+    "todayNew_one": "Sot · {{count}} i ri",
+    "todayNew_other": "Sot · {{count}} të rinj",
+    "yesterday": "Dje",
+    "earlier": "Më herët"
+  },
+  "workingDays_one": "{{count}} ditë pune",
+  "workingDays_other": "{{count}} ditë pune",
+  "approvedBy": "Miratuar nga {{name}}",
+  "type": {
+    "LEAVE_APPROVED": {
+      "title": "Kërkesa për leje u miratua"
+    },
+    "LEAVE_REJECTED": {
+      "title": "Kërkesa për leje u refuzua",
+      "body": "Shiko shënimin e mbikëqyrësit."
+    },
+    "CORRECTION_APPROVED": {
+      "title": "Korrigjimi u miratua",
+      "body": "Orët e tua u përditësuan."
+    },
+    "CORRECTION_REJECTED": {
+      "title": "Korrigjimi nuk u miratua",
+      "body": "Shiko shënimin e mbikëqyrësit."
+    },
+    "MISSED_CLOCK_OUT": {
+      "title": "Harrove ta ndalësh punën",
+      "body": "{{date}} nuk ka dalje. Kërko korrigjim.",
+      "bodyNoDate": "Një ditë nuk ka dalje. Kërko korrigjim."
+    },
+    "SYNC_PROBLEM": {
+      "title": "Problem me sinkronizimin",
+      "body_one": "{{count}} regjistrim nuk u dërgua. Hape për ta provuar sërish.",
+      "body_other": "{{count}} regjistrime nuk u dërguan. Hape për ta provuar sërish."
+    },
+    "ANNOUNCEMENT": {
+      "title": "Lajme nga kompania"
+    },
+    "TEAM_UPDATE": {
+      "title": "Përditësim i ekipit"
+    }
+  },
+  "news": {
+    "title": "Lajme nga kompania",
+    "company": "Kompania jote",
+    "allCrews": "Të gjitha ekipet",
+    "gotIt": "E kuptova"
+  },
   "channel": {
     "name": "Përditësime"
   },

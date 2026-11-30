@@ -73,6 +73,7 @@ function request(
 
 const requests: LeaveRequest[] = [
   request({
+    id: '0b0e0000-0000-4000-8000-0000000000aa',
     type: 'ANNUAL',
     startDate: d(12, 23),
     endDate: d(12, 31),
@@ -103,6 +104,7 @@ const requests: LeaveRequest[] = [
   }),
   request({ type: 'ANNUAL', startDate: d(10, 12), endDate: d(10, 12), status: 'CANCELLED' }),
   request({
+    id: '0b0e0000-0000-4000-8000-0000000000bb',
     type: 'UNPAID',
     startDate: d(6, 19),
     endDate: d(6, 19),
