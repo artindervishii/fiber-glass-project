@@ -2,7 +2,6 @@ package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.identity.api.AssignRolesRequest;
 import com.fiberglassaa.identity.api.CreateEmployeeRequest;
 import com.fiberglassaa.identity.api.EmployeeCreatedResponse;
@@ -34,6 +33,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Employees", description = "Employee accounts (admin dashboard). Requires employees.read.* or employees.manage.")
 public class EmployeeController {
 
+    private final EmployeeService employees;
+
+    public EmployeeController(EmployeeService employees) {
+        this.employees = employees;
+    }
+
     @GetMapping
     @Operation(summary = "List employees", description = "Scoped: supervisors see their teams, HR/admin everyone. Sort: lastName, firstName, employeeNumber.")
     public PageResponse<EmployeeSummaryResponse> listEmployees(
@@ -41,7 +46,7 @@ public class EmployeeController {
             @RequestParam(required = false) @Nullable UUID teamId,
             @RequestParam(required = false) @Nullable Boolean active,
             @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return employees.list(search, teamId, active, pageable);
     }
 
     @PostMapping
@@ -49,42 +54,42 @@ public class EmployeeController {
     @Operation(summary = "Create an employee and login account",
             description = "Returns a one-time password once. Publishes EmployeeAccountCreated. Requires employees.manage.")
     public EmployeeCreatedResponse createEmployee(@Valid @RequestBody CreateEmployeeRequest request) {
-        throw ApiException.notImplemented();
+        return employees.create(request);
     }
 
     @GetMapping("/{employeeId}")
     @Operation(summary = "Get an employee")
     public EmployeeResponse getEmployee(@PathVariable UUID employeeId) {
-        throw ApiException.notImplemented();
+        return employees.get(employeeId);
     }
 
     @PutMapping("/{employeeId}")
     @Operation(summary = "Update an employee", description = "CONFLICT when the version is stale.")
     public EmployeeResponse updateEmployee(@PathVariable UUID employeeId, @Valid @RequestBody UpdateEmployeeRequest request) {
-        throw ApiException.notImplemented();
+        return employees.update(employeeId, request);
     }
 
     @PostMapping("/{employeeId}/activate")
     @Operation(summary = "Activate an employee and enable their account")
     public EmployeeResponse activateEmployee(@PathVariable UUID employeeId) {
-        throw ApiException.notImplemented();
+        return employees.setActive(employeeId, true);
     }
 
     @PostMapping("/{employeeId}/deactivate")
     @Operation(summary = "Deactivate an employee", description = "Disables the account and revokes all its refresh tokens.")
     public EmployeeResponse deactivateEmployee(@PathVariable UUID employeeId) {
-        throw ApiException.notImplemented();
+        return employees.setActive(employeeId, false);
     }
 
     @PostMapping("/{employeeId}/reset-password")
     @Operation(summary = "Reset an employee's password", description = "Returns a one-time password; the employee must change it at next login.")
     public PasswordResetResponse resetEmployeePassword(@PathVariable UUID employeeId) {
-        throw ApiException.notImplemented();
+        return employees.resetPassword(employeeId);
     }
 
     @PutMapping("/{employeeId}/roles")
     @Operation(summary = "Replace an employee's roles", description = "Only SUPER_ADMIN may grant SUPER_ADMIN or ADMIN.")
     public EmployeeResponse assignEmployeeRoles(@PathVariable UUID employeeId, @Valid @RequestBody AssignRolesRequest request) {
-        throw ApiException.notImplemented();
+        return employees.assignRoles(employeeId, request);
     }
 }

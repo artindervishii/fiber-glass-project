@@ -9,10 +9,12 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "roles")
@@ -29,7 +31,7 @@ public class Role {
     private String name;
 
     @Column(length = 500)
-    private String description;
+    private @Nullable String description;
 
     @Column(nullable = false)
     private boolean system;
@@ -52,6 +54,25 @@ public class Role {
     protected Role() {
     }
 
+    public Role(String code, String name, @Nullable String description, Collection<Permission> permissions,
+                Instant now) {
+        this.code = code;
+        this.name = name;
+        this.description = description;
+        this.permissions.addAll(permissions);
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    public void update(String name, @Nullable String description, Collection<Permission> newPermissions,
+                       Instant now) {
+        this.name = name;
+        this.description = description;
+        permissions.clear();
+        permissions.addAll(newPermissions);
+        this.updatedAt = now;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -64,7 +85,7 @@ public class Role {
         return name;
     }
 
-    public String getDescription() {
+    public @Nullable String getDescription() {
         return description;
     }
 
@@ -74,14 +95,6 @@ public class Role {
 
     public Set<Permission> getPermissions() {
         return permissions;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
     }
 
     public long getVersion() {

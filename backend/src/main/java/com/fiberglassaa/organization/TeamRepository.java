@@ -49,6 +49,12 @@ public interface TeamRepository extends JpaRepository<Team, UUID> {
 
     boolean existsByNameIgnoreCase(String name);
 
+    @Query("select t.id, count(m) from Team t join t.memberIds m where t.id in :teamIds group by t.id")
+    List<Object[]> countMembers(@Param("teamIds") Collection<UUID> teamIds);
+
+    @Query("select t.id, s from Team t join t.supervisorIds s where t.id in :teamIds")
+    List<Object[]> findSupervisorPairs(@Param("teamIds") Collection<UUID> teamIds);
+
     @Query("""
             select t from Team t
             where (:allowAll = true or t.id in :teamIds) and (:active is null or t.active = :active)""")

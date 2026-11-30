@@ -11,6 +11,8 @@ logging:
     com.github.dockerjava: warn
 
 app:
+  scheduling:
+    enabled: false
   security:
     public-api-docs: true
     jwt:

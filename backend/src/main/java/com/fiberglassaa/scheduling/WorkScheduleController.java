@@ -1,7 +1,6 @@
 package com.fiberglassaa.scheduling;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.scheduling.api.CreateWorkScheduleRequest;
 import com.fiberglassaa.scheduling.api.UpdateWorkScheduleRequest;
 import com.fiberglassaa.scheduling.api.WorkScheduleResponse;
@@ -25,29 +24,35 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Work schedules", description = "Contracted hours per weekday. Changes require schedules.manage.")
 public class WorkScheduleController {
 
+    private final WorkScheduleAdminService schedules;
+
+    public WorkScheduleController(WorkScheduleAdminService schedules) {
+        this.schedules = schedules;
+    }
+
     @GetMapping
     @Operation(summary = "List work schedules")
     public List<WorkScheduleResponse> listWorkSchedules() {
-        throw ApiException.notImplemented();
+        return schedules.list();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a work schedule")
     public WorkScheduleResponse createWorkSchedule(@Valid @RequestBody CreateWorkScheduleRequest request) {
-        throw ApiException.notImplemented();
+        return schedules.create(request);
     }
 
     @GetMapping("/{scheduleId}")
     @Operation(summary = "Get a work schedule")
     public WorkScheduleResponse getWorkSchedule(@PathVariable UUID scheduleId) {
-        throw ApiException.notImplemented();
+        return schedules.get(scheduleId);
     }
 
     @PutMapping("/{scheduleId}")
     @Operation(summary = "Update a work schedule", description = "Affects targets of all employees on this schedule from now on.")
     public WorkScheduleResponse updateWorkSchedule(@PathVariable UUID scheduleId,
                                                    @Valid @RequestBody UpdateWorkScheduleRequest request) {
-        throw ApiException.notImplemented();
+        return schedules.update(scheduleId, request);
     }
 }

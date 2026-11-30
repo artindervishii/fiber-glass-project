@@ -23,6 +23,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
 
     List<Employee> findAllByIdIn(Collection<UUID> ids);
 
+    List<Employee> findAllByUserIdIn(Collection<UUID> userIds);
+
     @Query("select e.id from Employee e where e.active = true")
     List<UUID> findActiveIds();
 

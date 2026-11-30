@@ -3,8 +3,9 @@ spring:
   config:
     import: optional:file:../.env[.properties]
   flyway:
-    # Parallel branches add migrations from different version ranges.
+    # Parallel branches add migrations from different version ranges and may share one dev database.
     out-of-order: true
+    ignore-migration-patterns: "*:missing"
 
 springdoc:
   api-docs:
