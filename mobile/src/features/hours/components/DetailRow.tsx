@@ -47,7 +47,7 @@ export function DetailRow({
           {value}
         </Text>
       ) : (
-        value
+        <View style={styles.element}>{value}</View>
       )}
     </View>
   );
@@ -57,4 +57,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   label: { flexShrink: 1 },
   value: { flex: 1 },
+  element: { flex: 1, alignItems: 'flex-end' },
 });

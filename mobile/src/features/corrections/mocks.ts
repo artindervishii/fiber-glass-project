@@ -3,6 +3,8 @@
  * an end time after 16:00 is rejected with the supervisor's proposal 15:50, anything else approved, so
  * the rejected → "Request again" → approved path can be walked without a backend. Deleted before release.
  */
+import { randomUUID } from 'expo-crypto';
+
 import { defineMocks, json, problem } from '@/api/mocks';
 
 import { instantToHhmm, zonedTimeToInstant } from './time';
@@ -90,7 +92,7 @@ export default defineMocks([
       }
       const minutes = workedMinutes(request);
       const created: TimeCorrection = {
-        id: globalThis.crypto?.randomUUID?.() ?? `c0rr0000-0000-4000-8000-${String(Date.now()).slice(-12)}`,
+        id: randomUUID(),
         employee: EMPLOYEE,
         date: request.date,
         ...(request.sessionId ? { sessionId: request.sessionId } : {}),
