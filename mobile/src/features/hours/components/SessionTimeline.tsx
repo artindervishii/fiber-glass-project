@@ -33,7 +33,8 @@ function Marker({ marker }: { marker: TimelineMarker }) {
               borderColor: marker === 'break' ? colors.statusWarning : colors.accentDefault,
               borderWidth: RING,
             }
-          : { backgroundColor: colors.surfaceBrand, borderColor: colors.surfaceDefault, borderWidth: LINE },
+          : // Text/Primary as drawn: navy in light mode, light in dark mode (dark/day-details).
+            { backgroundColor: colors.textPrimary, borderColor: colors.surfaceDefault, borderWidth: LINE },
       ]}
     />
   );
