@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * List stored attendance events
-         * @description Typically status=NEEDS_REVIEW. Newest first.
+         * @description Typically status=NEEDS_REVIEW. Newest first; sort: occurredAt, receivedAt. Viewing is audited.
          */
         get: operations["listAttendanceEvents"];
         put?: never;
@@ -55,7 +55,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve an event that needs review
-         * @description Recomputes the affected day.
+         * @description Recomputes the affected day. CONFLICT unless the event needs review; a system stop can only be accepted.
          */
         post: operations["resolveAttendanceEvent"];
         delete?: never;
@@ -73,7 +73,7 @@ export interface paths {
         };
         /**
          * Live attendance status of employees
-         * @description Scoped to supervised teams unless attendance.read.all.
+         * @description Scoped to supervised teams unless attendance.read.all. Sort: displayName.
          */
         get: operations["listAttendanceStatus"];
         put?: never;
@@ -619,7 +619,7 @@ export interface paths {
         put?: never;
         /**
          * Upload attendance events from the device outbox
-         * @description Idempotent per clientEventId. Per-event outcomes; the batch only fails on auth or validation.
+         * @description Idempotent per clientEventId. Per-event outcomes; the batch only fails on auth or validation. A replay of an event that counts returns DUPLICATE; a replay of a rejected or flagged event returns that verdict again.
          */
         post: operations["syncMyAttendanceEvents"];
         delete?: never;
@@ -958,6 +958,26 @@ export interface paths {
          * @description Errors: CORRECTION_INVALID, VALIDATION_FAILED.
          */
         post: operations["createMyTimeCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/time-corrections/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a correction request
+         * @description The day's worked minutes now and if approved, from the same calculation as the approval. Stores nothing. Same errors as submitting: CORRECTION_INVALID, VALIDATION_FAILED, CONFLICT.
+         */
+        post: operations["previewMyTimeCorrection"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3103,6 +3123,21 @@ export interface components {
             name: string;
             supervisors: components["schemas"]["EmployeeRef"][];
         };
+        /** @description The day's worked minutes now and if the correction were approved ("New total for this day 8:30 h"). Computed by the same code as the approval. */
+        TimeCorrectionPreviewResponse: {
+            /**
+             * Format: int32
+             * @description Worked minutes of the day as recorded now.
+             * @example 0
+             */
+            currentWorkedMinutes: number;
+            /**
+             * Format: int32
+             * @description Worked minutes of the day once the correction is approved.
+             * @example 510
+             */
+            requestedWorkedMinutes: number;
+        };
         TimeCorrectionResponse: {
             /**
              * Format: date
@@ -3374,10 +3409,11 @@ export interface components {
             /** Format: int32 */
             workedMinutes: number;
         };
-        /** @description Totals for the employee's current working day, as of serverTime. */
+        /** @description Totals for the employee's current working day, as of serverTime. The day of an open session is the day it started. */
         TodaySummary: {
             /**
              * Format: int32
+             * @description Includes an open break up to serverTime.
              * @example 30
              */
             breakMinutes: number;
@@ -3396,6 +3432,7 @@ export interface components {
             targetMinutes: number;
             /**
              * Format: int32
+             * @description Includes the open session up to serverTime (without its breaks). A missing clock-out counts 0.
              * @example 242
              */
             workedMinutes: number;
@@ -3560,7 +3597,7 @@ export interface components {
             kind: "RECORDED" | "TODAY" | "LEAVE" | "OPEN" | "OFF" | "FUTURE";
             /**
              * Format: int32
-             * @description Recorded work.
+             * @description Recorded work, including the open session up to serverTime.
              * @example 507
              */
             workedMinutes: number;
@@ -3592,7 +3629,7 @@ export interface components {
             targetMinutes: number;
             /**
              * Format: int32
-             * @description Recorded work.
+             * @description Recorded work, including the open session up to serverTime.
              * @example 1039
              */
             workedMinutes: number;
@@ -6218,6 +6255,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeCorrectionResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    previewMyTimeCorrection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTimeCorrectionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeCorrectionPreviewResponse"];
                 };
             };
             /** @description Client error (see `code`). */
