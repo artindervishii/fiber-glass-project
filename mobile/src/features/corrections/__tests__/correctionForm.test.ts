@@ -155,16 +155,20 @@ describe('rejected correction', () => {
     expect(proposalHighlight({ breakMinutes: 30 })).toEqual({ kind: 'break', minutes: 30 });
   });
 
-  it('shows the newest open or rejected correction on the day', () => {
+  it('shows the newest open or rejected correction on the day (server lists newest first)', () => {
     const ref = (id: string, status: TimeCorrection['status']) => ({
       id,
       status,
       type: 'MISSING_END' as const,
     });
-    expect(dayCorrectionState([ref('a', 'REJECTED'), ref('b', 'PENDING')])).toEqual({
+    expect(dayCorrectionState([ref('b', 'PENDING'), ref('a', 'REJECTED')])).toEqual({
       pending: ref('b', 'PENDING'),
     });
     expect(dayCorrectionState([ref('a', 'REJECTED')])).toEqual({ rejected: ref('a', 'REJECTED') });
-    expect(dayCorrectionState([ref('a', 'REJECTED'), ref('b', 'APPROVED')])).toEqual({});
+    // Approved after the rejection: the day is fixed, no banner (seen on the merged backend).
+    expect(dayCorrectionState([ref('b', 'APPROVED'), ref('a', 'REJECTED')])).toEqual({});
+    expect(dayCorrectionState([ref('b', 'REJECTED'), ref('a', 'APPROVED')])).toEqual({
+      rejected: ref('b', 'REJECTED'),
+    });
   });
 });

@@ -100,9 +100,11 @@ export function mockDay(date: string): TimesheetDay {
   const holidayName = MOCK_HOLIDAYS[date];
   const dayType: TimesheetDay['dayType'] = holidayName ? 'HOLIDAY' : isWeekend(date) ? 'WEEKEND' : 'WORKDAY';
   const target = dayType === 'WORKDAY' ? TARGET : 0;
+  // Newest first and without cancelled ones, as the server lists them.
   const corrections = mockCorrections
-    .filter((c) => c.date === date)
-    .map((c) => ({ id: c.id, status: c.status, type: c.type }));
+    .filter((c) => c.date === date && c.status !== 'CANCELLED')
+    .map((c) => ({ id: c.id, status: c.status, type: c.type }))
+    .reverse();
   const base = {
     date,
     employeeId: EMPLOYEE_ID,

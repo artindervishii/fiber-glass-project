@@ -2,15 +2,18 @@ import type { CorrectionRef } from '@/features/hours/types';
 
 import type { CreateCorrection, TimeCorrection, TimeValues } from './types';
 
-/** The correction a day's banner is about: an open one, else a rejection nothing newer has replaced. */
+/**
+ * The correction a day's banner is about: an open one, else the newest one if it was rejected (an
+ * approval after it has fixed the day). The server lists a day's corrections newest first.
+ */
 export function dayCorrectionState(corrections: readonly CorrectionRef[]): {
   pending?: CorrectionRef;
   rejected?: CorrectionRef;
 } {
-  const pending = [...corrections].reverse().find((c) => c.status === 'PENDING');
+  const pending = corrections.find((c) => c.status === 'PENDING');
   if (pending) return { pending };
-  const last = corrections[corrections.length - 1];
-  return last?.status === 'REJECTED' ? { rejected: last } : {};
+  const newest = corrections[0];
+  return newest?.status === 'REJECTED' ? { rejected: newest } : {};
 }
 
 function definedValues(values: TimeValues): TimeValues {
