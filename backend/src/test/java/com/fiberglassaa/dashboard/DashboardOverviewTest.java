@@ -11,17 +11,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fiberglassaa.TestData;
 import com.fiberglassaa.TestData.Account;
 import com.fiberglassaa.attendance.AttendanceIntegrationTestBase;
+import com.fiberglassaa.attendance.MutableClock;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
  * GET /dashboard/overview on Thursday 26 Nov 2026, 09:00 in Berlin. Crew: working, on break, not started, on
  * leave today, on leave next Monday, a session from yesterday that is due for its system stop, and an outsider
- * who is working.
+ * who is working. Waiting for review: a start without location fix each for the crew, the supervisor and the
+ * outsider, plus the crew's midnight system stop. Pending: one time correction each.
  */
 class DashboardOverviewTest extends AttendanceIntegrationTestBase {
 
@@ -37,6 +41,7 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
     Account outsider;
     UUID team;
     UUID otherTeam;
+    UUID tinySchedule;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -58,7 +63,7 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
         data.member(otherTeam, outsider.employeeId());
 
         // One hour a week of target: Monday's two hours and this morning's two hours are 3 h overtime.
-        UUID tinySchedule = data.schedule(TestData.unique("Monday hour"), 60);
+        tinySchedule = data.schedule(TestData.unique("Monday hour"), 60);
         jdbc.update("update employees set work_schedule_id = ? where id = ?", tinySchedule, working.employeeId());
         // Same schedule: if the forgotten session were read as still running, it would add a day of overtime.
         jdbc.update("update employees set work_schedule_id = ? where id = ?", tinySchedule, forgotToStop.employeeId());
@@ -70,6 +75,14 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
         api.sync(onBreak, located(WORK_START, "2026-11-26T07:00"), event(BREAK_START, "2026-11-26T08:50"));
         api.sync(outsider, located(WORK_START, "2026-11-26T06:30"));
 
+        // A start without a location fix waits for review (locationRequiredToStart is on by default).
+        for (Account account : new Account[] {onLeaveMonday, supervisor, outsider}) {
+            api.sync(account, startWithoutLocation("2026-11-24T08:00"), located(WORK_STOP, "2026-11-24T12:00"));
+        }
+        correction(notStarted, "2026-11-24");
+        correction(supervisor, "2026-11-23");
+        correction(outsider, "2026-11-23");
+
         leave(onLeaveToday, "APPROVED", LocalDate.of(2026, 11, 26));
         leave(onLeaveMonday, "APPROVED", LocalDate.of(2026, 11, 30));
         leave(working, "PENDING", LocalDate.of(2026, 12, 10));
@@ -77,9 +90,18 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
         leave(outsider, "PENDING", LocalDate.of(2026, 12, 14));
     }
 
+    /** The shared database keeps only the seeded schedule (other tests sum the schedules' minutes). */
+    @AfterEach
+    void removeSchedule() {
+        jdbc.update("update employees set work_schedule_id = ? where work_schedule_id = ?", TestData.DEFAULT_SCHEDULE,
+                tinySchedule);
+        jdbc.update("delete from work_schedule_days where work_schedule_id = ?", tinySchedule);
+        jdbc.update("delete from work_schedules where id = ?", tinySchedule);
+    }
+
     @Test
     void aSupervisorCountsTheirTeamsOnlyAndNeverTheirOwnRequests() throws Exception {
-        api.getRaw(api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE"), OVERVIEW)
+        api.getRaw(supervisorBearer(), OVERVIEW)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance.workingNow").value(1))
                 .andExpect(jsonPath("$.attendance.onBreak").value(1))
@@ -87,6 +109,9 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
                 // has no target on Thursdays.
                 .andExpect(jsonPath("$.attendance.notStartedToday").value(3))
                 .andExpect(jsonPath("$.missingClockOuts").value(1))
+                // The start without a fix and the system stop; the supervisor's own event is not theirs to review.
+                .andExpect(jsonPath("$.attendanceReviews").value(2))
+                .andExpect(jsonPath("$.pendingCorrections").value(1))
                 .andExpect(jsonPath("$.pendingLeaveRequests").value(1))
                 .andExpect(jsonPath("$.leave.onLeaveToday").value(1))
                 .andExpect(jsonPath("$.leave.onLeaveNext7Days").value(1))
@@ -95,11 +120,32 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void decidedReviewsAndCorrectionsNoLongerCount() throws Exception {
+        String bearer = supervisorBearer();
+        UUID review = jdbc.queryForObject("select id from attendance_events where employee_id = ? and status = ?",
+                UUID.class, onLeaveMonday.employeeId(), "NEEDS_REVIEW");
+        UUID correction = jdbc.queryForObject("select id from time_corrections where employee_id = ?", UUID.class,
+                notStarted.employeeId());
+
+        api.postRaw(bearer, "/api/v1/attendance/events/{id}/resolve", Map.of("decision", "ACCEPT"), review)
+                .andExpect(status().isOk());
+        api.postRaw(bearer, "/api/v1/time-corrections/{id}/reject", Map.of(), correction).andExpect(status().isOk());
+
+        api.getRaw(bearer, OVERVIEW)
+                .andExpect(status().isOk())
+                // Only the system stop is left: it waits for the missing clock-out to be fixed.
+                .andExpect(jsonPath("$.attendanceReviews").value(1))
+                .andExpect(jsonPath("$.pendingCorrections").value(0));
+    }
+
+    @Test
     void aTeamFilterNarrowsAndNeverWidens() throws Exception {
-        api.getRaw(api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE"), OVERVIEW + "?teamId=" + otherTeam)
+        api.getRaw(supervisorBearer(), OVERVIEW + "?teamId=" + otherTeam)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance.workingNow").value(0))
                 .andExpect(jsonPath("$.attendance.notStartedToday").value(0))
+                .andExpect(jsonPath("$.attendanceReviews").value(0))
+                .andExpect(jsonPath("$.pendingCorrections").value(0))
                 .andExpect(jsonPath("$.pendingLeaveRequests").value(0))
                 .andExpect(jsonPath("$.overtimeMinutesThisWeek").value(0));
 
@@ -109,11 +155,15 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
                 .andExpect(jsonPath("$.attendance.workingNow").value(1))
                 .andExpect(jsonPath("$.attendance.notStartedToday").value(2))
                 .andExpect(jsonPath("$.missingClockOuts").value(1))
+                .andExpect(jsonPath("$.attendanceReviews").value(2))
+                .andExpect(jsonPath("$.pendingCorrections").value(1))
                 .andExpect(jsonPath("$.pendingLeaveRequests").value(1))
                 .andExpect(jsonPath("$.overtimeMinutesThisWeek").value(180));
         api.getRaw(hr, OVERVIEW + "?teamId=" + otherTeam)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance.workingNow").value(1))
+                .andExpect(jsonPath("$.attendanceReviews").value(1))
+                .andExpect(jsonPath("$.pendingCorrections").value(1))
                 .andExpect(jsonPath("$.pendingLeaveRequests").value(1));
     }
 
@@ -123,6 +173,8 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance.workingNow").value(1))
                 .andExpect(jsonPath("$.leave.onLeaveToday").value(1))
+                .andExpect(jsonPath("$.attendanceReviews").doesNotExist())
+                .andExpect(jsonPath("$.pendingCorrections").doesNotExist())
                 .andExpect(jsonPath("$.pendingLeaveRequests").doesNotExist())
                 .andExpect(jsonPath("$.overtimeMinutesThisWeek").value(180));
     }
@@ -132,6 +184,24 @@ class DashboardOverviewTest extends AttendanceIntegrationTestBase {
         api.getRaw(api.employee(working), OVERVIEW)
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("FORBIDDEN"));
         api.getRaw("", OVERVIEW).andExpect(status().isUnauthorized());
+    }
+
+    private String supervisorBearer() {
+        return api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE");
+    }
+
+    private static Map<String, Object> startWithoutLocation(String berlinTime) {
+        Map<String, Object> start = event(WORK_START, berlinTime);
+        start.put("location", Map.of("status", "UNAVAILABLE"));
+        return start;
+    }
+
+    /** A pending request to add a forgotten 08:00–12:00 session on a day without one. */
+    private void correction(Account employee, String date) throws Exception {
+        Map<String, Object> body = Map.of("date", date, "type", "MISSING_START", "reasonCode", "FORGOT_TO_START",
+                "requested", Map.of("startAt", MutableClock.berlin(date + "T08:00").toString(),
+                        "endAt", MutableClock.berlin(date + "T12:00").toString()));
+        api.postRaw(api.employee(employee), "/api/v1/me/time-corrections", body).andExpect(status().isCreated());
     }
 
     private void leave(Account employee, String status, LocalDate day) {

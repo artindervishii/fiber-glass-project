@@ -12,6 +12,12 @@ public record DashboardOverviewResponse(
         @Schema(description = "attendance.read: sessions without a clock-out (stopped by the system or still open "
                 + "past their day), oldest included.", example = "2")
         @Nullable Integer missingClockOuts,
+        @Schema(description = "attendance.resolve: attendance events waiting for review (own events not counted).",
+                example = "1")
+        @Nullable Integer attendanceReviews,
+        @Schema(description = "corrections.approve: time corrections waiting for a decision (own requests not "
+                + "counted).", example = "3")
+        @Nullable Integer pendingCorrections,
         @Schema(description = "leave.approve: leave requests waiting for a decision (own requests not counted).",
                 example = "4")
         @Nullable Integer pendingLeaveRequests,

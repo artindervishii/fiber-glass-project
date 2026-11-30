@@ -24,6 +24,8 @@ interface TimeCorrectionRepository extends JpaRepository<TimeCorrection, UUID> {
 
     List<TimeCorrection> findByEmployeeIdAndStatus(UUID employeeId, CorrectionStatus status);
 
+    long countByStatusAndEmployeeIdIn(CorrectionStatus status, Collection<UUID> employeeIds);
+
     boolean existsBySessionIdAndStatus(UUID sessionId, CorrectionStatus status);
 
     boolean existsByEmployeeIdAndWorkDateAndSessionIdIsNullAndStatus(UUID employeeId, LocalDate workDate,

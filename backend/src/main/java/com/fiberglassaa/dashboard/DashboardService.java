@@ -8,6 +8,7 @@ import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.EmployeeFilter;
 import com.fiberglassaa.common.security.Scope;
 import com.fiberglassaa.common.security.ScopedPermission;
+import com.fiberglassaa.corrections.CorrectionQueries;
 import com.fiberglassaa.dashboard.OverviewCalculator.EmployeeLeave;
 import com.fiberglassaa.dashboard.OverviewCalculator.EmployeeToday;
 import com.fiberglassaa.dashboard.api.DashboardAttendance;
@@ -56,13 +57,14 @@ public class DashboardService {
     private final WorkCalendarService workCalendar;
     private final LeaveCalendarService leaveCalendar;
     private final LeaveDirectory leaveRequests;
+    private final CorrectionQueries corrections;
     private final TimesheetService timesheets;
     private final Clock clock;
 
     DashboardService(AccessScope accessScope, EmployeeDirectory employees, TeamDirectory teams,
                      AttendanceRecords attendance, AttendanceMaintenance maintenance, WorkCalendarService workCalendar,
-                     LeaveCalendarService leaveCalendar, LeaveDirectory leaveRequests, TimesheetService timesheets,
-                     Clock clock) {
+                     LeaveCalendarService leaveCalendar, LeaveDirectory leaveRequests, CorrectionQueries corrections,
+                     TimesheetService timesheets, Clock clock) {
         this.accessScope = accessScope;
         this.employees = employees;
         this.teams = teams;
@@ -71,6 +73,7 @@ public class DashboardService {
         this.workCalendar = workCalendar;
         this.leaveCalendar = leaveCalendar;
         this.leaveRequests = leaveRequests;
+        this.corrections = corrections;
         this.timesheets = timesheets;
         this.clock = clock;
     }
@@ -82,15 +85,21 @@ public class DashboardService {
     public DashboardOverviewResponse overview(@Nullable UUID teamId) {
         Set<UUID> teamMembers = teamId == null ? null : teams.membersOf(List.of(teamId));
         List<EmployeeInfo> attendanceScope = inScope(ScopedPermission.ATTENDANCE_READ, teamMembers);
+        List<EmployeeInfo> resolveScope = inScope(ScopedPermission.ATTENDANCE_RESOLVE, teamMembers);
+        List<EmployeeInfo> approveCorrectionsScope = inScope(ScopedPermission.CORRECTIONS_APPROVE, teamMembers);
         List<EmployeeInfo> approveLeaveScope = inScope(ScopedPermission.LEAVE_APPROVE, teamMembers);
         List<EmployeeInfo> readLeaveScope = inScope(ScopedPermission.LEAVE_READ, teamMembers);
         List<EmployeeInfo> timesheetScope = inScope(ScopedPermission.TIMESHEETS_READ, teamMembers);
-        if (attendanceScope == null && approveLeaveScope == null && readLeaveScope == null && timesheetScope == null) {
+        if (attendanceScope == null && resolveScope == null && approveCorrectionsScope == null
+                && approveLeaveScope == null && readLeaveScope == null && timesheetScope == null) {
             throw ApiException.forbidden();
         }
         return new DashboardOverviewResponse(clock.instant(),
                 attendanceScope == null ? null : attendanceNow(attendanceScope),
                 attendanceScope == null ? null : attendance.missingClockOuts(ids(attendanceScope)).size(),
+                resolveScope == null ? null : Math.toIntExact(attendance.countEventsNeedingReview(ids(resolveScope))),
+                approveCorrectionsScope == null ? null
+                        : Math.toIntExact(corrections.countPending(ids(approveCorrectionsScope))),
                 approveLeaveScope == null ? null : Math.toIntExact(leaveRequests.countPending(ids(approveLeaveScope))),
                 readLeaveScope == null ? null : leaveOutlook(readLeaveScope),
                 timesheetScope == null ? null : overtimeThisWeek(timesheetScope));

@@ -24,6 +24,8 @@ interface AttendanceEventRepository extends JpaRepository<AttendanceEvent, UUID>
 
     List<AttendanceEvent> findAllByIdIn(Collection<UUID> ids);
 
+    long countByStatusAndEmployeeIdIn(AttendanceEventStatus status, Collection<UUID> employeeIds);
+
     /**
      * Management list. {@code allowAll} ignores {@code employeeIds}; {@code employeeId} narrows to one employee
      * when not null.
