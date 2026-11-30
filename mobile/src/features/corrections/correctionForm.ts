@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { TimesheetDay, WorkSession } from '@/features/hours/types';
 
-import { instantToHhmm, minutesBetween, parseHhmm, zonedTimeToInstant } from './time';
+import { instantToHhmm, parseHhmm, zonedTimeToInstant } from './time';
 import type { CorrectionReason, CorrectionType, CreateCorrection } from './types';
 
 export const BREAK_STEP_MINUTES = 5;
@@ -130,26 +130,13 @@ export function buildCorrectionRequest(
   };
 }
 
-/**
- * "New total for this day" while editing: the server's minutes for the day's other sessions plus the
- * entered span minus the break. Only a preview; the result screen shows the server's figure.
- */
-export function previewDayTotal(
+/** The request body when the values are valid (for the server preview), else null. */
+export function validRequest(
   day: TimesheetDay,
   session: WorkSession | undefined,
-  values: Pick<CorrectionFormValues, 'start' | 'end' | 'breakMinutes'>,
-): number | null {
-  const start = parseHhmm(values.start);
-  const end = parseHhmm(values.end);
-  if (start === null || end === null || end <= start || values.breakMinutes >= end - start) return null;
-  const span = minutesBetween(
-    zonedTimeToInstant(day.date, start, day.timeZone),
-    zonedTimeToInstant(day.date, end, day.timeZone),
-  );
-  const others = day.sessions
-    .filter((s) => s.id !== session?.id)
-    .reduce((sum, s) => sum + s.workedMinutes, 0);
-  return others + span - values.breakMinutes;
+  values: CorrectionFormValues,
+): CreateCorrection | null {
+  return correctionFormSchema.safeParse(values).success ? buildCorrectionRequest(day, session, values) : null;
 }
 
 /** Maps server field paths ("requested.endAt") to form fields. */

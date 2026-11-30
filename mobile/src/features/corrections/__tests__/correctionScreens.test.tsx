@@ -29,6 +29,19 @@ jest.mock('@/features/profile/api', () => ({
 }));
 
 const DAY_PATH = 'GET /api/v1/me/timesheets/days/2026-11-26';
+const PREVIEW_PATH = 'POST /api/v1/me/time-corrections/preview';
+
+/** The server preview, answering like S3's: the day's minutes if approved. */
+async function previewAnswer(request: Request) {
+  const body = (await request.json()) as {
+    requested: { startAt: string; endAt: string; breakMinutes: number };
+  };
+  const span = (Date.parse(body.requested.endAt) - Date.parse(body.requested.startAt)) / 60000;
+  return jsonResponse(200, {
+    currentWorkedMinutes: 0,
+    requestedWorkedMinutes: span - body.requested.breakMinutes,
+  });
+}
 
 const rejected: TimeCorrection = {
   id: 'aaaaaaaa-0000-4000-8000-000000000001',
@@ -109,19 +122,29 @@ describe('day details', () => {
 });
 
 describe('correction form', () => {
-  it('suggests the crew’s clock-out and shows the new total (hours/request-correction)', async () => {
-    installFetch({ [DAY_PATH]: () => jsonResponse(200, missingClockOutDay()) });
+  it('suggests the crew’s clock-out and shows the server’s new total (hours/request-correction)', async () => {
+    const server = installFetch({
+      [DAY_PATH]: () => jsonResponse(200, missingClockOutDay()),
+      [PREVIEW_PATH]: previewAnswer,
+    });
     await renderScreen(<CorrectionFormScreen date="2026-11-26" reason="FORGOT_TO_STOP" />);
 
     expect(
       await screen.findByText('Suggested: your crew stopped at 16:20. Tap the time to change it.'),
     ).toBeTruthy();
-    expect(screen.getByText('8:30 h')).toBeTruthy();
+    expect(await screen.findByText('8:30 h', {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText('Markus Vogel reviews your request.')).toBeTruthy();
+    expect(await server.calls.find((c) => c.url.endsWith('/preview'))?.json()).toMatchObject({
+      type: 'MISSING_END',
+      requested: { endAt: '2026-11-26T15:20:00Z', breakMinutes: 45 },
+    });
   });
 
   it('blocks an end before the start (forms/correction-validation)', async () => {
-    installFetch({ [DAY_PATH]: () => jsonResponse(200, missingClockOutDay()) });
+    installFetch({
+      [DAY_PATH]: () => jsonResponse(200, missingClockOutDay()),
+      [PREVIEW_PATH]: previewAnswer,
+    });
     await renderScreen(<CorrectionFormScreen date="2026-11-26" reason="FORGOT_TO_STOP" />);
     const end = await screen.findByTestId('correction-end');
 
@@ -137,11 +160,12 @@ describe('correction form', () => {
   it('sends the request and opens the result', async () => {
     const server = installFetch({
       [DAY_PATH]: () => jsonResponse(200, missingClockOutDay()),
+      [PREVIEW_PATH]: previewAnswer,
       'POST /api/v1/me/time-corrections': async (request) =>
         jsonResponse(201, { ...rejected, ...(await request.json()), id: 'c-9', status: 'PENDING' }),
     });
     await renderScreen(<CorrectionFormScreen date="2026-11-26" reason="FORGOT_TO_STOP" />);
-    await screen.findByText('8:30 h');
+    await screen.findByText('8:30 h', {}, { timeout: 5000 });
 
     await fireEvent.press(screen.getByTestId('correction-break-plus'));
     await fireEvent.press(screen.getByTestId('correction-submit'));
@@ -152,7 +176,9 @@ describe('correction form', () => {
         params: { id: 'c-9', sent: '1' },
       }),
     );
-    expect(await server.calls.find((c) => c.method === 'POST')?.json()).toEqual({
+    expect(
+      await server.calls.find((c) => c.method === 'POST' && c.url.endsWith('/me/time-corrections'))?.json(),
+    ).toEqual({
       date: '2026-11-26',
       sessionId: '11111111-1111-4111-8111-111111111111',
       type: 'MISSING_END',
@@ -169,10 +195,11 @@ describe('correction form', () => {
     });
     installFetch({
       [DAY_PATH]: () => jsonResponse(200, missingClockOutDay()),
+      [PREVIEW_PATH]: previewAnswer,
       'POST /api/v1/me/time-corrections': () => answer,
     });
     await renderScreen(<CorrectionFormScreen date="2026-11-26" reason="FORGOT_TO_STOP" />);
-    await screen.findByText('8:30 h');
+    await screen.findByText('8:30 h', {}, { timeout: 5000 });
 
     await fireEvent.press(screen.getByTestId('correction-submit'));
     expect(await screen.findByText('This value is not valid.')).toBeTruthy();

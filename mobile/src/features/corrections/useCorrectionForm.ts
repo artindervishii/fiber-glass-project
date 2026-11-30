@@ -5,15 +5,15 @@ import { useForm, useWatch } from 'react-hook-form';
 import { isApiError } from '@/api';
 import type { TimesheetDay } from '@/features/hours/types';
 
-import { useCreateCorrection } from './api';
+import { useCorrectionPreview, useCreateCorrection } from './api';
 import {
   buildCorrectionRequest,
   correctionFormSchema,
   formFieldFor,
   initialValues,
-  previewDayTotal,
   reasonChoices,
   targetSession,
+  validRequest,
   type CorrectionFormValues,
 } from './correctionForm';
 import type { CorrectionReason, TimeCorrection } from './types';
@@ -44,11 +44,22 @@ export function useCorrectionForm({
     reValidateMode: 'onChange',
   });
   const create = useCreateCorrection();
-  const [start, end, breakMinutes] = useWatch({
+  const [start, end, breakMinutes, chosenReason] = useWatch({
     control: form.control,
-    name: ['start', 'end', 'breakMinutes'],
+    name: ['start', 'end', 'breakMinutes', 'reason'],
   });
-  const preview = previewDayTotal(day, session, { start, end, breakMinutes });
+  // The note doesn't change the minutes: left out so typing it asks nothing new.
+  const previewBody = useMemo(
+    () => validRequest(day, session, { start, end, breakMinutes, reason: chosenReason, note: '' }),
+    [day, session, start, end, breakMinutes, chosenReason],
+  );
+  const previewQuery = useCorrectionPreview(previewBody);
+  /** Server's day total if approved; `invalid` draws "–:––", `hidden` while loading or offline. */
+  const preview: { minutes: number } | 'invalid' | 'hidden' = !previewBody
+    ? 'invalid'
+    : previewQuery.data
+      ? { minutes: previewQuery.data.requestedWorkedMinutes }
+      : 'hidden';
   const suggested =
     Boolean(day.suggestedEndAt) && (!session?.endedAt || session.flags.includes('MISSING_CLOCK_OUT'));
 

@@ -109,7 +109,7 @@ export function BalanceHero({ balance }: { balance: LeaveBalance }) {
         {stats.map((stat) => (
           <View
             key={stat.key}
-            style={styles.flex}
+            style={styles.stat}
             accessible
             accessibilityLabel={`${stat.label} ${stat.value}`}
           >
@@ -130,6 +130,7 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, overflow: 'hidden' },
   strand: { position: 'absolute', right: -10, bottom: -6 },
   row: { flexDirection: 'row', alignItems: 'flex-end' },
-  flex: { flex: 1 },
+  // Columns start from their label's width and share what is left, so a long label ("Genommen") keeps its room.
+  stat: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   bar: { height: BAR, borderRadius: BAR / 2, flexDirection: 'row', overflow: 'hidden' },
 });

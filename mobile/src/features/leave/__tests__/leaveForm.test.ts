@@ -123,6 +123,9 @@ describe('leave dates', () => {
       '30 Nov – 2 Dec 2026',
     );
     expect(formatDateRange('2026-12-23', '2026-12-31', { language: 'de' })).toBe('23. – 31. Dez.');
+    // Albanian lists write the month out (sq/leave-overview).
+    expect(formatDateRange('2026-12-23', '2026-12-31', { language: 'sq' })).toBe('23 – 31 dhjetor');
+    expect(formatDateRange('2026-12-04', '2026-12-04', { language: 'sq' })).toBe('Pre, 4 dhjetor');
     expect(formatDateRange('2026-12-28', '2027-01-04', { language: 'en', withYear: true })).toBe(
       '28 Dec 2026 – 4 Jan 2027',
     );

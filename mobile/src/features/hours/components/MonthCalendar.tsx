@@ -58,7 +58,7 @@ function Marker({ marker }: { marker: Exclude<CalendarMarker, null> }) {
         width: DOT,
         height: DOT,
         borderRadius: DOT / 2,
-        backgroundColor: marker === 'recorded' ? colors.surfaceBrand : colors.borderStrong,
+        backgroundColor: marker === 'recorded' ? colors.textPrimary : colors.borderStrong,
       }}
     />
   );
@@ -139,7 +139,7 @@ function DayCell({
   const today = day?.kind === 'TODAY';
   const marker = day ? calendarMarker(day) : null;
   const plain = !day || day.kind === 'FUTURE' || (day.kind === 'OFF' && day.dayType === 'WEEKEND');
-  const color: ColorName = today ? 'textOnBrand' : plain ? 'textTertiary' : 'textPrimary';
+  const color: ColorName = today ? 'actionOnPrimary' : plain ? 'textTertiary' : 'textPrimary';
   const pressable = Boolean(day) && day?.kind !== 'FUTURE';
   const label = [formatDate(date), marker ? t(`calendar.${marker}`) : null, today ? t('day.today') : null]
     .filter(Boolean)
@@ -163,8 +163,9 @@ function DayCell({
           height: CELL_HEIGHT,
           gap: theme.space[2],
           borderRadius: CELL_RADIUS,
+          // Today on Action/Primary like the week list: navy in light mode, cyan in dark mode.
           backgroundColor: today
-            ? theme.colors.surfaceBrand
+            ? theme.colors.actionPrimary
             : pressed
               ? theme.colors.surfacePressed
               : undefined,

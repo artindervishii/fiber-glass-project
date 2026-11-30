@@ -19,6 +19,7 @@ import {
 import { useEmployeeTimeZone } from '@/features/hours/api';
 import { DetailRow } from '@/features/hours/components/DetailRow';
 import { QueryView } from '@/features/hours/components/QueryView';
+import { usePullToRefresh } from '@/features/hours/components/usePullToRefresh';
 import { ResultHeader } from '@/features/hours/components/ResultHeader';
 import { formatDateTime } from '@/features/hours/datetime';
 import { requestStatusChip } from '@/features/hours/presentation';
@@ -39,9 +40,11 @@ export function CorrectionStatusScreen({ id, sent }: { id: string; sent: boolean
   const router = useRouter();
   const theme = useTheme();
   const correction = useCorrection(id);
+  const refresh = usePullToRefresh(() => correction.refetch());
   return (
     <Screen
       header={sent ? undefined : <ScreenHeader title={t('status.title')} onBack={() => router.back()} />}
+      refreshControl={refresh}
       testID="correction-status"
     >
       <QueryView
@@ -120,6 +123,8 @@ function CorrectionStatus({ correction, sent }: { correction: TimeCorrection; se
         ? formatTime(requested.endAt, tz)
         : undefined;
   const date = parseLocalDate(correction.date);
+  const dayFirst = !sent && correction.status !== 'PENDING';
+  const openDay = () => router.push({ pathname: '/hours/day/[date]', params: { date: correction.date } });
 
   return (
     <>
@@ -161,16 +166,17 @@ function CorrectionStatus({ correction, sent }: { correction: TimeCorrection; se
       {sent ? <PushSoftPrompt context="correction" /> : null}
 
       <View style={[styles.footer, { gap: theme.space[12], paddingTop: theme.space[16] }]}>
+        {/* A decision opened from a notification leads to the day (where "Request again" is). */}
         <AppButton
-          label={t('status.backToHours')}
-          onPress={() => router.dismissTo('/hours')}
-          testID="correction-back-to-hours"
+          label={t(dayFirst ? 'status.viewDay' : 'status.backToHours')}
+          onPress={dayFirst ? openDay : () => router.dismissTo('/hours')}
+          testID={dayFirst ? 'correction-view-day' : 'correction-back-to-hours'}
         />
         <AppButton
-          label={t('status.viewDay')}
+          label={t(dayFirst ? 'status.backToHours' : 'status.viewDay')}
           variant="text"
-          onPress={() => router.push({ pathname: '/hours/day/[date]', params: { date: correction.date } })}
-          testID="correction-view-day"
+          onPress={dayFirst ? () => router.dismissTo('/hours') : openDay}
+          testID={dayFirst ? 'correction-back-to-hours' : 'correction-view-day'}
         />
         {!sent && correction.status === 'PENDING' ? (
           <AppButton

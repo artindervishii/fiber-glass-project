@@ -1,4 +1,4 @@
-import { t as translate, type TFunction } from 'i18next';
+import i18next, { t as translate, type TFunction } from 'i18next';
 import {
   Ban,
   CalendarDays,
@@ -12,8 +12,9 @@ import {
 } from 'lucide-react-native';
 
 import type { StatusChipTone } from '@/components';
-import type { Language } from '@/i18n';
+import { isLanguage, type Language } from '@/i18n';
 import {
+  formatDayMonth,
   formatDuration,
   formatShortDate,
   formatTime,
@@ -38,6 +39,14 @@ const WEEKDAYS: readonly WeekdayName[] = [
   'SUNDAY',
 ];
 
+/**
+ * Day and month in lists as drawn: "28 Nov" / "28. Nov." / "28 nëntor" (Albanian writes the month out).
+ */
+export function formatListDate(date: Date, language?: Language): string {
+  const lng = language ?? (isLanguage(i18next.language) ? i18next.language : 'en');
+  return lng === 'sq' ? formatDayMonth(date, lng) : formatShortDate(date, lng);
+}
+
 /** Short weekday as drawn on timesheet rows: "Mon" / "Mo" / "Hën". */
 export function dayShortName(isoDate: string, language?: Language): string {
   const date = parseLocalDate(isoDate);
@@ -51,11 +60,12 @@ export interface DayChip {
   icon: LucideIcon;
 }
 
-/** Status of a day, most urgent first: what needs the employee's action wins. */
+/** Status of a day, most telling first: an open correction, then what still needs the employee's action. */
 const STATUS_ORDER: readonly DayStatus[] = [
+  // Already handled by the employee: the open request says more than the gap it fixes.
+  'CORRECTION_PENDING',
   'MISSING_CLOCK_OUT',
   'INCOMPLETE',
-  'CORRECTION_PENDING',
   'NEEDS_REVIEW',
 ];
 
@@ -135,7 +145,7 @@ export function dayRowModel(day: TimesheetDaySummary, { t, timeZone, language }:
   };
   const status = primaryStatus(day.statuses);
   const hasTime = Boolean(day.firstStartAt);
-  const shortDate = formatShortDate(date, language);
+  const shortDate = formatListDate(date, language);
 
   if (!hasTime && day.kind !== 'LEAVE' && day.kind !== 'TODAY' && !status) {
     const caption =

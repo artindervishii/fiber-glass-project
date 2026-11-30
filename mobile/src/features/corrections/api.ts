@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 
 import { api, unwrap } from '@/api';
 import { timesheetKeys } from '@/features/hours/api';
@@ -8,7 +9,38 @@ import type { CreateCorrection, TimeCorrection } from './types';
 export const correctionKeys = {
   all: ['corrections'] as const,
   detail: (id: string) => ['corrections', 'detail', id] as const,
+  preview: (body: CreateCorrection) => ['corrections', 'preview', body] as const,
 };
+
+const PREVIEW_DEBOUNCE_MS = 400;
+
+function useDebounced<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
+
+/**
+ * `POST /me/time-corrections/preview`: the day's worked minutes if the correction were approved, from
+ * the same calculation as the approval. Asked for while the form is valid, a moment after typing
+ * stops; paused while offline (TanStack's online mode), so the screen hides the line then.
+ */
+export function useCorrectionPreview(body: CreateCorrection | null) {
+  const key = JSON.stringify(body);
+  const debouncedKey = useDebounced(key, PREVIEW_DEBOUNCE_MS);
+  const settled = debouncedKey === key ? body : null;
+  return useQuery({
+    queryKey: settled ? correctionKeys.preview(settled) : ['corrections', 'preview', 'none'],
+    queryFn: () =>
+      unwrap(api.POST('/api/v1/me/time-corrections/preview', { body: settled as CreateCorrection })),
+    enabled: settled !== null,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
 
 /** `GET /me/time-corrections/{id}`. */
 export function useCorrection(id: string | undefined) {

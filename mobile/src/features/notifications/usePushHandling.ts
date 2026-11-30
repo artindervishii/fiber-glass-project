@@ -110,3 +110,28 @@ export function usePushResponses(): void {
     };
   }, [client]);
 }
+
+/** Queries a new notification may have changed (a decision on leave or a correction). */
+const AFFECTED_BY_DECISIONS = [['timesheets'], ['leave'], ['corrections']] as const;
+
+/**
+ * When the unread count goes up (a push arrived, or Home's bell refetched it on return to the app),
+ * the hours, leave and correction screens refetch, so a supervisor's decision shows without a push.
+ */
+export function useRefreshOnNewNotifications(): void {
+  const client = useQueryClient();
+  useEffect(() => {
+    const key = JSON.stringify(notificationKeys.unreadCount);
+    let last: number | undefined;
+    return client.getQueryCache().subscribe((event) => {
+      if (event.type !== 'updated' || JSON.stringify(event.query.queryKey) !== key) return;
+      const count = event.query.state.data;
+      if (typeof count !== 'number') return;
+      if (last !== undefined && count > last) {
+        for (const queryKey of AFFECTED_BY_DECISIONS)
+          void client.invalidateQueries({ queryKey: [...queryKey] });
+      }
+      last = count;
+    });
+  }, [client]);
+}

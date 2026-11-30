@@ -52,6 +52,11 @@ describe('dayRowModel (week list)', () => {
 
   it('collapses weekends and holidays to one line', () => {
     expect(rows()[5]).toMatchObject({ variant: 'compact', weekday: 'Sat', caption: '28 Nov · Weekend' });
+    const sq = dayRowModel(week48().days[5]!, {
+      t: i18next.getFixedT('sq', ['hours', 'leave'] as const),
+      language: 'sq',
+    });
+    expect(sq.caption).toBe('28 nëntor · Fundjavë');
     const holiday = dayRowModel(
       summary({
         date: '2026-11-18',
@@ -68,6 +73,18 @@ describe('dayRowModel (week list)', () => {
   it('keeps future days from being opened', () => {
     const future = dayRowModel(summary({ date: '2026-12-03', kind: 'FUTURE' }), { t: t(), language: 'en' });
     expect(future.pressable).toBe(false);
+  });
+
+  it('shows an open correction rather than the gap it fixes', () => {
+    const row = dayRowModel(
+      summary({ date: '2026-11-23', kind: 'OPEN', statuses: ['INCOMPLETE', 'CORRECTION_PENDING'] }),
+      {
+        t: t(),
+        timeZone: TZ,
+        language: 'en',
+      },
+    );
+    expect(row.chip?.label).toBe('Correction pending');
   });
 
   it('prefers a pending correction chip over the break line', () => {
