@@ -193,7 +193,7 @@ describe('Home states', () => {
     expect(screen.getByText('Resume Work')).toBeTruthy();
   });
 
-  it('offline with an unsent start: offline banner, On device chip, saved on your device', async () => {
+  it('offline with an unsent start: On device chip and saved on your device, no extra banner (as drawn)', async () => {
     at('2026-11-27T06:12:42Z');
     setup(snapshotFixture(), [
       add('WORK_START', '2026-11-27T06:12:00Z', {
@@ -205,11 +205,36 @@ describe('Home states', () => {
     setOnline(false);
     useOfflineStore.setState({ lastOutcome: { kind: 'offline', pending: 1 } });
     await renderHome();
-    expect(screen.getByText('You’re offline')).toBeTruthy();
+    expect(screen.queryByText('You’re offline')).toBeNull();
     expect(screen.getByText('On device')).toBeTruthy();
     expect(screen.getByText('00:00:42')).toBeTruthy();
     expect(screen.getByText('Started 07:12 · GPS position saved')).toBeTruthy();
     expect(screen.getByText('Saved on your device')).toBeTruthy();
+  });
+
+  it('offline on break: keeps the offline banner (the break hero has no saved-on-device line)', async () => {
+    at('2026-11-27T10:56:45Z');
+    setup(
+      workingSnapshot('2026-11-27T10:44:00Z', {
+        today: { date: '2026-11-27', workedMinutes: 242, breakMinutes: 30, targetMinutes: 480 },
+      }),
+      [add('BREAK_START', '2026-11-27T10:44:00Z')],
+    );
+    setOnline(false);
+    useOfflineStore.setState({ lastOutcome: { kind: 'offline', pending: 1 } });
+    await renderHome();
+    expect(screen.getByText('On break')).toBeTruthy();
+    expect(screen.getByText('You’re offline')).toBeTruthy();
+  });
+
+  it('offline and not working: the offline banner (offline-sync/no-internet)', async () => {
+    at('2026-11-27T06:10:00Z');
+    setup(snapshotFixture());
+    setOnline(false);
+    useOfflineStore.setState({ lastOutcome: { kind: 'offline', pending: 0 } });
+    await renderHome();
+    expect(screen.getByText('You’re offline')).toBeTruthy();
+    expect(screen.getByText('Start Work')).toBeTruthy();
   });
 
   it('second session of the day: the day total next to the day’s first start and its breaks', async () => {
