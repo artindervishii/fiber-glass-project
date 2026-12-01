@@ -107,6 +107,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL || null,
-    apiMocks: process.env.EXPO_PUBLIC_API_MOCKS === '1',
   },
 });

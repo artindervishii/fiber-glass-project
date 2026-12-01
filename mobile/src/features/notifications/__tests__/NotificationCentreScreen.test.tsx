@@ -14,7 +14,6 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest
 jest.mock('@/api/config', () => ({
   ...jest.requireActual('@/api/config'),
   getApiBaseUrl: () => 'http://api.test',
-  MOCKS_ENABLED: false,
 }));
 jest.mock('../PushSoftPrompt', () => ({ PushSoftPrompt: () => null }));
 

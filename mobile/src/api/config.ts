@@ -6,9 +6,6 @@ const BACKEND_PORT = 8080;
 const ANDROID_EMULATOR_HOST = '10.0.2.2';
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '::1']);
 
-/** Dev-only API mocks, enabled with EXPO_PUBLIC_API_MOCKS=1. */
-export const MOCKS_ENABLED = process.env.EXPO_PUBLIC_API_MOCKS === '1';
-
 export interface BaseUrlInput {
   envUrl: string | undefined;
   hostUri: string | undefined;

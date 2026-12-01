@@ -8,8 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { MOCKS_ENABLED, queryClient, wireQueryManagers } from '@/api';
-import { loadFeatureMocks } from '@/api/mocks';
+import { queryClient, wireQueryManagers } from '@/api';
 import { ToastHost } from '@/components';
 import { bootSession, useAutoLock, useSessionStore, type SessionStatus } from '@/features/auth';
 import { UnlockOverlay } from '@/features/auth/UnlockOverlay';
@@ -25,7 +24,6 @@ void SplashScreen.preventAutoHideAsync();
 hydrateThemePreference();
 initI18n();
 wireQueryManagers();
-if (MOCKS_ENABLED) loadFeatureMocks();
 
 registerProfileCleanup();
 
@@ -60,7 +58,6 @@ function RootNavigator() {
     const target = targetFor(status);
     if (!target) return;
     const first = segments[0];
-    if (__DEV__ && first === 'gallery') return;
     const inAuth = first === '(auth)';
     const current = `/${segments.slice(1).join('/')}`;
     if (signedIn) {

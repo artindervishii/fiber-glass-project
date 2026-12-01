@@ -17,7 +17,6 @@ jest.mock('expo-router', () => ({
 jest.mock('@/api/config', () => ({
   ...jest.requireActual('@/api/config'),
   getApiBaseUrl: () => 'http://api.test',
-  MOCKS_ENABLED: false,
 }));
 jest.mock('@/features/profile/api', () => ({
   useMyProfile: () => ({
