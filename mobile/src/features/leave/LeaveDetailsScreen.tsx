@@ -242,6 +242,7 @@ function LeaveDetails({ request }: { request: LeaveRequest }) {
       <ConfirmDialog
         visible={confirming}
         tone="danger"
+        icon={null}
         title={t('leave:details.cancelTitle')}
         body={t('leave:details.cancelBody', {
           type: typeLabel,

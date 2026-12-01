@@ -28,6 +28,9 @@ export function SegmentedControl<T extends string>({
   testID,
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
+  // As drawn in dark mode (dark/hours-week): an outlined track and a Surface/Pressed selected segment.
+  // In light mode the white segment with its shadow stands out on the sunken track by itself.
+  const dark = theme.scheme === 'dark';
   return (
     <View
       testID={testID}
@@ -37,8 +40,9 @@ export function SegmentedControl<T extends string>({
         {
           height: theme.size.touchMinimum,
           borderRadius: theme.radius.control,
-          padding: TRACK_PADDING,
+          padding: dark ? TRACK_PADDING - 1 : TRACK_PADDING, // the outline takes 1 px
           backgroundColor: theme.colors.surfaceSunken,
+          ...(dark ? { borderWidth: 1, borderColor: theme.colors.borderDefault } : null),
         },
       ]}
     >
@@ -59,7 +63,12 @@ export function SegmentedControl<T extends string>({
               styles.segment,
               { borderRadius: SEGMENT_RADIUS },
               selected
-                ? { backgroundColor: theme.colors.surfaceDefault, boxShadow: theme.elevation.segmentSelected }
+                ? dark
+                  ? { backgroundColor: theme.colors.surfacePressed }
+                  : {
+                      backgroundColor: theme.colors.surfaceDefault,
+                      boxShadow: theme.elevation.segmentSelected,
+                    }
                 : null,
             ]}
           >

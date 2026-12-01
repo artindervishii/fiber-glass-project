@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { useTheme } from '@/theme';
+import { useTheme, withWeight } from '@/theme';
 
 import { AppButton, type AppButtonProps } from './AppButton';
 import { Card } from './Card';
@@ -38,13 +38,19 @@ export function EmptyState({ icon, title, body, action, variant = 'screen', test
   const screen = variant === 'screen';
   const content = (
     <View style={[styles.centered, { gap: screen ? theme.space[16] : theme.space[12] }]} testID={testID}>
-      <IconTile icon={icon} round size={screen ? 96 : 56} iconSize={screen ? 44 : 24} />
+      {/* Card (leave/no-requests): 80 px tile, 17/24 semibold title, FG/Body/Default body. */}
+      <IconTile icon={icon} round size={screen ? 96 : 80} iconSize={screen ? 44 : 36} />
       <View style={{ gap: theme.space[8] }}>
-        <Text variant={screen ? 'headingH2' : 'titleRow'} align="center" accessibilityRole="header">
+        <Text
+          variant={screen ? 'headingH2' : 'bodyLarge'}
+          style={screen ? undefined : withWeight('bodyLarge', 600)}
+          align="center"
+          accessibilityRole="header"
+        >
           {title}
         </Text>
         {body ? (
-          <Text variant={screen ? 'bodyDefault' : 'labelCaption'} color="textSecondary" align="center">
+          <Text variant="bodyDefault" color="textSecondary" align="center">
             {body}
           </Text>
         ) : null}
@@ -63,7 +69,7 @@ export function EmptyState({ icon, title, body, action, variant = 'screen', test
       ) : null}
     </View>
   );
-  return screen ? content : <Card padding={theme.space[16]}>{content}</Card>;
+  return screen ? content : <Card padding={theme.space[24]}>{content}</Card>;
 }
 
 // ---------------------------------------------------------------- FullScreenError

@@ -357,7 +357,12 @@ export function NotificationRow({
         </View>
         <View style={[styles.flex, { gap: theme.space[2] }]}>
           <View style={[styles.row, { gap: theme.space[12] }]}>
-            <Text variant={unread ? 'titleRow' : 'bodyStrong'} style={styles.flex} numberOfLines={2}>
+            <Text
+              variant={unread ? 'titleRow' : 'bodyMedium'}
+              color={unread ? 'textPrimary' : 'textSecondary'}
+              style={styles.flex}
+              numberOfLines={2}
+            >
               {title}
             </Text>
             <Text variant="labelCaption" color="textTertiary">

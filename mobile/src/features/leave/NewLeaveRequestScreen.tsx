@@ -339,6 +339,8 @@ function ShortfallBlock({
         tone="danger"
         title={t('form.shortfallTitle')}
         body={t('form.shortfallBody', { requested, left, count: shortfall })}
+        // Outlined in Status/Danger as drawn (leave/insufficient-balance).
+        style={{ borderWidth: 1, borderColor: theme.colors.statusDanger }}
       />
       {shortenedRange && shortenedDays > 0 ? (
         <AppButton

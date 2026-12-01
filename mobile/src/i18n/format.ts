@@ -3,6 +3,7 @@ import {
   format as formatDateFns,
   getISOWeek,
   isSameMonth,
+  isSameYear,
   startOfISOWeek,
   type Locale,
 } from 'date-fns';
@@ -211,6 +212,27 @@ export function formatWeekRange(value: Date | string | number, language?: Langua
   const endText = formatIn(end, l, PATTERNS[l].rangeEnd);
   const startText = formatIn(start, l, isSameMonth(start, end) ? PATTERNS[l].rangeDay : PATTERNS[l].rangeEnd);
   return `${startText} – ${endText}`;
+}
+
+/**
+ * A date range as a heading: "14 – 18 Dec 2026" / "14. – 18. Dez. 2026" / "14 – 18 dhjetor 2026";
+ * across months "30 Nov – 6 Dec 2026"; across years "29 Dec 2026 – 12 Feb 2027"; one day "14 December 2026".
+ */
+export function formatDayRange(
+  from: Date | string | number,
+  to: Date | string | number,
+  language?: Language,
+): string {
+  const l = lang(language);
+  const start = toDate(from);
+  const end = toDate(to);
+  if (start.toDateString() === end.toDateString()) return formatDate(start, l);
+  const endText = `${formatIn(end, l, PATTERNS[l].rangeEnd)} ${end.getFullYear()}`;
+  if (!isSameYear(start, end)) {
+    return `${formatIn(start, l, PATTERNS[l].rangeEnd)} ${start.getFullYear()} – ${endText}`;
+  }
+  const pattern = isSameMonth(start, end) ? PATTERNS[l].rangeDay : PATTERNS[l].rangeEnd;
+  return `${formatIn(start, l, pattern)} – ${endText}`;
 }
 
 /** ISO week label as on the Hours screen: "KW 48 · 23 – 29 Nov" / "Java 48 · 23 – 29 nëntor". */

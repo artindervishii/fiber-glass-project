@@ -23,7 +23,8 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
   /** `danger`: destructive action first in Status/Danger (log out, cancel request). */
   tone?: ConfirmTone;
-  icon?: LucideIcon;
+  /** Icon tile above the title (default log out); `null` for none, as on the cancel-request dialog. */
+  icon?: LucideIcon | null;
   /** Shows the confirm button as loading and blocks dismissal. */
   confirming?: boolean;
   /** Extra content between the text and the buttons (e.g. warnings other features register). */
@@ -99,8 +100,8 @@ export function ConfirmDialog({
             dialogStyle,
           ]}
         >
-          <IconTile icon={icon} size={48} background={tileBackground} color={tileColor} />
-          <View style={{ gap: theme.space[8], marginTop: theme.space[12] }}>
+          {icon ? <IconTile icon={icon} size={48} background={tileBackground} color={tileColor} /> : null}
+          <View style={{ gap: theme.space[8], marginTop: icon ? theme.space[12] : 0 }}>
             <Text variant="headingH2" accessibilityRole="header">
               {title}
             </Text>

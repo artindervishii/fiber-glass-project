@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppButton, BottomSheet, Icon, IconTile, Text } from '@/components';
-import { useTheme } from '@/theme';
+import { useTheme, withAlpha } from '@/theme';
 
 import type { ShortAddress } from '../location';
 
@@ -45,8 +45,10 @@ function PositionTile({ label }: { label: string }) {
       <View style={[styles.roadH2, { backgroundColor: c.surfaceDefault }]} />
       <View style={[styles.roadV, { backgroundColor: c.surfaceDefault }]} />
       <View style={[styles.roadDiag, { backgroundColor: c.surfaceDefault }]} />
-      <View style={[styles.halo, { backgroundColor: c.accentSubtle }]} />
-      <View style={[styles.dot, { backgroundColor: c.textPrimary, borderColor: c.surfaceDefault }]} />
+      <View style={[styles.halo, { backgroundColor: withAlpha(c.accentDefault, 0.18) }]} />
+      <View style={[styles.dot, { backgroundColor: c.surfaceBrand, borderColor: c.textOnBrand }]}>
+        <View style={[styles.dotCentre, { backgroundColor: c.brandFiberCyan }]} />
+      </View>
     </View>
   );
 }
@@ -188,13 +190,16 @@ const styles = StyleSheet.create({
   },
   dot: {
     position: 'absolute',
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 3,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
     left: '50%',
     top: '50%',
-    marginLeft: -8,
-    marginTop: -8,
+    marginLeft: -9,
+    marginTop: -9,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  dotCentre: { width: 6, height: 6, borderRadius: 3 },
 });

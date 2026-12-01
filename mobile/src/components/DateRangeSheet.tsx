@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { isLanguage } from '@/i18n';
-import { formatDate, formatMonth, formatShortDate, formatWeekdayShort } from '@/i18n/format';
+import { formatDate, formatDayRange, formatMonth, formatWeekdayShort } from '@/i18n/format';
 import { useTheme } from '@/theme';
 
 import { AppButton } from './AppButton';
@@ -120,11 +120,7 @@ export function DateRangeSheet({
     onChange?.(next);
   };
 
-  const heading = range.from
-    ? range.to && !isSameDay(range.from, range.to)
-      ? `${formatShortDate(range.from)} – ${formatDate(range.to)}`
-      : formatDate(range.from)
-    : t('dateRange.title');
+  const heading = range.from ? formatDayRange(range.from, range.to ?? range.from) : t('dateRange.title');
 
   const canGoBack = !minDate || isAfter(month, startOfMonth(minDate));
   const canGoForward = !maxDate || isBefore(month, startOfMonth(maxDate));
