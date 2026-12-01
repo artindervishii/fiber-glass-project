@@ -36,7 +36,7 @@ import {
   WorkingDaysCard,
   WorkingDaysChip,
 } from './components/PreviewBlocks';
-import { LEAVE_NOTE_MAX_LENGTH, type LeaveValidationCode } from './leaveForm';
+import { coveredDays, LEAVE_NOTE_MAX_LENGTH, type LeaveValidationCode } from './leaveForm';
 import { formatDateRange } from './presentation';
 import { LEAVE_TYPES, type LeaveType } from './types';
 import { useLeaveRequestForm } from './useLeaveRequestForm';
@@ -158,12 +158,12 @@ export function NewLeaveRequestScreen({
         verdict.shortfall ? (
           <ShortfallBlock
             requested={preview.workingDays}
-            left={preview.balanceBefore}
+            left={coveredDays(preview)}
             shortfall={preview.shortfallDays}
             shortenedRange={
               preview.shortenedEndDate ? formatDateRange(from, preview.shortenedEndDate, { language }) : null
             }
-            shortenedDays={preview.balanceBefore}
+            shortenedDays={coveredDays(preview)}
             onShorten={() => {
               if (preview.shortenedEndDate)
                 form.setValue('to', preview.shortenedEndDate, { shouldValidate: true });

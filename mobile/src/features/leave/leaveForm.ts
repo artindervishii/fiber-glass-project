@@ -43,6 +43,14 @@ export function previewVerdict(type: LeaveType, preview: LeavePreview | undefine
   };
 }
 
+/**
+ * Working days the balance covers for this range. The server checks each year against that year's
+ * balance, so for a range across New Year this is more than the start year's `balanceBefore`.
+ */
+export function coveredDays(preview: Pick<LeavePreview, 'workingDays' | 'shortfallDays'>): number {
+  return Math.max(0, preview.workingDays - preview.shortfallDays);
+}
+
 export function canSubmit(verdict: PreviewVerdict): boolean {
   return !verdict.shortfall && !verdict.overlap && !verdict.noWorkingDays;
 }

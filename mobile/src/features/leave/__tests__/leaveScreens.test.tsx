@@ -248,6 +248,31 @@ describe('new leave request', () => {
     expect(screen.getByTestId('leave-submit')).toBeEnabled();
   });
 
+  it('across New Year counts the days both years cover, as the server does', async () => {
+    // 29 Dec – 12 Feb: 3 days in 2026 (21 left) and 30 in 2027 (26 left) → 4 short, 29 covered.
+    installFetch({
+      'GET /api/v1/me/leave/balance': () => jsonResponse(200, balance),
+      'POST /api/v1/me/leave-requests/preview': () =>
+        jsonResponse(
+          200,
+          preview({
+            workingDays: 33,
+            balanceBefore: 21,
+            balanceAfter: 18,
+            shortfallDays: 4,
+            shortenedEndDate: '2027-02-08',
+          }),
+        ),
+    });
+    await renderScreen(<NewLeaveRequestScreen initialFrom="2026-12-29" initialTo="2027-02-12" />);
+    expect(
+      await screen.findByText(
+        'You asked for 33 working days and have 29 left. Shorten the dates or take the other 4 as unpaid leave.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Shorten to 29 days · 29 Dec – 8 Feb')).toBeTruthy();
+  });
+
   it('explains an overlap the server found on sending', async () => {
     installFetch({
       'GET /api/v1/me/leave/balance': () => jsonResponse(200, balance),
