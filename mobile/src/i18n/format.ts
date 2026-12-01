@@ -209,9 +209,13 @@ export function formatWeekRange(value: Date | string | number, language?: Langua
   const l = lang(language);
   const start = startOfISOWeek(toDate(value));
   const end = endOfISOWeek(toDate(value));
-  const endText = formatIn(end, l, PATTERNS[l].rangeEnd);
-  const startText = formatIn(start, l, isSameMonth(start, end) ? PATTERNS[l].rangeDay : PATTERNS[l].rangeEnd);
-  return `${startText} – ${endText}`;
+  if (isSameMonth(start, end)) {
+    return `${formatIn(start, l, PATTERNS[l].rangeDay)} – ${formatIn(end, l, PATTERNS[l].rangeEnd)}`;
+  }
+  // Across months both ends name their month; short names keep Albanian on one line at 360 dp
+  // ("30 nën – 6 dhj", handoff 3), where the long names ("30 nëntor – 6 dhjetor") were cut off.
+  const pattern = l === 'sq' ? PATTERNS.sq.dayShortMonth : PATTERNS[l].rangeEnd;
+  return `${formatIn(start, l, pattern)} – ${formatIn(end, l, pattern)}`;
 }
 
 /**

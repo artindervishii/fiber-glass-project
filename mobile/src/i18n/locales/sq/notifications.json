@@ -1,6 +1,6 @@
 {
   "title": "Njoftimet",
-  "markAllRead": "Shëno të gjitha të lexuara",
+  "markAllRead": "Lexoji të gjitha",
   "markedRead_one": "{{count}} u shënua si i lexuar",
   "markedRead_other": "{{count}} u shënuan si të lexuara",
   "undo": "Zhbëj",

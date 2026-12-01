@@ -79,6 +79,7 @@ describe('dates', () => {
   it('labels the ISO week', () => {
     expect(formatWeekRange(friday, 'en')).toBe('23 – 29 Nov');
     expect(formatWeekRange(parseLocalDate('2026-12-01'), 'en')).toBe('30 Nov – 6 Dec');
+    expect(formatWeekRange(parseLocalDate('2026-12-01'), 'sq')).toBe('30 nën – 6 dhj');
     expect(formatWeekLabel(friday, 'en')).toBe('KW 48 · 23 – 29 Nov');
     expect(formatWeekLabel(friday, 'sq')).toBe('Java 48 · 23 – 29 nëntor');
     expect(formatWeekLabel(friday, 'de')).toMatch(/^KW 48 · 23\. – 29\. Nov\.?$/);
