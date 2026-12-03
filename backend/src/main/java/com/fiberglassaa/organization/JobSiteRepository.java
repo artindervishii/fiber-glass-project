@@ -25,14 +25,25 @@ public interface JobSiteRepository extends JpaRepository<JobSite, UUID> {
             where (:projectId is null or j.projectId = :projectId) and (:active is null or j.active = :active)""")
     Page<JobSite> search(@Param("projectId") UUID projectId, @Param("active") Boolean active, Pageable pageable);
 
-    /** Global search: name or city contains the term; name prefix first, active sites before inactive ones. */
+    /**
+     * Global search: name or city contains the term; name prefix first. Inactive sites and sites of archived
+     * projects only on request, after all others.
+     */
     @Query(value = """
             select j from JobSite j
-            where lower(j.name) like concat('%', :term, '%') or lower(j.city) like concat('%', :term, '%')
-            order by case when lower(j.name) = :term then 0 when lower(j.name) like concat(:term, '%') then 1 else 2 end,
-                     case when j.active = true then 0 else 1 end, j.name, j.id""",
+            where (lower(j.name) like concat('%', :term, '%') or lower(j.city) like concat('%', :term, '%'))
+              and (:includeInactive = true or (j.active = true and j.projectId not in (select p.id from Project p
+                   where p.status = com.fiberglassaa.organization.api.ProjectStatus.ARCHIVED)))
+            order by case when j.active = true and j.projectId not in (select p.id from Project p
+                               where p.status = com.fiberglassaa.organization.api.ProjectStatus.ARCHIVED) then 0
+                          else 1 end,
+                     case when lower(j.name) = :term then 0 when lower(j.name) like concat(:term, '%') then 1 else 2 end,
+                     j.name, j.id""",
             countQuery = """
             select count(j) from JobSite j
-            where lower(j.name) like concat('%', :term, '%') or lower(j.city) like concat('%', :term, '%')""")
-    Page<JobSite> rankedSearch(@Param("term") String term, Pageable pageable);
+            where (lower(j.name) like concat('%', :term, '%') or lower(j.city) like concat('%', :term, '%'))
+              and (:includeInactive = true or (j.active = true and j.projectId not in (select p.id from Project p
+                   where p.status = com.fiberglassaa.organization.api.ProjectStatus.ARCHIVED)))""")
+    Page<JobSite> rankedSearch(@Param("term") String term, @Param("includeInactive") boolean includeInactive,
+                               Pageable pageable);
 }

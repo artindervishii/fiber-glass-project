@@ -53,23 +53,26 @@ class SearchResults {
     record Group(long total, List<SearchResult> items) {
     }
 
-    /** Hits of one type for a cleaned term (lower case, no wildcards). */
-    Group search(SearchResultType type, String term, int limit) {
+    /**
+     * Hits of one type for a cleaned term (lower case, no wildcards). Inactive employees, teams and job sites and
+     * archived projects (and their sites) only with {@code includeArchived}, after all active ones.
+     */
+    Group search(SearchResultType type, String term, int limit, boolean includeArchived) {
         return switch (type) {
             case EMPLOYEE -> {
-                EmployeeSearch.Hits hits = employeeSearch.search(term, limit);
+                EmployeeSearch.Hits hits = employeeSearch.search(term, limit, includeArchived);
                 yield new Group(hits.total(), employeeResults(hits.items()));
             }
             case TEAM -> {
-                OrganizationSearch.Hits<TeamHit> hits = organizationSearch.teams(term, limit);
+                OrganizationSearch.Hits<TeamHit> hits = organizationSearch.teams(term, limit, includeArchived);
                 yield new Group(hits.total(), hits.items().stream().map(SearchResults::team).toList());
             }
             case PROJECT -> {
-                OrganizationSearch.Hits<ProjectHit> hits = organizationSearch.projects(term, limit);
+                OrganizationSearch.Hits<ProjectHit> hits = organizationSearch.projects(term, limit, includeArchived);
                 yield new Group(hits.total(), hits.items().stream().map(SearchResults::project).toList());
             }
             case JOB_SITE -> {
-                OrganizationSearch.Hits<JobSiteHit> hits = organizationSearch.jobSites(term, limit);
+                OrganizationSearch.Hits<JobSiteHit> hits = organizationSearch.jobSites(term, limit, includeArchived);
                 yield new Group(hits.total(), hits.items().stream().map(SearchResults::jobSite).toList());
             }
             case LEAVE_REQUEST -> {

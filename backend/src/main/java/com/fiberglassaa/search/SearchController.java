@@ -45,8 +45,11 @@ public class SearchController {
     public SearchResponse search(
             @Parameter(description = "At least 2 characters.", example = "krasn") @RequestParam String q,
             @Parameter(description = "Only these types; default all.") @RequestParam(required = false) @Nullable List<SearchResultType> types,
-            @Parameter(description = "Hits per type, 1–20 (default 5).") @RequestParam(required = false) @Nullable Integer limit) {
-        return search.search(q, types, limit);
+            @Parameter(description = "Hits per type, 1–20 (default 5).") @RequestParam(required = false) @Nullable Integer limit,
+            @Parameter(description = "Also inactive employees, teams and job sites and archived projects (and their "
+                    + "job sites), ranked after all active ones. Default false: they are left out.")
+            @RequestParam(defaultValue = "false") boolean includeArchived) {
+        return search.search(q, types, limit, includeArchived);
     }
 
     @GetMapping("/recent")
