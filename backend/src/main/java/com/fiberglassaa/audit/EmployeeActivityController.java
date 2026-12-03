@@ -3,7 +3,6 @@ package com.fiberglassaa.audit;
 import com.fiberglassaa.audit.api.ActivityEntryResponse;
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
@@ -22,6 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Audit")
 public class EmployeeActivityController {
 
+    private final AuditQueryService audit;
+
+    public EmployeeActivityController(AuditQueryService audit) {
+        this.audit = audit;
+    }
+
     @GetMapping
     @Operation(summary = "An employee's activity feed",
             description = "Audited changes about the employee, newest first. Needs employees.read for the employee; "
@@ -32,6 +37,6 @@ public class EmployeeActivityController {
             @RequestParam(required = false) @Nullable Instant from,
             @RequestParam(required = false) @Nullable Instant to,
             @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return audit.activity(employeeId, from, to, pageable);
     }
 }
