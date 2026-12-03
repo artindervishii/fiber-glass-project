@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Bell, Coffee, Crosshair, Play, RefreshCw, Square, TriangleAlert } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { queryClient } from '@/api';
 import {
   AppButton,
   ConfirmDialog,
@@ -15,7 +16,7 @@ import {
   WeekStrand,
 } from '@/components';
 import { useCurrentUser } from '@/features/auth';
-import { useUnreadCount } from '@/features/notifications';
+import { notificationKeys, useUnreadCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile/api';
 import {
   formatDuration,
@@ -28,7 +29,7 @@ import { readUserJson, writeUserJson } from '@/offline/snapshot';
 import { requestSync } from '@/offline/sync';
 import { useTheme } from '@/theme';
 
-import { useAttendanceStatusQuery, useMyJobSites, type AssignedJobSite } from './api';
+import { attendanceKeys, useAttendanceStatusQuery, useMyJobSites, type AssignedJobSite } from './api';
 import { HomeHero } from './components/HomeHero';
 import { JobSitePickerSheet } from './components/JobSitePickerSheet';
 import { GpsUnavailableSheet, LocationPermissionSheet } from './components/LocationSheets';
@@ -38,7 +39,9 @@ import { StopWorkSheet } from './components/StopWorkSheet';
 import { WorkStartedSheet } from './components/WorkStartedSheet';
 import type { JobSiteRef } from './derive';
 import { useAttendanceModel, useHomeWeek } from './useAttendanceModel';
-import { useWorkFlow } from './useWorkFlow';
+import { useWorkFlow, type FlowSheet } from './useWorkFlow';
+
+type StartedSheet = Extract<FlowSheet, { kind: 'started' }>;
 
 const SELECTED_SITE_KEY = 'jobSite.selected';
 const DISMISSED_ISSUES_KEY = 'missedClockOut.dismissed';
@@ -134,6 +137,9 @@ export function HomeScreen() {
     (i) => i.type === 'MISSING_CLOCK_OUT' && !dismissed.includes(i.sessionId),
   );
   const running = phase === 'working' || phase === 'onBreak';
+  // Offline, the hero's "Saved on your device" replaces the offline banner where it is drawn
+  // (offline-sync/session-saved-on-device, field/completed-offline). The break hero has no such footer.
+  const heroShowsOnDevice = model.sync === 'onDevice' && (phase === 'working' || phase === 'dayCompleted');
   const rules = derived.rules;
   const supervisor = profile.data?.supervisor;
 
@@ -160,6 +166,19 @@ export function HomeScreen() {
       setRefreshing(false);
     }
   }, [statusQuery, unread]);
+
+  // Back on Home (a tab switch, a screen closed on top): stale status and unread count load again, so
+  // a decision or a corrected clock-out shows up without pull to refresh when no push arrives.
+  useFocusEffect(
+    useCallback(() => {
+      void queryClient.refetchQueries({ queryKey: attendanceKeys.status, stale: true, type: 'active' });
+      void queryClient.refetchQueries({
+        queryKey: notificationKeys.unreadCount,
+        stale: true,
+        type: 'active',
+      });
+    }, []),
+  );
 
   const stopSummary = useMemo(() => {
     const session = derived.session;
@@ -262,6 +281,10 @@ export function HomeScreen() {
   }
 
   const sheet = flow.sheet;
+  // The Work started sheet keeps its content while it slides out after closing.
+  const [lastStarted, setLastStarted] = useState<StartedSheet | null>(null);
+  if (sheet?.kind === 'started' && sheet !== lastStarted) setLastStarted(sheet);
+  const started = sheet?.kind === 'started' ? sheet : lastStarted;
   return (
     <Screen
       edges={['top']}
@@ -285,7 +308,7 @@ export function HomeScreen() {
           onLater={() => dismissIssue(issue.sessionId)}
         />
       ) : null}
-      {!model.online ? (
+      {!model.online && !heroShowsOnDevice ? (
         <InlineBanner
           tone="brand"
           title={t('offline.title')}
@@ -353,13 +376,13 @@ export function HomeScreen() {
 
       <WorkStartedSheet
         visible={sheet?.kind === 'started'}
-        date={sheet?.kind === 'started' ? formatWeekdayShortDate(sheet.event.occurredAtMs) : ''}
-        time={sheet?.kind === 'started' ? formatTime(sheet.event.occurredAtMs, timeZone) : ''}
-        jobSiteName={sheet?.kind === 'started' ? sheet.event.jobSiteName : undefined}
-        captured={sheet?.kind === 'started' ? sheet.captured : false}
-        flagged={sheet?.kind === 'started' ? sheet.flagged : false}
-        accuracyMeters={sheet?.kind === 'started' ? sheet.accuracyMeters : undefined}
-        address={sheet?.kind === 'started' ? sheet.address : null}
+        date={started ? formatWeekdayShortDate(started.event.occurredAtMs) : ''}
+        time={started ? formatTime(started.event.occurredAtMs, timeZone) : ''}
+        jobSiteName={started?.event.jobSiteName}
+        captured={started?.captured ?? false}
+        flagged={started?.flagged ?? false}
+        accuracyMeters={started?.accuracyMeters}
+        address={started?.address ?? null}
         onClose={flow.closeStarted}
         onUndo={flow.undoStart}
       />

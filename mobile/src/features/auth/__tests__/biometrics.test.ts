@@ -21,7 +21,6 @@ import { LOCK_AFTER_BACKGROUND_MS, shouldLockOnReturn } from '../useAutoLock';
 jest.mock('@/api/config', () => ({
   ...jest.requireActual('@/api/config'),
   getApiBaseUrl: () => 'http://api.test',
-  MOCKS_ENABLED: false,
 }));
 
 jest.mock('expo-local-authentication', () => ({

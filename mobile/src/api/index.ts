@@ -1,5 +1,5 @@
 export { api, publicApi, unwrap, registerAuthHooks, refreshAccessToken, type AuthHooks } from './client';
-export { getApiBaseUrl, computeApiBaseUrl, MOCKS_ENABLED } from './config';
+export { getApiBaseUrl, computeApiBaseUrl } from './config';
 export {
   ApiError,
   apiErrorFromResponse,

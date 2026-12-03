@@ -4,6 +4,7 @@ import {
   formatTime,
   formatTimer,
   formatWeekLabel,
+  formatDayRange,
   formatWeekRange,
   formatWeekdayDate,
   formatWeekdayShort,
@@ -78,9 +79,20 @@ describe('dates', () => {
   it('labels the ISO week', () => {
     expect(formatWeekRange(friday, 'en')).toBe('23 – 29 Nov');
     expect(formatWeekRange(parseLocalDate('2026-12-01'), 'en')).toBe('30 Nov – 6 Dec');
+    expect(formatWeekRange(parseLocalDate('2026-12-01'), 'sq')).toBe('30 nën – 6 dhj');
     expect(formatWeekLabel(friday, 'en')).toBe('KW 48 · 23 – 29 Nov');
     expect(formatWeekLabel(friday, 'sq')).toBe('Java 48 · 23 – 29 nëntor');
     expect(formatWeekLabel(friday, 'de')).toMatch(/^KW 48 · 23\. – 29\. Nov\.?$/);
+  });
+
+  it('formats a date range heading without mixing short and long months', () => {
+    const d = (iso: string) => parseLocalDate(iso);
+    expect(formatDayRange(d('2026-12-21'), d('2026-12-28'), 'en')).toBe('21 – 28 Dec 2026');
+    expect(formatDayRange(d('2026-11-30'), d('2026-12-02'), 'en')).toBe('30 Nov – 2 Dec 2026');
+    expect(formatDayRange(d('2026-12-29'), d('2027-02-12'), 'en')).toBe('29 Dec 2026 – 12 Feb 2027');
+    expect(formatDayRange(d('2026-12-14'), d('2026-12-14'), 'en')).toBe('14 December 2026');
+    expect(formatDayRange(d('2026-12-14'), d('2026-12-18'), 'de')).toMatch(/^14\. – 18\. Dez\.? 2026$/);
+    expect(formatDayRange(d('2026-12-14'), d('2026-12-18'), 'sq')).toBe('14 – 18 dhjetor 2026');
   });
 
   it('uses ISO week numbering at the year boundary', () => {

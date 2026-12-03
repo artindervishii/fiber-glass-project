@@ -5,7 +5,6 @@ import {
   api,
   apiErrorFromResponse,
   getApiBaseUrl,
-  MOCKS_ENABLED,
   refreshAccessToken,
   toApiError,
   unwrap,
@@ -72,24 +71,6 @@ async function uploadOnce(input: UploadInput, token: string, options: UploadOpti
 }
 
 /**
- * Dev mocks can't see a native multipart upload: send the file's metadata through the API client so
- * the mock handler answers (size and type checks included).
- */
-async function uploadThroughMocks(input: UploadInput, options: UploadOptions): Promise<LeaveDocument> {
-  options.onProgress?.(0.1);
-  const document = await unwrap(
-    api.POST(DOCUMENTS_PATH, {
-      params: { query: { category: 'MEDICAL_CERTIFICATE' } },
-      body: { file: '' },
-      bodySerializer: () => JSON.stringify({ sizeBytes: input.sizeBytes, contentType: input.mimeType }),
-      signal: options.signal,
-    }),
-  );
-  options.onProgress?.(1);
-  return document;
-}
-
-/**
  * `POST /me/documents` (multipart, field `file`) with upload progress. Refreshes the access token once
  * on 401 AUTH_TOKEN_EXPIRED. Throws ApiError; never logs the file name or content.
  */
@@ -97,7 +78,6 @@ export async function uploadCertificate(
   input: UploadInput,
   options: UploadOptions = {},
 ): Promise<LeaveDocument> {
-  if (MOCKS_ENABLED) return uploadThroughMocks(input, options);
   let result = await uploadOnce(input, await accessToken(), options);
   if (result.status === 401) {
     const problem = apiErrorFromResponse(result.status, parseBody(result.body));

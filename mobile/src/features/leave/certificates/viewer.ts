@@ -1,6 +1,6 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { ApiError, getApiBaseUrl, MOCKS_ENABLED, toApiError } from '@/api';
+import { ApiError, getApiBaseUrl, toApiError } from '@/api';
 
 import type { LeaveDocument } from '../types';
 import { safeFileName } from './fileRules';
@@ -19,7 +19,7 @@ function viewDirectory(): Directory {
 
 export async function openDocument(document: LeaveDocument): Promise<void> {
   const base = getApiBaseUrl();
-  if (MOCKS_ENABLED || !base) throw new ApiError({ kind: 'http', status: 501, code: 'NOT_IMPLEMENTED' });
+  if (!base) throw new ApiError({ kind: 'config' });
   const directory = viewDirectory();
   directory.create({ intermediates: true, idempotent: true });
   const extension = document.contentType === 'application/pdf' ? 'pdf' : 'jpg';

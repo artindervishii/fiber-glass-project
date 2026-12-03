@@ -3,7 +3,6 @@ import * as BackgroundTask from 'expo-background-task';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 
-import { MOCKS_ENABLED } from '@/api/config';
 import { refreshLocalNotifications } from '@/features/attendance/actions';
 import {
   BACKGROUND_ACTIONS,
@@ -53,22 +52,10 @@ async function readSignedInUserId(): Promise<string | null> {
   return user.id;
 }
 
-let mocksRegistered = false;
-
 async function prepare(userId: string): Promise<void> {
   initI18n();
   registerSessionWithApi();
   setBackgroundUser(userId);
-  if (MOCKS_ENABLED && !mocksRegistered) {
-    mocksRegistered = true;
-    // Dev only: the root layout registers mocks, but a headless start never loads it.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { registerMocks } = require('@/api/mocks') as typeof import('@/api/mocks');
-    type AttendanceMocks = typeof import('@/features/attendance/mocks');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const attendanceMocks = require('@/features/attendance/mocks') as AttendanceMocks;
-    registerMocks(attendanceMocks.default);
-  }
   const profile = await readCachedProfile(userId).catch((error: unknown) => {
     warn('Reading the cached profile failed', error);
     return null;

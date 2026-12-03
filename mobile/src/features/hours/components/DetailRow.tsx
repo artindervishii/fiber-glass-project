@@ -57,5 +57,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   label: { flexShrink: 1 },
   value: { flex: 1 },
-  element: { flex: 1, alignItems: 'flex-end' },
+  // Row direction: chips set alignSelf, which would override a cross-axis 'flex-end'.
+  element: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end' },
 });

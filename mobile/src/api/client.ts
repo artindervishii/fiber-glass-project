@@ -2,9 +2,8 @@ import createClient from 'openapi-fetch';
 
 import type { paths } from '@/api/schema';
 
-import { getApiBaseUrl, MOCKS_ENABLED } from './config';
+import { getApiBaseUrl } from './config';
 import { ApiError, apiErrorFromResponse, toApiError } from './errors';
-import { handleWithMocks } from './mocks';
 
 const REQUEST_TIMEOUT_MS = 20_000;
 
@@ -43,10 +42,6 @@ export function refreshAccessToken(): Promise<string | null> {
 }
 
 async function send(request: Request): Promise<Response> {
-  if (MOCKS_ENABLED) {
-    const mocked = await handleWithMocks(request);
-    if (mocked) return mocked;
-  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   // Abort on our timeout or when the caller (e.g. TanStack Query) cancels.
@@ -107,8 +102,8 @@ async function authFetch(request: Request): Promise<Response> {
 
 function requireBaseUrl(): string {
   const baseUrl = getApiBaseUrl();
-  if (!baseUrl && !MOCKS_ENABLED) throw new ApiError({ kind: 'config' });
-  return baseUrl ?? 'http://mocks.invalid';
+  if (!baseUrl) throw new ApiError({ kind: 'config' });
+  return baseUrl;
 }
 
 type Client = ReturnType<typeof createClient<paths>>;

@@ -6,7 +6,6 @@ import { installFetch, jsonResponse, problemResponse } from './testServer';
 jest.mock('../config', () => ({
   ...jest.requireActual('../config'),
   getApiBaseUrl: () => 'http://api.test',
-  MOCKS_ENABLED: false,
 }));
 
 // The fallback schema only types the auth endpoints; tests call a self-service path untyped.

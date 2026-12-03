@@ -74,12 +74,15 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
             style={[styles.tab, { gap: theme.space[2], minHeight: theme.size.tabBar }]}
           >
-            <View
-              style={[
-                styles.pill,
-                { backgroundColor: focused ? theme.colors.navigationActivePill : undefined },
-              ]}
-            >
+            <View style={styles.pill} collapsable={false}>
+              {focused ? (
+                // Its own view, mounted with the radius: on Android, changing the background colour of
+                // a rounded view on a tab switch drew the active pill with square corners.
+                <View
+                  testID={`tab-${route.name}-pill`}
+                  style={[styles.pillFill, { backgroundColor: theme.colors.navigationActivePill }]}
+                />
+              ) : null}
               <Icon
                 icon={tab.icon}
                 size={theme.size.icon}
@@ -114,9 +117,16 @@ const styles = StyleSheet.create({
   pill: {
     width: PILL_WIDTH,
     height: PILL_HEIGHT,
-    borderRadius: PILL_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  pillFill: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: PILL_WIDTH,
+    height: PILL_HEIGHT,
+    borderRadius: PILL_RADIUS,
   },
   badge: {
     position: 'absolute',

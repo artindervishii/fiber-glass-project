@@ -133,6 +133,20 @@ describe('timelineEntries (day details)', () => {
     ]);
   });
 
+  it('rounds a break down to whole minutes like the server (1:33 is 0:01)', () => {
+    const base = missingClockOutDay().sessions[0]!;
+    const day = missingClockOutDay({
+      sessions: [
+        {
+          ...base,
+          breaks: [{ startedAt: '2026-12-01T10:06:38Z', endedAt: '2026-12-01T10:08:11Z' }],
+        },
+      ],
+    });
+    const entry = timelineEntries(day, { t: tHours(), timeZone: TZ }).find((e) => e.marker === 'break');
+    expect(entry?.title).toBe('Break · 0:01 h');
+  });
+
   it('names the rejected end time', () => {
     const entries = timelineEntries(missingClockOutDay(), {
       t: tHours(),

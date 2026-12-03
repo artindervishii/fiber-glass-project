@@ -24,7 +24,7 @@ import { ResultHeader } from '@/features/hours/components/ResultHeader';
 import { formatDateTime } from '@/features/hours/datetime';
 import { requestStatusChip } from '@/features/hours/presentation';
 import { PushSoftPrompt } from '@/features/notifications/PushSoftPrompt';
-import { formatDate, formatDuration, formatTime, formatWeekdayDate, parseLocalDate } from '@/i18n/format';
+import { formatDuration, formatTime, formatWeekdayDate, parseLocalDate } from '@/i18n/format';
 import { useTheme } from '@/theme';
 
 import { useCancelCorrection, useCorrection } from './api';
@@ -129,7 +129,11 @@ function CorrectionStatus({ correction, sent }: { correction: TimeCorrection; se
   return (
     <>
       {sent ? (
-        <ResultHeader title={t('status.sentTitle')} subtitle={formatDate(date)} testID="correction-sent" />
+        <ResultHeader
+          title={t('status.sentTitle')}
+          subtitle={`${formatWeekdayDate(date)} ${date.getFullYear()}`}
+          testID="correction-sent"
+        />
       ) : (
         <Text variant="headingTitle">{formatWeekdayDate(date)}</Text>
       )}
@@ -191,6 +195,7 @@ function CorrectionStatus({ correction, sent }: { correction: TimeCorrection; se
       <ConfirmDialog
         visible={confirming}
         tone="danger"
+        icon={null}
         title={t('status.cancelTitle')}
         body={t('status.cancelBody')}
         confirmLabel={t('status.cancel')}

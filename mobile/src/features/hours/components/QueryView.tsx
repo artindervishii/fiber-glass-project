@@ -5,7 +5,8 @@ import { isApiError, useErrorMessage } from '@/api';
 import { FullScreenError } from '@/components';
 
 export interface QueryViewProps<T> {
-  query: Pick<UseQueryResult<T>, 'data' | 'error' | 'isError' | 'isFetching' | 'refetch'>;
+  query: Pick<UseQueryResult<T>, 'data' | 'error' | 'isError' | 'isFetching' | 'refetch'> &
+    Partial<Pick<UseQueryResult<T>, 'isPlaceholderData'>>;
   /** Placeholder while nothing is loaded (skeletons mirroring the layout). */
   loading: ReactNode;
   children: (data: T) => ReactNode;
@@ -15,10 +16,13 @@ export interface QueryViewProps<T> {
 /**
  * Renders cached data whenever there is some (also while refetching or after a failed refetch), the
  * placeholder on the first load, and the error screen with the server reference when nothing loaded.
+ * Placeholder data kept from the previous week or month is only a stand-in while the new one loads:
+ * once that load fails, the error is shown instead of the other period's rows.
  */
 export function QueryView<T>({ query, loading, children, testID }: QueryViewProps<T>) {
   const message = useErrorMessage();
-  if (query.data !== undefined) return <>{children(query.data)}</>;
+  const failedWithStandIn = query.isError && query.isPlaceholderData === true;
+  if (query.data !== undefined && !failedWithStandIn) return <>{children(query.data)}</>;
   if (query.isError) {
     return (
       <FullScreenError

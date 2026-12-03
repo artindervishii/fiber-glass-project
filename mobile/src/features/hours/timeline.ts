@@ -65,7 +65,8 @@ export function timelineEntries(
         });
         return;
       }
-      const minutes = Math.round((Date.parse(period.endedAt) - Date.parse(period.startedAt)) / MINUTE_MS);
+      // Whole minutes, rounded down like the server's break totals, so the rows add up to the total.
+      const minutes = Math.floor((Date.parse(period.endedAt) - Date.parse(period.startedAt)) / MINUTE_MS);
       entries.push({
         key: `${session.id}-break-${index}`,
         marker: 'break',

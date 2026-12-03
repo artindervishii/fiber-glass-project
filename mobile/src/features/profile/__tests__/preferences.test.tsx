@@ -11,7 +11,6 @@ import { profileFixture } from './fixtures';
 jest.mock('@/api/config', () => ({
   ...jest.requireActual('@/api/config'),
   getApiBaseUrl: () => 'http://api.test',
-  MOCKS_ENABLED: false,
 }));
 jest.mock('@/features/auth', () => ({
   ...jest.requireActual('@/features/auth'),

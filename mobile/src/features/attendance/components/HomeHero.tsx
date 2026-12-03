@@ -56,6 +56,11 @@ export function HomeHero({
   const { derived, totals, flags, phase, sync, timeZone } = model;
   const session = derived.session;
   const time = (ms: number) => formatTime(ms, timeZone);
+  // Every state sets the hero's label: Android keeps a previous state's label when a later one has none.
+  const workedTodayLabel = t('a11y.timer', {
+    label: t('hero.workedToday'),
+    value: `${formatDuration(totals.workedTodaySec / 60)} ${t('hero.hours')}`,
+  });
 
   const syncFooter = (): HeroFooter | null => {
     if (sync === 'onDevice') {
@@ -209,6 +214,7 @@ export function HomeHero({
         label={t('hero.workedToday')}
         value={formatDuration(totals.workedTodaySec / 60)}
         unit={t('hero.hours')}
+        accessibilityLabel={workedTodayLabel}
         subline={t('hero.completedSubline', {
           start: time(day?.startMs ?? last.startMs),
           end: time(last.endMs),
@@ -237,6 +243,7 @@ export function HomeHero({
       label={t('hero.workedToday')}
       value={formatDuration(totals.workedTodaySec / 60)}
       unit={t('hero.hours')}
+      accessibilityLabel={workedTodayLabel}
       footer={siteFooter(fromCacheCaption, !starting)}
     />
   );
