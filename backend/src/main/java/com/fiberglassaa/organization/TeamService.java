@@ -92,7 +92,11 @@ public class TeamService {
         if (teams.existsByNameIgnoreCase(request.name().strip())) {
             throw duplicateName();
         }
-        Team team = teams.save(new Team(request.name().strip(), request.description(), clock.instant()));
+        Team team = new Team(request.name().strip(), request.description(), clock.instant());
+        if (request.minCrew() != null && request.minCrew() > 0) {
+            team.setMinCrew(request.minCrew(), clock.instant());
+        }
+        team = teams.save(team);
         audit.record("TEAM_CREATED", "TEAM", team.getId(), null, Map.of("name", team.getName()));
         return toResponse(team);
     }
@@ -107,6 +111,9 @@ public class TeamService {
             throw duplicateName();
         }
         team.update(name, request.description(), request.active(), clock.instant());
+        if (request.minCrew() != null) {
+            team.setMinCrew(request.minCrew() == 0 ? null : request.minCrew(), clock.instant());
+        }
         teams.saveAndFlush(team);
         audit.record("TEAM_UPDATED", "TEAM", teamId, null, Map.of("name", name, "active", request.active()));
         return toResponse(team);

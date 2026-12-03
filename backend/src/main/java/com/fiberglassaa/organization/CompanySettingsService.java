@@ -31,6 +31,11 @@ public class CompanySettingsService {
     }
 
     /** Writes pending changes now, so the returned version is the one just stored. */
+    /** Approving leave that takes a team below its minimum crew needs a reason. */
+    public boolean staffingWarning() {
+        return load().isStaffingWarning();
+    }
+
     CompanySettings flush(CompanySettings changed) {
         return settings.saveAndFlush(changed);
     }

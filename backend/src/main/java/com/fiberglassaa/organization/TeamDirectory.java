@@ -3,6 +3,7 @@ package com.fiberglassaa.organization;
 import com.fiberglassaa.common.api.IdName;
 import com.fiberglassaa.common.security.TeamScopeLookup;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +37,28 @@ public class TeamDirectory implements TeamScopeLookup {
     @Override
     public boolean supervises(UUID supervisorEmployeeId, UUID employeeId) {
         return teams.isSupervisedBy(supervisorEmployeeId, employeeId);
+    }
+
+    /** A team's minimum crew and current members, for leave staffing warnings. */
+    public record TeamStaffing(IdName team, @Nullable Integer minCrew, Set<UUID> members) {
+    }
+
+    /** The employee's team with its minimum crew and members, when that team is active. */
+    public Optional<TeamStaffing> staffingOf(UUID employeeId) {
+        return teams.findTeamOfMember(employeeId).filter(Team::isActive).map(TeamDirectory::staffing);
+    }
+
+    /** These teams (every team when null), active ones only, by name. */
+    public List<TeamStaffing> staffingOfTeams(@Nullable Collection<UUID> teamIds) {
+        List<Team> found = teamIds == null ? teams.findAll() : teams.findAllById(Set.copyOf(teamIds));
+        return found.stream().filter(Team::isActive)
+                .sorted(Comparator.comparing(Team::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(TeamDirectory::staffing).toList();
+    }
+
+    private static TeamStaffing staffing(Team team) {
+        return new TeamStaffing(new IdName(team.getId(), team.getName()), team.getMinCrew(),
+                Set.copyOf(team.getMemberIds()));
     }
 
     /** The employee's team (an employee belongs to at most one). */

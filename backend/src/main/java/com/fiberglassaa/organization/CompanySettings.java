@@ -106,6 +106,9 @@ public class CompanySettings {
     @Column(name = "mfa_requirement", nullable = false, length = 30)
     private MfaRequirement mfaRequirement;
 
+    @Column(name = "staffing_warning", nullable = false)
+    private boolean staffingWarning;
+
     @Column(name = "password_min_length", nullable = false)
     private int passwordMinLength;
 
@@ -173,6 +176,16 @@ public class CompanySettings {
         this.lockoutAttempts = policy.lockoutAttempts();
         this.lockoutMinutes = policy.lockoutMinutes();
         this.webIdleTimeoutMinutes = policy.webIdleTimeoutMinutes();
+        this.updatedAt = now;
+    }
+
+    /** Warn (and ask for a reason) when approving leave would take a team below its minimum crew. */
+    public boolean isStaffingWarning() {
+        return staffingWarning;
+    }
+
+    public void updateStaffingWarning(boolean staffingWarning, Instant now) {
+        this.staffingWarning = staffingWarning;
         this.updatedAt = now;
     }
 

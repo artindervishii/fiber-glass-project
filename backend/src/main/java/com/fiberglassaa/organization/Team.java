@@ -33,6 +33,9 @@ public class Team {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "min_crew")
+    private @Nullable Integer minCrew;
+
     @ElementCollection
     @CollectionTable(name = "team_members", joinColumns = @JoinColumn(name = "team_id"))
     @Column(name = "employee_id", nullable = false)
@@ -67,6 +70,16 @@ public class Team {
         this.description = description;
         this.active = active;
         this.updatedAt = now;
+    }
+
+    /** Minimum crew on site for leave staffing warnings; null for none. */
+    public void setMinCrew(@Nullable Integer minCrew, Instant now) {
+        this.minCrew = minCrew;
+        this.updatedAt = now;
+    }
+
+    public @Nullable Integer getMinCrew() {
+        return minCrew;
     }
 
     public boolean addMember(UUID employeeId, Instant now) {

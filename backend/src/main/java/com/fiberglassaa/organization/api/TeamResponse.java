@@ -14,6 +14,8 @@ public record TeamResponse(
         boolean active,
         List<EmployeeRef> members,
         List<EmployeeRef> supervisors,
+        @Schema(description = "Minimum crew on site, used for leave staffing warnings. Absent when none is set.",
+                example = "6") @Nullable Integer minCrew,
         Instant createdAt,
         Instant updatedAt,
         long version) {
