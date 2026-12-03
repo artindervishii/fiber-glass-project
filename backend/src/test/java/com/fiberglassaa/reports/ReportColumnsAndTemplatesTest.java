@@ -71,6 +71,14 @@ class ReportColumnsAndTemplatesTest extends AttendanceIntegrationTestBase {
                 .containsExactly("date", "workedMinutes", "employeeNumber");
         assertThat(AttendanceTestClient.<List<Object>>read(preview, "$.rows[0]"))
                 .containsExactly("2026-11-23", 480, worker.employeeNumber());
+        // The summary covers every row and column of the report, chosen or not.
+        assertThat(AttendanceTestClient.<Integer>read(preview, "$.summary.rows"))
+                .isEqualTo(AttendanceTestClient.<Integer>read(preview, "$.totalRows"));
+        assertThat(AttendanceTestClient.<Integer>read(preview, "$.summary.employees")).isEqualTo(1);
+        assertThat(AttendanceTestClient.<List<Integer>>read(preview,
+                "$.summary.totals[?(@.column=='workedMinutes')].value")).containsExactly(960);
+        assertThat(AttendanceTestClient.<List<Integer>>read(preview,
+                "$.summary.totals[?(@.column=='breakMinutes')].value")).containsExactly(60);
         for (List<String> invalid : List.of(List.of("date", "date"), List.of("salary"), List.<String>of())) {
             api.postRaw(reviewer, "/api/v1/reports/preview", Map.of("report", "WORKING_HOURS", "parameters", week(),
                     "columns", invalid)).andExpect(status().isBadRequest())

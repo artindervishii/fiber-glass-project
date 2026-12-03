@@ -11,6 +11,7 @@ public record ReportPreviewResponse(
         @Schema(description = "Rows of cells in column order: strings, numbers, booleans; null for an empty cell.")
         List<List<@Nullable Object>> rows,
         @Schema(description = "True when the report has more rows than shown.") boolean truncated,
-        @Schema(description = "Rows of the whole report, when known without running it in full.", example = "57")
-        @Nullable Long totalRows) {
+        @Schema(description = "Rows of the whole report.", example = "57")
+        @Nullable Long totalRows,
+        ReportSummary summary) {
 }
