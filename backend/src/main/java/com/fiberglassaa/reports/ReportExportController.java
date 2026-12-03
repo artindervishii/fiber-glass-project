@@ -2,7 +2,6 @@ package com.fiberglassaa.reports;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.reports.api.ReportDefinitionResponse;
 import com.fiberglassaa.reports.api.ReportExportRequest;
 import com.fiberglassaa.reports.api.ReportExportResponse;
@@ -15,10 +14,16 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,17 +39,23 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Reports")
 public class ReportExportController {
 
+    private final ReportExportService exports;
+
+    ReportExportController(ReportExportService exports) {
+        this.exports = exports;
+    }
+
     @GetMapping("/definitions")
     @Operation(summary = "The report catalog", description = "Only reports the caller may run.")
     public List<ReportDefinitionResponse> listReportDefinitions() {
-        throw ApiException.notImplemented();
+        return exports.definitions();
     }
 
     @PostMapping("/preview")
     @Operation(summary = "Preview the first rows of a report",
             description = "Same checks and figures as the export. Not audited (nothing leaves the dashboard).")
     public ReportPreviewResponse previewReport(@Valid @RequestBody ReportPreviewRequest request) {
-        throw ApiException.notImplemented();
+        return exports.preview(request);
     }
 
     @PostMapping("/exports")
@@ -53,19 +64,19 @@ public class ReportExportController {
             description = "Checks access and filters now, then generates the file in the background: poll "
                     + "GET /reports/exports/{exportId} until READY or FAILED. Audited (REPORT_EXPORTED).")
     public ReportExportResponse startReportExport(@Valid @RequestBody ReportExportRequest request) {
-        throw ApiException.notImplemented();
+        return exports.start(request);
     }
 
     @GetMapping("/exports")
     @Operation(summary = "My export history", description = "Newest first; files are kept 30 days.")
     public PageResponse<ReportExportResponse> listMyReportExports(@ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return exports.list(pageable);
     }
 
     @GetMapping("/exports/{exportId}")
     @Operation(summary = "One of my exports")
     public ReportExportResponse getMyReportExport(@PathVariable UUID exportId) {
-        throw ApiException.notImplemented();
+        return exports.get(exportId);
     }
 
     @GetMapping("/exports/{exportId}/file")
@@ -77,14 +88,21 @@ public class ReportExportController {
             @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     schema = @Schema(type = "string", format = "binary")),
             @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary"))})
-    public void downloadMyReportExport(@PathVariable UUID exportId, HttpServletResponse response) {
-        throw ApiException.notImplemented();
+    public void downloadMyReportExport(@PathVariable UUID exportId, HttpServletResponse response)
+            throws IOException {
+        ReportExportService.Download file = exports.download(exportId);
+        response.setContentType(file.contentType());
+        response.setContentLengthLong(file.sizeBytes());
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                .filename(file.fileName(), StandardCharsets.UTF_8).build().toString());
+        response.setHeader(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue());
+        Files.copy(file.path(), response.getOutputStream());
     }
 
     @DeleteMapping("/exports/{exportId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete one of my exports and its file")
     public void deleteMyReportExport(@PathVariable UUID exportId) {
-        throw ApiException.notImplemented();
+        exports.delete(exportId);
     }
 }

@@ -1,0 +1,59 @@
+package com.fiberglassaa.reports;
+
+import com.fiberglassaa.reports.api.ReportColumn;
+import com.fiberglassaa.reports.api.ReportFormat;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.List;
+
+/** Writes a prepared report as CSV, XLSX or PDF. */
+final class ReportFiles {
+
+    private ReportFiles() {
+    }
+
+    /** Writes the whole report and returns its number of rows. */
+    static long write(PreparedReport report, ReportFormat format, OutputStream out, String subtitle)
+            throws IOException {
+        return switch (format) {
+            case CSV -> {
+                CsvWriter csv = new CsvWriter(out);
+                csv.row(report.columns().stream().map(ReportColumn::key).toList());
+                long rows = writeRows(report, csv);
+                csv.flush();
+                yield rows;
+            }
+            case XLSX -> {
+                XlsxReportWriter xlsx = new XlsxReportWriter(out, ReportCatalog.title(report.key()), report.columns());
+                long rows = writeRows(report, xlsx);
+                xlsx.finish();
+                yield rows;
+            }
+            case PDF -> {
+                try (PdfReportWriter pdf = new PdfReportWriter(out, ReportCatalog.title(report.key()), subtitle,
+                        report.columns())) {
+                    long rows = writeRows(report, pdf);
+                    pdf.finish();
+                    yield rows;
+                }
+            }
+        };
+    }
+
+    private static long writeRows(PreparedReport report, ReportRowSink target) throws IOException {
+        long[] count = {0};
+        report.body().writeTo(new ReportRowSink() {
+            @Override
+            public void row(List<?> cells) throws IOException {
+                target.row(cells);
+                count[0]++;
+            }
+
+            @Override
+            public void flush() throws IOException {
+                target.flush();
+            }
+        });
+        return count[0];
+    }
+}

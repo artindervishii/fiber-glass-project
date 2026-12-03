@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * a formula (starting with {@code = + - @}, tab or CR) get a leading apostrophe. Numbers the server produced are
  * written as they are.
  */
-final class CsvWriter {
+final class CsvWriter implements ReportRowSink {
 
     static final char SEPARATOR = ';';
     private static final char BOM = '﻿';
@@ -33,7 +33,8 @@ final class CsvWriter {
      * One line. Cells: {@link CharSequence} and anything not listed below are text; {@link Integer}, {@link Long},
      * {@link Double} and {@link BigDecimal} are numbers; {@link Boolean} is {@code true}/{@code false}; null is empty.
      */
-    void row(List<?> cells) throws IOException {
+    @Override
+    public void row(List<?> cells) throws IOException {
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < cells.size(); i++) {
             if (i > 0) {
@@ -49,7 +50,8 @@ final class CsvWriter {
     }
 
     /** Pushes what is buffered to the client, e.g. after each page of rows. */
-    void flush() throws IOException {
+    @Override
+    public void flush() throws IOException {
         out.flush();
     }
 
