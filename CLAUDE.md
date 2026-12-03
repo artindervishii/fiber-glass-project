@@ -1,6 +1,6 @@
 # fiberglass-aa — shared rules for every session
 
-Workforce app for a fibre-optic construction company: an Expo employee app (`mobile/`) and a Spring Boot modular monolith (`backend/`) that the future admin dashboard will reuse. Full requirements: `.claude/requirements.md`. Do **not** create `web-admin/`, `website/`, temporary admin pages, extra Markdown docs or reports.
+Workforce system for a fibre-optic construction company: an Expo employee app (`mobile/`), a Next.js admin dashboard (`web-admin/`, phase 2), and one Spring Boot modular monolith (`backend/`) with one PostgreSQL database serving both. Requirements: `.claude/requirements.md` (phase 1) and the phase-2 brief in your session. Do **not** create `website/` yet (its design doesn't exist), a second backend or database, temporary admin pages, extra Markdown docs or reports.
 
 ## Working in this repo
 - Each session works in its own git worktree and branch, and commits only to that branch. Do not push. Only the orchestrator merges into `main`.
@@ -15,6 +15,7 @@ Workforce app for a fibre-optic construction company: an Expo employee app (`mob
 - Screen PNGs were rendered with fallback fonts: take typography from `FG/` styles, not from the pixels.
 - Screens are drawings: build them from tokens and shared components, never from screenshots or images of the design.
 - Dark mode is drawn for 11 screens and DE/SQ for 6 each. Every other screen still supports both themes and all three languages using the same tokens.
+- The admin dashboard's design is exported to `design/web-admin/` (same layout: `tokens.json`, `text-styles.json`, `screens/<section>/…` + `index.json`, `components/`, `handoff/`, `flows.json`, `assets/`). It is the source of truth for `web-admin/`; the mobile export stays the source for `mobile/`.
 
 ## Business defaults (approved by the user; keep them configurable, never hardcoded)
 - Labour rules: German ArbZG. 30 min break after 6 h, 45 min after 9 h, 10 h daily maximum. Overtime chip after the employee's daily target. Warning at 9:30, "Still working?" check at 10:00. Breaks under 1 minute are discarded.
@@ -96,6 +97,21 @@ Where the drawings and the rules disagree, this is what we build. Policy values 
 - Screens render; hooks hold logic. Timers are derived from saved timestamps, never from a counter.
 - API base URL: `EXPO_PUBLIC_API_URL` if set; otherwise derived from the Expo dev server host, port 8080 (`10.0.2.2` on the Android emulator). Never hardcode an IP.
 - Dev-only mocks: allowed only behind `EXPO_PUBLIC_API_MOCKS=1`, in `src/features/<feature>/mocks.ts`. They are deleted before release.
+
+## Admin dashboard conventions (`web-admin/`, phase 2)
+- Next.js (App Router, latest stable), React, TypeScript strict, Tailwind CSS, TanStack Query, TanStack Table, react-hook-form + zod, Recharts, next-intl (EN/DE/SQ, keys matching across languages), Radix/shadcn primitives restyled to the design. Vitest + Testing Library; Playwright for browser tests. No monorepo tooling: `web-admin/` builds and deploys on its own.
+- Theme tokens are generated from `design/web-admin/tokens.json` into Tailwind; no hex colours, raw sizes or magic spacing in components. Light and dark mode as designed.
+- Auth: the Next.js server is a thin pass-through (BFF). It logs in with `clientType: WEB`, keeps access and refresh tokens in HttpOnly, Secure, SameSite=Strict cookies (never readable by browser JavaScript), refreshes them, and forwards API calls to the backend. No business logic or hour/leave calculations in the web app: it shows what the backend returns. UI uses `GET /me/access` only to show/hide; the backend enforces every permission.
+- Protect state-changing BFF routes against CSRF (SameSite cookies plus Origin check); set security headers. Never log tokens or personal data.
+- API types are generated from `mobile/src/api/openapi.json` into `web-admin/src/api/schema.d.ts`; the orchestrator re-exports the contract after backend merges.
+- Layout: `src/app/` thin routes, `src/components/` shared UI, `src/features/<feature>/` screens/hooks/API calls, `src/lib/` (BFF, auth, API client), `src/i18n/` messages per namespace.
+
+## Phase 2 decisions (approved by the user 2026-12-03)
+- **Two-step sign-in** for the dashboard: TOTP codes from an authenticator app (no external service), required for accounts with admin or HR permissions, configurable. Mobile sign-in is unchanged.
+- **Email** (employee invitations, forgot password / reset link) goes through SMTP configured by env vars. In development it goes to the local Mailpit inbox from `docker-compose.yml`; production needs the user's SMTP details later, and nothing is sent until they are configured.
+- **Attendance map**: OpenStreetMap tiles in development; production uses a map provider key the user supplies later (env var). No continuous tracking: only the recorded start/stop locations.
+- **Weekly hours review**: supervisors approve an employee's week or request clarification, as drawn. A later approved correction or late event reopens that week; nothing is hard-locked. Mobile is unchanged.
+- **Reports**: preview, CSV/XLSX/PDF, and an export history; generated files are kept 30 days in server storage outside any web root, served only through authorised endpoints.
 
 ## Security rules (non-negotiable)
 - No secrets in the repo: use env vars (see `.env.example`). Dev seed accounts exist only in the `dev` profile.
