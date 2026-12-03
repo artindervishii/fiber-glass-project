@@ -113,6 +113,17 @@ Where the drawings and the rules disagree, this is what we build. Policy values 
 - **Weekly hours review**: supervisors approve an employee's week or request clarification, as drawn. A later approved correction or late event reopens that week; nothing is hard-locked. Mobile is unchanged.
 - **Reports**: preview, CSV/XLSX/PDF, and an export history; generated files are kept 30 days in server storage outside any web root, served only through authorised endpoints.
 
+### Where the admin design disagrees with these rules (orchestrator, 2026-12-03)
+The dashboard shows what the backend computes; sample figures and texts on the screens are not rules.
+- **Forgotten clock-out**: the backend rule stays (auto-stop at midnight of the start day unless confirmed, `autoStopUnconfirmedAtMidnight`). Screens that say "stopped at the 10:00 check" show the backend's actual stop time instead.
+- **Overtime** follows `overtimeRule` (weekly by default, per the user's decision). Labels such as "Above contracted daily hours" change with the rule.
+- **Invitations**: by email when the employee has an email address; otherwise the admin gets a one-time set-password link/code to hand over (shown once). SMS invitations are not built until the user provides an SMS provider.
+- **Announcement pushes** carry a generic line plus the announcement's title, never its body; the compose screen says the title appears on lock screens. Other push text stays generic.
+- **Role scopes**: the design's "Team / All / Whole company" labels map onto the backend's self / team / all scopes; no new scope model.
+- **Leave**: full days only and the configured entitlement apply, whatever sample rows show (e.g. "28 days", "half-day").
+- **Colours and spacing**: `design/web-admin/tokens.json` wins over boards and stray drawn values (e.g. dark Danger).
+- **Settings > Notifications and Settings > Mobile app** have no screens: leave them out of the navigation.
+
 ## Security rules (non-negotiable)
 - No secrets in the repo: use env vars (see `.env.example`). Dev seed accounts exist only in the `dev` profile.
 - Medical documents are stored outside any web root, served only through the authorised endpoint, and never put in push notification text.
