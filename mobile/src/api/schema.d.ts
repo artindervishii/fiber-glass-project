@@ -142,6 +142,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/announcements/{announcementId}/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Delivery and read status per recipient
+         * @description WAITING: the app has not been in contact since publishing (lastAppContactAt shows when it was, if known). DELIVERED: it has, but the notification is unread. READ, CONFIRMED. Filter by status (repeatable) and the recipient's current team. Sort: team (default, then name), name, status. Requires announcements.publish.
+         */
+        get: operations["listRecipients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/announcements/{announcementId}/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a reminder
+         * @description Pushes the announcement again (generic heading and title) to active recipients who have not read it, or not confirmed it when confirmation was requested. Nothing new appears in their notification list. Requires announcements.publish.
+         */
+        post: operations["sendReminder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attendance/events": {
         parameters: {
             query?: never;
@@ -537,6 +577,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/company-settings/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the company logo
+         * @description The image for any signed-in dashboard user; NOT_FOUND when there is none. Answers 304 to a matching If-None-Match.
+         */
+        get: operations["getCompanyLogo"];
+        /**
+         * Upload the company logo
+         * @description Part `file`: PNG or JPEG (no SVG), at most 1 MB, 256 to 2048 pixels on each side. Replaces the current logo; it appears on PDF exports. Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED, VALIDATION_FAILED (file TOO_SMALL or TOO_LARGE in pixels). Requires settings.manage.
+         */
+        put: operations["uploadCompanyLogo"];
+        post?: never;
+        /**
+         * Remove the company logo
+         * @description Requires settings.manage.
+         */
+        delete: operations["deleteCompanyLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard/overview": {
         parameters: {
             query?: never;
@@ -712,6 +780,30 @@ export interface paths {
          * @description Disables the account and revokes all its refresh tokens.
          */
         post: operations["deactivateEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{employeeId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An employee's documents (metadata only)
+         * @description Needs employees.read or documents.medical.read in scope. Without documents.medical.read entries are restricted: category and date only, and GET /documents/{id}/content stays closed. Newest first by default; every call is audited (EMPLOYEE_DOCUMENTS_LISTED).
+         */
+        get: operations["listEmployeeDocuments"];
+        put?: never;
+        /**
+         * Add a document to an employee's file
+         * @description HR: needs employees.manage and documents.medical.read for the employee. Parts `file` (JPEG, PNG, HEIC or PDF, at most 10 MB) and `category`. Like every document it opens only for the employee and HR (documents.medical.read); others see a restricted entry. Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED.
+         */
+        post: operations["uploadEmployeeDocument"];
         delete?: never;
         options?: never;
         head?: never;
@@ -929,7 +1021,7 @@ export interface paths {
         put?: never;
         /**
          * Approve an employee's week
-         * @description Weeks that have not started yet cannot be approved (VALIDATION_FAILED). Audited.
+         * @description Weeks that have not started yet cannot be approved (VALIDATION_FAILED). CONFLICT when the week is already approved, the version is stale or a time correction for one of its days is pending. Audited.
          */
         post: operations["approveWeek"];
         delete?: never;
@@ -949,7 +1041,7 @@ export interface paths {
         put?: never;
         /**
          * Ask the employee about their week
-         * @description Notifies the employee in the app with the message. Audited.
+         * @description Notifies the employee in the app with the message (the push stays generic). CONFLICT when the version is stale. Audited.
          */
         post: operations["requestWeekClarification"];
         delete?: never;
@@ -1171,6 +1263,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/announcements/{announcementId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm that I have read an announcement
+         * @description Only for announcements with confirmationRequested; CONFLICT otherwise. Also marks its notification as read. Confirming again keeps the first time.
+         */
+        post: operations["confirmMyAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/attendance/events/status": {
         parameters: {
             query?: never;
@@ -1257,7 +1369,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a document
-         * @description JPEG, PNG, HEIC or PDF, at most 10 MB. Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED.
+         * @description JPEG, PNG, HEIC or PDF, at most 10 MB; category MEDICAL_CERTIFICATE or OTHER (the others are for HR). Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED, VALIDATION_FAILED (category NOT_ALLOWED).
          */
         post: operations["uploadMyDocument"];
         delete?: never;
@@ -1518,6 +1630,66 @@ export interface paths {
         put: operations["updateMyPreferences"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my active sessions
+         * @description The current session first, then the most recently active.
+         */
+        get: operations["listMySessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign out all my other sessions
+         * @description Every session except the one making this request.
+         */
+        post: operations["signOutMyOtherSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Sign out one of my sessions
+         * @description It can no longer refresh; its access token runs out within minutes. Signing out the current session works like logout. NOT_FOUND for a session that is not mine.
+         */
+        delete: operations["signOutMySession"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1876,6 +2048,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/exports/{exportId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel one of my exports while it is queued or running
+         * @description It becomes CANCELLED and gets no file; a running export stops after its current page of rows. CONFLICT once it has finished. Audited (REPORT_EXPORT_CANCELLED).
+         */
+        post: operations["cancelMyReportExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/exports/{exportId}/file": {
         parameters: {
             query?: never;
@@ -1927,10 +2119,105 @@ export interface paths {
         put?: never;
         /**
          * Preview the first rows of a report
-         * @description Same checks and figures as the export. Not audited (nothing leaves the dashboard).
+         * @description Same checks and figures as the export, plus `summary`: totals over the whole report for the preview's tiles (employees, teams, the sum of each minutes and days column, rows per status value). Not audited (nothing leaves the dashboard).
          */
         post: operations["previewReport"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My scheduled exports
+         * @description Personal. Sorted by name by default.
+         */
+        get: operations["listMyReportSchedules"];
+        put?: never;
+        /**
+         * Schedule an export
+         * @description Each run takes the period from period (in the company time zone), runs as the caller with the access they hold then, and lands in their export history; they get an alert, and an email with a link to the history when mail is configured (never the file). The filters are checked now as a run today would check them. VALIDATION_FAILED with fieldErrors[name] NOT_ALLOWED for a name the caller already uses, fieldErrors[period] for a period that does not fit the report, fieldErrors[dayOfWeek] / [dayOfMonth] REQUIRED for weekly / monthly schedules.
+         */
+        post: operations["createReportSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my scheduled exports */
+        get: operations["getMyReportSchedule"];
+        /**
+         * Change, pause or resume one of my scheduled exports
+         * @description Send the version read; CONFLICT when the schedule was saved in between. The next run is worked out again from now.
+         */
+        put: operations["updateReportSchedule"];
+        post?: never;
+        /**
+         * Delete one of my scheduled exports
+         * @description Exports it already made stay in the history.
+         */
+        delete: operations["deleteReportSchedule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My report templates
+         * @description Personal; only templates of reports the caller may run now. Sorted by name by default.
+         */
+        get: operations["listMyReportTemplates"];
+        put?: never;
+        /**
+         * Save a report configuration as a template
+         * @description VALIDATION_FAILED with fieldErrors[name] NOT_ALLOWED when the caller already has a template of that name, fieldErrors[columns] INVALID for unknown or repeated columns. Filters are checked when the template is run.
+         */
+        post: operations["createReportTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my report templates */
+        get: operations["getMyReportTemplate"];
+        /**
+         * Change one of my report templates
+         * @description Send the version read; CONFLICT when the template was saved in between.
+         */
+        put: operations["updateReportTemplate"];
+        post?: never;
+        /** Delete one of my report templates */
+        delete: operations["deleteReportTemplate"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2253,6 +2540,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/week-reviews/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tab counts and totals of a week
+         * @description Counts per status and the week's totals for everyone GET /week-reviews lists with the same weekStart, teamId and search. VALIDATION_FAILED unless weekStart is a Monday.
+         */
+        get: operations["getWeekReviewOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/work-schedules": {
         parameters: {
             query?: never;
@@ -2377,8 +2684,8 @@ export interface components {
             category: "REQUESTS" | "ATTENDANCE" | "SYSTEM";
             /** Format: date-time */
             createdAt: string;
-            /** @description The employee it is about. */
-            employee: components["schemas"]["EmployeeRef"];
+            /** @description The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED). */
+            employee?: components["schemas"]["EmployeeRef"];
             /** Format: uuid */
             id: string;
             /** @description Values for the localised text, e.g. {"startDate": "2026-12-21", "count": "2"}. Never medical details; a sick leave request shows as leaveType SICK only to reviewers who may see it. */
@@ -2394,7 +2701,7 @@ export interface components {
             resolvedAt?: string;
             target: components["schemas"]["AlertTarget"];
             /** @enum {string} */
-            type: "LEAVE_REQUEST_SUBMITTED" | "CORRECTION_SUBMITTED" | "ATTENDANCE_NEEDS_REVIEW" | "SYNC_PROBLEM" | "MISSED_CLOCK_OUT" | "WEEK_REOPENED";
+            type: "LEAVE_REQUEST_SUBMITTED" | "CORRECTION_SUBMITTED" | "ATTENDANCE_NEEDS_REVIEW" | "SYNC_PROBLEM" | "MISSED_CLOCK_OUT" | "WEEK_REOPENED" | "REPORT_EXPORT_READY" | "REPORT_EXPORT_FAILED";
         };
         /** @description Where the alert leads in the dashboard. */
         AlertTarget: {
@@ -2409,7 +2716,7 @@ export interface components {
              */
             id?: string;
             /** @enum {string} */
-            type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK";
+            type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK" | "REPORT_EXPORT";
         };
         /** @description Who published an announcement. */
         AnnouncementAuthor: {
@@ -2425,11 +2732,49 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        /** @description One recipient's delivery and read status. */
+        AnnouncementRecipientResponse: {
+            /** Format: date-time */
+            confirmedAt?: string;
+            employee: components["schemas"]["EmployeeRef"];
+            /**
+             * Format: date-time
+             * @description When the employee's app last reached the server, if known ("last sync").
+             */
+            lastAppContactAt?: string;
+            /** Format: date-time */
+            readAt?: string;
+            /** @enum {string} */
+            status: "WAITING" | "DELIVERED" | "READ" | "CONFIRMED";
+            /** @description The employee's current team. */
+            team?: components["schemas"]["IdName"];
+        };
+        /** @description A reminder push to the recipients who have not read the announcement yet, or not confirmed it when confirmation was requested. */
+        AnnouncementReminderResponse: {
+            /**
+             * Format: date-time
+             * @description Absent when nobody was left to remind.
+             */
+            remindedAt?: string;
+            /**
+             * Format: int32
+             * @description Recipients the reminder was for; 0 when everyone is done.
+             * @example 19
+             */
+            remindedCount: number;
+        };
         /** @description Company announcement or team update (Company news detail). */
         AnnouncementResponse: {
             /** @enum {string} */
             audience: "ALL" | "TEAMS";
             body: string;
+            /** @description Recipients are asked to confirm that they have read it (POST /me/announcements/{id}/confirm). */
+            confirmationRequested: boolean;
+            /**
+             * Format: date-time
+             * @description When I confirmed it; in my own copy only.
+             */
+            confirmedAt?: string;
             /** Format: date-time */
             eventEndsAt?: string;
             /** Format: date-time */
@@ -2474,6 +2819,11 @@ export interface components {
              *     ]
              */
             roles: string[];
+            /**
+             * Format: int64
+             * @description The employee's version as read. When sent, CONFLICT if the employee was changed in the meantime; a role change counts as a change of the employee.
+             */
+            version?: number;
         };
         /** @description A job site the employee may start work at today (job site picker). The app sorts by distance. */
         AssignedJobSiteResponse: {
@@ -2564,7 +2914,7 @@ export interface components {
              */
             clockSkewSeconds?: number;
             /** @enum {string} */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             deviceId: string;
             employee: components["schemas"]["EmployeeRef"];
             /** Format: uuid */
@@ -2596,7 +2946,7 @@ export interface components {
              * @description Why it was rejected or needs review, when known.
              * @enum {string}
              */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /** @enum {string} */
             status: "ACCEPTED" | "REJECTED" | "NEEDS_REVIEW";
         };
@@ -2823,7 +3173,7 @@ export interface components {
              * @description Why it was rejected or needs review, e.g. ATTENDANCE_INVALID_TRANSITION.
              * @enum {string}
              */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /**
              * Format: uuid
              * @description Server ID of the stored event.
@@ -2912,8 +3262,41 @@ export interface components {
             /** @example +49 341 9876543 */
             supportPhone?: string;
         };
+        /** @description The company logo's details; the image itself is GET /company-settings/logo. */
+        CompanyLogoResponse: {
+            /** @enum {string} */
+            contentType: "image/png" | "image/jpeg";
+            /**
+             * Format: int32
+             * @example 512
+             */
+            height: number;
+            /**
+             * Format: int32
+             * @example 48211
+             */
+            sizeBytes: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: int32
+             * @example 512
+             */
+            width: number;
+        };
         CompanySettingsResponse: {
+            /**
+             * @description ISO 3166-1 alpha-2; the city is companyCity.
+             * @example DE
+             */
+            addressCountry?: string;
+            /** @example 04347 */
+            addressPostcode?: string;
+            /** @example Torgauer Straße 231 */
+            addressStreet?: string;
             attendance: components["schemas"]["AttendancePolicySettings"];
+            /** @example Amtsgericht Leipzig HRB 12345 */
+            commercialRegister?: string;
             /** @example Leipzig */
             companyCity?: string;
             /** @example fiberglass-aa GmbH */
@@ -2930,8 +3313,12 @@ export interface components {
             /** Format: uuid */
             defaultWorkScheduleId?: string;
             leave: components["schemas"]["LeavePolicySettings"];
+            /** @description The logo, if one was uploaded (GET /company-settings/logo). */
+            logo?: components["schemas"]["CompanyLogoResponse"];
             security: components["schemas"]["SecurityPolicySettings"];
+            /** @description Contact email of the company. */
             supportEmail?: string;
+            /** @description Contact phone of the company. */
             supportPhone?: string;
             /** Format: date-time */
             updatedAt: string;
@@ -2950,6 +3337,8 @@ export interface components {
             /** @enum {string} */
             audience: "ALL" | "TEAMS";
             body: string;
+            /** @description Ask recipients to confirm that they have read it. Absent means no. */
+            confirmationRequested?: boolean;
             /** Format: date-time */
             eventEndsAt?: string;
             /**
@@ -3225,7 +3614,7 @@ export interface components {
         /** @description Metadata of an uploaded document. Content only via GET /documents/{id}/content. */
         DocumentResponse: {
             /** @enum {string} */
-            category: "MEDICAL_CERTIFICATE" | "OTHER";
+            category: "MEDICAL_CERTIFICATE" | "CONTRACT" | "SAFETY" | "QUALIFICATION" | "OTHER";
             /** @example application/pdf */
             contentType: string;
             /** @example certificate.pdf */
@@ -3262,6 +3651,40 @@ export interface components {
              * @example K7m-2pQx-9tRw
              */
             oneTimePassword?: string;
+        };
+        /** @description One of an employee's documents, metadata only. Readers who may not open the employee's documents (documents.medical.read in scope) see that a document exists and when it was added, nothing else (restricted). */
+        EmployeeDocumentResponse: {
+            /** @enum {string} */
+            category: "MEDICAL_CERTIFICATE" | "CONTRACT" | "SAFETY" | "QUALIFICATION" | "OTHER";
+            /**
+             * @description Absent when restricted.
+             * @example application/pdf
+             */
+            contentType?: string;
+            /**
+             * @description Absent when restricted.
+             * @example certificate.pdf
+             */
+            fileName?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description The leave request it is attached to (a certificate's sick leave). Absent when restricted or not attached. */
+            leaveRequest?: components["schemas"]["LinkedLeaveRequest"];
+            /** @description True when the caller sees only that the document exists; it cannot be opened. */
+            restricted: boolean;
+            /**
+             * Format: int64
+             * @description Absent when restricted.
+             * @example 248311
+             */
+            sizeBytes?: number;
+            /** Format: date-time */
+            uploadedAt: string;
+            /**
+             * @description Who added it: the employee (from the app) or HR. Absent when restricted.
+             * @example Katrin Schulz
+             */
+            uploadedBy?: string;
         };
         /** @description Reference to an employee. */
         EmployeeRef: {
@@ -3869,6 +4292,27 @@ export interface components {
              */
             workingDays: number;
         };
+        LinkedLeaveRequest: {
+            /**
+             * Format: date
+             * @example 2026-10-13
+             */
+            endDate: string;
+            /**
+             * Format: uuid
+             * @description Open it with GET /leave-requests/{id}.
+             */
+            id: string;
+            /**
+             * Format: date
+             * @example 2026-10-12
+             */
+            startDate: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+            /** @enum {string} */
+            type: "ANNUAL" | "SICK" | "UNPAID" | "OTHER";
+        };
         /** @description Location captured at WORK_START / WORK_STOP. Coordinates only when CAPTURED. */
         LocationInput: {
             /**
@@ -4093,7 +4537,7 @@ export interface components {
             /** @description Announcements and team updates only. */
             title?: string;
             /** @enum {string} */
-            type: "LEAVE_APPROVED" | "LEAVE_REJECTED" | "CORRECTION_APPROVED" | "CORRECTION_REJECTED" | "MISSED_CLOCK_OUT" | "ANNOUNCEMENT" | "TEAM_UPDATE" | "SYNC_PROBLEM";
+            type: "LEAVE_APPROVED" | "LEAVE_REJECTED" | "CORRECTION_APPROVED" | "CORRECTION_REJECTED" | "MISSED_CLOCK_OUT" | "ANNOUNCEMENT" | "TEAM_UPDATE" | "SYNC_PROBLEM" | "WEEK_CLARIFICATION_REQUESTED";
         };
         /** @description Where tapping the notification leads. */
         NotificationTarget: {
@@ -4204,6 +4648,30 @@ export interface components {
              */
             totalPages: number;
         };
+        PageResponseAnnouncementRecipientResponse: {
+            items: components["schemas"]["AnnouncementRecipientResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
         PageResponseAssignmentResponse: {
             items: components["schemas"]["AssignmentResponse"][];
             /**
@@ -4254,6 +4722,30 @@ export interface components {
         };
         PageResponseAuditEventResponse: {
             items: components["schemas"]["AuditEventResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
+        PageResponseEmployeeDocumentResponse: {
+            items: components["schemas"]["EmployeeDocumentResponse"][];
             /**
              * Format: int32
              * @description Zero-based page index.
@@ -4468,6 +4960,54 @@ export interface components {
              */
             totalPages: number;
         };
+        PageResponseReportScheduleResponse: {
+            items: components["schemas"]["ReportScheduleResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
+        PageResponseReportTemplateResponse: {
+            items: components["schemas"]["ReportTemplateResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
         PageResponseTeamMemberStatusResponse: {
             items: components["schemas"]["TeamMemberStatusResponse"][];
             /**
@@ -4612,6 +5152,12 @@ export interface components {
              * @example anna.weber@example.com
              */
             login: string;
+            /**
+             * Format: int32
+             * @description Shortest password the form accepts.
+             * @example 12
+             */
+            passwordMinLength: number;
             /** @enum {string} */
             purpose: "PASSWORD_RESET" | "INVITATION";
         };
@@ -4647,7 +5193,7 @@ export interface components {
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /** @description Developer-facing explanation. Never shown to users. */
             detail?: string;
             fieldErrors: components["schemas"]["FieldError"][];
@@ -4753,12 +5299,31 @@ export interface components {
             /** @enum {string} */
             audience: "ALL" | "TEAMS";
             body: string;
+            /** @description Recipients are asked to confirm that they have read it. */
+            confirmationRequested: boolean;
+            /**
+             * Format: int32
+             * @description Recipients who confirmed that they have read it.
+             * @example 12
+             */
+            confirmedCount: number;
+            /**
+             * Format: int32
+             * @description Recipients whose app has been in contact since it was published, or who read it.
+             * @example 41
+             */
+            deliveredCount: number;
             /** Format: date-time */
             eventEndsAt?: string;
             /** Format: date-time */
             eventStartsAt?: string;
             /** Format: uuid */
             id: string;
+            /**
+             * Format: date-time
+             * @description When the last reminder went out.
+             */
+            lastRemindedAt?: string;
             locationAddress?: string;
             locationName?: string;
             /** Format: date-time */
@@ -4862,11 +5427,16 @@ export interface components {
         /** @description A report of the catalog that the caller may run. */
         ReportDefinitionResponse: {
             /** @enum {string} */
-            category: "HOURS" | "ATTENDANCE" | "LEAVE";
+            category: "HOURS" | "ATTENDANCE" | "LEAVE" | "PAYROLL";
             columns: components["schemas"]["ReportColumn"][];
             formats: ("CSV" | "XLSX" | "PDF")[];
             /** @enum {string} */
-            key: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            key: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
+            /**
+             * Format: date-time
+             * @description When the caller last started an export of this report.
+             */
+            lastExportedAt?: string;
             /**
              * Format: int32
              * @description Longest from–to period in days, for period reports.
@@ -4882,18 +5452,29 @@ export interface components {
             previewRowLimit: number;
         };
         ReportExportRequest: {
+            /** @description Column keys of the report to write, in this order; absent means all columns. */
+            columns?: string[];
             /** @enum {string} */
             format: "CSV" | "XLSX" | "PDF";
+            /** @description Adds a totals row per employee (reports with one row per employee and day or week) and one for everyone at the end; minutes and days are summed. Default false. */
+            includeTotals?: boolean;
             parameters: components["schemas"]["ReportParameters"];
             /** @enum {string} */
-            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
         };
         /** @description One export of the caller's export history. */
         ReportExportResponse: {
+            /** @description The chosen columns; absent when the export has all columns. */
+            columns?: string[];
             /** Format: date-time */
             completedAt?: string;
             /** Format: date-time */
             createdAt: string;
+            /**
+             * Format: int64
+             * @description Rows the file will have, when known before it is written.
+             */
+            expectedRows?: number;
             /**
              * Format: date-time
              * @description READY files are deleted at this time (30 days after creation).
@@ -4903,24 +5484,35 @@ export interface components {
              * @description FAILED only: FORBIDDEN when the caller's access changed, VALIDATION_FAILED, or INTERNAL_ERROR.
              * @enum {string}
              */
-            failureCode?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            failureCode?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /** @example timesheets_2026-11-01_2026-11-30.xlsx */
             fileName?: string;
             /** @enum {string} */
             format: "CSV" | "XLSX" | "PDF";
             /** Format: uuid */
             id: string;
+            includeTotals: boolean;
             parameters: components["schemas"]["ReportParameters"];
             /** @enum {string} */
-            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
             /** Format: int64 */
             rowCount?: number;
+            /**
+             * Format: int64
+             * @description RUNNING and later: rows written so far ("584 of 912 rows"), totals rows included.
+             */
+            rowsWritten?: number;
+            /**
+             * Format: uuid
+             * @description Set when a scheduled export made it ("Scheduled export").
+             */
+            scheduleId?: string;
             /** Format: int64 */
             sizeBytes?: number;
             /** Format: date-time */
             startedAt?: string;
             /** @enum {string} */
-            status: "QUEUED" | "RUNNING" | "READY" | "FAILED" | "EXPIRED";
+            status: "QUEUED" | "RUNNING" | "READY" | "FAILED" | "EXPIRED" | "CANCELLED";
         };
         /** @description A filter the report accepts; name is the field of ReportParameters. */
         ReportParameterDefinition: {
@@ -4932,16 +5524,26 @@ export interface components {
              *     ]
              */
             allowedValues?: string[];
+            /**
+             * @description What an absent value means, where it is not "no filter".
+             * @example APPROVED_ONLY
+             */
+            defaultValue?: string;
             /** @example from */
             name: string;
             required: boolean;
             /** @enum {string} */
-            type: "DATE" | "YEAR" | "TEAM" | "EMPLOYEE" | "TEXT" | "BOOLEAN" | "ENUM";
+            type: "DATE" | "YEAR" | "TEAM" | "EMPLOYEE" | "TEXT" | "BOOLEAN" | "ENUM" | "PROJECT";
         };
         /** @description Filters of a report run; which ones apply and which are required is in the report's definition. Others are ignored. */
         ReportParameters: {
             /** @description Only active (true) or inactive (false) employees. */
             active?: boolean;
+            /**
+             * @description MONTHLY_TIMESHEETS and PAYROLL_PREPARATION: which weeks of the weekly hours review are included; absent means the definition's defaultValue (APPROVED_ONLY).
+             * @enum {string}
+             */
+            approval?: "APPROVED_ONLY" | "APPROVED_AND_WAITING" | "ALL_RECORDED";
             /** Format: uuid */
             employeeId?: string;
             /** Format: date */
@@ -4956,6 +5558,11 @@ export interface components {
              * @enum {string}
              */
             leaveType?: "ANNUAL" | "SICK" | "UNPAID" | "OTHER";
+            /**
+             * Format: uuid
+             * @description PROJECT_HOURS only: sessions at the job sites of this project.
+             */
+            projectId?: string;
             /** @description Matches name, employee number or email. */
             search?: string;
             /** Format: uuid */
@@ -4973,25 +5580,181 @@ export interface components {
             year?: number;
         };
         ReportPreviewRequest: {
+            /** @description Column keys of the report to show, in this order; absent means all columns. */
+            columns?: string[];
             parameters: components["schemas"]["ReportParameters"];
             /** @enum {string} */
-            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
         };
         /** @description The first rows of a report, exactly as the files will hold them. */
         ReportPreviewResponse: {
             columns: components["schemas"]["ReportColumn"][];
             /** @enum {string} */
-            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
             /** @description Rows of cells in column order: strings, numbers, booleans; null for an empty cell. */
             rows: unknown[][];
+            summary: components["schemas"]["ReportSummary"];
             /**
              * Format: int64
-             * @description Rows of the whole report, when known without running it in full.
+             * @description Rows of the whole report.
              * @example 57
              */
             totalRows?: number;
             /** @description True when the report has more rows than shown. */
             truncated: boolean;
+        };
+        /** @description A scheduled export. It runs as its owner with the access they hold at run time; each run lands in the owner's export history. */
+        ReportScheduleRequest: {
+            /** @description Default true; a paused schedule does not run. */
+            active?: boolean;
+            columns?: string[];
+            /**
+             * Format: int32
+             * @description MONTHLY only.
+             * @example 1
+             */
+            dayOfMonth?: number;
+            /**
+             * @description WEEKLY only.
+             * @example MONDAY
+             * @enum {string}
+             */
+            dayOfWeek?: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            /** @enum {string} */
+            format: "CSV" | "XLSX" | "PDF";
+            /** @enum {string} */
+            frequency: "DAILY" | "WEEKLY" | "MONTHLY";
+            includeTotals?: boolean;
+            /** @example Weekly overtime */
+            name: string;
+            /** @description Filters except the period (from, to, year), which each run sets from period. */
+            parameters: components["schemas"]["ReportParameters"];
+            /**
+             * @description Required for reports over a period (PREVIOUS_DAY, PREVIOUS_WEEK or PREVIOUS_MONTH) and for LEAVE_BALANCES (CURRENT_YEAR or PREVIOUS_YEAR); optional for LEAVE_REQUESTS.
+             * @enum {string}
+             */
+            period?: "PREVIOUS_DAY" | "PREVIOUS_WEEK" | "PREVIOUS_MONTH" | "CURRENT_YEAR" | "PREVIOUS_YEAR";
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
+            /**
+             * @description Local time in the company time zone.
+             * @example 06:00
+             */
+            timeOfDay: string;
+            /**
+             * Format: int64
+             * @description Updates only: the version read; a stale version answers CONFLICT.
+             */
+            version?: number;
+        };
+        /** @description One of the caller's scheduled exports. */
+        ReportScheduleResponse: {
+            active: boolean;
+            columns?: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            dayOfMonth?: number;
+            /** @enum {string} */
+            dayOfWeek?: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            /** @enum {string} */
+            format: "CSV" | "XLSX" | "PDF";
+            /** @enum {string} */
+            frequency: "DAILY" | "WEEKLY" | "MONTHLY";
+            /** Format: uuid */
+            id: string;
+            includeTotals: boolean;
+            /**
+             * Format: uuid
+             * @description The export of the last run (in the export history while it is kept).
+             */
+            lastExportId?: string;
+            /** Format: date-time */
+            lastRunAt?: string;
+            name: string;
+            /**
+             * Format: date-time
+             * @description Active schedules only.
+             */
+            nextRunAt?: string;
+            parameters: components["schemas"]["ReportParameters"];
+            /** @enum {string} */
+            period?: "PREVIOUS_DAY" | "PREVIOUS_WEEK" | "PREVIOUS_MONTH" | "CURRENT_YEAR" | "PREVIOUS_YEAR";
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
+            /** @example 06:00 */
+            timeOfDay: string;
+            /** @example Europe/Berlin */
+            timeZone: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        /** @description Totals over the whole report, for the preview's tiles. */
+        ReportSummary: {
+            /** @description Rows per value of the status-like columns (dayType, leaveType, approvalStatus, status, absence, leaveStatus, type); empty cells are not counted. */
+            counts: components["schemas"]["ValueCount"][];
+            /**
+             * Format: int32
+             * @description Different employees in the report; absent when it has no employee column.
+             * @example 48
+             */
+            employees?: number;
+            /**
+             * Format: int64
+             * @description Rows of the whole report.
+             * @example 912
+             */
+            rows: number;
+            /**
+             * Format: int32
+             * @description Different teams named in the report; absent when it has no team column.
+             * @example 6
+             */
+            teams?: number;
+            /** @description The sum of every MINUTES and DAYS column, in catalog order. */
+            totals: components["schemas"]["Total"][];
+        };
+        /** @description A saved report configuration ("Save as template"): report, filters, columns, format and totals. */
+        ReportTemplateRequest: {
+            /** @description Column keys in file order; absent means all columns. */
+            columns?: string[];
+            /**
+             * @description The format the dashboard preselects.
+             * @enum {string}
+             */
+            format?: "CSV" | "XLSX" | "PDF";
+            includeTotals?: boolean;
+            /** @example Payroll November */
+            name: string;
+            parameters: components["schemas"]["ReportParameters"];
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
+            /**
+             * Format: int64
+             * @description Updates only: the version read; a stale version answers CONFLICT.
+             */
+            version?: number;
+        };
+        /** @description One of the caller's saved report templates. */
+        ReportTemplateResponse: {
+            columns?: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            format?: "CSV" | "XLSX" | "PDF";
+            /** Format: uuid */
+            id: string;
+            includeTotals: boolean;
+            name: string;
+            parameters: components["schemas"]["ReportParameters"];
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
         };
         RequestWeekClarificationRequest: {
             /**
@@ -5081,18 +5844,73 @@ export interface components {
              * @example FG-1042 · Fibre Crew Leipzig North
              */
             subtitle?: string;
-            /** @example Arben Krasniqi */
+            /**
+             * @description LEAVE_REQUEST: the request number; TIME_CORRECTION: the reason code (FORGOT_TO_STOP …).
+             * @example Arben Krasniqi
+             */
             title: string;
             /** @enum {string} */
             type: "EMPLOYEE" | "TEAM" | "PROJECT" | "JOB_SITE" | "LEAVE_REQUEST" | "TIME_CORRECTION";
         };
-        /** @description Sign-in security of the dashboard. */
+        /** @description Sign-in security. In a change, an absent number keeps its current value; responses always carry every field. */
         SecurityPolicySettings: {
+            /**
+             * Format: int32
+             * @description Failed sign-ins of one login (employee number or email) before it is locked.
+             * @example 5
+             */
+            lockoutAttempts?: number;
+            /**
+             * Format: int32
+             * @description How long the lock lasts; it ends by itself.
+             * @example 15
+             */
+            lockoutMinutes?: number;
             /**
              * @description Who must set up two-step sign-in (authenticator app) for dashboard sign-ins.
              * @enum {string}
              */
             mfaRequirement: "OFF" | "PRIVILEGED" | "ALL_DASHBOARD_USERS";
+            /**
+             * Format: int32
+             * @description Shortest new password, for the dashboard and the mobile app.
+             * @example 12
+             */
+            passwordMinLength?: number;
+            /**
+             * Format: int32
+             * @description Dashboard sessions only: each refresh is valid this long, so a session idle for longer cannot be refreshed (AUTH_REFRESH_INVALID) and the user signs in again. At least one access-token lifetime (15 min). Default 720 (12 h).
+             * @example 720
+             */
+            webIdleTimeoutMinutes?: number;
+        };
+        SignInSessionResponse: {
+            /** @enum {string} */
+            clientType: "MOBILE" | "WEB";
+            /** @description The session making this request. */
+            current: boolean;
+            /**
+             * @description As the app or browser named itself at sign-in.
+             * @example Firefox on Windows
+             */
+            deviceName?: string;
+            /**
+             * Format: uuid
+             * @description Session ID; the `sid` claim of its access tokens.
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Last time the session renewed its tokens: the app when it is opened, the dashboard every few minutes while it is open.
+             * @example 2026-12-03T09:40:00Z
+             */
+            lastActiveAt: string;
+            /**
+             * Format: date-time
+             * @description When this sign-in happened.
+             * @example 2026-12-01T07:12:00Z
+             */
+            signedInAt: string;
         };
         /** @description The employee's supervisor (first supervisor of their team). */
         SupervisorRef: {
@@ -5550,6 +6368,15 @@ export interface components {
             refreshTokenExpiresAt: string;
             user: components["schemas"]["AuthUser"];
         };
+        Total: {
+            /** @example workedMinutes */
+            column: string;
+            /**
+             * @description Minutes are whole numbers; days may have a fraction.
+             * @example 307775
+             */
+            value: number;
+        };
         UnreadCountResponse: {
             /**
              * Format: int64
@@ -5568,7 +6395,13 @@ export interface components {
             version: number;
         };
         UpdateCompanySettingsRequest: {
+            /** @description ISO 3166-1 alpha-2, e.g. DE. */
+            addressCountry?: string;
+            addressPostcode?: string;
+            addressStreet?: string;
             attendance: components["schemas"]["AttendancePolicySettings"];
+            /** @description Absent: unchanged; empty clears it. Same for the address fields. */
+            commercialRegister?: string;
             companyCity?: string;
             companyName: string;
             defaultHolidayRegion: string;
@@ -5677,6 +6510,17 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        ValueCount: {
+            /** @example leaveType */
+            column: string;
+            /**
+             * Format: int64
+             * @example 8
+             */
+            rows: number;
+            /** @example SICK */
+            value: string;
+        };
         WeekDaySummary: {
             /**
              * Format: int32
@@ -5719,13 +6563,151 @@ export interface components {
              */
             reopenReason?: "CORRECTION_APPROVED" | "ATTENDANCE_CHANGED";
         };
+        /** @description Tab counts and totals of a week for everyone the list shows with the same filters (status aside). */
+        WeekReviewOverview: {
+            /**
+             * Format: int32
+             * @example 14
+             */
+            approved: number;
+            /**
+             * Format: int32
+             * @example 7880
+             */
+            breakMinutes: number;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            clarificationRequested: number;
+            /**
+             * Format: int32
+             * @example 0
+             */
+            creditedMinutes: number;
+            /**
+             * Format: int32
+             * @description Employees listed.
+             * @example 48
+             */
+            employees: number;
+            /**
+             * Format: int32
+             * @description Employees with overtime this week.
+             * @example 9
+             */
+            employeesWithOvertime: number;
+            /**
+             * Format: int32
+             * @description Employees with a pending time correction in the week (cannot be approved yet).
+             * @example 5
+             */
+            employeesWithPendingCorrections: number;
+            /**
+             * Format: int32
+             * @description Past workdays with nothing or too little recorded.
+             * @example 3
+             */
+            incompleteDays: number;
+            /**
+             * Format: int32
+             * @example 1440
+             */
+            missingMinutes: number;
+            /**
+             * Format: int32
+             * @example 31
+             */
+            notReviewed: number;
+            /**
+             * Format: int32
+             * @example 2790
+             */
+            overtimeMinutes: number;
+            /**
+             * Format: int32
+             * @description Not reviewed or reopened, and no pending correction.
+             * @example 29
+             */
+            readyToApprove: number;
+            /**
+             * Format: int32
+             * @example 1
+             */
+            reopened: number;
+            /**
+             * Format: int32
+             * @example 114900
+             */
+            targetMinutes: number;
+            /** @description The week's last day is over (company time zone). */
+            weekComplete: boolean;
+            /**
+             * Format: date
+             * @example 2026-11-29
+             */
+            weekEnd: string;
+            /**
+             * Format: date
+             * @example 2026-11-23
+             */
+            weekStart: string;
+            /**
+             * Format: int32
+             * @description Days worked (for averages).
+             * @example 180
+             */
+            workedDays: number;
+            /**
+             * Format: int32
+             * @example 88955
+             */
+            workedMinutes: number;
+        };
         /** @description The review of one employee's ISO week (Monday to Sunday). */
         WeekReviewResponse: {
+            /**
+             * Format: int32
+             * @example 180
+             */
+            breakMinutes: number;
+            /**
+             * Format: int32
+             * @description Paid leave and holidays credited at the day's target.
+             * @example 0
+             */
+            creditedMinutes: number;
+            /** @description Monday to Sunday, the same figures as the employee's week view. */
+            days: components["schemas"]["TimesheetDaySummary"][];
             employee: components["schemas"]["EmployeeRef"];
             /** @description Oldest first. */
             history: components["schemas"]["WeekReviewHistoryEntry"][];
             /** @description CLARIFICATION_REQUESTED: the question; APPROVED: the optional note. */
             message?: string;
+            /**
+             * Format: int32
+             * @description Shortfall of the workdays already over.
+             * @example 0
+             */
+            missingMinutes: number;
+            /**
+             * Format: int32
+             * @description Days with a missing clock-out or an attendance event waiting for review.
+             * @example 0
+             */
+            openIssueDays: number;
+            /**
+             * Format: int32
+             * @description Under the company overtime rule (default: per ISO week).
+             * @example 10
+             */
+            overtimeMinutes: number;
+            /**
+             * Format: int32
+             * @description Days of the week with a pending time correction. Approval is refused (CONFLICT) while there are any.
+             * @example 0
+             */
+            pendingCorrectionDays: number;
             /**
              * @description REOPENED only.
              * @enum {string}
@@ -5748,10 +6730,20 @@ export interface components {
             /** @enum {string} */
             status: "NOT_REVIEWED" | "APPROVED" | "CLARIFICATION_REQUESTED" | "REOPENED";
             /**
+             * Format: int32
+             * @description Contracted minutes of the week (from the work schedule; holidays and days outside employment count 0).
+             * @example 2400
+             */
+            targetMinutes: number;
+            /** @description Absent when the employee is in no team. */
+            team?: components["schemas"]["IdName"];
+            /**
              * Format: int64
              * @description Send back when approving or asking; 0 while NOT_REVIEWED.
              */
             version: number;
+            /** @description The week's last day is over (employee's time zone). Running weeks can already be approved; any attendance recorded after that reopens them. */
+            weekComplete: boolean;
             /**
              * Format: date
              * @example 2026-11-29
@@ -5762,6 +6754,11 @@ export interface components {
              * @example 2026-11-23
              */
             weekStart: string;
+            /**
+             * Format: int32
+             * @example 1930
+             */
+            workedMinutes: number;
         };
         /** @description Current ISO week for the Home week strip. The strip total is workedMinutes + creditedMinutes. */
         WeekSummary: {
@@ -6164,6 +7161,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublishedAnnouncementResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listRecipients: {
+        parameters: {
+            query?: {
+                status?: ("WAITING" | "DELIVERED" | "READ" | "CONFIRMED")[] | null;
+                teamId?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseAnnouncementRecipientResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sendReminder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementReminderResponse"];
                 };
             };
             /** @description Client error (see `code`). */
@@ -7065,6 +8151,125 @@ export interface operations {
             };
         };
     };
+    getCompanyLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    uploadCompanyLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyLogoResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteCompanyLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     getDashboardOverview: {
         parameters: {
             query?: {
@@ -7327,6 +8532,8 @@ export interface operations {
                 search?: string | null;
                 teamId?: string | null;
                 active?: boolean | null;
+                /** @description Role code, e.g. SUPERVISOR: only employees whose account holds that role (Settings > Roles: totalItems is the role's number of users). */
+                role?: string | null;
                 /** @description Zero-based page index (0..N) */
                 page?: number;
                 /** @description The size of the page to be returned */
@@ -7602,6 +8809,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmployeeResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listEmployeeDocuments: {
+        parameters: {
+            query?: {
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseEmployeeDocumentResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    uploadEmployeeDocument: {
+        parameters: {
+            query: {
+                category: "MEDICAL_CERTIFICATE" | "CONTRACT" | "SAFETY" | "QUALIFICATION" | "OTHER";
+            };
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDocumentResponse"];
                 };
             };
             /** @description Client error (see `code`). */
@@ -8826,6 +10129,44 @@ export interface operations {
             };
         };
     };
+    confirmMyAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     getMyAttendanceEventVerdicts: {
         parameters: {
             query?: never;
@@ -9031,7 +10372,7 @@ export interface operations {
     uploadMyDocument: {
         parameters: {
             query: {
-                category: "MEDICAL_CERTIFICATE" | "OTHER";
+                category: "MEDICAL_CERTIFICATE" | "CONTRACT" | "SAFETY" | "QUALIFICATION" | "OTHER";
             };
             header?: never;
             path?: never;
@@ -9669,6 +11010,118 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PreferencesResponse"];
                 };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMySessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInSessionResponse"][];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signOutMyOtherSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signOutMySession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Client error (see `code`). */
             "4XX": {
@@ -10616,6 +12069,10 @@ export interface operations {
     listMyReportExports: {
         parameters: {
             query?: {
+                /** @description Only exports of this report. */
+                report?: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
+                /** @description File name contains (case ignored). */
+                search?: string;
                 /** @description Zero-based page index (0..N) */
                 page?: number;
                 /** @description The size of the page to be returned */
@@ -10778,6 +12235,46 @@ export interface operations {
             };
         };
     };
+    cancelMyReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     downloadMyReportExport: {
         parameters: {
             query?: never;
@@ -10888,6 +12385,424 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReportPreviewResponse"];
                 };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMyReportSchedules: {
+        parameters: {
+            query?: {
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseReportScheduleResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportScheduleResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteReportSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMyReportTemplates: {
+        parameters: {
+            query?: {
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseReportTemplateResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createReportTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTemplateResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyReportTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTemplateResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateReportTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportTemplateResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteReportTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Client error (see `code`). */
             "4XX": {
@@ -11128,6 +13043,8 @@ export interface operations {
                 types?: ("EMPLOYEE" | "TEAM" | "PROJECT" | "JOB_SITE" | "LEAVE_REQUEST" | "TIME_CORRECTION")[] | null;
                 /** @description Hits per type, 1–20 (default 5). */
                 limit?: number | null;
+                /** @description Also inactive employees, teams and job sites and archived projects (and their job sites), ranked after all active ones. Default false: they are left out. */
+                includeArchived?: boolean;
             };
             header?: never;
             path?: never;
@@ -11954,6 +13871,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponseWeekReviewResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getWeekReviewOverview: {
+        parameters: {
+            query: {
+                /**
+                 * @description A Monday.
+                 * @example 2026-11-23
+                 */
+                weekStart: string;
+                teamId?: string | null;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekReviewOverview"];
                 };
             };
             /** @description Client error (see `code`). */

@@ -43,6 +43,9 @@
     "description" : "CSV exports for the dashboard: UTF-8 with BOM, ';' separated, decimal comma, CRLF, dates YYYY-MM-DD, times as local 'YYYY-MM-DD HH:mm' with a timeZone column, durations in minutes. Text cells starting with = + - @ get a leading apostrophe. Every export is audited (REPORT_EXPORTED).",
     "name" : "Reports"
   }, {
+    "description" : "My signed-in sessions in the app and the dashboard (Settings > Security). No IP address or location is kept.",
+    "name" : "Sessions"
+  }, {
     "description" : "Construction projects. Changes require projects.manage.",
     "name" : "Projects"
   }, {
@@ -64,9 +67,6 @@
     "description" : "Uploads such as medical certificates. Stored outside any web root; every access is audited.",
     "name" : "Documents"
   }, {
-    "description" : "Company info and business policies. Requires settings.manage.",
-    "name" : "Company settings"
-  }, {
     "description" : "Own leave balance and requests.",
     "name" : "Leave"
   }, {
@@ -87,6 +87,9 @@
   }, {
     "description" : "Live status and event review for supervisors and HR (attendance.read.*, attendance.resolve.*).",
     "name" : "Attendance management"
+  }, {
+    "description" : "Company info and business policies. Requires settings.manage, except loading the logo.",
+    "name" : "Company settings"
   }, {
     "description" : "Roles and permissions. Requires roles.manage (reading: employees.manage or roles.manage).",
     "name" : "Roles"
@@ -523,6 +526,155 @@
           }
         },
         "summary" : "Get a published announcement with its recipient and read counts",
+        "tags" : [ "Announcements" ]
+      }
+    },
+    "/api/v1/announcements/{announcementId}/recipients" : {
+      "get" : {
+        "description" : "WAITING: the app has not been in contact since publishing (lastAppContactAt shows when it was, if known). DELIVERED: it has, but the notification is unread. READ, CONFIRMED. Filter by status (repeatable) and the recipient's current team. Sort: team (default, then name), name, status. Requires announcements.publish.",
+        "operationId" : "listRecipients",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string",
+              "enum" : [ "WAITING", "DELIVERED", "READ", "CONFIRMED" ]
+            },
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAnnouncementRecipientResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Delivery and read status per recipient",
+        "tags" : [ "Announcements" ]
+      }
+    },
+    "/api/v1/announcements/{announcementId}/reminders" : {
+      "post" : {
+        "description" : "Pushes the announcement again (generic heading and title) to active recipients who have not read it, or not confirmed it when confirmation was requested. Nothing new appears in their notification list. Requires announcements.publish.",
+        "operationId" : "sendReminder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnouncementReminderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Send a reminder",
         "tags" : [ "Announcements" ]
       }
     },
@@ -1674,6 +1826,132 @@
         "tags" : [ "Company settings" ]
       }
     },
+    "/api/v1/company-settings/logo" : {
+      "delete" : {
+        "description" : "Requires settings.manage.",
+        "operationId" : "deleteCompanyLogo",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Remove the company logo",
+        "tags" : [ "Company settings" ]
+      },
+      "get" : {
+        "description" : "The image for any signed-in dashboard user; NOT_FOUND when there is none. Answers 304 to a matching If-None-Match.",
+        "operationId" : "getCompanyLogo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Get the company logo",
+        "tags" : [ "Company settings" ]
+      },
+      "put" : {
+        "description" : "Part `file`: PNG or JPEG (no SVG), at most 1 MB, 256 to 2048 pixels on each side. Replaces the current logo; it appears on PDF exports. Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED, VALIDATION_FAILED (file TOO_SMALL or TOO_LARGE in pixels). Requires settings.manage.",
+        "operationId" : "uploadCompanyLogo",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompanyLogoResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Upload the company logo",
+        "tags" : [ "Company settings" ]
+      }
+    },
     "/api/v1/dashboard/overview" : {
       "get" : {
         "description" : "Each part needs its own permission with TEAM or ALL scope and is absent otherwise; FORBIDDEN when the caller has none of them. Only active employees count.",
@@ -2049,6 +2327,14 @@
           "required" : false,
           "schema" : {
             "type" : [ "boolean", "null" ]
+          }
+        }, {
+          "description" : "Role code, e.g. SUPERVISOR: only employees whose account holds that role (Settings > Roles: totalItems is the role's number of users).",
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
           }
         }, {
           "description" : "Zero-based page index (0..N)",
@@ -2462,6 +2748,157 @@
         },
         "summary" : "Deactivate an employee",
         "tags" : [ "Employees" ]
+      }
+    },
+    "/api/v1/employees/{employeeId}/documents" : {
+      "get" : {
+        "description" : "Needs employees.read or documents.medical.read in scope. Without documents.medical.read entries are restricted: category and date only, and GET /documents/{id}/content stays closed. Newest first by default; every call is audited (EMPLOYEE_DOCUMENTS_LISTED).",
+        "operationId" : "listEmployeeDocuments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseEmployeeDocumentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "An employee's documents (metadata only)",
+        "tags" : [ "Documents" ]
+      },
+      "post" : {
+        "description" : "HR: needs employees.manage and documents.medical.read for the employee. Parts `file` (JPEG, PNG, HEIC or PDF, at most 10 MB) and `category`. Like every document it opens only for the employee and HR (documents.medical.read); others see a restricted entry. Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED.",
+        "operationId" : "uploadEmployeeDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "category",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "MEDICAL_CERTIFICATE", "CONTRACT", "SAFETY", "QUALIFICATION", "OTHER" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmployeeDocumentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Add a document to an employee's file",
+        "tags" : [ "Documents" ]
       }
     },
     "/api/v1/employees/{employeeId}/invitation" : {
@@ -3176,7 +3613,7 @@
     },
     "/api/v1/employees/{employeeId}/week-reviews/{weekStart}/approve" : {
       "post" : {
-        "description" : "Weeks that have not started yet cannot be approved (VALIDATION_FAILED). Audited.",
+        "description" : "Weeks that have not started yet cannot be approved (VALIDATION_FAILED). CONFLICT when the week is already approved, the version is stale or a time correction for one of its days is pending. Audited.",
         "operationId" : "approveWeek",
         "parameters" : [ {
           "in" : "path",
@@ -3243,7 +3680,7 @@
     },
     "/api/v1/employees/{employeeId}/week-reviews/{weekStart}/request-clarification" : {
       "post" : {
-        "description" : "Notifies the employee in the app with the message. Audited.",
+        "description" : "Notifies the employee in the app with the message (the push stays generic). CONFLICT when the version is stale. Audited.",
         "operationId" : "requestWeekClarification",
         "parameters" : [ {
           "in" : "path",
@@ -4179,6 +4616,48 @@
         "tags" : [ "Announcements" ]
       }
     },
+    "/api/v1/me/announcements/{announcementId}/confirm" : {
+      "post" : {
+        "description" : "Only for announcements with confirmationRequested; CONFLICT otherwise. Also marks its notification as read. Confirming again keeps the first time.",
+        "operationId" : "confirmMyAnnouncement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Confirm that I have read an announcement",
+        "tags" : [ "Announcements" ]
+      }
+    },
     "/api/v1/me/attendance/events/status" : {
       "post" : {
         "description" : "For events the app still shows as in review: returns ACCEPTED, REJECTED or NEEDS_REVIEW after any supervisor decision, in request order. Only the caller's own events; unknown IDs are left out. At most 200 IDs.",
@@ -4415,7 +4894,7 @@
     },
     "/api/v1/me/documents" : {
       "post" : {
-        "description" : "JPEG, PNG, HEIC or PDF, at most 10 MB. Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED.",
+        "description" : "JPEG, PNG, HEIC or PDF, at most 10 MB; category MEDICAL_CERTIFICATE or OTHER (the others are for HR). Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED, VALIDATION_FAILED (category NOT_ALLOWED).",
         "operationId" : "uploadMyDocument",
         "parameters" : [ {
           "in" : "query",
@@ -4423,7 +4902,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "MEDICAL_CERTIFICATE", "OTHER" ]
+            "enum" : [ "MEDICAL_CERTIFICATE", "CONTRACT", "SAFETY", "QUALIFICATION", "OTHER" ]
           }
         } ],
         "requestBody" : {
@@ -5239,6 +5718,124 @@
         },
         "summary" : "Update language and notification preferences",
         "tags" : [ "Me" ]
+      }
+    },
+    "/api/v1/me/sessions" : {
+      "get" : {
+        "description" : "The current session first, then the most recently active.",
+        "operationId" : "listMySessions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SignInSessionResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "List my active sessions",
+        "tags" : [ "Sessions" ]
+      }
+    },
+    "/api/v1/me/sessions/revoke-others" : {
+      "post" : {
+        "description" : "Every session except the one making this request.",
+        "operationId" : "signOutMyOtherSessions",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Sign out all my other sessions",
+        "tags" : [ "Sessions" ]
+      }
+    },
+    "/api/v1/me/sessions/{sessionId}" : {
+      "delete" : {
+        "description" : "It can no longer refresh; its access token runs out within minutes. Signing out the current session works like logout. NOT_FOUND for a session that is not mine.",
+        "operationId" : "signOutMySession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Sign out one of my sessions",
+        "tags" : [ "Sessions" ]
       }
     },
     "/api/v1/me/time-corrections" : {
@@ -6444,6 +7041,23 @@
         "description" : "Newest first; files are kept 30 days.",
         "operationId" : "listMyReportExports",
         "parameters" : [ {
+          "description" : "Only exports of this report.",
+          "in" : "query",
+          "name" : "report",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
+          }
+        }, {
+          "description" : "File name contains (case ignored).",
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "description" : "Zero-based page index (0..N)",
           "in" : "query",
           "name" : "page",
@@ -6646,6 +7260,55 @@
         "tags" : [ "Reports" ]
       }
     },
+    "/api/v1/reports/exports/{exportId}/cancel" : {
+      "post" : {
+        "description" : "It becomes CANCELLED and gets no file; a running export stops after its current page of rows. CONFLICT once it has finished. Audited (REPORT_EXPORT_CANCELLED).",
+        "operationId" : "cancelMyReportExport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "exportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportExportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Cancel one of my exports while it is queued or running",
+        "tags" : [ "Reports" ]
+      }
+    },
     "/api/v1/reports/exports/{exportId}/file" : {
       "get" : {
         "description" : "READY exports only (CONFLICT while running, NOT_FOUND after expiry). Every download is audited (REPORT_DOWNLOADED).",
@@ -6801,7 +7464,7 @@
     },
     "/api/v1/reports/preview" : {
       "post" : {
-        "description" : "Same checks and figures as the export. Not audited (nothing leaves the dashboard).",
+        "description" : "Same checks and figures as the export, plus `summary`: totals over the whole report for the preview's tiles (employees, teams, the sum of each minutes and days column, rows per status value). Not audited (nothing leaves the dashboard).",
         "operationId" : "previewReport",
         "requestBody" : {
           "content" : {
@@ -6846,6 +7509,535 @@
           }
         },
         "summary" : "Preview the first rows of a report",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/reports/schedules" : {
+      "get" : {
+        "description" : "Personal. Sorted by name by default.",
+        "operationId" : "listMyReportSchedules",
+        "parameters" : [ {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "My scheduled exports",
+        "tags" : [ "Reports" ]
+      },
+      "post" : {
+        "description" : "Each run takes the period from period (in the company time zone), runs as the caller with the access they hold then, and lands in their export history; they get an alert, and an email with a link to the history when mail is configured (never the file). The filters are checked now as a run today would check them. VALIDATION_FAILED with fieldErrors[name] NOT_ALLOWED for a name the caller already uses, fieldErrors[period] for a period that does not fit the report, fieldErrors[dayOfWeek] / [dayOfMonth] REQUIRED for weekly / monthly schedules.",
+        "operationId" : "createReportSchedule",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Schedule an export",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/reports/schedules/{scheduleId}" : {
+      "delete" : {
+        "description" : "Exports it already made stay in the history.",
+        "operationId" : "deleteReportSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Delete one of my scheduled exports",
+        "tags" : [ "Reports" ]
+      },
+      "get" : {
+        "operationId" : "getMyReportSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "One of my scheduled exports",
+        "tags" : [ "Reports" ]
+      },
+      "put" : {
+        "description" : "Send the version read; CONFLICT when the schedule was saved in between. The next run is worked out again from now.",
+        "operationId" : "updateReportSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "scheduleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Change, pause or resume one of my scheduled exports",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/reports/templates" : {
+      "get" : {
+        "description" : "Personal; only templates of reports the caller may run now. Sorted by name by default.",
+        "operationId" : "listMyReportTemplates",
+        "parameters" : [ {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseReportTemplateResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "My report templates",
+        "tags" : [ "Reports" ]
+      },
+      "post" : {
+        "description" : "VALIDATION_FAILED with fieldErrors[name] NOT_ALLOWED when the caller already has a template of that name, fieldErrors[columns] INVALID for unknown or repeated columns. Filters are checked when the template is run.",
+        "operationId" : "createReportTemplate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportTemplateResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Save a report configuration as a template",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/reports/templates/{templateId}" : {
+      "delete" : {
+        "operationId" : "deleteReportTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "templateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Delete one of my report templates",
+        "tags" : [ "Reports" ]
+      },
+      "get" : {
+        "operationId" : "getMyReportTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "templateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportTemplateResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "One of my report templates",
+        "tags" : [ "Reports" ]
+      },
+      "put" : {
+        "description" : "Send the version read; CONFLICT when the template was saved in between.",
+        "operationId" : "updateReportTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "templateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportTemplateResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Change one of my report templates",
         "tags" : [ "Reports" ]
       }
     },
@@ -7156,6 +8348,15 @@
           "schema" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
+          }
+        }, {
+          "description" : "Also inactive employees, teams and job sites and archived projects (and their job sites), ranked after all active ones. Default false: they are left out.",
+          "in" : "query",
+          "name" : "includeArchived",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
           }
         } ],
         "responses" : {
@@ -8332,6 +9533,72 @@
         "tags" : [ "Weekly review" ]
       }
     },
+    "/api/v1/week-reviews/overview" : {
+      "get" : {
+        "description" : "Counts per status and the week's totals for everyone GET /week-reviews lists with the same weekStart, teamId and search. VALIDATION_FAILED unless weekStart is a Monday.",
+        "operationId" : "getWeekReviewOverview",
+        "parameters" : [ {
+          "description" : "A Monday.",
+          "example" : "2026-11-23",
+          "in" : "query",
+          "name" : "weekStart",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekReviewOverview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Tab counts and totals of a week",
+        "tags" : [ "Weekly review" ]
+      }
+    },
     "/api/v1/work-schedules" : {
       "get" : {
         "operationId" : "listWorkSchedules",
@@ -8677,7 +9944,7 @@
           },
           "employee" : {
             "$ref" : "#/components/schemas/EmployeeRef",
-            "description" : "The employee it is about."
+            "description" : "The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED)."
           },
           "id" : {
             "type" : "string",
@@ -8704,10 +9971,10 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "LEAVE_REQUEST_SUBMITTED", "CORRECTION_SUBMITTED", "ATTENDANCE_NEEDS_REVIEW", "SYNC_PROBLEM", "MISSED_CLOCK_OUT", "WEEK_REOPENED" ]
+            "enum" : [ "LEAVE_REQUEST_SUBMITTED", "CORRECTION_SUBMITTED", "ATTENDANCE_NEEDS_REVIEW", "SYNC_PROBLEM", "MISSED_CLOCK_OUT", "WEEK_REOPENED", "REPORT_EXPORT_READY", "REPORT_EXPORT_FAILED" ]
           }
         },
-        "required" : [ "category", "createdAt", "employee", "id", "params", "target", "type" ]
+        "required" : [ "category", "createdAt", "id", "params", "target", "type" ]
       },
       "AlertTarget" : {
         "type" : "object",
@@ -8725,7 +9992,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "LEAVE_REQUEST", "TIME_CORRECTION", "ATTENDANCE_EVENT", "EMPLOYEE_DAY", "EMPLOYEE_WEEK" ]
+            "enum" : [ "LEAVE_REQUEST", "TIME_CORRECTION", "ATTENDANCE_EVENT", "EMPLOYEE_DAY", "EMPLOYEE_WEEK", "REPORT_EXPORT" ]
           }
         },
         "required" : [ "type" ]
@@ -8754,6 +10021,55 @@
         },
         "required" : [ "userId" ]
       },
+      "AnnouncementRecipientResponse" : {
+        "type" : "object",
+        "description" : "One recipient's delivery and read status.",
+        "properties" : {
+          "confirmedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "lastAppContactAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the employee's app last reached the server, if known (\"last sync\")."
+          },
+          "readAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "WAITING", "DELIVERED", "READ", "CONFIRMED" ]
+          },
+          "team" : {
+            "$ref" : "#/components/schemas/IdName",
+            "description" : "The employee's current team."
+          }
+        },
+        "required" : [ "employee", "status" ]
+      },
+      "AnnouncementReminderResponse" : {
+        "type" : "object",
+        "description" : "A reminder push to the recipients who have not read the announcement yet, or not confirmed it when confirmation was requested.",
+        "properties" : {
+          "remindedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Absent when nobody was left to remind."
+          },
+          "remindedCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Recipients the reminder was for; 0 when everyone is done.",
+            "example" : 19
+          }
+        },
+        "required" : [ "remindedCount" ]
+      },
       "AnnouncementResponse" : {
         "type" : "object",
         "description" : "Company announcement or team update (Company news detail).",
@@ -8764,6 +10080,15 @@
           },
           "body" : {
             "type" : "string"
+          },
+          "confirmationRequested" : {
+            "type" : "boolean",
+            "description" : "Recipients are asked to confirm that they have read it (POST /me/announcements/{id}/confirm)."
+          },
+          "confirmedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When I confirmed it; in my own copy only."
           },
           "eventEndsAt" : {
             "type" : "string",
@@ -8811,7 +10136,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "audience", "body", "id", "publishedAt", "teams", "title" ]
+        "required" : [ "audience", "body", "confirmationRequested", "id", "publishedAt", "teams", "title" ]
       },
       "ApproveTimeCorrectionRequest" : {
         "type" : "object",
@@ -8851,6 +10176,11 @@
               "minLength" : 1
             },
             "minItems" : 1
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The employee's version as read. When sent, CONFLICT if the employee was changed in the meantime; a role change counts as a change of the employee."
           }
         },
         "required" : [ "roles" ]
@@ -9009,7 +10339,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR", "NOT_IMPLEMENTED" ]
+            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR" ]
           },
           "deviceId" : {
             "type" : "string"
@@ -9083,7 +10413,7 @@
           "code" : {
             "type" : "string",
             "description" : "Why it was rejected or needs review, when known.",
-            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR", "NOT_IMPLEMENTED" ]
+            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR" ]
           },
           "status" : {
             "type" : "string",
@@ -9475,7 +10805,7 @@
           "code" : {
             "type" : "string",
             "description" : "Why it was rejected or needs review, e.g. ATTENDANCE_INVALID_TRANSITION.",
-            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR", "NOT_IMPLEMENTED" ]
+            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR" ]
           },
           "eventId" : {
             "type" : "string",
@@ -9636,11 +10966,58 @@
         },
         "required" : [ "name" ]
       },
+      "CompanyLogoResponse" : {
+        "type" : "object",
+        "description" : "The company logo's details; the image itself is GET /company-settings/logo.",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "enum" : [ "image/png", "image/jpeg" ]
+          },
+          "height" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 512
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 48211
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 512
+          }
+        },
+        "required" : [ "contentType", "height", "sizeBytes", "updatedAt", "width" ]
+      },
       "CompanySettingsResponse" : {
         "type" : "object",
         "properties" : {
+          "addressCountry" : {
+            "type" : "string",
+            "description" : "ISO 3166-1 alpha-2; the city is companyCity.",
+            "example" : "DE"
+          },
+          "addressPostcode" : {
+            "type" : "string",
+            "example" : "04347"
+          },
+          "addressStreet" : {
+            "type" : "string",
+            "example" : "Torgauer Straße 231"
+          },
           "attendance" : {
             "$ref" : "#/components/schemas/AttendancePolicySettings"
+          },
+          "commercialRegister" : {
+            "type" : "string",
+            "example" : "Amtsgericht Leipzig HRB 12345"
           },
           "companyCity" : {
             "type" : "string",
@@ -9670,14 +11047,20 @@
           "leave" : {
             "$ref" : "#/components/schemas/LeavePolicySettings"
           },
+          "logo" : {
+            "$ref" : "#/components/schemas/CompanyLogoResponse",
+            "description" : "The logo, if one was uploaded (GET /company-settings/logo)."
+          },
           "security" : {
             "$ref" : "#/components/schemas/SecurityPolicySettings"
           },
           "supportEmail" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Contact email of the company."
           },
           "supportPhone" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Contact phone of the company."
           },
           "updatedAt" : {
             "type" : "string",
@@ -9719,6 +11102,10 @@
             "type" : "string",
             "maxLength" : 2000,
             "minLength" : 0
+          },
+          "confirmationRequested" : {
+            "type" : "boolean",
+            "description" : "Ask recipients to confirm that they have read it. Absent means no."
           },
           "eventEndsAt" : {
             "type" : "string",
@@ -10275,7 +11662,7 @@
         "properties" : {
           "category" : {
             "type" : "string",
-            "enum" : [ "MEDICAL_CERTIFICATE", "OTHER" ]
+            "enum" : [ "MEDICAL_CERTIFICATE", "CONTRACT", "SAFETY", "QUALIFICATION", "OTHER" ]
           },
           "contentType" : {
             "type" : "string",
@@ -10335,6 +11722,54 @@
           }
         },
         "required" : [ "employee" ]
+      },
+      "EmployeeDocumentResponse" : {
+        "type" : "object",
+        "description" : "One of an employee's documents, metadata only. Readers who may not open the employee's documents (documents.medical.read in scope) see that a document exists and when it was added, nothing else (restricted).",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "enum" : [ "MEDICAL_CERTIFICATE", "CONTRACT", "SAFETY", "QUALIFICATION", "OTHER" ]
+          },
+          "contentType" : {
+            "type" : "string",
+            "description" : "Absent when restricted.",
+            "example" : "application/pdf"
+          },
+          "fileName" : {
+            "type" : "string",
+            "description" : "Absent when restricted.",
+            "example" : "certificate.pdf"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "leaveRequest" : {
+            "$ref" : "#/components/schemas/LinkedLeaveRequest",
+            "description" : "The leave request it is attached to (a certificate's sick leave). Absent when restricted or not attached."
+          },
+          "restricted" : {
+            "type" : "boolean",
+            "description" : "True when the caller sees only that the document exists; it cannot be opened."
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Absent when restricted.",
+            "example" : 248311
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "uploadedBy" : {
+            "type" : "string",
+            "description" : "Who added it: the employee (from the app) or HR. Absent when restricted.",
+            "example" : "Katrin Schulz"
+          }
+        },
+        "required" : [ "category", "id", "restricted", "uploadedAt" ]
       },
       "EmployeeRef" : {
         "type" : "object",
@@ -11297,6 +12732,35 @@
         },
         "required" : [ "cancellable", "certificateRequired", "documents", "employee", "endDate", "id", "requestNumber", "startDate", "status", "submittedAt", "type", "unpaidDays", "version", "workingDays" ]
       },
+      "LinkedLeaveRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endDate" : {
+            "type" : "string",
+            "format" : "date",
+            "example" : "2026-10-13"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Open it with GET /leave-requests/{id}."
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date",
+            "example" : "2026-10-12"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "CANCELLED" ]
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ANNUAL", "SICK", "UNPAID", "OTHER" ]
+          }
+        },
+        "required" : [ "endDate", "id", "startDate", "status", "type" ]
+      },
       "LocationInput" : {
         "type" : "object",
         "description" : "Location captured at WORK_START / WORK_STOP. Coordinates only when CAPTURED.",
@@ -11668,7 +13132,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "LEAVE_APPROVED", "LEAVE_REJECTED", "CORRECTION_APPROVED", "CORRECTION_REJECTED", "MISSED_CLOCK_OUT", "ANNOUNCEMENT", "TEAM_UPDATE", "SYNC_PROBLEM" ]
+            "enum" : [ "LEAVE_APPROVED", "LEAVE_REJECTED", "CORRECTION_APPROVED", "CORRECTION_REJECTED", "MISSED_CLOCK_OUT", "ANNOUNCEMENT", "TEAM_UPDATE", "SYNC_PROBLEM", "WEEK_CLARIFICATION_REQUESTED" ]
           }
         },
         "required" : [ "createdAt", "id", "params", "target", "type" ]
@@ -11845,6 +13309,39 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseAnnouncementRecipientResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AnnouncementRecipientResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseAssignmentResponse" : {
         "type" : "object",
         "properties" : {
@@ -11918,6 +13415,39 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AuditEventResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseEmployeeDocumentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EmployeeDocumentResponse"
             }
           },
           "page" : {
@@ -12208,6 +13738,72 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseReportScheduleResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportScheduleResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseReportTemplateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportTemplateResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseTeamMemberStatusResponse" : {
         "type" : "object",
         "properties" : {
@@ -12403,12 +13999,18 @@
             "description" : "What to sign in with afterwards (email, or the employee number).",
             "example" : "anna.weber@example.com"
           },
+          "passwordMinLength" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Shortest password the form accepts.",
+            "example" : 12
+          },
           "purpose" : {
             "type" : "string",
             "enum" : [ "PASSWORD_RESET", "INVITATION" ]
           }
         },
-        "required" : [ "displayName", "expiresAt", "login", "purpose" ]
+        "required" : [ "displayName", "expiresAt", "login", "passwordMinLength", "purpose" ]
       },
       "PasswordTokenRequest" : {
         "type" : "object",
@@ -12470,7 +14072,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR", "NOT_IMPLEMENTED" ],
+            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR" ],
             "example" : "VALIDATION_FAILED"
           },
           "detail" : {
@@ -12655,6 +14257,22 @@
           "body" : {
             "type" : "string"
           },
+          "confirmationRequested" : {
+            "type" : "boolean",
+            "description" : "Recipients are asked to confirm that they have read it."
+          },
+          "confirmedCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Recipients who confirmed that they have read it.",
+            "example" : 12
+          },
+          "deliveredCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Recipients whose app has been in contact since it was published, or who read it.",
+            "example" : 41
+          },
           "eventEndsAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -12666,6 +14284,11 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "lastRemindedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the last reminder went out."
           },
           "locationAddress" : {
             "type" : "string"
@@ -12703,7 +14326,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "audience", "body", "id", "publishedAt", "publishedBy", "readCount", "recipientCount", "teams", "title" ]
+        "required" : [ "audience", "body", "confirmationRequested", "confirmedCount", "deliveredCount", "id", "publishedAt", "publishedBy", "readCount", "recipientCount", "teams", "title" ]
       },
       "QuietHours" : {
         "type" : "object",
@@ -12879,7 +14502,7 @@
         "properties" : {
           "category" : {
             "type" : "string",
-            "enum" : [ "HOURS", "ATTENDANCE", "LEAVE" ]
+            "enum" : [ "HOURS", "ATTENDANCE", "LEAVE", "PAYROLL" ]
           },
           "columns" : {
             "type" : "array",
@@ -12896,7 +14519,12 @@
           },
           "key" : {
             "type" : "string",
-            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES" ]
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
+          },
+          "lastExportedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the caller last started an export of this report."
           },
           "maxPeriodDays" : {
             "type" : "integer",
@@ -12922,16 +14550,29 @@
       "ReportExportRequest" : {
         "type" : "object",
         "properties" : {
+          "columns" : {
+            "type" : "array",
+            "description" : "Column keys of the report to write, in this order; absent means all columns.",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 60,
+            "minItems" : 1
+          },
           "format" : {
             "type" : "string",
             "enum" : [ "CSV", "XLSX", "PDF" ]
+          },
+          "includeTotals" : {
+            "type" : "boolean",
+            "description" : "Adds a totals row per employee (reports with one row per employee and day or week) and one for everyone at the end; minutes and days are summed. Default false."
           },
           "parameters" : {
             "$ref" : "#/components/schemas/ReportParameters"
           },
           "report" : {
             "type" : "string",
-            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES" ]
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
           }
         },
         "required" : [ "format", "parameters", "report" ]
@@ -12940,6 +14581,13 @@
         "type" : "object",
         "description" : "One export of the caller's export history.",
         "properties" : {
+          "columns" : {
+            "type" : "array",
+            "description" : "The chosen columns; absent when the export has all columns.",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "completedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -12947,6 +14595,11 @@
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "expectedRows" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Rows the file will have, when known before it is written."
           },
           "expiresAt" : {
             "type" : "string",
@@ -12956,7 +14609,7 @@
           "failureCode" : {
             "type" : "string",
             "description" : "FAILED only: FORBIDDEN when the caller's access changed, VALIDATION_FAILED, or INTERNAL_ERROR.",
-            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR", "NOT_IMPLEMENTED" ]
+            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_SETUP_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR" ]
           },
           "fileName" : {
             "type" : "string",
@@ -12970,16 +14623,29 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "includeTotals" : {
+            "type" : "boolean"
+          },
           "parameters" : {
             "$ref" : "#/components/schemas/ReportParameters"
           },
           "report" : {
             "type" : "string",
-            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES" ]
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
           },
           "rowCount" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "rowsWritten" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "RUNNING and later: rows written so far (\"584 of 912 rows\"), totals rows included."
+          },
+          "scheduleId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Set when a scheduled export made it (\"Scheduled export\")."
           },
           "sizeBytes" : {
             "type" : "integer",
@@ -12991,10 +14657,10 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "QUEUED", "RUNNING", "READY", "FAILED", "EXPIRED" ]
+            "enum" : [ "QUEUED", "RUNNING", "READY", "FAILED", "EXPIRED", "CANCELLED" ]
           }
         },
-        "required" : [ "createdAt", "expiresAt", "format", "id", "parameters", "report", "status" ]
+        "required" : [ "createdAt", "expiresAt", "format", "id", "includeTotals", "parameters", "report", "status" ]
       },
       "ReportParameterDefinition" : {
         "type" : "object",
@@ -13008,6 +14674,11 @@
               "type" : "string"
             }
           },
+          "defaultValue" : {
+            "type" : "string",
+            "description" : "What an absent value means, where it is not \"no filter\".",
+            "example" : "APPROVED_ONLY"
+          },
           "name" : {
             "type" : "string",
             "example" : "from"
@@ -13017,7 +14688,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "DATE", "YEAR", "TEAM", "EMPLOYEE", "TEXT", "BOOLEAN", "ENUM" ]
+            "enum" : [ "DATE", "YEAR", "TEAM", "EMPLOYEE", "TEXT", "BOOLEAN", "ENUM", "PROJECT" ]
           }
         },
         "required" : [ "name", "required", "type" ]
@@ -13029,6 +14700,11 @@
           "active" : {
             "type" : "boolean",
             "description" : "Only active (true) or inactive (false) employees."
+          },
+          "approval" : {
+            "type" : "string",
+            "description" : "MONTHLY_TIMESHEETS and PAYROLL_PREPARATION: which weeks of the weekly hours review are included; absent means the definition's defaultValue (APPROVED_ONLY).",
+            "enum" : [ "APPROVED_ONLY", "APPROVED_AND_WAITING", "ALL_RECORDED" ]
           },
           "employeeId" : {
             "type" : "string",
@@ -13047,6 +14723,11 @@
             "type" : "string",
             "description" : "LEAVE_REQUESTS only.",
             "enum" : [ "ANNUAL", "SICK", "UNPAID", "OTHER" ]
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "PROJECT_HOURS only: sessions at the job sites of this project."
           },
           "search" : {
             "type" : "string",
@@ -13076,12 +14757,21 @@
       "ReportPreviewRequest" : {
         "type" : "object",
         "properties" : {
+          "columns" : {
+            "type" : "array",
+            "description" : "Column keys of the report to show, in this order; absent means all columns.",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 60,
+            "minItems" : 1
+          },
           "parameters" : {
             "$ref" : "#/components/schemas/ReportParameters"
           },
           "report" : {
             "type" : "string",
-            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES" ]
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
           }
         },
         "required" : [ "parameters", "report" ]
@@ -13098,7 +14788,7 @@
           },
           "report" : {
             "type" : "string",
-            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES" ]
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
           },
           "rows" : {
             "type" : "array",
@@ -13108,10 +14798,13 @@
               "items" : { }
             }
           },
+          "summary" : {
+            "$ref" : "#/components/schemas/ReportSummary"
+          },
           "totalRows" : {
             "type" : "integer",
             "format" : "int64",
-            "description" : "Rows of the whole report, when known without running it in full.",
+            "description" : "Rows of the whole report.",
             "example" : 57
           },
           "truncated" : {
@@ -13119,7 +14812,294 @@
             "description" : "True when the report has more rows than shown."
           }
         },
-        "required" : [ "columns", "report", "rows", "truncated" ]
+        "required" : [ "columns", "report", "rows", "summary", "truncated" ]
+      },
+      "ReportScheduleRequest" : {
+        "type" : "object",
+        "description" : "A scheduled export. It runs as its owner with the access they hold at run time; each run lands in the owner's export history.",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Default true; a paused schedule does not run."
+          },
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 60,
+            "minItems" : 1
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "MONTHLY only.",
+            "example" : 1,
+            "maximum" : 28,
+            "minimum" : 1
+          },
+          "dayOfWeek" : {
+            "type" : "string",
+            "description" : "WEEKLY only.",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ],
+            "example" : "MONDAY"
+          },
+          "format" : {
+            "type" : "string",
+            "enum" : [ "CSV", "XLSX", "PDF" ]
+          },
+          "frequency" : {
+            "type" : "string",
+            "enum" : [ "DAILY", "WEEKLY", "MONTHLY" ]
+          },
+          "includeTotals" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Weekly overtime",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "parameters" : {
+            "$ref" : "#/components/schemas/ReportParameters",
+            "description" : "Filters except the period (from, to, year), which each run sets from period."
+          },
+          "period" : {
+            "type" : "string",
+            "description" : "Required for reports over a period (PREVIOUS_DAY, PREVIOUS_WEEK or PREVIOUS_MONTH) and for LEAVE_BALANCES (CURRENT_YEAR or PREVIOUS_YEAR); optional for LEAVE_REQUESTS.",
+            "enum" : [ "PREVIOUS_DAY", "PREVIOUS_WEEK", "PREVIOUS_MONTH", "CURRENT_YEAR", "PREVIOUS_YEAR" ]
+          },
+          "report" : {
+            "type" : "string",
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
+          },
+          "timeOfDay" : {
+            "type" : "string",
+            "description" : "Local time in the company time zone.",
+            "example" : "06:00"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Updates only: the version read; a stale version answers CONFLICT."
+          }
+        },
+        "required" : [ "format", "frequency", "name", "parameters", "report", "timeOfDay" ]
+      },
+      "ReportScheduleResponse" : {
+        "type" : "object",
+        "description" : "One of the caller's scheduled exports.",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dayOfWeek" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "format" : {
+            "type" : "string",
+            "enum" : [ "CSV", "XLSX", "PDF" ]
+          },
+          "frequency" : {
+            "type" : "string",
+            "enum" : [ "DAILY", "WEEKLY", "MONTHLY" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "includeTotals" : {
+            "type" : "boolean"
+          },
+          "lastExportId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The export of the last run (in the export history while it is kept)."
+          },
+          "lastRunAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nextRunAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Active schedules only."
+          },
+          "parameters" : {
+            "$ref" : "#/components/schemas/ReportParameters"
+          },
+          "period" : {
+            "type" : "string",
+            "enum" : [ "PREVIOUS_DAY", "PREVIOUS_WEEK", "PREVIOUS_MONTH", "CURRENT_YEAR", "PREVIOUS_YEAR" ]
+          },
+          "report" : {
+            "type" : "string",
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
+          },
+          "timeOfDay" : {
+            "type" : "string",
+            "example" : "06:00"
+          },
+          "timeZone" : {
+            "type" : "string",
+            "example" : "Europe/Berlin"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "createdAt", "format", "frequency", "id", "includeTotals", "name", "parameters", "report", "timeOfDay", "timeZone", "updatedAt", "version" ]
+      },
+      "ReportSummary" : {
+        "type" : "object",
+        "description" : "Totals over the whole report, for the preview's tiles.",
+        "properties" : {
+          "counts" : {
+            "type" : "array",
+            "description" : "Rows per value of the status-like columns (dayType, leaveType, approvalStatus, status, absence, leaveStatus, type); empty cells are not counted.",
+            "items" : {
+              "$ref" : "#/components/schemas/ValueCount"
+            }
+          },
+          "employees" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Different employees in the report; absent when it has no employee column.",
+            "example" : 48
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Rows of the whole report.",
+            "example" : 912
+          },
+          "teams" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Different teams named in the report; absent when it has no team column.",
+            "example" : 6
+          },
+          "totals" : {
+            "type" : "array",
+            "description" : "The sum of every MINUTES and DAYS column, in catalog order.",
+            "items" : {
+              "$ref" : "#/components/schemas/Total"
+            }
+          }
+        },
+        "required" : [ "counts", "rows", "totals" ]
+      },
+      "ReportTemplateRequest" : {
+        "type" : "object",
+        "description" : "A saved report configuration (\"Save as template\"): report, filters, columns, format and totals.",
+        "properties" : {
+          "columns" : {
+            "type" : "array",
+            "description" : "Column keys in file order; absent means all columns.",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 60,
+            "minItems" : 1
+          },
+          "format" : {
+            "type" : "string",
+            "description" : "The format the dashboard preselects.",
+            "enum" : [ "CSV", "XLSX", "PDF" ]
+          },
+          "includeTotals" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Payroll November",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "parameters" : {
+            "$ref" : "#/components/schemas/ReportParameters"
+          },
+          "report" : {
+            "type" : "string",
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Updates only: the version read; a stale version answers CONFLICT."
+          }
+        },
+        "required" : [ "name", "parameters", "report" ]
+      },
+      "ReportTemplateResponse" : {
+        "type" : "object",
+        "description" : "One of the caller's saved report templates.",
+        "properties" : {
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "format" : {
+            "type" : "string",
+            "enum" : [ "CSV", "XLSX", "PDF" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "includeTotals" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "parameters" : {
+            "$ref" : "#/components/schemas/ReportParameters"
+          },
+          "report" : {
+            "type" : "string",
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "id", "includeTotals", "name", "parameters", "report", "updatedAt", "version" ]
       },
       "RequestWeekClarificationRequest" : {
         "type" : "object",
@@ -13283,6 +15263,7 @@
           },
           "title" : {
             "type" : "string",
+            "description" : "LEAVE_REQUEST: the request number; TIME_CORRECTION: the reason code (FORGOT_TO_STOP …).",
             "example" : "Arben Krasniqi"
           },
           "type" : {
@@ -13294,15 +15275,83 @@
       },
       "SecurityPolicySettings" : {
         "type" : "object",
-        "description" : "Sign-in security of the dashboard.",
+        "description" : "Sign-in security. In a change, an absent number keeps its current value; responses always carry every field.",
         "properties" : {
+          "lockoutAttempts" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Failed sign-ins of one login (employee number or email) before it is locked.",
+            "example" : 5,
+            "maximum" : 20,
+            "minimum" : 3
+          },
+          "lockoutMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How long the lock lasts; it ends by itself.",
+            "example" : 15,
+            "maximum" : 1440,
+            "minimum" : 1
+          },
           "mfaRequirement" : {
             "type" : "string",
             "description" : "Who must set up two-step sign-in (authenticator app) for dashboard sign-ins.",
             "enum" : [ "OFF", "PRIVILEGED", "ALL_DASHBOARD_USERS" ]
+          },
+          "passwordMinLength" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Shortest new password, for the dashboard and the mobile app.",
+            "example" : 12,
+            "maximum" : 128,
+            "minimum" : 8
+          },
+          "webIdleTimeoutMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Dashboard sessions only: each refresh is valid this long, so a session idle for longer cannot be refreshed (AUTH_REFRESH_INVALID) and the user signs in again. At least one access-token lifetime (15 min). Default 720 (12 h).",
+            "example" : 720,
+            "maximum" : 720,
+            "minimum" : 15
           }
         },
         "required" : [ "mfaRequirement" ]
+      },
+      "SignInSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "clientType" : {
+            "type" : "string",
+            "enum" : [ "MOBILE", "WEB" ]
+          },
+          "current" : {
+            "type" : "boolean",
+            "description" : "The session making this request."
+          },
+          "deviceName" : {
+            "type" : "string",
+            "description" : "As the app or browser named itself at sign-in.",
+            "example" : "Firefox on Windows"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Session ID; the `sid` claim of its access tokens."
+          },
+          "lastActiveAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Last time the session renewed its tokens: the app when it is opened, the dashboard every few minutes while it is open.",
+            "example" : "2026-12-03T09:40:00Z"
+          },
+          "signedInAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When this sign-in happened.",
+            "example" : "2026-12-01T07:12:00Z"
+          }
+        },
+        "required" : [ "clientType", "current", "id", "lastActiveAt", "signedInAt" ]
       },
       "SupervisorRef" : {
         "type" : "object",
@@ -14041,6 +16090,21 @@
         },
         "required" : [ "accessToken", "accessTokenExpiresAt", "mfaSetupRequired", "mustChangePassword", "refreshToken", "refreshTokenExpiresAt", "user" ]
       },
+      "Total" : {
+        "type" : "object",
+        "properties" : {
+          "column" : {
+            "type" : "string",
+            "example" : "workedMinutes"
+          },
+          "value" : {
+            "type" : "number",
+            "description" : "Minutes are whole numbers; days may have a fraction.",
+            "example" : 307775
+          }
+        },
+        "required" : [ "column", "value" ]
+      },
       "UnreadCountResponse" : {
         "type" : "object",
         "properties" : {
@@ -14077,8 +16141,29 @@
       "UpdateCompanySettingsRequest" : {
         "type" : "object",
         "properties" : {
+          "addressCountry" : {
+            "type" : "string",
+            "description" : "ISO 3166-1 alpha-2, e.g. DE.",
+            "pattern" : "^([A-Z]{2})?$"
+          },
+          "addressPostcode" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "addressStreet" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
           "attendance" : {
             "$ref" : "#/components/schemas/AttendancePolicySettings"
+          },
+          "commercialRegister" : {
+            "type" : "string",
+            "description" : "Absent: unchanged; empty clears it. Same for the address fields.",
+            "maxLength" : 100,
+            "minLength" : 0
           },
           "companyCity" : {
             "type" : "string",
@@ -14414,6 +16499,25 @@
         },
         "required" : [ "active", "days", "name", "version" ]
       },
+      "ValueCount" : {
+        "type" : "object",
+        "properties" : {
+          "column" : {
+            "type" : "string",
+            "example" : "leaveType"
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 8
+          },
+          "value" : {
+            "type" : "string",
+            "example" : "SICK"
+          }
+        },
+        "required" : [ "column", "rows", "value" ]
+      },
       "WeekDaySummary" : {
         "type" : "object",
         "properties" : {
@@ -14474,10 +16578,135 @@
         },
         "required" : [ "action", "at" ]
       },
+      "WeekReviewOverview" : {
+        "type" : "object",
+        "description" : "Tab counts and totals of a week for everyone the list shows with the same filters (status aside).",
+        "properties" : {
+          "approved" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 14
+          },
+          "breakMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 7880
+          },
+          "clarificationRequested" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 2
+          },
+          "creditedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 0
+          },
+          "employees" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Employees listed.",
+            "example" : 48
+          },
+          "employeesWithOvertime" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Employees with overtime this week.",
+            "example" : 9
+          },
+          "employeesWithPendingCorrections" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Employees with a pending time correction in the week (cannot be approved yet).",
+            "example" : 5
+          },
+          "incompleteDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Past workdays with nothing or too little recorded.",
+            "example" : 3
+          },
+          "missingMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 1440
+          },
+          "notReviewed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 31
+          },
+          "overtimeMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 2790
+          },
+          "readyToApprove" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Not reviewed or reopened, and no pending correction.",
+            "example" : 29
+          },
+          "reopened" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 1
+          },
+          "targetMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 114900
+          },
+          "weekComplete" : {
+            "type" : "boolean",
+            "description" : "The week's last day is over (company time zone)."
+          },
+          "weekEnd" : {
+            "type" : "string",
+            "format" : "date",
+            "example" : "2026-11-29"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date",
+            "example" : "2026-11-23"
+          },
+          "workedDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days worked (for averages).",
+            "example" : 180
+          },
+          "workedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 88955
+          }
+        },
+        "required" : [ "approved", "breakMinutes", "clarificationRequested", "creditedMinutes", "employees", "employeesWithOvertime", "employeesWithPendingCorrections", "incompleteDays", "missingMinutes", "notReviewed", "overtimeMinutes", "readyToApprove", "reopened", "targetMinutes", "weekComplete", "weekEnd", "weekStart", "workedDays", "workedMinutes" ]
+      },
       "WeekReviewResponse" : {
         "type" : "object",
         "description" : "The review of one employee's ISO week (Monday to Sunday).",
         "properties" : {
+          "breakMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 180
+          },
+          "creditedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Paid leave and holidays credited at the day's target.",
+            "example" : 0
+          },
+          "days" : {
+            "type" : "array",
+            "description" : "Monday to Sunday, the same figures as the employee's week view.",
+            "items" : {
+              "$ref" : "#/components/schemas/TimesheetDaySummary"
+            }
+          },
           "employee" : {
             "$ref" : "#/components/schemas/EmployeeRef"
           },
@@ -14491,6 +16720,30 @@
           "message" : {
             "type" : "string",
             "description" : "CLARIFICATION_REQUESTED: the question; APPROVED: the optional note."
+          },
+          "missingMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Shortfall of the workdays already over.",
+            "example" : 0
+          },
+          "openIssueDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days with a missing clock-out or an attendance event waiting for review.",
+            "example" : 0
+          },
+          "overtimeMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Under the company overtime rule (default: per ISO week).",
+            "example" : 10
+          },
+          "pendingCorrectionDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days of the week with a pending time correction. Approval is refused (CONFLICT) while there are any.",
+            "example" : 0
           },
           "reopenReason" : {
             "type" : "string",
@@ -14519,10 +16772,24 @@
             "type" : "string",
             "enum" : [ "NOT_REVIEWED", "APPROVED", "CLARIFICATION_REQUESTED", "REOPENED" ]
           },
+          "targetMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Contracted minutes of the week (from the work schedule; holidays and days outside employment count 0).",
+            "example" : 2400
+          },
+          "team" : {
+            "$ref" : "#/components/schemas/IdName",
+            "description" : "Absent when the employee is in no team."
+          },
           "version" : {
             "type" : "integer",
             "format" : "int64",
             "description" : "Send back when approving or asking; 0 while NOT_REVIEWED."
+          },
+          "weekComplete" : {
+            "type" : "boolean",
+            "description" : "The week's last day is over (employee's time zone). Running weeks can already be approved; any attendance recorded after that reopens them."
           },
           "weekEnd" : {
             "type" : "string",
@@ -14533,9 +16800,14 @@
             "type" : "string",
             "format" : "date",
             "example" : "2026-11-23"
+          },
+          "workedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 1930
           }
         },
-        "required" : [ "employee", "history", "status", "version", "weekEnd", "weekStart" ]
+        "required" : [ "breakMinutes", "creditedMinutes", "days", "employee", "history", "missingMinutes", "openIssueDays", "overtimeMinutes", "pendingCorrectionDays", "status", "targetMinutes", "version", "weekComplete", "weekEnd", "weekStart", "workedMinutes" ]
       },
       "WeekSummary" : {
         "type" : "object",

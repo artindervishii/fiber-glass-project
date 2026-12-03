@@ -27,7 +27,6 @@ export const API_ERROR_CODES = [
   'DOCUMENT_TYPE_NOT_ALLOWED',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
-  'NOT_IMPLEMENTED',
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
