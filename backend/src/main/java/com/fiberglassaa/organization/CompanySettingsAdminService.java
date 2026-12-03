@@ -13,6 +13,7 @@ import com.fiberglassaa.organization.api.LeavePolicySettings;
 import com.fiberglassaa.organization.api.UpdateCompanySettingsRequest;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,8 +70,14 @@ public class CompanySettingsAdminService {
         current.updateLeavePolicy(new LeavePolicy(leave.annualLeaveDays(), leave.carryOverExpiryMonth(),
                 leave.carryOverExpiryDay(), leave.halfDaysAllowed(), leave.sickCertificateRequiredFromDay(),
                 leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays()), now);
-        audit.record("COMPANY_SETTINGS_UPDATED", "COMPANY_SETTINGS", null, null,
-                Map.of("attendance", attendance, "leave", leave));
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("attendance", attendance);
+        details.put("leave", leave);
+        if (request.security() != null) {
+            current.updateSecurityPolicy(new SecurityPolicy(request.security().mfaRequirement()), now);
+            details.put("security", request.security());
+        }
+        audit.record("COMPANY_SETTINGS_UPDATED", "COMPANY_SETTINGS", null, null, details);
         return OrganizationMapper.settings(current);
     }
 }

@@ -12,5 +12,8 @@ public record AccountInfo(
         AccountStatus status,
         @Schema(description = "Set while a temporary lock after failed logins is active.") @Nullable Instant lockedUntil,
         boolean mustChangePassword,
-        @Nullable Instant lastLoginAt) {
+        @Nullable Instant lastLoginAt,
+        @Schema(description = "Two-step sign-in (authenticator app) is set up.") boolean mfaEnabled,
+        @Schema(description = "The latest invitation email, for accounts created or re-invited by invitation.")
+        @Nullable InvitationResponse invitation) {
 }

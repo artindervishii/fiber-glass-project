@@ -10,5 +10,10 @@ public record TokenResponse(
         @Schema(example = "2026-12-29T07:12:00Z") Instant refreshTokenExpiresAt,
         @Schema(description = "True after an admin reset: every other endpoint answers AUTH_PASSWORD_CHANGE_REQUIRED until POST /auth/password succeeds.")
         boolean mustChangePassword,
-        AuthUser user) {
+        AuthUser user,
+        @Schema(description = "Dashboard (WEB) sign-ins only: the company requires two-step sign-in for this account "
+                + "and it is not set up yet. Until POST /auth/mfa/setup/confirm succeeds every endpoint outside "
+                + "/auth answers 403 AUTH_MFA_REQUIRED; refresh afterwards for a token without the restriction. "
+                + "Always false for the app.")
+        boolean mfaSetupRequired) {
 }

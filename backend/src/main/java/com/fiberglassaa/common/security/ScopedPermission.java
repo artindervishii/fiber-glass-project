@@ -9,6 +9,8 @@ public enum ScopedPermission {
     ATTENDANCE_READ("attendance.read", true),
     ATTENDANCE_RESOLVE("attendance.resolve", false),
     TIMESHEETS_READ("timesheets.read", true),
+    /** Approving a week of hours or asking about it (weekly hours review). */
+    TIMESHEETS_APPROVE("timesheets.approve", false),
     CORRECTIONS_READ("corrections.read", true),
     CORRECTIONS_APPROVE("corrections.approve", false),
     LEAVE_READ("leave.read", true),
