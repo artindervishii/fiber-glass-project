@@ -24,7 +24,6 @@
     "DOCUMENT_TYPE_NOT_ALLOWED": "Bitte wählen Sie ein Foto oder eine PDF-Datei.",
     "RATE_LIMITED": "Zu viele Versuche. Bitte warten Sie einen Moment.",
     "INTERNAL_ERROR": "Bei uns ist etwas schiefgelaufen. Bitte versuchen Sie es erneut.",
-    "NOT_IMPLEMENTED": "Das ist noch nicht verfügbar.",
     "AUTH_MFA_REQUIRED": "Geben Sie den Code aus Ihrer Authenticator-App ein, um fortzufahren.",
     "AUTH_MFA_INVALID": "Dieser Code ist nicht korrekt. Prüfen Sie Ihre Authenticator-App und versuchen Sie es erneut.",
     "AUTH_MFA_SETUP_REQUIRED": "Richten Sie die Anmeldung in zwei Schritten ein, um fortzufahren.",
