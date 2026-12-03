@@ -37,10 +37,12 @@ public class EmployeeDirectory {
     private static final LocalDate FAR_FUTURE = LocalDate.of(9999, 12, 31);
 
     private final EmployeeRepository employees;
+    private final UserRepository users;
     private final AccessScope accessScope;
 
-    public EmployeeDirectory(EmployeeRepository employees, AccessScope accessScope) {
+    public EmployeeDirectory(EmployeeRepository employees, UserRepository users, AccessScope accessScope) {
         this.employees = employees;
+        this.users = users;
         this.accessScope = accessScope;
     }
 
@@ -97,6 +99,25 @@ public class EmployeeDirectory {
         Map<UUID, String> result = new HashMap<>();
         if (!userIds.isEmpty()) {
             employees.findAllByUserIdIn(Set.copyOf(userIds)).forEach(e -> result.put(e.getUserId(), e.displayName()));
+        }
+        return result;
+    }
+
+    /**
+     * Names of the accounts that did something (audit actors): the employee's name, or the account's email for
+     * accounts without an employee record (e.g. administrators). Accounts with neither are left out.
+     */
+    public Map<UUID, String> actorNames(Collection<UUID> userIds) {
+        Map<UUID, String> result = displayNamesByUserIds(userIds);
+        Set<UUID> missing = new HashSet<>(userIds);
+        missing.removeAll(result.keySet());
+        if (!missing.isEmpty()) {
+            users.findAllById(missing).forEach(user -> {
+                String email = user.getEmail();
+                if (email != null) {
+                    result.put(user.getId(), email);
+                }
+            });
         }
         return result;
     }

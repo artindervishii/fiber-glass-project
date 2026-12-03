@@ -10,7 +10,6 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
-import com.fiberglassaa.common.error.ApiException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,6 +43,6 @@ public class AuditController {
     @GetMapping("/{auditEventId}")
     @Operation(summary = "Get one audit entry", description = "With actor and subject names and all details.")
     public AuditEventResponse getAuditEvent(@PathVariable UUID auditEventId) {
-        throw ApiException.notImplemented();
+        return audit.get(auditEventId);
     }
 }

@@ -22,4 +22,16 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, UUID> {
                             @Param("actorUserId") UUID actorUserId,
                             @Param("subjectEmployeeId") UUID subjectEmployeeId,
                             @Param("fromInstant") Instant from, @Param("toInstant") Instant to, Pageable pageable);
+
+    /** Entries about one employee, optionally without those of one entity type. */
+    @Query("""
+            select e from AuditEvent e
+            where e.subjectEmployeeId = :employeeId
+              and (:hiddenEntityType is null or e.entityType <> :hiddenEntityType)
+              and (cast(:fromInstant as Instant) is null or e.occurredAt >= :fromInstant)
+              and (cast(:toInstant as Instant) is null or e.occurredAt < :toInstant)""")
+    Page<AuditEvent> findActivity(@Param("employeeId") UUID employeeId,
+                                  @Param("hiddenEntityType") String hiddenEntityType,
+                                  @Param("fromInstant") Instant from, @Param("toInstant") Instant to,
+                                  Pageable pageable);
 }
