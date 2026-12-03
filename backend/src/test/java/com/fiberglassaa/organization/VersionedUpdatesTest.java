@@ -46,7 +46,7 @@ class VersionedUpdatesTest {
 
     @BeforeEach
     void signIn() throws Exception {
-        admin = auth.login(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
+        admin = auth.dashboardLogin(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
     }
 
     @Test

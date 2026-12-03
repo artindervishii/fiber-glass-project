@@ -42,7 +42,7 @@ class AdminFlowTest {
 
     @Test
     void createdEmployeeLogsInAndMustChangeThePasswordFirst() throws Exception {
-        Tokens hr = auth.login(data.account("HR_MANAGER", "EMPLOYEE").email(), TestData.PASSWORD);
+        Tokens hr = auth.dashboardLogin(data.account("HR_MANAGER", "EMPLOYEE").email(), TestData.PASSWORD);
         String number = TestData.unique("NEW");
 
         String created = mvc.perform(post("/api/v1/employees").header(HttpHeaders.AUTHORIZATION, hr.bearer())
@@ -81,7 +81,7 @@ class AdminFlowTest {
 
     @Test
     void passwordResetEndsSessionsAndLiftsTheLock() throws Exception {
-        Tokens hr = auth.login(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+        Tokens hr = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
         Account employee = data.account("EMPLOYEE");
         Tokens session = auth.login(employee.email(), TestData.PASSWORD);
         for (int i = 0; i < 5; i++) {
@@ -102,7 +102,7 @@ class AdminFlowTest {
 
     @Test
     void deactivationDisablesLoginAndRefresh() throws Exception {
-        Tokens hr = auth.login(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+        Tokens hr = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
         Account employee = data.account("EMPLOYEE");
         Tokens session = auth.login(employee.email(), TestData.PASSWORD);
 
@@ -125,8 +125,8 @@ class AdminFlowTest {
 
     @Test
     void onlySuperAdminsGrantAdministratorRoles() throws Exception {
-        Tokens hr = auth.login(data.account("HR_MANAGER").email(), TestData.PASSWORD);
-        Tokens superAdmin = auth.login(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
+        Tokens hr = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+        Tokens superAdmin = auth.dashboardLogin(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
         Account employee = data.account("EMPLOYEE");
         String body = "{\"roles\":[\"EMPLOYEE\",\"ADMIN\"]}";
 
@@ -146,7 +146,7 @@ class AdminFlowTest {
 
     @Test
     void aRoleChangeFromAnOutdatedCopyConflicts() throws Exception {
-        Tokens superAdmin = auth.login(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
+        Tokens superAdmin = auth.dashboardLogin(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
         Account employee = data.account("EMPLOYEE");
         String read = mvc.perform(get("/api/v1/employees/{id}", employee.employeeId())
                         .header(HttpHeaders.AUTHORIZATION, superAdmin.bearer()))
@@ -168,7 +168,7 @@ class AdminFlowTest {
 
     @Test
     void roleChangesApplyToTheNextRequest() throws Exception {
-        Tokens superAdmin = auth.login(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
+        Tokens superAdmin = auth.dashboardLogin(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
         String code = TestData.unique("AUDITOR").toUpperCase().replace('-', '_');
         String role = mvc.perform(post("/api/v1/roles").header(HttpHeaders.AUTHORIZATION, superAdmin.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -178,7 +178,7 @@ class AdminFlowTest {
         String roleId = (String) json.readValue(role, Map.class).get("id");
         try {
             Account auditor = data.account("EMPLOYEE", code);
-            Tokens tokens = auth.login(auditor.email(), TestData.PASSWORD);
+            Tokens tokens = auth.dashboardLogin(auditor.email(), TestData.PASSWORD);
             mvc.perform(get("/api/v1/audit-events").header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
                     .andExpect(status().isOk());
 
@@ -200,7 +200,7 @@ class AdminFlowTest {
 
     @Test
     void duplicateEmployeeNumberIsAConflictOnTheField() throws Exception {
-        Tokens hr = auth.login(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+        Tokens hr = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
         Account existing = data.account("EMPLOYEE");
 
         mvc.perform(post("/api/v1/employees").header(HttpHeaders.AUTHORIZATION, hr.bearer())
@@ -213,7 +213,7 @@ class AdminFlowTest {
 
     @Test
     void employeesCannotManageAccounts() throws Exception {
-        Tokens employee = auth.login(data.account("EMPLOYEE").email(), TestData.PASSWORD);
+        Tokens employee = auth.dashboardLogin(data.account("EMPLOYEE").email(), TestData.PASSWORD);
         Account other = data.account("EMPLOYEE");
 
         mvc.perform(post("/api/v1/employees").header(HttpHeaders.AUTHORIZATION, employee.bearer())

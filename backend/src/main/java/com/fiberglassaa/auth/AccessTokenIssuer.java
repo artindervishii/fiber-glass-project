@@ -40,7 +40,8 @@ class AccessTokenIssuer {
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .claim(JwtClaims.ROLES, List.copyOf(account.roles()))
-                .claim(JwtClaims.SESSION_ID, sessionFamily.toString());
+                .claim(JwtClaims.SESSION_ID, sessionFamily.toString())
+                .claim(JwtClaims.CLIENT_TYPE, clientType.name());
         if (account.employeeId() != null) {
             claims.claim(JwtClaims.EMPLOYEE_ID, account.employeeId().toString());
         }

@@ -13,6 +13,16 @@ public final class MfaTestCodes {
         return Totp.code(Base32.decode(base32Secret), Totp.step(Instant.now()) + offset);
     }
 
+    /** The 30-second step the server is in now. */
+    public static long currentStep() {
+        return Totp.step(Instant.now());
+    }
+
+    /** The code of one given step. */
+    public static String codeAt(String base32Secret, long step) {
+        return Totp.code(Base32.decode(base32Secret), step);
+    }
+
     /** A well-formed code that matches none of the steps the server would accept right now. */
     public static String wrongCode(String base32Secret) {
         byte[] key = Base32.decode(base32Secret);

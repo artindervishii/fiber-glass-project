@@ -61,7 +61,9 @@ public class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(entryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
-                .addFilterAfter(new PasswordChangeRequiredFilter(problemWriter), BearerTokenAuthenticationFilter.class);
+                .addFilterAfter(new PasswordChangeRequiredFilter(problemWriter), BearerTokenAuthenticationFilter.class)
+                // Same position; runs after the password-change check (filters of equal order keep this order).
+                .addFilterAfter(new AppTokenScopeFilter(problemWriter), BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 

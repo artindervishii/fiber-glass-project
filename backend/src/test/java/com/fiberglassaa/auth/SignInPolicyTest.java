@@ -56,7 +56,7 @@ class SignInPolicyTest {
 
     @Test
     void theRulesAreCompanySettingsAndAbsentNumbersKeepTheirValue() throws Exception {
-        Tokens admin = auth.login(data.account("ADMIN").email(), TestData.PASSWORD);
+        Tokens admin = auth.dashboardLogin(data.account("ADMIN").email(), TestData.PASSWORD);
         Map<String, Object> settings = settings(admin)
                 .andExpect(jsonPath("$.security.passwordMinLength").value(8))
                 .andExpect(jsonPath("$.security.lockoutAttempts").value(5))

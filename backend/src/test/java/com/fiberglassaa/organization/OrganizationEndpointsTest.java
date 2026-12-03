@@ -40,7 +40,7 @@ class OrganizationEndpointsTest {
 
     @Test
     void adminSetsUpAJobSiteAndTheEmployeeSeesIt() throws Exception {
-        Tokens admin = auth.login(data.account("ADMIN").email(), TestData.PASSWORD);
+        Tokens admin = auth.dashboardLogin(data.account("ADMIN").email(), TestData.PASSWORD);
         Account worker = data.account("EMPLOYEE");
 
         String project = id(mvc.perform(post("/api/v1/projects").header(HttpHeaders.AUTHORIZATION, admin.bearer())
@@ -75,7 +75,7 @@ class OrganizationEndpointsTest {
 
     @Test
     void assignmentToASiteOfAnotherProjectIsRejected() throws Exception {
-        Tokens admin = auth.login(data.account("ADMIN").email(), TestData.PASSWORD);
+        Tokens admin = auth.dashboardLogin(data.account("ADMIN").email(), TestData.PASSWORD);
         Account worker = data.account("EMPLOYEE");
         var projectA = data.project(TestData.unique("A"), "ACTIVE");
         var siteOfB = data.jobSite(data.project(TestData.unique("B"), "ACTIVE"), "B site", true);
@@ -90,7 +90,7 @@ class OrganizationEndpointsTest {
 
     @Test
     void companySettingsUseOptimisticLocking() throws Exception {
-        Tokens admin = auth.login(data.account("ADMIN").email(), TestData.PASSWORD);
+        Tokens admin = auth.dashboardLogin(data.account("ADMIN").email(), TestData.PASSWORD);
         String current = mvc.perform(get("/api/v1/company-settings").header(HttpHeaders.AUTHORIZATION, admin.bearer()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance.locationRequiredToStart").value(true))
@@ -106,13 +106,13 @@ class OrganizationEndpointsTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CONFLICT"));
         mvc.perform(get("/api/v1/company-settings").header(HttpHeaders.AUTHORIZATION,
-                        auth.login(data.account("EMPLOYEE").email(), TestData.PASSWORD).bearer()))
+                        auth.dashboardLogin(data.account("EMPLOYEE").email(), TestData.PASSWORD).bearer()))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void schedulesAndHolidaysAreManagedByHr() throws Exception {
-        Tokens hr = auth.login(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+        Tokens hr = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
         String name = TestData.unique("Part time");
         try {
             createScheduleAndHoliday(hr, name);
@@ -155,7 +155,7 @@ class OrganizationEndpointsTest {
     @Test
     void auditTrailIsReadableWithAuditPermissionOnly() throws Exception {
         Account hrAccount = data.account("HR_MANAGER", "EMPLOYEE");
-        Tokens hr = auth.login(hrAccount.email(), TestData.PASSWORD);
+        Tokens hr = auth.dashboardLogin(hrAccount.email(), TestData.PASSWORD);
         Account employee = data.account("EMPLOYEE");
         mvc.perform(post("/api/v1/employees/{id}/reset-password", employee.employeeId())
                 .header(HttpHeaders.AUTHORIZATION, hr.bearer())).andExpect(status().isOk());
@@ -166,7 +166,7 @@ class OrganizationEndpointsTest {
                 .andExpect(jsonPath("$.items[0].action").value("PASSWORD_RESET"))
                 .andExpect(jsonPath("$.items[0].actorName").value("Test " + hrAccount.employeeNumber()));
         mvc.perform(get("/api/v1/audit-events").header(HttpHeaders.AUTHORIZATION,
-                        auth.login(data.account("EMPLOYEE").email(), TestData.PASSWORD).bearer()))
+                        auth.dashboardLogin(data.account("EMPLOYEE").email(), TestData.PASSWORD).bearer()))
                 .andExpect(status().isForbidden());
     }
 
