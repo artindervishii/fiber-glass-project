@@ -18,13 +18,14 @@ class OrganizationAccess {
     }
 
     void requireRead() {
-        if (accessScope.has(GlobalPermission.PROJECTS_MANAGE)) {
-            return;
-        }
-        Scope scope = accessScope.scopeOf(ScopedPermission.EMPLOYEES_READ).orElse(Scope.SELF);
-        if (scope == Scope.SELF) {
+        if (!mayRead()) {
             throw ApiException.forbidden();
         }
+    }
+
+    boolean mayRead() {
+        return accessScope.has(GlobalPermission.PROJECTS_MANAGE)
+                || accessScope.scopeOf(ScopedPermission.EMPLOYEES_READ).orElse(Scope.SELF) != Scope.SELF;
     }
 
     boolean readsAllEmployees() {

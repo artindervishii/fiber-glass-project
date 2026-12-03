@@ -110,4 +110,27 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
 
     @Query("select count(r) > 0 from LeaveRequest r join r.documents d where d.documentId in :documentIds")
     boolean anyAttached(@Param("documentIds") Collection<UUID> documentIds);
+
+    /**
+     * Global search: request number contains the term (lower case, no wildcards) or the request belongs to one of
+     * {@code employeeIds}; exact number, then number prefix, then the rest, newest first.
+     */
+    @Query(value = """
+            select r from LeaveRequest r
+            where (:allowAll = true or r.employeeId in :restrictToIds)
+              and (lower(r.requestNumber) like concat('%', :term, '%') or r.employeeId in :employeeIds)
+            order by case when lower(r.requestNumber) = :term then 0
+                          when lower(r.requestNumber) like concat(:term, '%') then 1 else 2 end,
+                     r.submittedAt desc, r.id""",
+            countQuery = """
+            select count(r) from LeaveRequest r
+            where (:allowAll = true or r.employeeId in :restrictToIds)
+              and (lower(r.requestNumber) like concat('%', :term, '%') or r.employeeId in :employeeIds)""")
+    Page<LeaveRequest> rankedSearch(@Param("allowAll") boolean allowAll,
+                                    @Param("restrictToIds") Collection<UUID> restrictToIds,
+                                    @Param("term") String term,
+                                    @Param("employeeIds") Collection<UUID> employeeIds,
+                                    Pageable pageable);
+
+    List<LeaveRequest> findAllByIdIn(Collection<UUID> ids);
 }
