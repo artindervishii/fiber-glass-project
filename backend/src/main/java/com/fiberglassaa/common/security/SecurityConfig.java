@@ -41,7 +41,11 @@ public class SecurityConfig {
                     authorize.requestMatchers(HttpMethod.POST,
                             ApiPaths.V1 + "/auth/login",
                             ApiPaths.V1 + "/auth/refresh",
-                            ApiPaths.V1 + "/auth/logout").permitAll();
+                            ApiPaths.V1 + "/auth/logout",
+                            ApiPaths.V1 + "/auth/mfa/verify",
+                            ApiPaths.V1 + "/auth/password/forgot",
+                            ApiPaths.V1 + "/auth/password/token-info",
+                            ApiPaths.V1 + "/auth/password/reset").permitAll();
                     authorize.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll();
                     if (properties.publicApiDocs()) {
                         authorize.requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html",

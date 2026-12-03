@@ -12,7 +12,11 @@ public record LeaveBalanceResponse(
         @Schema(example = "26") int entitlementDays,
         @Schema(example = "2") int carriedOverDays,
         @Schema(description = "Carried-over days not used by then expire.", example = "2026-03-31") @Nullable LocalDate carryOverExpiresOn,
-        @Schema(description = "Entitlement plus carry-over that is still valid.", example = "28") int totalDays,
+        @Schema(description = "Sum of HR adjustments for the year (positive or negative), already part of totalDays.",
+                example = "0")
+        int adjustmentDays,
+        @Schema(description = "Entitlement plus carry-over that is still valid, plus adjustments.", example = "28")
+        int totalDays,
         @Schema(description = "Approved leave already taken (\"Used\").", example = "15") int usedDays,
         @Schema(description = "Approved leave still ahead (\"Planned\").", example = "6") int approvedUpcomingDays,
         @Schema(description = "Requested, not yet decided (\"Pending\").", example = "1") int pendingDays,

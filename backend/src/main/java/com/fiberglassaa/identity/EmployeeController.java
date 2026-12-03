@@ -2,11 +2,13 @@ package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
+import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.identity.api.AssignRolesRequest;
 import com.fiberglassaa.identity.api.CreateEmployeeRequest;
 import com.fiberglassaa.identity.api.EmployeeCreatedResponse;
 import com.fiberglassaa.identity.api.EmployeeResponse;
 import com.fiberglassaa.identity.api.EmployeeSummaryResponse;
+import com.fiberglassaa.identity.api.InvitationResponse;
 import com.fiberglassaa.identity.api.PasswordResetResponse;
 import com.fiberglassaa.identity.api.UpdateEmployeeRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,7 +55,9 @@ public class EmployeeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create an employee and login account",
-            description = "Returns a one-time password once. Publishes EmployeeAccountCreated. Requires employees.manage.")
+            description = "onboarding ONE_TIME_PASSWORD (default) returns a one-time password once; INVITATION emails a "
+                    + "set-password link instead (email required). Publishes EmployeeAccountCreated. Requires "
+                    + "employees.manage.")
     public EmployeeCreatedResponse createEmployee(@Valid @RequestBody CreateEmployeeRequest request) {
         return employees.create(request);
     }
@@ -91,5 +96,31 @@ public class EmployeeController {
     @Operation(summary = "Replace an employee's roles", description = "Only SUPER_ADMIN may grant SUPER_ADMIN or ADMIN.")
     public EmployeeResponse assignEmployeeRoles(@PathVariable UUID employeeId, @Valid @RequestBody AssignRolesRequest request) {
         return employees.assignRoles(employeeId, request);
+    }
+
+    @PostMapping("/{employeeId}/invitation")
+    @Operation(summary = "Send or resend the invitation email",
+            description = "A new set-password link replaces any earlier one. Only for accounts that have not signed in "
+                    + "yet (CONFLICT otherwise) and have an email (VALIDATION_FAILED otherwise). Requires "
+                    + "employees.manage.")
+    public InvitationResponse sendEmployeeInvitation(@PathVariable UUID employeeId) {
+        throw ApiException.notImplemented();
+    }
+
+    @DeleteMapping("/{employeeId}/invitation")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Revoke the pending invitation", description = "Its link stops working. Requires employees.manage.")
+    public void revokeEmployeeInvitation(@PathVariable UUID employeeId) {
+        throw ApiException.notImplemented();
+    }
+
+    @PostMapping("/{employeeId}/mfa/reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Reset an employee's two-step sign-in",
+            description = "Removes the authenticator and recovery codes and ends the account's dashboard sessions; the "
+                    + "next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may "
+                    + "reset an administrator. Requires employees.manage.")
+    public void resetEmployeeMfa(@PathVariable UUID employeeId) {
+        throw ApiException.notImplemented();
     }
 }

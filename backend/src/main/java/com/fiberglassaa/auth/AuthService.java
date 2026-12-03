@@ -222,7 +222,7 @@ public class AuthService {
         IssuedAccessToken access = accessTokens.issue(account, family, clientType, now);
         TokenResponse response = new TokenResponse(access.value(), access.expiresAt(), refresh.value(),
                 refresh.expiresAt(), account.mustChangePassword(),
-                new AuthUser(account.userId(), account.employeeId(), account.displayName(), account.language()));
+                new AuthUser(account.userId(), account.employeeId(), account.displayName(), account.language()), false);
         return new Issued(response, refresh.id());
     }
 

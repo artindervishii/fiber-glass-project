@@ -10,7 +10,9 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
+import com.fiberglassaa.common.error.ApiException;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +39,11 @@ public class AuditController {
             @RequestParam(required = false) @Nullable Instant to,
             @ParameterObject Pageable pageable) {
         return audit.search(entityType, entityId, actorUserId, subjectEmployeeId, from, to, pageable);
+    }
+
+    @GetMapping("/{auditEventId}")
+    @Operation(summary = "Get one audit entry", description = "With actor and subject names and all details.")
+    public AuditEventResponse getAuditEvent(@PathVariable UUID auditEventId) {
+        throw ApiException.notImplemented();
     }
 }

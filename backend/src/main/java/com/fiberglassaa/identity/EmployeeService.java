@@ -160,7 +160,7 @@ public class EmployeeService {
         events.publishEvent(new EmployeeAccountCreated(employee.getId(), user.getId()));
         audit.record("EMPLOYEE_CREATED", "EMPLOYEE", employee.getId(), employee.getId(),
                 Map.of("employeeNumber", employee.getEmployeeNumber(), "roles", roleCodes));
-        return new EmployeeCreatedResponse(toResponse(employee), oneTimePassword);
+        return new EmployeeCreatedResponse(toResponse(employee), oneTimePassword, null);
     }
 
     @Transactional
@@ -257,7 +257,7 @@ public class EmployeeService {
         IdName team = teamDirectory.teamOf(employee.getId()).orElse(null);
         return IdentityMapper.employee(employee, user,
                 new WorkScheduleRef(schedule.id(), schedule.name(), schedule.weeklyMinutes()), team,
-                teamDirectory.teamsSupervisedBy(employee.getId()));
+                teamDirectory.teamsSupervisedBy(employee.getId()), false, null);
     }
 
     private Employee load(UUID employeeId) {

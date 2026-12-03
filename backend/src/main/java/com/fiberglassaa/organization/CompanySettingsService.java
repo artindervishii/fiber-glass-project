@@ -22,6 +22,10 @@ public class CompanySettingsService {
         return load().leavePolicy();
     }
 
+    public SecurityPolicy securityPolicy() {
+        return load().securityPolicy();
+    }
+
     public CompanyProfile profile() {
         return load().profile();
     }
