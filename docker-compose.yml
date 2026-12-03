@@ -41,6 +41,9 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       DOCUMENT_STORAGE_PATH: /data/documents
+      REPORT_STORAGE_PATH: /data/reports
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127\.0\.0\.1|0:0:0:0:0:0:0:1|::1}
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
       MAIL_HOST: ${MAIL_HOST_IN_COMPOSE:-mail}
       MAIL_PORT: ${MAIL_PORT_IN_COMPOSE:-1025}
@@ -52,7 +55,9 @@ services:
       - "8080:8080"
     volumes:
       - documents:/data/documents
+      - reports:/data/reports
 
 volumes:
   db-data:
   documents:
+  reports:

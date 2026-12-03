@@ -1,11 +1,14 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { installFetch, jsonResponse, problemResponse } from '@/api/__tests__/testServer';
 import { useToastStore } from '@/components';
 import { useSessionStore } from '@/features/auth';
 import { clearTestClients, freezeToday, renderScreen } from '@/features/hours/__tests__/renderScreen';
+import { palettes } from '@/theme';
 
 import { resetQueueMemoryForTests } from '../certificates/certificateQueue';
+import { takePhoto } from '../certificates/pickers';
 import { LeaveDetailsScreen } from '../LeaveDetailsScreen';
 import { LeaveOverviewScreen } from '../LeaveOverviewScreen';
 import { NewLeaveRequestScreen } from '../NewLeaveRequestScreen';
@@ -45,6 +48,7 @@ const balance: LeaveBalance = {
   year: 2026,
   entitlementDays: 26,
   carriedOverDays: 2,
+  adjustmentDays: 0,
   totalDays: 28,
   usedDays: 15,
   approvedUpcomingDays: 6,
@@ -188,6 +192,34 @@ describe('new leave request', () => {
     await waitFor(() =>
       expect(mockReplace).toHaveBeenCalledWith({ pathname: '/leave/sent/[id]', params: { id: 'new' } }),
     );
+  });
+
+  it('greys out the days off of the month on show in the date sheet (leave/date-picker)', async () => {
+    const server = installFetch({
+      'GET /api/v1/me/leave/balance': () => jsonResponse(200, balance),
+      'POST /api/v1/me/leave-requests/preview': () => jsonResponse(200, preview()),
+      'GET /api/v1/me/timesheets/month': () =>
+        jsonResponse(200, {
+          month: '2026-12',
+          days: [
+            { date: '2026-12-18', dayType: 'WORKDAY' },
+            { date: '2026-12-19', dayType: 'WEEKEND' },
+            { date: '2026-12-25', dayType: 'HOLIDAY', holidayName: '1. Weihnachtstag' },
+          ],
+        }),
+    });
+    await renderScreen(<NewLeaveRequestScreen initialFrom="2026-12-14" initialTo="2026-12-18" />);
+    expect(server.count('GET /api/v1/me/timesheets/month')).toBe(0);
+
+    await fireEvent.press(screen.getByTestId('leave-from'));
+    const color = (day: string) =>
+      StyleSheet.flatten(screen.getByText(day).props.style as Parameters<typeof StyleSheet.flatten>[0])
+        ?.color;
+    await waitFor(() => expect(color('25')).toBe(palettes.light.textTertiary));
+    expect(color('19')).toBe(palettes.light.textTertiary);
+    expect(color('21')).toBe(palettes.light.textPrimary);
+    const monthRequest = server.calls.find((call) => call.url.includes('/me/timesheets/month'));
+    expect(new URL(monthRequest?.url ?? 'http://x').searchParams.get('month')).toBe('2026-12');
   });
 
   it('offers the shorter range or unpaid days when the balance is short (leave/insufficient-balance)', async () => {
@@ -369,5 +401,57 @@ describe('leave details', () => {
     expect(await screen.findByText('Certificate still needed')).toBeTruthy();
     expect(screen.getByText('Hand it in by Thu, 3 Dec so these days count as sick leave.')).toBeTruthy();
     expect(screen.getByText('No signal? Photos are kept on this device and sent later.')).toBeTruthy();
+  });
+
+  it('confirms a received photo with who it went to, Retake and Add page (field/certificate-added)', async () => {
+    const sick = leave({
+      type: 'SICK',
+      startDate: '2026-11-30',
+      endDate: '2026-12-02',
+      workingDays: 3,
+      certificateRequired: true,
+      cancellable: false,
+      documents: [
+        {
+          id: '0d0c0000-0000-4000-8000-000000000001',
+          category: 'MEDICAL_CERTIFICATE',
+          contentType: 'image/jpeg',
+          fileName: 'certificate_30-11.jpg',
+          sizeBytes: 1887437,
+          uploadedAt: '2026-11-30T10:41:00Z',
+        },
+      ],
+    });
+    installFetch({ [path(sick.id)]: () => jsonResponse(200, sick) });
+    await renderScreen(<LeaveDetailsScreen id={sick.id} />);
+    expect(await screen.findByText('Certificate received')).toBeTruthy();
+    expect(screen.getByText('Sent to Markus Vogel today at 11:41.')).toBeTruthy();
+    expect(screen.getByText('Photo · 1.8 MB')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('certificate-retake'));
+    expect(jest.mocked(takePhoto)).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('certificate-add-page')).toBeTruthy();
+  });
+
+  it('offers no Retake when the certificate handed in is a PDF', async () => {
+    const sick = leave({
+      type: 'SICK',
+      certificateRequired: true,
+      cancellable: false,
+      documents: [
+        {
+          id: '0d0c0000-0000-4000-8000-000000000002',
+          category: 'MEDICAL_CERTIFICATE',
+          contentType: 'application/pdf',
+          fileName: 'attest.pdf',
+          sizeBytes: 248311,
+          uploadedAt: '2026-11-30T10:41:00Z',
+        },
+      ],
+    });
+    installFetch({ [path(sick.id)]: () => jsonResponse(200, sick) });
+    await renderScreen(<LeaveDetailsScreen id={sick.id} />);
+    expect(await screen.findByText('Certificate received')).toBeTruthy();
+    expect(screen.queryByTestId('certificate-retake')).toBeNull();
+    expect(screen.getByTestId('certificate-add-page')).toBeTruthy();
   });
 });

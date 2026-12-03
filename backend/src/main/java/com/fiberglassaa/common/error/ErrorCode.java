@@ -15,6 +15,13 @@ public enum ErrorCode {
     AUTH_TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "Authentication is required."),
     AUTH_REFRESH_INVALID(HttpStatus.UNAUTHORIZED, "The refresh token is invalid."),
     AUTH_PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN, "The password must be changed first."),
+    /**
+     * Dashboard sign-in: on login the account needs its second step (the problem carries {@code mfaChallengeToken});
+     * on any other call the account must set up two-step sign-in first.
+     */
+    AUTH_MFA_REQUIRED(HttpStatus.FORBIDDEN, "Two-step sign-in is required."),
+    AUTH_MFA_INVALID(HttpStatus.UNAUTHORIZED, "The verification code is wrong or the sign-in step has expired."),
+    AUTH_RESET_TOKEN_INVALID(HttpStatus.BAD_REQUEST, "The link is invalid, has expired or was already used."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "This operation is not permitted."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "The resource was not found."),
     CONFLICT(HttpStatus.CONFLICT, "The resource was changed or conflicts with existing data."),

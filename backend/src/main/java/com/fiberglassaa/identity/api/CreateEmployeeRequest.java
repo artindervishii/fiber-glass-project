@@ -26,5 +26,8 @@ public record CreateEmployeeRequest(
         @Nullable UUID teamId,
         @Nullable LocalDate hiredOn,
         @Schema(description = "Role codes; defaults to [EMPLOYEE].") @Nullable List<@NotBlank String> roles,
-        @Schema(allowableValues = {"en", "de", "sq"}) @Nullable @Pattern(regexp = Languages.PATTERN) String language) {
+        @Schema(allowableValues = {"en", "de", "sq"}) @Nullable @Pattern(regexp = Languages.PATTERN) String language,
+        @Schema(description = "ONE_TIME_PASSWORD (default when absent) returns a one-time password; INVITATION emails "
+                + "a set-password link to `email` (then required) and returns no password.")
+        @Nullable OnboardingMethod onboarding) {
 }

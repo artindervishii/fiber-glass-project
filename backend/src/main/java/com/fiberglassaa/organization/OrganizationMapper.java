@@ -6,6 +6,7 @@ import com.fiberglassaa.organization.api.AssignedJobSiteResponse;
 import com.fiberglassaa.organization.api.AssignmentResponse;
 import com.fiberglassaa.organization.api.AttendancePolicySettings;
 import com.fiberglassaa.organization.api.CompanySettingsResponse;
+import com.fiberglassaa.organization.api.SecurityPolicySettings;
 import com.fiberglassaa.organization.api.JobSiteResponse;
 import com.fiberglassaa.organization.api.LeavePolicySettings;
 import com.fiberglassaa.organization.api.ProjectResponse;
@@ -80,6 +81,7 @@ final class OrganizationMapper {
                 new LeavePolicySettings(leave.annualLeaveDays(), leave.carryOverExpiryMonth(),
                         leave.carryOverExpiryDay(), leave.halfDaysAllowed(), leave.sickCertificateRequiredFromDay(),
                         leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays()),
+                new SecurityPolicySettings(settings.securityPolicy().mfaRequirement()),
                 settings.getUpdatedAt(), settings.getVersion());
     }
 }

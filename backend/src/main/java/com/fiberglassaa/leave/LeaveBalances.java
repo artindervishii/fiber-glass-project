@@ -42,7 +42,7 @@ class LeaveBalances {
                 LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
         Balance balance = LeaveDayCalculator.balance(allowance, today, booked);
         return new LeaveBalanceResponse(employeeId, year, allowance.entitlementDays(), allowance.carriedOverDays(),
-                allowance.carriedOverDays() > 0 ? allowance.carryOverExpiresOn() : null, balance.totalDays(),
+                allowance.carriedOverDays() > 0 ? allowance.carryOverExpiresOn() : null, 0, balance.totalDays(),
                 balance.usedDays(), balance.approvedUpcomingDays(), balance.pendingDays(), balance.remainingDays(),
                 stored.map(LeaveBalance::getVersion).orElse(0L));
     }

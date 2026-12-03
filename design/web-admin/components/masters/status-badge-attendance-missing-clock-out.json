@@ -1,0 +1,16 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:71221",
+ "name": "Status badge / Attendance / Missing clock-out",
+ "kind": "component master",
+ "board": "Design System · Navigation and overlays",
+ "boardNodeId": "1:70940",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:71221","name":"Status badge / Attendance / Missing clock-out","type":"COMPONENT","box":[0,0,147,22],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,7,0,7],"align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#FF8A00","token":"Admin/Status/Warning","or":["Brand/Safety Orange","Status/Warning"]},"radius":6,"children":[
+  {"id":"1:71222","name":"Icon","type":"FRAME","box":[8,5,12,12],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#B45309","token":"Admin/Status/Warning Text","or":["Status/Warning Text"]}}},
+  {"id":"1:71224","type":"TEXT","box":[26,3,113,16],"sizing":["HUG","HUG"],"fill":{"hex":"#B45309","token":"Admin/Status/Warning Text","or":["Status/Warning Text"]},"text":"Missing clock-out","font":{"family":"Inter","weight":500,"size":12,"lineHeight":16},"textStyle":"FGA/Label"}]}
+}

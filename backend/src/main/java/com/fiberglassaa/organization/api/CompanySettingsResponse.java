@@ -16,6 +16,7 @@ public record CompanySettingsResponse(
         @Nullable UUID defaultWorkScheduleId,
         AttendancePolicySettings attendance,
         LeavePolicySettings leave,
+        SecurityPolicySettings security,
         Instant updatedAt,
         long version) {
 }

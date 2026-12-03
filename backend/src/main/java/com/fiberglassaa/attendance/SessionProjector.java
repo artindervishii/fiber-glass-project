@@ -232,11 +232,8 @@ final class SessionProjector {
                 return;
             }
             // With auto-stop disabled the session stays open until the next start needs it closed.
+            // A break still running keeps no end: nobody recorded when it ended, so it counts as nothing.
             if (rules.autoStopUnconfirmedAtMidnight() || next == AttendanceEventType.WORK_START) {
-                if (session.onBreak()) {
-                    session.breaks.getLast().end = due;
-                    session.breakClosedBySystem = true;
-                }
                 close(session, due, SessionEndKind.AUTO_STOPPED, null);
             }
         }
@@ -280,10 +277,6 @@ final class SessionProjector {
             session.endedAt = null;
             session.endKind = SessionEndKind.OPEN;
             session.stopEventId = null;
-            if (session.breakClosedBySystem) {
-                session.breaks.getLast().end = null;
-                session.breakClosedBySystem = false;
-            }
             open = session;
             lastClosed = null;
         }
@@ -345,7 +338,6 @@ final class SessionProjector {
         boolean needsReview;
         boolean corrected;
         boolean overdue;
-        boolean breakClosedBySystem;
 
         MutableSession(Event start, LocalDate workDate) {
             this.id = start.id();

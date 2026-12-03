@@ -19,7 +19,7 @@ public final class ProblemResponses {
     public static ApiProblem problem(ErrorCode code, @Nullable String detail, List<ApiFieldError> fieldErrors,
                                      @Nullable HttpServletRequest request) {
         return new ApiProblem(code.typeUri(), code.title(), code.status().value(), code, detail,
-                RequestIds.current(request), List.copyOf(fieldErrors), null);
+                RequestIds.current(request), List.copyOf(fieldErrors), null, null, null);
     }
 
     public static ResponseEntity<ApiProblem> entity(ErrorCode code, @Nullable String detail,
@@ -34,7 +34,7 @@ public final class ProblemResponses {
         ErrorCode code = exception.code();
         ApiProblem problem = new ApiProblem(code.typeUri(), code.title(), code.status().value(), code,
                 exception.detail(), RequestIds.current(request), exception.fieldErrors(),
-                exception.remainingAttempts());
+                exception.remainingAttempts(), exception.mfaChallengeToken(), exception.mfaChallengeExpiresAt());
         ResponseEntity.BodyBuilder builder = ResponseEntity.status(code.status()).contentType(PROBLEM_JSON);
         if (exception.retryAfterSeconds() != null) {
             builder.header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.retryAfterSeconds()));

@@ -1,0 +1,24 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "documentRevision": 420,
+ "page": "fiberglass-aa · Admin Platform",
+ "note": "Artwork that exists as vectors on the admin page, exported with Lindi's SVG exporter (no hand edits). Colours inside the SVGs are light-theme token values; map them to theme tokens in code. The wordmark in the lockup is live text (Manrope 800, 24 px, letter spacing -0.6, '-aa' in Brand/Fiber Cyan), not paths: load Manrope or draw the text natively. Exports of the strand and the basemap carry the bleed of their strokes (the viewBox is a little larger than the node: strand 612x428 for a 560x420 node, basemap 794x585.5 for 736x560). The sign-in panel is Brand/Navy in the dark Sign in frame as well, with the same icon and strand layers.",
+ "notExported": [
+  "Illustrations: the page has none. Empty states are an icon tile (44 px) with one sentence and one action (components/cards/charts-calendar-and-states/empty-state.*).",
+  "Icons: the page uses a Lucide-style set drawn on a 24 px grid with a 1.75 stroke. Foundations draws 27 labelled icons (grid, clock, users, team, sheet, corr, leave, cal, map, mega, chart, audit, gear, search, bell, plus, filter, down, up, cols, sort, edit, trash, copy, check, x, more) while its caption says '56 icons'; they were not exported one by one, build from Lucide with strokeWidth 1.75.",
+  "Avatars: initials in a round tile (Admin/Accent/Subtle fill, Admin/Accent/Strong text), no artwork.",
+  "Dark variants of the artwork: none are drawn."
+ ],
+ "assets": [
+  {"file": "logo-mark-on-navy.svg", "nodeId": "1:26205", "source": "Lindi SVG export", "size": [40, 40], "use": "Cable cross-section mark (white ring, six white fibres, one cyan centre, one orange fibre) for Brand/Navy surfaces: sign-in panel, sidebar header (28 px)."},
+  {"file": "logo-lockup-on-navy.svg", "nodeId": "1:26204", "source": "Lindi SVG export", "size": [448, 40], "use": "Mark plus 'fiberglass-aa' wordmark at the top of the sign-in panel. Live text."},
+  {"file": "logo-company-tile.svg", "nodeId": "1:61896", "source": "Lindi SVG export", "size": [72, 72], "use": "Company logo preview tile in Settings > Company: the mark on a 72 px Brand/Navy rounded square (radius 12). This is what 'Replace' and 'Remove' act on."},
+  {"file": "strand-sign-in-panel.svg", "nodeId": "1:26196", "source": "Lindi SVG export", "size": [560, 420], "use": "Fibre strands in the bottom of the 560 px sign-in panel (panel is 560x900; the art starts at y 480). Four curves: white 8 %, cyan 45 %, cyan 22 %, white 12 %, with three dots (cyan, cyan 55 %, orange)."},
+  {"file": "map-basemap-drawing.svg", "nodeId": "1:43394", "source": "Lindi SVG export", "size": [736, 560], "use": "The drawn street map behind the Attendance map (streets, two green areas, water, a dashed rail line). It is a drawing, not map data: the real page needs a map provider for tiles. Street labels (Georg-Schumann-Straße, Lindenthaler Straße, Möckernsche Straße, S-Bahn) are separate text layers in the screen outline."},
+  {"file": "map-marker-clock-in.svg", "nodeId": "1:43422", "source": "Lindi SVG export", "size": [14, 14], "use": "Clock-in event dot: Status/Success fill, 2 px white ring."},
+  {"file": "map-marker-clock-out.svg", "nodeId": "1:43425", "source": "Lindi SVG export", "size": [14, 14], "use": "Clock-out event dot: Brand/Navy fill, 2 px white ring."},
+  {"file": "map-marker-needs-review.svg", "nodeId": "1:43427", "source": "Lindi SVG export", "size": [14, 14], "use": "Event that needs review (auto-stop, outdated position, far from the job site): Status/Danger fill, 2 px white ring."},
+  {"file": "map-marker-job-site.svg", "nodeId": "1:43433", "source": "Lindi SVG export", "size": [63, 26], "use": "Job-site label: navy pill with a flag icon and the lot name ('Lot 3'), soft shadow. Live text (Inter 600, 12 px)."},
+  {"file": "map-geofence-ring.svg", "nodeId": "1:43419", "source": "Lindi SVG export", "size": [88, 88], "use": "Job-site radius ring: Brand/Fiber Cyan at 16 % with a 1 px Accent border at 50 %. Drawn sizes 60, 70 and 88 px for the three lots; the screens do not state the scale."}
+ ]
+}

@@ -9,6 +9,8 @@ public final class JwtClaims {
     public static final String SESSION_ID = "sid";
     /** Present and true while the user must change their password. */
     public static final String PASSWORD_CHANGE_REQUIRED = "pcr";
+    /** Present and true on a dashboard session that must set up two-step sign-in before using the API. */
+    public static final String MFA_SETUP_REQUIRED = "msr";
 
     private JwtClaims() {
     }

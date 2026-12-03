@@ -1,0 +1,26 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:74886",
+ "name": "Density Three row heights card",
+ "kind": "board card",
+ "board": "Design System · Data tables",
+ "boardNodeId": "1:74475",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:74886","name":"Density Three row heights card","type":"FRAME","box":[0,0,560,198],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":16,"pad":[24,24,24,24]},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#E1E6EE","token":"Admin/Border/Default"},"radius":12,"children":[
+  {"id":"1:74887","name":"Column","type":"FRAME","box":[25,25,510,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:74888","type":"TEXT","box":[0,0,65,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Density","font":{"family":"Manrope","weight":700,"size":17,"lineHeight":24,"letterSpacing":-0.2},"textStyle":"FGA/Heading/Dialog"},
+   {"id":"1:74889","type":"TEXT","box":[0,24,113,16],"sizing":["HUG","HUG"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Three row heights","font":{"family":"Inter","weight":400,"size":12,"lineHeight":16},"textStyle":"FGA/Caption"}]},
+  {"id":"1:74890","name":"Row","type":"FRAME","box":[25,81,510,20],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":16},"children":[
+   {"id":"1:74891","type":"TEXT","box":[0,0,120,20],"sizing":["FIXED","FIXED"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Default · 48","font":{"family":"Inter","weight":400,"size":13,"lineHeight":20,"fixedBox":true},"textStyle":"FGA/Body/Default"},
+   {"id":"1:74892","type":"TEXT","box":[136,0,374,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Directories and inboxes, two-line cells","font":{"family":"Inter","weight":400,"size":13,"lineHeight":20,"fixedBox":true},"textStyle":"FGA/Body/Default"}]},
+  {"id":"1:74893","name":"Row","type":"FRAME","box":[25,117,510,20],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":16},"children":[
+   {"id":"1:74894","type":"TEXT","box":[0,0,120,20],"sizing":["FIXED","FIXED"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Timesheet · 44","font":{"family":"Inter","weight":400,"size":13,"lineHeight":20,"fixedBox":true},"textStyle":"FGA/Body/Default"},
+   {"id":"1:74895","type":"TEXT","box":[136,0,374,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Weekly grid with 28 px day cells","font":{"family":"Inter","weight":400,"size":13,"lineHeight":20,"fixedBox":true},"textStyle":"FGA/Body/Default"}]},
+  {"id":"1:74896","name":"Row","type":"FRAME","box":[25,153,510,20],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":16},"children":[
+   {"id":"1:74897","type":"TEXT","box":[0,0,120,20],"sizing":["FIXED","FIXED"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Compact · 40","font":{"family":"Inter","weight":400,"size":13,"lineHeight":20,"fixedBox":true},"textStyle":"FGA/Body/Default"},
+   {"id":"1:74898","type":"TEXT","box":[136,0,374,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Tables inside cards and drawers","font":{"family":"Inter","weight":400,"size":13,"lineHeight":20,"fixedBox":true},"textStyle":"FGA/Body/Default"}]}]}
+}

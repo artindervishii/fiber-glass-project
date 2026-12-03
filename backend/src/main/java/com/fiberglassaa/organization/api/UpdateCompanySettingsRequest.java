@@ -1,6 +1,7 @@
 package com.fiberglassaa.organization.api;
 
 import com.fiberglassaa.common.api.Languages;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -21,5 +22,7 @@ public record UpdateCompanySettingsRequest(
         @Nullable UUID defaultWorkScheduleId,
         @NotNull @Valid AttendancePolicySettings attendance,
         @NotNull @Valid LeavePolicySettings leave,
+        @Schema(description = "Absent: unchanged.")
+        @Nullable @Valid SecurityPolicySettings security,
         @NotNull Long version) {
 }

@@ -1,5 +1,6 @@
 package com.fiberglassaa.organization;
 
+import com.fiberglassaa.organization.api.MfaRequirement;
 import com.fiberglassaa.organization.api.OvertimeRule;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -101,6 +102,10 @@ public class CompanySettings {
     @Column(name = "sick_certificate_due_working_days", nullable = false)
     private int sickCertificateDueWorkingDays;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "mfa_requirement", nullable = false, length = 30)
+    private MfaRequirement mfaRequirement;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -148,6 +153,15 @@ public class CompanySettings {
         this.sickCertificateMaxBytes = policy.sickCertificateMaxBytes();
         this.sickCertificateDueWorkingDays = policy.sickCertificateDueWorkingDays();
         this.updatedAt = now;
+    }
+
+    public void updateSecurityPolicy(SecurityPolicy policy, Instant now) {
+        this.mfaRequirement = policy.mfaRequirement();
+        this.updatedAt = now;
+    }
+
+    public SecurityPolicy securityPolicy() {
+        return new SecurityPolicy(mfaRequirement);
     }
 
     public AttendancePolicy attendancePolicy() {

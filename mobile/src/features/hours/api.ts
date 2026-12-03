@@ -24,11 +24,12 @@ export function useTimesheetWeek(weekStart: string) {
 }
 
 /** `GET /me/timesheets/month` for "YYYY-MM". */
-export function useTimesheetMonth(month: string) {
+export function useTimesheetMonth(month: string, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: timesheetKeys.month(month),
     queryFn: () => unwrap(api.GET('/api/v1/me/timesheets/month', { params: { query: { month } } })),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

@@ -3,11 +3,14 @@ import type { components } from '@/api/schema';
 
 import {
   applyResults,
+  applyReviewVerdicts,
+  inReviewEventIds,
   markSending,
   recordFailedAttempt,
   recoverInterruptedSends,
   toEventInput,
   unsentEvents,
+  type ReviewVerdict,
 } from './outbox';
 import type { AttendanceStatus } from './snapshot';
 
@@ -19,6 +22,8 @@ export const MAX_ATTEMPTS = 3;
 /** The server accepts at most 200 events per request. */
 export const BATCH_SIZE = 200;
 const RETRY_DELAYS_MS = [5_000, 30_000];
+/** Rows in review are asked about at most this often, unless the user taps Sync now. */
+export const REVIEW_CHECK_INTERVAL_MS = 60_000;
 
 /** Wait before the next automatic try after `attempts` failed sends. */
 export function retryDelayMs(attempts: number): number {
@@ -30,7 +35,14 @@ export type SyncReason =
 
 export type SyncOutcome =
   /** Nothing waiting, or everything sent and answered. */
-  | { kind: 'done'; synced: number; rejected: number; needsReview: number }
+  | {
+      kind: 'done';
+      synced: number;
+      rejected: number;
+      needsReview: number;
+      /** Rows that were in review and that a supervisor has resolved since. */
+      resolved?: number;
+    }
   /** The phone is offline: nothing was tried and no attempt was counted. */
   | { kind: 'offline'; pending: number }
   /** The server could not be reached or failed; attempts were counted. */
@@ -49,6 +61,8 @@ export interface SyncEngineDeps {
   /** Outbox rows of this user changed (status, verdicts). */
   onOutboxChanged: (userId: string) => void;
   onSyncStateChange?: (userId: string, syncing: boolean, outcome?: SyncOutcome) => void;
+  /** The server's current verdicts for events it is reviewing (`POST /me/attendance/events/status`). */
+  checkVerdicts?: (clientEventIds: string[]) => Promise<readonly ReviewVerdict[]>;
   setTimer?: (callback: () => void, ms: number) => unknown;
   clearTimer?: (handle: unknown) => void;
 }
@@ -83,6 +97,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
   let runningUser: string | null = null;
   let again = false;
   let retryHandle: unknown = null;
+  const lastReviewCheck = new Map<string, number>();
 
   function cancelRetry(): void {
     if (retryHandle !== null) clearTimer(retryHandle);
@@ -165,14 +180,41 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     }
   }
 
-  async function loop(userId: string): Promise<SyncOutcome> {
+  /**
+   * Asks the server about rows still in review and stores the verdicts a supervisor has given since.
+   * A failed check changes nothing: the rows stay in review and the next run asks again.
+   */
+  async function refreshReviews(userId: string, reason: SyncReason): Promise<number> {
+    const check = deps.checkVerdicts;
+    if (!check || !deps.isOnline()) return 0;
+    const ids = inReviewEventIds(userId);
+    if (ids.length === 0) return 0;
+    const nowMs = deps.now();
+    const last = lastReviewCheck.get(userId);
+    if (reason !== 'manual' && last !== undefined && nowMs - last < REVIEW_CHECK_INTERVAL_MS) return 0;
+    lastReviewCheck.set(userId, nowMs);
+    let resolved = 0;
+    try {
+      for (let start = 0; start < ids.length; start += BATCH_SIZE) {
+        resolved += applyReviewVerdicts(userId, await check(ids.slice(start, start + BATCH_SIZE)));
+      }
+    } catch (thrown) {
+      console.warn('Checking reviewed attendance events failed', toApiError(thrown).kind);
+    }
+    if (resolved > 0) deps.onOutboxChanged(userId);
+    return resolved;
+  }
+
+  async function loop(userId: string, reason: SyncReason): Promise<SyncOutcome> {
     let outcome: SyncOutcome;
     do {
       again = false;
       outcome = await runOnce(userId);
       if (outcome.kind !== 'done') break;
     } while (again);
-    return outcome;
+    if (outcome.kind !== 'done') return outcome;
+    const resolved = await refreshReviews(userId, reason);
+    return resolved > 0 ? { ...outcome, resolved } : outcome;
   }
 
   const engine: SyncEngine = {
@@ -188,7 +230,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
       cancelRetry();
       runningUser = userId;
       deps.onSyncStateChange?.(userId, true);
-      running = loop(userId)
+      running = loop(userId, reason)
         .then(
           (outcome) => {
             if (outcome.kind === 'failed') scheduleRetry(userId);

@@ -13,6 +13,7 @@ import { HomeScreen } from '../HomeScreen';
 const USER = 'user-arben';
 const mockPush = jest.fn();
 const mockCapture = jest.fn();
+const mockStopCapture = jest.fn();
 const mockPermission = jest.fn();
 const mockServices = jest.fn(() => true);
 
@@ -86,6 +87,7 @@ jest.mock('../location', () => {
     askToEnableLocation: async () => undefined,
     getLocationPermission: () => mockPermission(),
     captureFix: (ms: number) => mockCapture(ms),
+    captureStopFix: (ms: number) => mockStopCapture(ms),
     reverseGeocode: async () => ({ street: 'Georg-Schumann-Straße 118', place: '04155 Leipzig' }),
   };
 });
@@ -120,6 +122,9 @@ beforeEach(() => {
   mockCapture.mockReset();
   mockPermission.mockResolvedValue({ status: 'granted', canAskAgain: true });
   mockServices.mockReturnValue(true);
+  mockStopCapture.mockReset();
+  // Stops take the same fix as starts unless a test says otherwise (they may also use a recent one).
+  mockStopCapture.mockImplementation((ms: number) => mockCapture(ms));
   mockCapture.mockResolvedValue({
     kind: 'captured',
     location: { status: 'CAPTURED', latitude: 51.36, longitude: 12.37, accuracyMeters: 8 },
@@ -378,6 +383,36 @@ describe('Home states', () => {
     expect(listEvents(USER).map((e) => e.type)).toEqual(['LIMIT_CONFIRMED']);
   });
 
+  it('I stopped earlier saves the stop with its position and opens the correction form', async () => {
+    at('2026-11-26T16:50:03Z');
+    setup(
+      workingSnapshot('2026-11-26T16:50:03Z', {
+        session: { id: 'long', startedAt: '2026-11-26T06:05:00Z', breaks: [] },
+        today: { date: '2026-11-26', workedMinutes: 645, breakMinutes: 0, targetMinutes: 480 },
+        flags: ['OVERTIME', 'LIMIT_CHECK'],
+      }),
+    );
+    // No fresh fix in time, but a position from a minute ago with its accuracy (the stop fallback).
+    mockStopCapture.mockResolvedValue({
+      kind: 'captured',
+      location: { status: 'CAPTURED', latitude: 51.36, longitude: 12.37, accuracyMeters: 18 },
+      coords: { latitude: 51.36, longitude: 12.37, accuracyMeters: 18 },
+    });
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('limit-earlier'));
+
+    expect(mockStopCapture).toHaveBeenCalledWith(3000);
+    expect(mockCapture).not.toHaveBeenCalled();
+    expect(listEvents(USER)[0]).toMatchObject({
+      type: 'WORK_STOP',
+      location: { status: 'CAPTURED', accuracyMeters: 18 },
+    });
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/hours/correction',
+      params: { date: '2026-11-26', reason: 'FORGOT_TO_STOP', sessionId: 'long' },
+    });
+  });
+
   it('shows yesterday’s missed clock-out without blocking the start', async () => {
     at('2026-11-27T06:04:00Z');
     setup(
@@ -404,6 +439,60 @@ describe('Home states', () => {
     });
     await fireEvent.press(screen.getByText('Later'));
     expect(screen.queryByText('You forgot to stop work')).toBeNull();
+  });
+});
+
+describe('Home buttons on short screens', () => {
+  async function layout(testID: string, height: number) {
+    await fireEvent(screen.getByTestId(testID), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 360, height } },
+    });
+  }
+  /** Inline buttons scroll with the content; pinned ones sit outside the scroll view. */
+  function scrollsWithContent(testID: string): boolean {
+    for (let node = screen.getByTestId(testID).parent; node; node = node.parent) {
+      if (node.type.includes('ScrollView')) return true;
+    }
+    return false;
+  }
+
+  async function working() {
+    at('2026-11-27T10:44:18Z');
+    setup(
+      workingSnapshot('2026-11-27T10:44:18Z', {
+        today: { date: '2026-11-27', workedMinutes: 242, breakMinutes: 30, targetMinutes: 480 },
+      }),
+    );
+    await renderHome();
+  }
+
+  it('pins Start Break and Stop Work when content and buttons do not fit (360×640 while working)', async () => {
+    await working();
+    // 640 high, 72 of it header: 568 for the scroll view; inline would need 4+470+16+16+136+16 = 658.
+    await layout('home-root', 640);
+    await layout('home-header', 72);
+    await layout('home-content', 470);
+    await layout('home-footer', 136);
+    expect(scrollsWithContent('home-stop')).toBe(false);
+
+    // Pinned, the buttons sit 12 apart (132 high); converted back to the drawn spacing it still
+    // does not fit, so the footer stays pinned instead of flipping back and forth.
+    await layout('home-footer', 132);
+    expect(scrollsWithContent('home-stop')).toBe(false);
+  });
+
+  it('keeps the drawn inline buttons when everything fits', async () => {
+    await working();
+    await layout('home-root', 844);
+    await layout('home-header', 72);
+    await layout('home-content', 470);
+    await layout('home-footer', 136);
+    expect(scrollsWithContent('home-stop')).toBe(true);
+  });
+
+  it('stays inline until it has measured (first frame as drawn)', async () => {
+    await working();
+    expect(scrollsWithContent('home-stop')).toBe(true);
   });
 });
 

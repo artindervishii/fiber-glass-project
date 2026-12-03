@@ -61,9 +61,15 @@ public final class SessionMath {
                 session.breakOverrideMinutes());
     }
 
+    /**
+     * Break seconds as of {@code asOf}. For a missing clock-out only breaks with a recorded end count: a break
+     * still running when the session was stopped by the system has no known end and counts as nothing.
+     */
     public static long breakSeconds(SessionView session, Instant asOf) {
-        return breakSeconds(session.startedAt(), until(session, asOf), session.breaks(),
-                session.breakOverrideMinutes());
+        List<BreakPeriod> breaks = session.missingClockOut()
+                ? session.breaks().stream().filter(period -> period.endedAt() != null).toList()
+                : session.breaks();
+        return breakSeconds(session.startedAt(), until(session, asOf), breaks, session.breakOverrideMinutes());
     }
 
     public static int workedMinutes(SessionView session, Instant asOf) {

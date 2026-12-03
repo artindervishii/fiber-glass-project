@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="67" height="30" viewBox="0 0 67 30">
+<defs><filter id="fx-143433" filterUnits="userSpaceOnUse" x="-1" y="-1" width="69" height="32" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="rgba(11,20,38,0.05)" result="s0"/></filter></defs>
+<rect x="2" y="1" width="63" height="26" rx="13" ry="13" fill="rgba(11,20,38,1)" fill-opacity="1"  filter="url(#fx-143433)"/>
+<rect x="8" y="7" width="14" height="14" rx="0" ry="0" fill="none" />
+<path transform="translate(10.916666666666515,9.33333333333394) scale(0.06416666666666666,0.09916666666666667)" d="M 0 100 L 0 0 M 0 2.941 L 100 2.941 L 81.818 26.471 L 100 50 L 0 50" fill="none" stroke="rgba(255,255,255,1)" stroke-opacity="1" stroke-width="1.020833333333333" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+<text x="28" y="18" font-family="Inter" font-size="12" font-weight="600" font-style="normal" fill="rgba(255,255,255,1)">Lot 3</text>
+</svg>
