@@ -26,6 +26,14 @@ interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
 
     Optional<RefreshToken> findByTokenHash(String hash);
 
+    /** The current token of each of the user's sessions (rotation revokes the others). */
+    @Query("""
+            select t from RefreshToken t
+            where t.userId = :userId and t.revokedAt is null and t.expiresAt > :now""")
+    List<RefreshToken> findActiveOfUser(@Param("userId") UUID userId, @Param("now") Instant now);
+
+    boolean existsByUserIdAndFamilyId(UUID userId, UUID familyId);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update RefreshToken t set t.revokedAt = :now, t.revokedReason = :reason

@@ -39,6 +39,10 @@ public class RefreshToken {
     @Column(name = "issued_at", nullable = false)
     private Instant issuedAt;
 
+    /** When the sign-in that started this family happened; every rotated token keeps it. */
+    @Column(name = "session_started_at", nullable = false)
+    private Instant sessionStartedAt;
+
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
@@ -60,13 +64,14 @@ public class RefreshToken {
     }
 
     RefreshToken(UUID userId, String tokenHash, UUID familyId, String deviceId, @Nullable String deviceName,
-                 ClientType clientType, Instant issuedAt, Instant expiresAt) {
+                 ClientType clientType, Instant sessionStartedAt, Instant issuedAt, Instant expiresAt) {
         this.clientType = clientType;
         this.userId = userId;
         this.tokenHash = tokenHash;
         this.familyId = familyId;
         this.deviceId = deviceId;
         this.deviceName = deviceName;
+        this.sessionStartedAt = sessionStartedAt;
         this.issuedAt = issuedAt;
         this.expiresAt = expiresAt;
     }
@@ -108,6 +113,10 @@ public class RefreshToken {
 
     Instant getIssuedAt() {
         return issuedAt;
+    }
+
+    Instant getSessionStartedAt() {
+        return sessionStartedAt;
     }
 
     Instant getExpiresAt() {

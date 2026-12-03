@@ -139,8 +139,9 @@ class SignInPolicyTest {
 
     /** Moves the issue time of the account's current refresh tokens this many minutes into the past. */
     private void backdate(Account account, int minutes) {
-        jdbc.update("update refresh_tokens set issued_at = now() - make_interval(mins => ?) "
-                + "where user_id = ? and revoked_at is null", minutes, account.userId());
+        jdbc.update("update refresh_tokens set issued_at = now() - make_interval(mins => ?), "
+                + "session_started_at = least(session_started_at, now() - make_interval(mins => ?)) "
+                + "where user_id = ? and revoked_at is null", minutes, minutes, account.userId());
     }
 
     private ResultActions webLogin(Account account, String deviceId) throws Exception {

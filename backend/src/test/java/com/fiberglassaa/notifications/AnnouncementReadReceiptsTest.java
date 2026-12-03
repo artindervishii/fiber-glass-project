@@ -77,8 +77,8 @@ class AnnouncementReadReceiptsTest {
     void eachRecipientShowsHowFarTheAnnouncementGot() throws Exception {
         // Ben's app was last in contact an hour before publishing; Cleo never signed in to the app.
         auth.login(ben.employeeNumber(), TestData.PASSWORD);
-        jdbc.update("update refresh_tokens set issued_at = issued_at - interval '1 hour' where user_id = ?",
-                ben.userId());
+        jdbc.update("update refresh_tokens set issued_at = issued_at - interval '1 hour', "
+                + "session_started_at = session_started_at - interval '1 hour' where user_id = ?", ben.userId());
         String id = publish(true);
         auth.login(dora.employeeNumber(), TestData.PASSWORD);
         readNotification(eli);

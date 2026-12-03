@@ -138,7 +138,8 @@ public class AuthService {
         // A new login on a device replaces that device's earlier sessions.
         refreshTokens.revokeDevice(found.userId(), request.deviceId(), RevocationReason.LOGOUT);
         log.info("Login succeeded for user {} ({})", found.userId(), clientType);
-        return issue(found, UUID.randomUUID(), request.deviceId(), request.deviceName(), clientType, now).response();
+        return issue(found, UUID.randomUUID(), request.deviceId(), request.deviceName(), clientType, now, now)
+                .response();
     }
 
     /** The password was right; the dashboard sign-in continues with a code (POST /auth/mfa/verify). */
@@ -208,7 +209,7 @@ public class AuthService {
         refreshTokens.revokeDevice(userId, challenge.getDeviceId(), RevocationReason.LOGOUT);
         log.info("Login succeeded for user {} ({}, two-step)", userId, challenge.getClientType());
         return issue(account, UUID.randomUUID(), challenge.getDeviceId(), challenge.getDeviceName(),
-                challenge.getClientType(), now).response();
+                challenge.getClientType(), now, now).response();
     }
 
     private static String mfaKey(UUID userId) {
@@ -240,7 +241,7 @@ public class AuthService {
             throw new ApiException(ErrorCode.AUTH_ACCOUNT_DISABLED);
         }
         Issued issued = issue(account, current.getFamilyId(), current.getDeviceId(), current.getDeviceName(),
-                current.getClientType(), now);
+                current.getClientType(), current.getSessionStartedAt(), now);
         current.rotateTo(issued.refreshTokenId(), now);
         if (predecessor != null) {
             // A further retry with the same old token then finds the pair issued now.
@@ -340,9 +341,9 @@ public class AuthService {
     }
 
     private Issued issue(LoginAccount account, UUID family, String deviceId, @Nullable String deviceName,
-                         ClientType clientType, Instant now) {
+                         ClientType clientType, Instant sessionStartedAt, Instant now) {
         IssuedRefreshToken refresh = refreshTokens.issue(account.userId(), family, deviceId, deviceName, clientType,
-                now);
+                sessionStartedAt, now);
         // Dashboard sessions of accounts the policy covers must set up two-step sign-in first; the app is exempt.
         boolean mfaSetupRequired = clientType == ClientType.WEB && mfa.isRequired(account.roles())
                 && !mfa.isEnabled(account.userId());
@@ -354,7 +355,8 @@ public class AuthService {
         return new Issued(response, refresh.id());
     }
 
-    private static @Nullable UUID currentSessionFamily() {
+    /** The session (refresh-token family) of the request's access token, from its {@code sid} claim. */
+    static @Nullable UUID currentSessionFamily() {
         if (SecurityContextHolder.getContext().getAuthentication() != null
                 && SecurityContextHolder.getContext().getAuthentication().getCredentials() instanceof Jwt jwt) {
             String sid = jwt.getClaimAsString(JwtClaims.SESSION_ID);
