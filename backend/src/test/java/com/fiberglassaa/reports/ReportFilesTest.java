@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fiberglassaa.reports.api.ReportFormat;
 import com.fiberglassaa.reports.api.ReportKey;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -11,15 +12,25 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.zip.ZipFile;
+import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSBase;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDResources;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** The same prepared report as CSV, XLSX and PDF: every row, typed cells, and text the PDF font cannot show. */
+/**
+ * The same prepared report as CSV, XLSX and PDF: every row, typed cells, text the PDF font cannot show, and the
+ * company logo on PDF title pages.
+ */
 class ReportFilesTest {
 
     private static final int ROWS = 120;
@@ -31,7 +42,7 @@ class ReportFilesTest {
     void csvHasTheKeysAsHeaderAndEveryRow() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        long rows = ReportFiles.write(balances(), ReportFormat.CSV, out, "Year 2026");
+        long rows = ReportFiles.write(balances(), ReportFormat.CSV, out, "Year 2026", null);
 
         String[] lines = out.toString(StandardCharsets.UTF_8).substring(1).split("\r\n");
         assertThat(rows).isEqualTo(ROWS);
@@ -44,7 +55,7 @@ class ReportFilesTest {
     void xlsxKeepsNumbersAsNumbersUnderEnglishHeaders() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        long rows = ReportFiles.write(balances(), ReportFormat.XLSX, out, "Year 2026");
+        long rows = ReportFiles.write(balances(), ReportFormat.XLSX, out, "Year 2026", null);
 
         Path file = temp.resolve("balances.xlsx");
         Files.write(file, out.toByteArray());
@@ -63,7 +74,8 @@ class ReportFilesTest {
     void pdfRepeatsTheHeaderOnEveryPageAndReplacesWhatTheFontCannotShow() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        long rows = ReportFiles.write(balances(), ReportFormat.PDF, out, "Year 2026 · Generated 2026-11-27 11:44");
+        long rows = ReportFiles.write(balances(), ReportFormat.PDF, out, "Year 2026 · Generated 2026-11-27 11:44",
+                logo());
 
         assertThat(rows).isEqualTo(ROWS);
         try (PDDocument document = Loader.loadPDF(out.toByteArray())) {
@@ -80,6 +92,21 @@ class ReportFilesTest {
             String last = stripper.getText(document);
             assertThat(last).contains("Employee").contains("E-" + String.format("%04d", ROWS - 1))
                     .contains(pages + " / " + pages);
+            // The logo sits beside the title, which only the first page has.
+            assertThat(images(document.getPage(0).getResources())).singleElement()
+                    .satisfies(image -> assertThat(image.getWidth()).isEqualTo(400));
+            assertThat(images(document.getPage(pages - 1).getResources())).isEmpty();
+        }
+    }
+
+    @Test
+    void withoutALogoThePdfHasNoImage() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        ReportFiles.write(balances(), ReportFormat.PDF, out, "Year 2026", null);
+
+        try (PDDocument document = Loader.loadPDF(out.toByteArray())) {
+            assertThat(images(document.getPage(0).getResources())).isEmpty();
         }
     }
 
@@ -87,7 +114,8 @@ class ReportFilesTest {
     void monthlyTimesheetsGetASheetPerEmployeeAndTheCompanyTotalOneOfItsOwn() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        long rows = ReportFiles.write(ReportLayout.apply(timesheets(), null, true), ReportFormat.XLSX, out, "2026-11");
+        long rows = ReportFiles.write(ReportLayout.apply(timesheets(), null, true), ReportFormat.XLSX, out,
+                "2026-11", null);
 
         Path file = temp.resolve("timesheets.xlsx");
         Files.write(file, out.toByteArray());
@@ -107,7 +135,8 @@ class ReportFilesTest {
     void monthlyTimesheetPdfsArePortraitPagesPerEmployeeWithSignatureLines() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        ReportFiles.write(ReportLayout.apply(timesheets(), null, true), ReportFormat.PDF, out, "1 – 30 Nov 2026");
+        ReportFiles.write(ReportLayout.apply(timesheets(), null, true), ReportFormat.PDF, out, "1 – 30 Nov 2026",
+                logo());
 
         try (PDDocument document = Loader.loadPDF(out.toByteArray())) {
             assertThat(document.getNumberOfPages()).isEqualTo(3);
@@ -126,6 +155,15 @@ class ReportFilesTest {
             stripper.setEndPage(3);
             assertThat(stripper.getText(document)).contains("Company total").contains("2880")
                     .doesNotContain("signature");
+            // Every sheet repeats the title block with the logo; the image itself is stored once.
+            List<COSBase> stored = new ArrayList<>();
+            for (int page = 0; page < 3; page++) {
+                PDResources resources = document.getPage(page).getResources();
+                for (COSName name : resources.getXObjectNames()) {
+                    stored.add(resources.getXObject(name).getCOSObject());
+                }
+            }
+            assertThat(stored).hasSize(3).containsOnly(stored.getFirst());
         }
     }
 
@@ -175,6 +213,24 @@ class ReportFilesTest {
                                 new BigDecimal("29.5"), 4, 0, 1, new BigDecimal("24.5")));
                     }
                 });
+    }
+
+    /** A 400 × 200 PNG, as an uploaded logo. */
+    private static byte[] logo() throws Exception {
+        BufferedImage image = new BufferedImage(400, 200, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", png);
+        return png.toByteArray();
+    }
+
+    private static List<PDImageXObject> images(PDResources resources) throws Exception {
+        List<PDImageXObject> images = new ArrayList<>();
+        for (COSName name : resources.getXObjectNames()) {
+            if (resources.getXObject(name) instanceof PDImageXObject image) {
+                images.add(image);
+            }
+        }
+        return images;
     }
 
     private static String part(ZipFile workbook, String name) throws Exception {

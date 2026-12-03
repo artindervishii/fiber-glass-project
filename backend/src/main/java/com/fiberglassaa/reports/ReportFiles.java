@@ -5,6 +5,7 @@ import com.fiberglassaa.reports.api.ReportFormat;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /** Writes a prepared report as CSV, XLSX or PDF. */
 final class ReportFiles {
@@ -12,9 +13,9 @@ final class ReportFiles {
     private ReportFiles() {
     }
 
-    /** Writes the whole report and returns its number of rows. */
-    static long write(PreparedReport report, ReportFormat format, OutputStream out, String subtitle)
-            throws IOException {
+    /** Writes the whole report and returns its number of rows. The company logo, if any, goes on PDF title pages. */
+    static long write(PreparedReport report, ReportFormat format, OutputStream out, String subtitle,
+                      byte @Nullable [] logo) throws IOException {
         return switch (format) {
             case CSV -> {
                 CsvWriter csv = new CsvWriter(out);
@@ -32,7 +33,7 @@ final class ReportFiles {
             }
             case PDF -> {
                 try (PdfReportWriter pdf = new PdfReportWriter(out, ReportCatalog.title(report.key()), subtitle,
-                        report.columns(), ReportCatalog.documentPerEmployee(report.key()))) {
+                        report.columns(), ReportCatalog.documentPerEmployee(report.key()), logo)) {
                     long rows = writeRows(report, pdf);
                     pdf.finish();
                     yield rows;

@@ -16,6 +16,12 @@ public record UpdateCompanySettingsRequest(
         @Nullable @Size(max = 100) String companyCity,
         @Nullable @Size(max = 50) String supportPhone,
         @Nullable @Email @Size(max = 254) String supportEmail,
+        @Schema(description = "Absent: unchanged; empty clears it. Same for the address fields.")
+        @Nullable @Size(max = 100) String commercialRegister,
+        @Nullable @Size(max = 200) String addressStreet,
+        @Nullable @Size(max = 20) String addressPostcode,
+        @Schema(description = "ISO 3166-1 alpha-2, e.g. DE.") @Nullable @Pattern(regexp = "^([A-Z]{2})?$")
+        String addressCountry,
         @NotBlank @Size(max = 64) String defaultTimeZone,
         @NotBlank @Pattern(regexp = "^[A-Z]{2}(-[A-Z0-9]{1,3})?$") String defaultHolidayRegion,
         @NotBlank @Pattern(regexp = Languages.PATTERN) String defaultLanguage,
