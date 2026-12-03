@@ -38,8 +38,8 @@ final class OrganizationMapper {
 
     static TeamResponse team(Team team, Map<UUID, EmployeeRef> refs) {
         return new TeamResponse(team.getId(), team.getName(), team.getDescription(), team.isActive(),
-                refs(team.getMemberIds(), refs), refs(team.getSupervisorIds(), refs), team.getMinCrew(),
-                team.getCreatedAt(), team.getUpdatedAt(), team.getVersion());
+                refs(team.getMemberIds(), refs), refs(team.getSupervisorIds(), refs), team.getCreatedAt(),
+                team.getUpdatedAt(), team.getVersion());
     }
 
     static ProjectResponse project(Project project, int jobSiteCount) {
@@ -85,8 +85,7 @@ final class OrganizationMapper {
                         attendance.locationRequiredToStart(), attendance.autoStopUnconfirmedAtMidnight()),
                 new LeavePolicySettings(leave.annualLeaveDays(), leave.carryOverExpiryMonth(),
                         leave.carryOverExpiryDay(), leave.halfDaysAllowed(), leave.sickCertificateRequiredFromDay(),
-                        leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays(),
-                        settings.isStaffingWarning()),
+                        leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays()),
                 security(settings.securityPolicy()),
                 settings.getUpdatedAt(), settings.getVersion());
     }

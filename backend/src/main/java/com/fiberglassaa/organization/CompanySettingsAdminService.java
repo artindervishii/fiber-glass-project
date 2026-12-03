@@ -72,9 +72,6 @@ public class CompanySettingsAdminService {
         current.updateLeavePolicy(new LeavePolicy(leave.annualLeaveDays(), leave.carryOverExpiryMonth(),
                 leave.carryOverExpiryDay(), leave.halfDaysAllowed(), leave.sickCertificateRequiredFromDay(),
                 leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays()), now);
-        if (leave.staffingWarning() != null) {
-            current.updateStaffingWarning(leave.staffingWarning(), now);
-        }
         Map<String, Object> details = new LinkedHashMap<>();
         details.put("attendance", attendance);
         details.put("leave", leave);

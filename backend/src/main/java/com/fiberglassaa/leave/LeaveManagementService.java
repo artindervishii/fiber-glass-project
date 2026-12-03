@@ -5,7 +5,6 @@ import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.common.api.Pagination;
 import com.fiberglassaa.common.api.Versions;
 import com.fiberglassaa.common.error.ApiException;
-import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.security.AccessScope;
@@ -19,7 +18,6 @@ import com.fiberglassaa.leave.api.LeaveRequestResponse;
 import com.fiberglassaa.leave.api.LeaveRequestStatus;
 import com.fiberglassaa.leave.api.LeaveType;
 import com.fiberglassaa.leave.api.UpdateLeaveBalanceRequest;
-import com.fiberglassaa.organization.CompanySettingsService;
 import com.fiberglassaa.organization.TeamDirectory;
 import java.time.Clock;
 import java.time.Instant;
@@ -63,16 +61,13 @@ public class LeaveManagementService {
     private final CurrentUserProvider currentUser;
     private final ApplicationEventPublisher events;
     private final AuditService audit;
-    private final LeaveStaffingService staffing;
-    private final CompanySettingsService settings;
     private final Clock clock;
 
     public LeaveManagementService(LeaveRequestRepository requests, LeaveBalanceRepository balanceRows,
                                   LeaveBalances balances, LeaveResponses responses, LeaveLocks locks,
                                   EmployeeDirectory employees, TeamDirectory teams, AccessScope accessScope,
                                   CurrentUserProvider currentUser, ApplicationEventPublisher events,
-                                  AuditService audit, LeaveStaffingService staffing,
-                                  CompanySettingsService settings, Clock clock) {
+                                  AuditService audit, Clock clock) {
         this.requests = requests;
         this.balanceRows = balanceRows;
         this.balances = balances;
@@ -84,8 +79,6 @@ public class LeaveManagementService {
         this.currentUser = currentUser;
         this.events = events;
         this.audit = audit;
-        this.staffing = staffing;
-        this.settings = settings;
         this.clock = clock;
     }
 
@@ -179,29 +172,12 @@ public class LeaveManagementService {
         }
         Instant now = clock.instant();
         String response = request.response() == null || request.response().isBlank() ? null : request.response().strip();
-        String overrideReason = request.overrideReason() == null || request.overrideReason().isBlank() ? null
-                : request.overrideReason().strip();
-        long daysBelowMinimum = 0;
-        if (decision == LeaveRequestStatus.APPROVED && settings.staffingWarning()) {
-            daysBelowMinimum = staffing.staffing(leave).days().stream()
-                    .filter(StaffingCalculator.RequestDay::belowMinimum).count();
-            if (daysBelowMinimum > 0 && overrideReason == null) {
-                throw ApiException.invalidField("overrideReason", FieldErrorCode.REQUIRED);
-            }
-        }
         leave.decide(decision, accessScope.currentUserId(), currentUser.current().employeeId(), response, now);
         requests.flush();
         Decision outcome = decision == LeaveRequestStatus.APPROVED ? Decision.APPROVED : Decision.REJECTED;
-        Map<String, Object> details = new LinkedHashMap<>();
-        details.put("requestNumber", leave.getRequestNumber());
-        details.put("type", leave.getType());
-        details.put("workingDays", leave.getWorkingDays());
-        if (daysBelowMinimum > 0) {
-            details.put("daysBelowMinimumCrew", daysBelowMinimum);
-            details.put("staffingOverrideReason", overrideReason);
-        }
         audit.record("LEAVE_REQUEST_" + outcome.name(), "LEAVE_REQUEST", leave.getId(), leave.getEmployeeId(),
-                details);
+                Map.of("requestNumber", leave.getRequestNumber(), "type", leave.getType(),
+                        "workingDays", leave.getWorkingDays()));
         events.publishEvent(new LeaveRequestDecided(leave.getId(), leave.getEmployeeId(), outcome, now));
         return responses.one(leave);
     }
