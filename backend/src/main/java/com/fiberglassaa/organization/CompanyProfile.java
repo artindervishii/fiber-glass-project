@@ -12,5 +12,9 @@ public record CompanyProfile(
         String defaultTimeZone,
         String defaultHolidayRegion,
         String defaultLanguage,
-        @Nullable UUID defaultWorkScheduleId) {
+        @Nullable UUID defaultWorkScheduleId,
+        @Nullable String commercialRegister,
+        @Nullable String addressStreet,
+        @Nullable String addressPostcode,
+        @Nullable String addressCountry) {
 }

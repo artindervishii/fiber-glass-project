@@ -49,7 +49,7 @@ class EmployeeAccessTest {
 
     @Test
     void employeeReadsOnlyTheirOwnRecord() throws Exception {
-        Tokens tokens = auth.login(member.email(), TestData.PASSWORD);
+        Tokens tokens = auth.dashboardLogin(member.email(), TestData.PASSWORD);
 
         mvc.perform(get("/api/v1/employees/{id}", member.employeeId()).header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
                 .andExpect(status().isOk());
@@ -64,7 +64,7 @@ class EmployeeAccessTest {
 
     @Test
     void supervisorIsLimitedToTheirOwnTeam() throws Exception {
-        Tokens tokens = auth.login(supervisor.email(), TestData.PASSWORD);
+        Tokens tokens = auth.dashboardLogin(supervisor.email(), TestData.PASSWORD);
 
         mvc.perform(get("/api/v1/employees/{id}", member.employeeId()).header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
                 .andExpect(status().isOk())
@@ -87,7 +87,7 @@ class EmployeeAccessTest {
 
     @Test
     void hrSeesEveryoneAndFiltersByTeam() throws Exception {
-        Tokens tokens = auth.login(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+        Tokens tokens = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
 
         mvc.perform(get("/api/v1/employees/{id}", outsider.employeeId()).header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
                 .andExpect(status().isOk());
@@ -105,8 +105,28 @@ class EmployeeAccessTest {
     }
 
     @Test
+    void theRoleFilterKeepsEmployeesWhoseAccountHoldsTheRole() throws Exception {
+        Tokens tokens = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+
+        mvc.perform(get("/api/v1/employees").param("role", "SUPERVISOR").param("search", supervisor.employeeNumber())
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(supervisor.employeeId().toString()));
+        mvc.perform(get("/api/v1/employees").param("role", "SUPERVISOR").param("search", member.employeeNumber())
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(jsonPath("$.totalItems").value(0));
+        mvc.perform(get("/api/v1/employees").param("role", "EMPLOYEE").param("teamId", team.toString())
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(jsonPath("$.totalItems").value(1));
+        mvc.perform(get("/api/v1/employees").param("role", "NO_SUCH_ROLE")
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(0));
+    }
+
+    @Test
     void teamChangesNeedTeamsManage() throws Exception {
-        Tokens admin = auth.login(data.account("ADMIN").email(), TestData.PASSWORD);
+        Tokens admin = auth.dashboardLogin(data.account("ADMIN").email(), TestData.PASSWORD);
 
         mvc.perform(put("/api/v1/teams/{id}/members/{employee}", team, outsider.employeeId())
                         .header(HttpHeaders.AUTHORIZATION, admin.bearer()).contentType(MediaType.APPLICATION_JSON))

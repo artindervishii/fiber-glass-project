@@ -96,6 +96,10 @@ public class Document {
         return storageKey;
     }
 
+    public UUID getUploadedByUserId() {
+        return uploadedByUserId;
+    }
+
     public Instant getUploadedAt() {
         return uploadedAt;
     }

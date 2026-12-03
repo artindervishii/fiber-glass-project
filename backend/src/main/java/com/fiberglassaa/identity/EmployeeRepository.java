@@ -33,13 +33,16 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
 
     /**
      * Search for the management list. {@code restrictToIds} limits the result to the caller's scope
-     * (pass {@code allowAll = true} to ignore it); {@code memberIds} filters by team when not null.
+     * (pass {@code allowAll = true} to ignore it); {@code memberIds} filters by team when not null;
+     * {@code roleCode} keeps employees whose account holds that role.
      */
     @Query("""
             select e from Employee e
             where (:allowAll = true or e.id in :restrictToIds)
               and (:filterByIds = false or e.id in :memberIds)
               and (:active is null or e.active = :active)
+              and (:roleCode is null or exists (
+                   select u.id from User u join u.roles r where u.id = e.userId and r.code = :roleCode))
               and (:search is null
                    or lower(e.firstName) like :search or lower(e.lastName) like :search
                    or lower(concat(e.firstName, ' ', e.lastName)) like :search
@@ -49,6 +52,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
                           @Param("filterByIds") boolean filterByIds,
                           @Param("memberIds") Collection<UUID> memberIds,
                           @Param("active") Boolean active,
+                          @Param("roleCode") String roleCode,
                           @Param("search") String search,
                           Pageable pageable);
 

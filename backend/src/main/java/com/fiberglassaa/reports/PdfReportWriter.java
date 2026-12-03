@@ -18,21 +18,26 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.font.encoding.GlyphList;
 import org.apache.pdfbox.pdmodel.font.encoding.WinAnsiEncoding;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An A4 landscape table: title and subtitle on the first page, the header of English column names repeated on every
- * page, page numbers in the footer. Documents per employee (monthly timesheets) are A4 portrait instead: each
- * employee starts a page headed with their number and name (which leaves the table), and their rows end with lines
- * for the date and the signatures of employee and supervisor. Dates, times and numbers always get the width they need; text columns share the
- * rest and wrap onto two lines before they are cut with an ellipsis. Text the standard PDF font cannot show is
- * replaced by '?'. Pages are cached in temporary files, not in memory.
+ * An A4 landscape table: title, subtitle and the company logo (top right, if there is one) on the first page, the
+ * header of English column names repeated on every page, page numbers in the footer. Documents per employee (monthly
+ * timesheets) are A4 portrait instead: each employee starts a page with the title block, headed with their number and
+ * name (which leaves the table), and their rows end with lines for the date and the signatures of employee and
+ * supervisor. Dates, times and numbers always get the width they need; text columns share the rest and wrap onto two
+ * lines before they are cut with an ellipsis. Text the standard PDF font cannot show is replaced by '?'. Pages are
+ * cached in temporary files, not in memory.
  */
 final class PdfReportWriter implements ReportRowSink, Closeable {
 
     private static final PDRectangle LANDSCAPE = new PDRectangle(PDRectangle.A4.getHeight(), PDRectangle.A4.getWidth());
     private static final Set<String> IN_HEADING = Set.of("employeeNumber", "employeeName");
     private static final float SIGNATURE_HEIGHT = 56;
+    /** The logo fits a box this high (the title block) and this wide, keeping its proportions. */
+    private static final float LOGO_HEIGHT = 28;
+    private static final float LOGO_WIDTH = 112;
     private static final float MARGIN = 28;
     private static final float PADDING = 2;
     private static final int MAX_LINES = 2;
@@ -46,6 +51,8 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     private final List<ReportColumn> columns;
     private final String title;
     private final String subtitle;
+    private final byte @Nullable [] logoContent;
+    private @Nullable PDImageXObject logo;
     private final PDType1Font regular = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
     private final PDType1Font bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
     private final float fontSize;
@@ -59,7 +66,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     private boolean groupOpen;
 
     PdfReportWriter(OutputStream out, String title, String subtitle, List<ReportColumn> allColumns,
-                    boolean perEmployee) throws IOException {
+                    boolean perEmployee, byte @Nullable [] logo) throws IOException {
         this.document = new PDDocument(IOUtils.createTempFileOnlyStreamCache());
         this.out = out;
         this.perEmployee = perEmployee;
@@ -79,6 +86,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         this.columns = shown.stream().map(allColumns::get).toList();
         this.title = title;
         this.subtitle = subtitle;
+        this.logoContent = logo;
         this.fontSize = columns.size() <= 10 ? 8 : columns.size() <= 16 ? 7 : 5.5f;
         this.lineHeight = fontSize * 1.2f;
         this.widths = widths(pageSize.getWidth() - 2 * MARGIN);
@@ -168,6 +176,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         content = stream;
         y = pageSize.getHeight() - MARGIN;
         if (document.getNumberOfPages() == 1 || perEmployee) {
+            drawLogo(stream);
             show(stream, bold, 12, safe(title), MARGIN, y - 12);
             y -= 16;
             show(stream, regular, 8, safe(subtitle), MARGIN, y - 8);
@@ -181,6 +190,22 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         band(stream, 0.88f, height);
         cells(stream, bold, header, height);
         shaded = false;
+    }
+
+    /** The company logo in the top right corner, beside the title block. The image is stored once per document. */
+    private void drawLogo(PDPageContentStream page) throws IOException {
+        if (logoContent == null) {
+            return;
+        }
+        PDImageXObject image = logo;
+        if (image == null) {
+            image = PDImageXObject.createFromByteArray(document, logoContent, "company-logo");
+            logo = image;
+        }
+        float scale = Math.min(LOGO_HEIGHT / image.getHeight(), LOGO_WIDTH / image.getWidth());
+        float width = image.getWidth() * scale;
+        float height = image.getHeight() * scale;
+        page.drawImage(image, pageSize.getWidth() - MARGIN - width, y - height, width, height);
     }
 
     /** Lines for the date and the signatures of employee and supervisor under the employee's rows. */

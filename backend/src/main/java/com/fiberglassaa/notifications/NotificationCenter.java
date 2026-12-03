@@ -85,6 +85,29 @@ class NotificationCenter {
         return created;
     }
 
+    /**
+     * Queues another push for notifications that already exist, such as a reminder: nothing new appears in the
+     * app's list. The employees' devices, preferences and quiet hours decide as for a new one.
+     */
+    @Transactional
+    void pushAgain(List<Notification> existing, PushKind kind) {
+        if (existing.isEmpty()) {
+            return;
+        }
+        Instant now = clock.instant();
+        Pushable pushable = pushable(existing.stream().map(Notification::getEmployeeId).collect(Collectors.toSet()));
+        for (Notification notification : existing) {
+            NotificationTarget target = new NotificationTarget(notification.getTargetScreen(),
+                    notification.getTargetId(), notification.getTargetDate());
+            Draft draft = new Draft(notification.getEmployeeId(), notification.getType(), Map.of(),
+                    notification.getTitle(), notification.getBody(), target, null, kind);
+            Map<String, String> data = new LinkedHashMap<>();
+            data.put("notificationId", notification.getId().toString());
+            data.putAll(targetData(target));
+            pushable.enqueue(draft, notification.getId(), data, now);
+        }
+    }
+
     private Pushable pushable(Set<UUID> employeeIds) {
         if (!push.enabled()) {
             return new Pushable(Map.of(), Set.of());

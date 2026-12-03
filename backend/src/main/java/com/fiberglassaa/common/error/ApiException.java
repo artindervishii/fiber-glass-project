@@ -57,10 +57,6 @@ public class ApiException extends RuntimeException {
         return new ApiException(ErrorCode.VALIDATION_FAILED, null, List.of(new ApiFieldError(field, fieldCode)));
     }
 
-    public static ApiException notImplemented() {
-        return new ApiException(ErrorCode.NOT_IMPLEMENTED);
-    }
-
     /** AUTH_INVALID_CREDENTIALS, with the attempts left before a lock when the caller should see them. */
     public static ApiException invalidCredentials(@Nullable Integer remainingAttempts) {
         return new ApiException(ErrorCode.AUTH_INVALID_CREDENTIALS, null, List.of(), remainingAttempts, null, null,

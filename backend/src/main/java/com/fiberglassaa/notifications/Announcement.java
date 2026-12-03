@@ -63,6 +63,12 @@ public class Announcement {
     @Column(name = "recipient_count", nullable = false)
     private int recipientCount;
 
+    @Column(name = "confirmation_requested", nullable = false)
+    private boolean confirmationRequested;
+
+    @Column(name = "last_reminded_at")
+    private @Nullable Instant lastRemindedAt;
+
     @ElementCollection
     @CollectionTable(name = "announcement_teams", joinColumns = @JoinColumn(name = "announcement_id"))
     @OrderBy("name")
@@ -80,7 +86,7 @@ public class Announcement {
                  Set<UUID> recipientIds,
                  UUID publishedByUserId, @Nullable UUID publishedByEmployeeId, @Nullable Instant eventStartsAt,
                  @Nullable Instant eventEndsAt, @Nullable String locationName, @Nullable String locationAddress,
-                 Instant publishedAt) {
+                 boolean confirmationRequested, Instant publishedAt) {
         this.title = title;
         this.body = body;
         this.audience = audience;
@@ -93,7 +99,12 @@ public class Announcement {
         this.eventEndsAt = eventEndsAt;
         this.locationName = locationName;
         this.locationAddress = locationAddress;
+        this.confirmationRequested = confirmationRequested;
         this.publishedAt = publishedAt;
+    }
+
+    void reminded(Instant now) {
+        this.lastRemindedAt = now;
     }
 
     public UUID getId() {
@@ -146,5 +157,14 @@ public class Announcement {
 
     public List<AnnouncementTeam> getTeams() {
         return List.copyOf(teams);
+    }
+
+    /** Recipients are asked to confirm that they have read it. */
+    public boolean isConfirmationRequested() {
+        return confirmationRequested;
+    }
+
+    public @Nullable Instant getLastRemindedAt() {
+        return lastRemindedAt;
     }
 }

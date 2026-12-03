@@ -36,9 +36,7 @@ public enum ErrorCode {
     DOCUMENT_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "The document is too large."),
     DOCUMENT_TYPE_NOT_ALLOWED(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "This document type is not allowed."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again later."),
-    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred."),
-    /** Only for endpoints whose implementation has not landed yet. */
-    NOT_IMPLEMENTED(HttpStatus.NOT_IMPLEMENTED, "This endpoint is not implemented yet.");
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.");
 
     private final HttpStatus status;
     private final String title;

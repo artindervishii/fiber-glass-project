@@ -16,5 +16,9 @@ public record EmployeeDocumentResponse(
         boolean restricted,
         @Schema(description = "Absent when restricted.", example = "certificate.pdf") @Nullable String fileName,
         @Schema(description = "Absent when restricted.", example = "application/pdf") @Nullable String contentType,
-        @Schema(description = "Absent when restricted.", example = "248311") @Nullable Long sizeBytes) {
+        @Schema(description = "Absent when restricted.", example = "248311") @Nullable Long sizeBytes,
+        @Schema(description = "Who added it: the employee (from the app) or HR. Absent when restricted.",
+                example = "Katrin Schulz") @Nullable String uploadedBy,
+        @Schema(description = "The leave request it is attached to (a certificate's sick leave). Absent when "
+                + "restricted or not attached.") @Nullable LinkedLeaveRequest leaveRequest) {
 }

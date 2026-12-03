@@ -43,7 +43,9 @@ public class DocumentController {
     @PostMapping(path = "/me/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Upload a document",
-            description = "JPEG, PNG, HEIC or PDF, at most 10 MB. Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED.")
+            description = "JPEG, PNG, HEIC or PDF, at most 10 MB; category MEDICAL_CERTIFICATE or OTHER (the others "
+                    + "are for HR). Errors: DOCUMENT_TOO_LARGE, DOCUMENT_TYPE_NOT_ALLOWED, VALIDATION_FAILED "
+                    + "(category NOT_ALLOWED).")
     public DocumentResponse uploadMyDocument(@RequestPart("file") MultipartFile file,
                                              @RequestParam("category") DocumentCategory category) {
         return documents.upload(file, category);

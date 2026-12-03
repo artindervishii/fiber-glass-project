@@ -46,11 +46,11 @@ public class RefreshTokenService {
     }
 
     IssuedRefreshToken issue(UUID userId, UUID familyId, String deviceId, @Nullable String deviceName,
-                             ClientType clientType, Instant now) {
+                             ClientType clientType, Instant sessionStartedAt, Instant now) {
         String value = TokenHashing.newToken();
         Instant expiresAt = now.plus(lifetimes.refreshToken(clientType));
         RefreshToken token = tokens.save(new RefreshToken(userId, TokenHashing.sha256(value), familyId, deviceId,
-                deviceName, clientType, now, expiresAt));
+                deviceName, clientType, sessionStartedAt, now, expiresAt));
         return new IssuedRefreshToken(token.getId(), value, expiresAt);
     }
 

@@ -6,7 +6,9 @@ import com.fiberglassaa.common.security.CurrentUser;
 import com.fiberglassaa.common.security.RolePermissionLookup;
 import com.fiberglassaa.identity.LoginAccount;
 import com.fiberglassaa.identity.UserAccountService;
+import com.fiberglassaa.organization.CompanyLogoService;
 import com.fiberglassaa.organization.CompanySettingsService;
+import com.fiberglassaa.reports.api.ReportFormat;
 import com.fiberglassaa.reports.api.ReportKey;
 import com.fiberglassaa.reports.api.ReportParameters;
 import jakarta.annotation.PreDestroy;
@@ -63,6 +65,7 @@ class ReportExportWorker {
     private final UserAccountService accounts;
     private final RolePermissionLookup rolePermissions;
     private final CompanySettingsService settings;
+    private final CompanyLogoService logos;
     private final TransactionTemplate transactions;
     private final ScheduledExportNotices notices;
     private final JsonMapper json;
@@ -71,7 +74,7 @@ class ReportExportWorker {
 
     ReportExportWorker(ReportExportRepository exports, ReportRunner runner, ReportStorage storage,
                        ReportProperties properties, UserAccountService accounts, RolePermissionLookup rolePermissions,
-                       CompanySettingsService settings, TransactionTemplate transactions,
+                       CompanySettingsService settings, CompanyLogoService logos, TransactionTemplate transactions,
                        ScheduledExportNotices notices, JsonMapper json, Clock clock) {
         this.exports = exports;
         this.runner = runner;
@@ -80,6 +83,7 @@ class ReportExportWorker {
         this.accounts = accounts;
         this.rolePermissions = rolePermissions;
         this.settings = settings;
+        this.logos = logos;
         this.transactions = transactions;
         this.notices = notices;
         this.json = json;
@@ -132,7 +136,8 @@ class ReportExportWorker {
             Path part = storage.temporary(export.getId(), export.getFormat());
             long rows;
             try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(part))) {
-                rows = ReportFiles.write(report, export.getFormat(), out, subtitle(export.getReport(), parameters));
+                rows = ReportFiles.write(report, export.getFormat(), out, subtitle(export.getReport(), parameters),
+                        logo(export.getFormat()));
             }
             long size = Files.size(part);
             storage.publish(part, export.getId(), export.getFormat());
@@ -162,6 +167,12 @@ class ReportExportWorker {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    /** The company logo for PDF title pages; other formats carry none. */
+    private byte @Nullable [] logo(ReportFormat format) {
+        return format == ReportFormat.PDF
+                ? logos.current().map(CompanyLogoService.Logo::content).orElse(null) : null;
     }
 
     /** Picks up missed exports, fails lost ones and deletes expired files. */

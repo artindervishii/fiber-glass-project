@@ -11,6 +11,8 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
 /** The single company settings row (id 1): company info, defaults and every business policy. */
@@ -34,6 +36,20 @@ public class CompanySettings {
 
     @Column(name = "support_email", length = 254)
     private @Nullable String supportEmail;
+
+    @Column(name = "commercial_register", length = 100)
+    private @Nullable String commercialRegister;
+
+    @Column(name = "address_street", length = 200)
+    private @Nullable String addressStreet;
+
+    @Column(name = "address_postcode", length = 20)
+    private @Nullable String addressPostcode;
+
+    /** ISO 3166-1 alpha-2, stored as char(2). */
+    @Column(name = "address_country", length = 2)
+    @JdbcTypeCode(SqlTypes.CHAR)
+    private @Nullable String addressCountry;
 
     @Column(name = "default_time_zone", nullable = false, length = 64)
     private String defaultTimeZone;
@@ -195,7 +211,18 @@ public class CompanySettings {
 
     public CompanyProfile profile() {
         return new CompanyProfile(companyName, companyCity, supportPhone, supportEmail, defaultTimeZone,
-                defaultHolidayRegion, defaultLanguage, defaultWorkScheduleId);
+                defaultHolidayRegion, defaultLanguage, defaultWorkScheduleId, commercialRegister, addressStreet,
+                addressPostcode, addressCountry);
+    }
+
+    /** Commercial register and postal address; the city is {@code companyCity}. */
+    public void updateRegistration(@Nullable String commercialRegister, @Nullable String addressStreet,
+                                   @Nullable String addressPostcode, @Nullable String addressCountry, Instant now) {
+        this.commercialRegister = commercialRegister;
+        this.addressStreet = addressStreet;
+        this.addressPostcode = addressPostcode;
+        this.addressCountry = addressCountry;
+        this.updatedAt = now;
     }
 
     public Instant getUpdatedAt() {

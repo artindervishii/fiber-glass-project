@@ -2,7 +2,10 @@ package com.fiberglassaa.identity;
 
 import java.security.SecureRandom;
 
-/** Readable one-time passwords such as {@code K7mP-2qXw-9tRa} (no 0/O, 1/l/I). */
+/**
+ * Readable one-time passwords such as {@code K7mP-2qXw-9tRa} (no 0/O, 1/l/I): three groups of four, and more groups
+ * when the company's minimum password length asks for a longer one.
+ */
 final class OneTimePasswords {
 
     private static final char[] ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789".toCharArray();
@@ -11,9 +14,9 @@ final class OneTimePasswords {
     private OneTimePasswords() {
     }
 
-    static String generate() {
-        StringBuilder password = new StringBuilder(14);
-        for (int group = 0; group < 3; group++) {
+    static String generate(int minLength) {
+        StringBuilder password = new StringBuilder(Math.max(14, minLength + 4));
+        for (int group = 0; group < 3 || password.length() < minLength; group++) {
             if (group > 0) {
                 password.append('-');
             }
