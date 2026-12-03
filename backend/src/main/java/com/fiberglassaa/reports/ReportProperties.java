@@ -1,0 +1,20 @@
+package com.fiberglassaa.reports;
+
+import java.time.Duration;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+
+/**
+ * {@code app.reports.*}.
+ *
+ * @param storagePath directory for generated files, outside any web root ({@code REPORT_STORAGE_PATH})
+ * @param retention   how long a generated file is kept
+ * @param workers     exports generated at the same time
+ * @param staleAfter  a RUNNING export older than this is treated as lost (e.g. the server restarted) and fails
+ */
+@ConfigurationProperties("app.reports")
+public record ReportProperties(@DefaultValue("./data/reports") String storagePath,
+                               @DefaultValue("30d") Duration retention,
+                               @DefaultValue("2") int workers,
+                               @DefaultValue("30m") Duration staleAfter) {
+}

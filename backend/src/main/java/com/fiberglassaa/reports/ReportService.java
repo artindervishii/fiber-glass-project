@@ -12,11 +12,15 @@ import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.Scope;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.identity.EmployeeInfo;
+import com.fiberglassaa.leave.LeaveBalanceAdminService;
 import com.fiberglassaa.leave.LeaveManagementService;
+import com.fiberglassaa.leave.api.LeaveBalanceRow;
 import com.fiberglassaa.leave.api.LeaveRequestResponse;
 import com.fiberglassaa.organization.AssignmentDirectory;
 import com.fiberglassaa.organization.CompanySettingsService;
 import com.fiberglassaa.organization.TeamDirectory;
+import com.fiberglassaa.reports.api.ReportColumn;
+import com.fiberglassaa.reports.api.ReportKey;
 import com.fiberglassaa.timesheet.TimesheetCalculator;
 import com.fiberglassaa.timesheet.TimesheetService;
 import com.fiberglassaa.timesheet.TimesheetSummaryFilter;
@@ -56,7 +60,7 @@ public class ReportService {
     static final int PAGE_SIZE = 100;
     private static final DateTimeFormatter LOCAL_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    /** Writes the rows of one export; runs after the checks, while the response streams. */
+    /** Writes the rows of one CSV export; runs after the checks, while the response streams. */
     @FunctionalInterface
     interface CsvBody {
         void writeTo(CsvWriter csv) throws IOException;
@@ -69,6 +73,7 @@ public class ReportService {
     private final TimesheetSummaryService summaries;
     private final TimesheetService timesheets;
     private final LeaveManagementService leave;
+    private final LeaveBalanceAdminService balances;
     private final AttendanceRecords attendance;
     private final AssignmentDirectory assignments;
     private final TeamDirectory teams;
@@ -76,12 +81,14 @@ public class ReportService {
     private final AuditService audit;
 
     ReportService(AccessScope accessScope, TimesheetSummaryService summaries, TimesheetService timesheets,
-                  LeaveManagementService leave, AttendanceRecords attendance, AssignmentDirectory assignments,
-                  TeamDirectory teams, CompanySettingsService settings, AuditService audit) {
+                  LeaveManagementService leave, LeaveBalanceAdminService balances, AttendanceRecords attendance,
+                  AssignmentDirectory assignments, TeamDirectory teams, CompanySettingsService settings,
+                  AuditService audit) {
         this.accessScope = accessScope;
         this.summaries = summaries;
         this.timesheets = timesheets;
         this.leave = leave;
+        this.balances = balances;
         this.attendance = attendance;
         this.assignments = assignments;
         this.teams = teams;
@@ -89,27 +96,33 @@ public class ReportService {
         this.audit = audit;
     }
 
-    /** The rows of GET /timesheets/summary for the filter, every page. */
+    /** The rows of GET /timesheets/summary for the filter, every page. Audited as a CSV export. */
     CsvExport timesheets(TimesheetSummaryFilter filter) {
-        Page<TimesheetSummaryRow> first = summaries.page(filter, PageRequest.of(0, PAGE_SIZE));
+        PreparedReport report = prepareTimesheets(filter);
         recordExport("timesheets", filter.employeeId(), periodDetails(filter));
-        return new CsvExport("timesheets_" + filter.from() + "_" + filter.to() + ".csv", csv -> {
-            csv.row("employeeNumber", "employeeName", "team", "from", "to", "targetMinutes", "workedMinutes",
-                    "creditedMinutes", "breakMinutes", "overtimeMinutes", "remainingMinutes", "missingMinutes",
-                    "workingDays", "workedDays", "openIssueDays", "missingClockOutDays", "correctionPendingDays",
-                    "needsReviewDays", "incompleteDays");
+        return csv(report, "timesheets_" + filter.from() + "_" + filter.to() + ".csv");
+    }
+
+    /** Hours summary rows (timesheets.read team/all, the summary's period limit); checks run now. */
+    PreparedReport prepareTimesheets(TimesheetSummaryFilter filter) {
+        Page<TimesheetSummaryRow> first = summaries.page(filter, PageRequest.of(0, PAGE_SIZE));
+        return new PreparedReport(ReportKey.TIMESHEET_SUMMARY, "timesheets_" + filter.from() + "_" + filter.to(),
+                ReportCatalog.TIMESHEET_COLUMNS, first.getTotalElements(), sink -> {
             Page<TimesheetSummaryRow> page = first;
             while (true) {
                 for (TimesheetSummaryRow row : page) {
-                    csv.row(row.employee().employeeNumber(), row.employee().displayName(), name(row.team()),
-                            filter.from().toString(), filter.to().toString(), row.targetMinutes(), row.workedMinutes(),
-                            row.creditedMinutes(), row.breakMinutes(), row.overtimeMinutes(), row.remainingMinutes(),
-                            row.missingMinutes(), row.workingDays(), row.workedDays(), row.openIssues(),
-                            row.statusDays().missingClockOut(), row.statusDays().correctionPending(),
-                            row.statusDays().needsReview(), row.statusDays().incomplete());
+                    if (!sink.wantsMore()) {
+                        return;
+                    }
+                    sink.row(Arrays.asList(row.employee().employeeNumber(), row.employee().displayName(),
+                            name(row.team()), filter.from().toString(), filter.to().toString(), row.targetMinutes(),
+                            row.workedMinutes(), row.creditedMinutes(), row.breakMinutes(), row.overtimeMinutes(),
+                            row.remainingMinutes(), row.missingMinutes(), row.workingDays(), row.workedDays(),
+                            row.openIssues(), row.statusDays().missingClockOut(), row.statusDays().correctionPending(),
+                            row.statusDays().needsReview(), row.statusDays().incomplete()));
                 }
-                csv.flush();
-                if (!page.hasNext()) {
+                sink.flush();
+                if (!page.hasNext() || !sink.wantsMore()) {
                     return;
                 }
                 page = summaries.page(filter, page.nextPageable());
@@ -117,27 +130,30 @@ public class ReportService {
         });
     }
 
+    /** Work sessions of the employees the hours summary lists; audited as a CSV export. */
+    CsvExport attendance(TimesheetSummaryFilter filter) {
+        PreparedReport report = prepareAttendance(filter);
+        Map<String, Object> details = periodDetails(filter);
+        details.put("locationScope", accessScope.scopeOf(ScopedPermission.ATTENDANCE_READ).map(Scope::name)
+                .orElse("NONE"));
+        recordExport("attendance", filter.employeeId(), details);
+        return csv(report, "attendance_" + filter.from() + "_" + filter.to() + ".csv");
+    }
+
     /**
      * One row per work session of the employees the hours summary lists (timesheets.read team/all), with the
      * figures of the day view. Start and stop locations only where the caller holds attendance.read for the
      * employee, like the day view.
      */
-    CsvExport attendance(TimesheetSummaryFilter filter) {
+    PreparedReport prepareAttendance(TimesheetSummaryFilter filter) {
         Page<EmployeeInfo> first = summaries.employees(filter, PageRequest.of(0, PAGE_SIZE));
-        Map<String, Object> details = periodDetails(filter);
-        details.put("locationScope", accessScope.scopeOf(ScopedPermission.ATTENDANCE_READ).map(Scope::name)
-                .orElse("NONE"));
-        recordExport("attendance", filter.employeeId(), details);
-        return new CsvExport("attendance_" + filter.from() + "_" + filter.to() + ".csv", csv -> {
-            csv.row("employeeNumber", "employeeName", "team", "workDate", "timeZone", "startedAt", "endedAt", "status",
-                    "workedMinutes", "breakMinutes", "jobSite", "flags", "startLocationStatus", "startLatitude",
-                    "startLongitude", "startAccuracyMeters", "startAddress", "stopLocationStatus", "stopLatitude",
-                    "stopLongitude", "stopAccuracyMeters", "stopAddress");
+        return new PreparedReport(ReportKey.ATTENDANCE_SESSIONS, "attendance_" + filter.from() + "_" + filter.to(),
+                ReportCatalog.ATTENDANCE_COLUMNS, null, sink -> {
             Page<EmployeeInfo> page = first;
             while (true) {
-                writeSessions(csv, filter, page.getContent());
-                csv.flush();
-                if (!page.hasNext()) {
+                writeSessions(sink, filter, page.getContent());
+                sink.flush();
+                if (!page.hasNext() || !sink.wantsMore()) {
                     return;
                 }
                 page = summaries.employees(filter, page.nextPageable());
@@ -145,11 +161,9 @@ public class ReportService {
         });
     }
 
-    /** The rows of GET /leave-requests for the filters (leave.read team/all), every page. */
+    /** The rows of GET /leave-requests for the filters (leave.read team/all), every page; audited. */
     CsvExport leave(LeaveExportFilter filter) {
-        requireManagementScope(ScopedPermission.LEAVE_READ);
-        Pageable firstPage = PageRequest.of(0, PAGE_SIZE, Sort.by("startDate", "submittedAt"));
-        PageResponse<LeaveRequestResponse> first = leavePage(filter, firstPage);
+        PreparedReport report = prepareLeave(filter);
         Map<String, Object> details = new LinkedHashMap<>();
         putIfPresent(details, "status", filter.status());
         putIfPresent(details, "type", filter.type());
@@ -157,22 +171,34 @@ public class ReportService {
         putIfPresent(details, "from", filter.from());
         putIfPresent(details, "to", filter.to());
         recordExport("leave", filter.employeeId(), details);
+        return csv(report, "leave.csv");
+    }
+
+    /** Leave request rows with the management list's filters and scope (leave.read team/all). */
+    PreparedReport prepareLeave(LeaveExportFilter filter) {
+        requireManagementScope(ScopedPermission.LEAVE_READ);
+        Pageable firstPage = PageRequest.of(0, PAGE_SIZE, Sort.by("startDate", "submittedAt"));
+        PageResponse<LeaveRequestResponse> first = leavePage(filter, firstPage);
         ZoneId zone = ZoneId.of(settings.profile().defaultTimeZone());
-        return new CsvExport("leave.csv", csv -> {
-            csv.row("requestNumber", "employeeNumber", "employeeName", "type", "status", "startDate", "endDate",
-                    "workingDays", "unpaidDays", "submittedAt", "decidedAt", "decidedBy", "timeZone");
+        String baseName = filter.from() != null && filter.to() != null
+                ? "leave-requests_" + filter.from() + "_" + filter.to() : "leave-requests";
+        return new PreparedReport(ReportKey.LEAVE_REQUESTS, baseName, ReportCatalog.LEAVE_REQUEST_COLUMNS,
+                first.totalItems(), sink -> {
             PageResponse<LeaveRequestResponse> page = first;
             Pageable pageable = firstPage;
             while (true) {
                 for (LeaveRequestResponse request : page.items()) {
-                    csv.row(request.requestNumber(), request.employee().employeeNumber(),
+                    if (!sink.wantsMore()) {
+                        return;
+                    }
+                    sink.row(Arrays.asList(request.requestNumber(), request.employee().employeeNumber(),
                             request.employee().displayName(), request.type().name(), request.status().name(),
                             request.startDate().toString(), request.endDate().toString(), request.workingDays(),
                             request.unpaidDays(), local(request.submittedAt(), zone), local(request.decidedAt(), zone),
-                            request.decidedByName(), zone.getId());
+                            request.decidedByName(), zone.getId()));
                 }
-                csv.flush();
-                if (page.page() + 1 >= page.totalPages()) {
+                sink.flush();
+                if (page.page() + 1 >= page.totalPages() || !sink.wantsMore()) {
                     return;
                 }
                 pageable = pageable.next();
@@ -181,7 +207,45 @@ public class ReportService {
         });
     }
 
-    private void writeSessions(CsvWriter csv, TimesheetSummaryFilter filter, List<EmployeeInfo> employees)
+    /** Annual leave balances of the employees in the leave.read team/all scope who are employed in the year. */
+    PreparedReport prepareLeaveBalances(int year, @Nullable UUID teamId, @Nullable String search,
+                                        @Nullable Boolean active) {
+        Pageable firstPage = PageRequest.of(0, PAGE_SIZE);
+        PageResponse<LeaveBalanceRow> first = balances.list(year, teamId, search, active, firstPage);
+        return new PreparedReport(ReportKey.LEAVE_BALANCES, "leave-balances_" + year,
+                ReportCatalog.LEAVE_BALANCE_COLUMNS, first.totalItems(), sink -> {
+            PageResponse<LeaveBalanceRow> page = first;
+            Pageable pageable = firstPage;
+            while (true) {
+                for (LeaveBalanceRow row : page.items()) {
+                    if (!sink.wantsMore()) {
+                        return;
+                    }
+                    sink.row(Arrays.asList(row.employee().employeeNumber(), row.employee().displayName(),
+                            name(row.team()), row.year(), row.entitlementDays(), row.carriedOverDays(),
+                            row.carryOverExpiresOn() == null ? null : row.carryOverExpiresOn().toString(),
+                            row.adjustmentDays(), row.totalDays(), row.usedDays(), row.approvedUpcomingDays(),
+                            row.pendingDays(), row.remainingDays()));
+                }
+                sink.flush();
+                if (page.page() + 1 >= page.totalPages() || !sink.wantsMore()) {
+                    return;
+                }
+                pageable = pageable.next();
+                page = balances.list(year, teamId, search, active, pageable);
+            }
+        });
+    }
+
+    /** The CSV form of a prepared report: a header of column keys, then the rows. */
+    private static CsvExport csv(PreparedReport report, String fileName) {
+        return new CsvExport(fileName, csv -> {
+            csv.row(report.columns().stream().map(ReportColumn::key).toList());
+            report.body().writeTo(csv);
+        });
+    }
+
+    private void writeSessions(ReportRowSink sink, TimesheetSummaryFilter filter, List<EmployeeInfo> employees)
             throws IOException {
         Map<UUID, List<TimesheetCalculator.SessionResult>> sessions = new LinkedHashMap<>();
         Set<UUID> locationEvents = new HashSet<>();
@@ -206,6 +270,9 @@ public class ReportService {
         for (EmployeeInfo employee : employees) {
             ZoneId zone = employee.timeZone();
             for (TimesheetCalculator.SessionResult result : sessions.get(employee.id())) {
+                if (!sink.wantsMore()) {
+                    return;
+                }
                 SessionView session = result.session();
                 UUID stopEvent = stopEventId(session);
                 List<Object> cells = new ArrayList<>(Arrays.asList(employee.employeeNumber(), employee.displayName(),
@@ -216,7 +283,7 @@ public class ReportService {
                         result.flags().stream().map(SessionFlag::name).collect(Collectors.joining(","))));
                 cells.addAll(locationCells(locations.get(session.id())));
                 cells.addAll(locationCells(stopEvent == null ? null : locations.get(stopEvent)));
-                csv.row(cells);
+                sink.row(cells);
             }
         }
     }

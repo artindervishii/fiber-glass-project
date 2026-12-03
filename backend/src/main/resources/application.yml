@@ -120,6 +120,11 @@ app:
   # Dashboard alerts are a feed next to the review queues; older ones are deleted, open or not.
   alerts:
     retention: 90d
+  # Generated report files: kept outside any web root, served only through the authorised download endpoint.
+  reports:
+    storage-path: ${REPORT_STORAGE_PATH:./data/reports}
+    retention: 30d
+    workers: 2
   dev-seed:
     enabled: false
 
