@@ -11,6 +11,7 @@ import java.util.Base64;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.mock.env.MockEnvironment;
 
 /** RFC 6238 test vectors (SHA-1, last six digits), the matching window, replay protection and secret storage. */
 class TotpTest {
@@ -76,7 +77,7 @@ class TotpTest {
         String key = Base64.getEncoder().encodeToString(new byte[32]);
         SecretCipher cipher = new SecretCipher(new MfaProperties("test", key, 10, Duration.ofMinutes(5), 5),
                 new AppSecurityProperties(false, new AppSecurityProperties.Jwt("unused", "test",
-                        Duration.ofMinutes(15), Duration.ofDays(30))));
+                        Duration.ofMinutes(15), Duration.ofDays(30))), new MockEnvironment());
         String stored = cipher.encrypt(RFC_KEY);
         assertThat(stored).doesNotContain(Base32.encode(RFC_KEY));
         assertThat(cipher.encrypt(RFC_KEY)).isNotEqualTo(stored);
@@ -93,7 +94,7 @@ class TotpTest {
         String key = Base64.getEncoder().encodeToString(new byte[16]);
         assertThatThrownBy(() -> new SecretCipher(new MfaProperties("test", key, 10, Duration.ofMinutes(5), 5),
                 new AppSecurityProperties(false, new AppSecurityProperties.Jwt("unused", "test",
-                        Duration.ofMinutes(15), Duration.ofDays(30)))))
+                        Duration.ofMinutes(15), Duration.ofDays(30))), new MockEnvironment()))
                 .isInstanceOf(IllegalStateException.class);
     }
 }
