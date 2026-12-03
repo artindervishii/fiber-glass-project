@@ -1,6 +1,7 @@
 package com.fiberglassaa.organization;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -10,6 +11,8 @@ import com.fiberglassaa.AuthTestClient;
 import com.fiberglassaa.AuthTestClient.Tokens;
 import com.fiberglassaa.IntegrationTest;
 import com.fiberglassaa.TestData;
+import com.fiberglassaa.TestData.Account;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +69,45 @@ class VersionedUpdatesTest {
                 "R" + code.toUpperCase(), "name", "Versioned role", "permissions", List.of("employees.read.team")));
         editTwiceThenStale("/api/v1/roles/{id}", role, Map.of("name", "Versioned role",
                 "permissions", List.of("employees.read.team", "leave.read.team")));
+    }
+
+    @Test
+    void employeesSchedulesAssignmentsAndCompanySettingsRefuseAnOutdatedCopy() throws Exception {
+        Account employee = data.account("EMPLOYEE");
+        Map<String, Object> stored = read(mvc.perform(get("/api/v1/employees/{id}", employee.employeeId())
+                .header(HttpHeaders.AUTHORIZATION, admin.bearer())).andExpect(status().isOk()));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> schedule = (Map<String, Object>) stored.get("workSchedule");
+        Map<String, Object> person = new HashMap<>();
+        person.put("firstName", stored.get("firstName"));
+        person.put("lastName", "Versioned");
+        person.put("timeZone", stored.get("timeZone"));
+        person.put("holidayRegion", stored.get("holidayRegion"));
+        person.put("workScheduleId", schedule.get("id"));
+        editTwiceThenStale("/api/v1/employees/{id}", stored, person);
+
+        List<Map<String, Object>> days = List.of(Map.of("dayOfWeek", "MONDAY", "targetMinutes", 480));
+        Map<String, Object> created = created(post("/api/v1/work-schedules"),
+                Map.of("name", TestData.unique("Shift"), "days", days));
+        editTwiceThenStale("/api/v1/work-schedules/{id}", created,
+                Map.of("name", TestData.unique("Shift"), "active", true, "days", days));
+
+        String code = TestData.unique("A").replaceAll("[^A-Za-z0-9]", "");
+        Map<String, Object> project = created(post("/api/v1/projects"), Map.of("code", code, "name", "Assigned"));
+        Map<String, Object> assignment = created(post("/api/v1/employee-assignments"), Map.of(
+                "employeeId", employee.employeeId(), "projectId", project.get("id"), "validFrom", "2026-01-05"));
+        editTwiceThenStale("/api/v1/employee-assignments/{id}", assignment,
+                Map.of("validFrom", "2026-01-05", "validTo", LocalDate.of(2026, 12, 31).toString()));
+
+        Map<String, Object> settings = read(mvc.perform(get("/api/v1/company-settings")
+                .header(HttpHeaders.AUTHORIZATION, admin.bearer())).andExpect(status().isOk()));
+        settings.remove("updatedAt");
+        settings.remove("logo");
+        Map<String, Object> saved = read(send(put("/api/v1/company-settings"), settings).andExpect(status().isOk()));
+        assertThat(((Number) saved.get("version")).longValue())
+                .isEqualTo(((Number) settings.get("version")).longValue() + 1);
+        send(put("/api/v1/company-settings"), settings).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT"));
     }
 
     private void editTwiceThenStale(String path, Map<String, Object> created, Map<String, Object> changes)
