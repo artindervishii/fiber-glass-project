@@ -33,6 +33,8 @@ export interface SessionCookieNames {
   device: string;
   /** Marker that a session existed on this browser: tells "expired" apart from "never signed in". Holds no token. */
   session: string;
+  /** Two-step sign-in challenge between the password and the code (minutes at most). */
+  mfaChallenge: string;
 }
 
 /** Device ID cookie lifetime (browsers cap persistent cookies at 400 days). */
@@ -47,6 +49,7 @@ export function cookieNames(context: CookieContext): SessionCookieNames {
     refresh: `${prefix}fg_rt`,
     device: `${prefix}fg_dev`,
     session: `${prefix}fg_s`,
+    mfaChallenge: `${prefix}fg_mfa`,
   };
 }
 
@@ -133,4 +136,37 @@ export function readSessionCookies(jar: CookieReader, context: CookieContext): S
     persistent: marker === 'p',
     hadSession: marker === 'p' || marker === 's',
   };
+}
+
+/** The longest a two-step challenge cookie lives, whatever the backend's expiry says. */
+const MFA_CHALLENGE_MAX_AGE = 10 * 60;
+
+export interface MfaChallenge {
+  token: string;
+  /** "Remember me" from the password step, applied when the code is accepted. */
+  persistent: boolean;
+}
+
+/** Keeps the challenge from AUTH_MFA_REQUIRED server-side-only (HttpOnly) until the code is entered. */
+export function writeMfaChallengeCookie(
+  jar: CookieWriter,
+  context: CookieContext,
+  challenge: MfaChallenge & { expiresAt?: string },
+  nowMs = Date.now(),
+): void {
+  const maxAge = challenge.expiresAt
+    ? Math.min(MFA_CHALLENGE_MAX_AGE, secondsUntil(challenge.expiresAt, nowMs))
+    : MFA_CHALLENGE_MAX_AGE;
+  const value = `${challenge.persistent ? 'p' : 's'}.${challenge.token}`;
+  jar.set(cookieNames(context).mfaChallenge, value, baseOptions(context, maxAge));
+}
+
+export function readMfaChallengeCookie(jar: CookieReader, context: CookieContext): MfaChallenge | undefined {
+  const value = jar.get(cookieNames(context).mfaChallenge)?.value;
+  const match = value ? /^([ps])\.(.+)$/.exec(value) : null;
+  return match ? { persistent: match[1] === 'p', token: match[2]! } : undefined;
+}
+
+export function clearMfaChallengeCookie(jar: CookieWriter, context: CookieContext): void {
+  jar.set(cookieNames(context).mfaChallenge, '', { ...baseOptions(context), maxAge: 0 });
 }

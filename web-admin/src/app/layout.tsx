@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} className={themeClass(theme)} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers theme={theme}>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

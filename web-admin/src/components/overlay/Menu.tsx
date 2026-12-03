@@ -1,9 +1,10 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { DropdownMenu as MenuPrimitive } from 'radix-ui';
-import { type ReactNode } from 'react';
+import { type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { Kbd } from '../data/Kbd';
 
 /*
  * Menus from the overlays board: a card with 6 px padding, 32 px rows with a 16 px tertiary icon, an
@@ -14,6 +15,7 @@ export const Menu = MenuPrimitive.Root;
 export const MenuTrigger = MenuPrimitive.Trigger;
 export const MenuGroup = MenuPrimitive.Group;
 export const MenuRadioGroup = MenuPrimitive.RadioGroup;
+export const MenuSub = MenuPrimitive.Sub;
 
 export function MenuContent({
   children,
@@ -21,6 +23,7 @@ export function MenuContent({
   side = 'bottom',
   className,
   label,
+  onKeyDown,
 }: {
   children: ReactNode;
   align?: 'start' | 'center' | 'end';
@@ -28,6 +31,8 @@ export function MenuContent({
   className?: string;
   /** Accessible name of the menu when the trigger's name is not enough. */
   label?: string;
+  /** For menus whose items have key hints that should work while the menu is open. */
+  onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
 }) {
   return (
     <MenuPrimitive.Portal>
@@ -37,6 +42,7 @@ export function MenuContent({
         sideOffset={4}
         collisionPadding={8}
         aria-label={label}
+        onKeyDown={onKeyDown}
         className={cn(
           'z-50 min-w-menu rounded-card border border-admin-border-default bg-surface-default p-6 shadow-overlay outline-none motion-safe:animate-fade-in',
           className,
@@ -171,9 +177,42 @@ export function MenuSeparator() {
 }
 
 export function MenuShortcut({ children }: { children: ReactNode }) {
+  return <Kbd className="ml-auto">{children}</Kbd>;
+}
+
+/** A row that opens a submenu, with the current value on the right ("Language   English ›"). */
+export function MenuSubTrigger({
+  children,
+  icon,
+  value,
+}: {
+  children: ReactNode;
+  icon?: ReactNode;
+  value?: ReactNode;
+}) {
   return (
-    <kbd className="ml-auto inline-flex h-20 min-w-20 items-center justify-center rounded-cell border border-admin-border-strong bg-surface-default px-6 ui-counter font-medium text-admin-text-tertiary">
-      {children}
-    </kbd>
+    <MenuPrimitive.SubTrigger className={cn(itemClasses, 'data-[state=open]:bg-surface-sunken')}>
+      {icon}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {value ? <span className="fga-body-default text-admin-text-tertiary">{value}</span> : null}
+      <ChevronRight aria-hidden className="size-14 text-admin-text-tertiary" strokeWidth={1.75} />
+    </MenuPrimitive.SubTrigger>
+  );
+}
+
+export function MenuSubContent({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <MenuPrimitive.Portal>
+      <MenuPrimitive.SubContent
+        sideOffset={6}
+        collisionPadding={8}
+        className={cn(
+          'z-50 min-w-menu rounded-card border border-admin-border-default bg-surface-default p-6 shadow-overlay outline-none motion-safe:animate-fade-in',
+          className,
+        )}
+      >
+        {children}
+      </MenuPrimitive.SubContent>
+    </MenuPrimitive.Portal>
   );
 }

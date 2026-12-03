@@ -2,6 +2,7 @@
 
 import type { Locale } from '@/i18n/config';
 import { LOCALE_COOKIE } from '@/i18n/config';
+import { SIDEBAR_COOKIE, type SidebarPreference } from './sidebar';
 import { THEME_COOKIE, type ThemePreference } from './theme';
 
 const ONE_YEAR = 365 * 24 * 60 * 60;
@@ -33,4 +34,9 @@ export function readThemePreference(): ThemePreference {
   if (root.classList.contains('dark')) return 'dark';
   if (root.classList.contains('light')) return 'light';
   return 'system';
+}
+
+/** Remembers whether the sidebar is collapsed so server renders draw it the same way. */
+export function storeSidebarPreference(preference: SidebarPreference): void {
+  writeCookie(SIDEBAR_COOKIE, preference === 'auto' ? null : preference);
 }

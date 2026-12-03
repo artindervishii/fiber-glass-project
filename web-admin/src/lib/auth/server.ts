@@ -1,12 +1,12 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
-import type { components } from '@/api/schema';
+import { cache } from 'react';
 import { BackendUnavailableError, backendFetch } from '@/lib/bff/backend';
 import { cookieContext, readSessionCookies } from '@/lib/bff/cookies';
 import { readJsonBody } from '@/lib/bff/problem';
+import type { Access, Me } from './access';
 
-export type Access = components['schemas']['AccessResponse'];
-export type Me = components['schemas']['MeResponse'];
+export type { Access, Me } from './access';
 
 export type ServerAccess =
   | { kind: 'ok'; access: Access }
@@ -14,6 +14,8 @@ export type ServerAccess =
   | { kind: 'unauthenticated' }
   /** After an admin reset the account must choose a new password before anything else. */
   | { kind: 'password-change-required' }
+  /** The company requires two-step sign-in for this account and it is not set up yet. */
+  | { kind: 'mfa-setup-required' }
   | { kind: 'unavailable'; reference?: string };
 
 async function accessToken(): Promise<string | undefined> {
@@ -21,8 +23,8 @@ async function accessToken(): Promise<string | undefined> {
   return readSessionCookies(await cookies(), context).accessToken;
 }
 
-/** GET /me/access for the protected layout, with the access token from the request's cookies. */
-export async function getServerAccess(): Promise<ServerAccess> {
+/** GET /me/access for the protected layout, with the access token from the request's cookies (once per request). */
+export const getServerAccess = cache(async (): Promise<ServerAccess> => {
   const token = await accessToken();
   if (!token) return { kind: 'unauthenticated' };
   let response: Response;
@@ -36,11 +38,12 @@ export async function getServerAccess(): Promise<ServerAccess> {
   const problem = (await readJsonBody(response)) as { code?: string; reference?: string } | undefined;
   if (response.status === 401) return { kind: 'unauthenticated' };
   if (problem?.code === 'AUTH_PASSWORD_CHANGE_REQUIRED') return { kind: 'password-change-required' };
+  if (problem?.code === 'AUTH_MFA_REQUIRED') return { kind: 'mfa-setup-required' };
   return { kind: 'unavailable', reference: problem?.reference };
-}
+});
 
-/** GET /me for the account menu; undefined for accounts without an employee record or when unavailable. */
-export async function getServerProfile(employeeId: string | undefined): Promise<Me | undefined> {
+/** GET /me for the account menu (once per request); undefined without an employee record or when unavailable. */
+export const getServerProfile = cache(async (employeeId: string | undefined): Promise<Me | undefined> => {
   if (!employeeId) return undefined;
   const token = await accessToken();
   if (!token) return undefined;
@@ -51,4 +54,4 @@ export async function getServerProfile(employeeId: string | undefined): Promise<
     if (error instanceof BackendUnavailableError) return undefined;
     throw error;
   }
-}
+});

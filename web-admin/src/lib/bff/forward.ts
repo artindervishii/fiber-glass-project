@@ -10,7 +10,12 @@ import { resolveSession, type SessionState } from './session';
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
 
 /** Token endpoints are handled by /api/auth/*; the browser has no tokens to send to them. */
-const BLOCKED_PATHS = new Set(['api/v1/auth/login', 'api/v1/auth/refresh', 'api/v1/auth/logout']);
+const BLOCKED_PATHS = new Set([
+  'api/v1/auth/login',
+  'api/v1/auth/refresh',
+  'api/v1/auth/logout',
+  'api/v1/auth/mfa/verify',
+]);
 
 const REQUEST_HEADERS = ['accept', 'accept-language', 'content-type', 'if-match', 'if-none-match'];
 const RESPONSE_HEADERS = [

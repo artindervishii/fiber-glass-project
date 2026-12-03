@@ -24,7 +24,11 @@
     "DOCUMENT_TYPE_NOT_ALLOWED": "Ju lutemi zgjidhni një foto ose një PDF.",
     "RATE_LIMITED": "Shumë përpjekje. Ju lutemi prisni pak.",
     "INTERNAL_ERROR": "Diçka shkoi keq nga ana jonë. Ju lutemi provoni përsëri.",
-    "NOT_IMPLEMENTED": "Kjo nuk është ende e disponueshme."
+    "NOT_IMPLEMENTED": "Kjo nuk është ende e disponueshme.",
+    "AUTH_MFA_REQUIRED": "Shkruaj kodin nga aplikacioni i vërtetimit për të vazhduar.",
+    "AUTH_MFA_INVALID": "Ky kod nuk është i saktë. Kontrollo aplikacionin e vërtetimit dhe provo përsëri.",
+    "AUTH_MFA_SETUP_REQUIRED": "Konfiguro hyrjen me dy hapa për të vazhduar.",
+    "AUTH_RESET_TOKEN_INVALID": "Kjo lidhje ka skaduar ose është përdorur tashmë. Kërko një të re."
   },
   "network": "Nuk ka lidhje. Kontrolloni rrjetin dhe provoni përsëri.",
   "timeout": "Serveri u vonua shumë. Ju lutemi provoni përsëri.",

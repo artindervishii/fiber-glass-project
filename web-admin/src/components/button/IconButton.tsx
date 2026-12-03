@@ -6,6 +6,8 @@ const sizes = {
   small: 'size-control-small',
   default: 'size-control-default',
   large: 'size-control-large',
+  /** 34 px top-bar buttons (bell, search, menu) with 18 px icons. */
+  shell: 'size-34 [&_svg]:size-18',
 } as const;
 
 const variants = {

@@ -93,9 +93,11 @@
   --spacing-page-padding-top: 24px;
   --spacing-28: 28px;
   --spacing-control-small: 28px;
+  --spacing-30: 30px;
   --spacing-32: 32px;
   --spacing-control-default: 32px;
   --spacing-page-padding-sides: 32px;
+  --spacing-34: 34px;
   --spacing-36: 36px;
   --spacing-control-form: 36px;
   --spacing-40: 40px;
@@ -105,8 +107,10 @@
   --spacing-table-row-timesheet: 44px;
   --spacing-48: 48px;
   --spacing-table-row: 48px;
+  --spacing-56: 56px;
   --spacing-top-bar: 56px;
   --spacing-sidebar-collapsed: 64px;
+  --spacing-120: 120px;
   --spacing-sidebar-expanded: 256px;
 
   --radius-*: initial;

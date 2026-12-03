@@ -1,3 +1,16 @@
+/**
+ * Sign-in steps. Choosing a new password and setting up two-step sign-in need the restricted session the
+ * password step created, so those two are not public paths.
+ */
+export const AUTH_ROUTES = {
+  signIn: '/sign-in',
+  sessionExpired: '/session-expired',
+  twoStep: '/two-step',
+  twoStepSetup: '/two-step-setup',
+  changePassword: '/change-password',
+  accessDenied: '/access-denied',
+} as const;
+
 /** Pages reachable without a session. */
 export const PUBLIC_PATHS = [
   '/sign-in',
@@ -21,6 +34,12 @@ export function isPublicPath(pathname: string): boolean {
 
 export function isSessionOptionalPath(pathname: string): boolean {
   return matches(pathname, SESSION_OPTIONAL_PATHS);
+}
+
+/** `path?next=…` when there is somewhere to return to other than the dashboard. */
+export function withNext(path: string, next: string | null | undefined): string {
+  const target = safeNextPath(next);
+  return target === '/' ? path : `${path}?next=${encodeURIComponent(target)}`;
 }
 
 /** A same-site path to return to after signing in; anything else falls back to the dashboard. */

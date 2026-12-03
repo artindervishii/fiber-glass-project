@@ -4,11 +4,14 @@
  */
 @theme {
   --container-menu: 220px; /* Dropdown menus, Columns and Sort by panels */
+  --container-account-menu: 320px; /* Account menu in the top bar */
   --container-dialog: 440px; /* Decision dialogs */
   --container-dialog-wide: 640px; /* Dialogs with a form */
   --container-drawer: 440px; /* Review drawers (Working session) */
   --container-panel: 400px; /* Notification center and quick actions panels */
   --container-search: 640px; /* Global search dialog */
+  --container-search-trigger: 280px; /* Search box in the top bar */
+  --container-nav-drawer: 300px; /* Navigation drawer below 1280 px */
   --container-auth-card: 430px; /* Sign-in card */
   --container-auth-panel: 560px; /* Navy brand panel on the sign-in pages */
   --container-state: 480px; /* Text column of empty, error and permission states */

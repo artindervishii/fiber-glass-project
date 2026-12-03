@@ -56,10 +56,12 @@ const FONT_STACKS = {
 /**
  * Sizes drawn on the admin boards but missing from the Foundations scale, kept so the screens can be built as
  * drawn instead of being snapped by eye: 10 px gaps (thousands of layers, tokens.json `usage`), icon sizes
- * 14 and 18 (search clear, sidebar and toast icons), the 22 px badge height, 28 px avatars and the 36/44/48 px
- * icon tiles of empty and error states.
+ * 14 and 18 (search clear, sidebar and toast icons), the 22 px badge height, 28 px avatars, the 30 px theme
+ * switch and 34 px shell controls (sidebar rows, search box, bell, account button), the 36/44/48 px icon
+ * tiles of empty and error states, and the sign-in pages' 56 px code boxes, brand panel inset and footer and
+ * the 120 px drop from the logo to the panel headline.
  */
-const DRAWN_OFF_SCALE_SPACING = [10, 14, 18, 22, 28, 36, 44, 48];
+const DRAWN_OFF_SCALE_SPACING = [10, 14, 18, 22, 28, 30, 34, 36, 44, 48, 56, 120];
 
 /**
  * Colours to generate. The admin export lists its colours in groups: the shared (mobile) names plus the

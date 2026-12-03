@@ -13,6 +13,25 @@
   letter-spacing: -0.4px;
 }
 
+/* Manrope 800 24/32: the wordmark of the lockup on the sign-in brand panel. */
+@utility ui-wordmark-large {
+  font-family: var(--font-manrope);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.6px;
+}
+
+/* Inter 600 12/16 caps: the overline above the sign-in panel headline. */
+@utility ui-overline-large {
+  font-family: var(--font-inter);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.96px;
+  text-transform: uppercase;
+}
+
 /* Inter 600 11/18: counters in the sidebar, tabs and the bell. */
 @utility ui-counter {
   font-family: var(--font-inter);
@@ -61,4 +80,12 @@
   font-weight: 600;
   font-size: 11px;
   line-height: 14px;
+}
+
+/* Inter 400 16/24: the query field of the global search dialog. */
+@utility ui-search-input {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
 }

@@ -1,1 +1,11 @@
-{}
+{
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}",
+    "anonymousMorning": "Good morning",
+    "anonymousAfternoon": "Good afternoon",
+    "anonymousEvening": "Good evening"
+  },
+  "today": "{date} · Week {week}"
+}

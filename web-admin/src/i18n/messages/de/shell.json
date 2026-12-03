@@ -1,8 +1,8 @@
 {
   "skipToContent": "Zum Inhalt springen",
   "groups": {
-    "overview": "Überblick",
-    "workforce": "Personal",
+    "overview": "Übersicht",
+    "workforce": "Belegschaft",
     "operations": "Betrieb",
     "administration": "Verwaltung"
   },
@@ -18,7 +18,7 @@
     "projects": "Projekte & Baustellen",
     "notifications": "Mitteilungen",
     "reports": "Berichte & Exporte",
-    "audit": "Prüfprotokoll",
+    "audit": "Audit-Protokoll",
     "settings": "Einstellungen"
   },
   "sidebar": {
@@ -27,46 +27,79 @@
     "expand": "Seitenleiste ausklappen",
     "pending": "{count, plural, one {# wartet auf Entscheidung} other {# warten auf Entscheidung}}",
     "open": "Navigation öffnen",
-    "close": "Navigation schließen"
+    "close": "Navigation schließen",
+    "drawerTitle": "Navigation"
   },
-  "breadcrumbs": "Brotkrümelnavigation",
+  "breadcrumbs": "Brotkrumen-Navigation",
   "search": {
-    "placeholder": "Suchen oder springen…",
+    "placeholder": "Suchen oder springen …",
     "shortcut": "Strg K",
     "label": "Suche",
     "dialogTitle": "Suche",
+    "inputPlaceholder": "Zu einer Seite oder Aktion springen …",
+    "inputLabel": "Seiten und Aktionen durchsuchen",
     "jumpTo": "Springen zu",
-    "noResults": "Keine Seite passt zu „{query}“.",
-    "unavailable": "Die Suche nach Personen und Einträgen ist noch nicht verfügbar. Springen Sie stattdessen zu einer Seite.",
-    "hint": "Tippen, um Seiten zu filtern"
+    "quickActions": "Schnellaktionen",
+    "noResultsTitle": "Keine Ergebnisse für „{query}“",
+    "noResultsBody": "Prüfen Sie die Schreibweise oder wählen Sie eine Seite in der Navigation.",
+    "clear": "Suche leeren",
+    "results": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
+    "keys": {
+      "up": "↑",
+      "down": "↓",
+      "enter": "Enter",
+      "esc": "Esc"
+    },
+    "hints": {
+      "navigate": "navigieren",
+      "open": "öffnen",
+      "close": "schließen"
+    }
   },
   "quickActions": {
     "label": "Neu",
-    "menuTitle": "Erstellen",
-    "announcement": "Mitteilung",
-    "employee": "Mitarbeiter:in",
-    "team": "Team",
-    "project": "Projekt",
-    "report": "Bericht"
+    "create": "Anlegen",
+    "export": "Exportieren",
+    "addEmployee": "Mitarbeitende anlegen",
+    "createTeam": "Team anlegen",
+    "createProject": "Projekt anlegen",
+    "sendAnnouncement": "Mitteilung senden",
+    "exportTimesheets": "Monatliche Stundenzettel exportieren",
+    "addEmployeeHint": "Profil anlegen und Einladung senden",
+    "createTeamHint": "Team benennen und Vorgesetzte wählen",
+    "createProjectHint": "Projekt mit seinen Baustellen anlegen",
+    "sendAnnouncementHint": "An alle Mitarbeitenden, Teams oder einzelne Personen",
+    "exportTimesheetsHint": "{month} · Excel, CSV oder PDF"
   },
   "alerts": {
-    "label": "Hinweise",
-    "title": "Hinweise",
-    "unread": "{count, plural, one {# ungelesener Hinweis} other {# ungelesene Hinweise}}",
+    "label": "Benachrichtigungen",
+    "title": "Benachrichtigungen",
     "emptyTitle": "Alles erledigt",
-    "emptyBody": "Hinweise zu Freigaben, fehlendem Ausstempeln und Synchronisierungsproblemen erscheinen hier.",
-    "markAllRead": "Alle als gelesen markieren"
+    "emptyBody": "Anträge, die auf Sie warten, Anwesenheitsprobleme und fertige Exporte erscheinen hier."
   },
   "account": {
     "label": "Kontomenü",
     "language": "Sprache",
-    "theme": "Darstellung",
+    "appearance": "Darstellung",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
     "themeSystem": "System",
+    "themeSwitch": "Farbschema",
+    "lightTheme": "Helles Farbschema",
+    "darkTheme": "Dunkles Farbschema",
+    "languageButton": "Sprache: {language}",
     "signOut": "Abmelden",
-    "signingOut": "Abmeldung läuft…",
-    "noProfile": "Administrationskonto"
+    "signingOut": "Abmeldung läuft …",
+    "signOutFailed": "Die Abmeldung ist fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "noProfile": "Dashboard-Konto"
+  },
+  "roles": {
+    "SUPER_ADMIN": "Super-Administration",
+    "ADMIN": "Administration",
+    "HR_MANAGER": "Personalleitung",
+    "SUPERVISOR": "Vorgesetzte",
+    "PAYROLL": "Lohnbuchhaltung",
+    "EMPLOYEE": "Mitarbeitende"
   },
   "languages": {
     "en": "English",
@@ -77,5 +110,9 @@
     "en": "EN",
     "de": "DE",
     "sq": "SQ"
+  },
+  "unavailable": {
+    "title": "Der Server ist nicht erreichbar",
+    "body": "Das Dashboard konnte Ihr Konto nicht laden. Ihre Daten sind sicher; versuchen Sie es gleich noch einmal."
   }
 }

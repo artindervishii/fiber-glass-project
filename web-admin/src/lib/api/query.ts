@@ -14,12 +14,15 @@ export interface QueryClientHandlers {
   onSessionEnded: () => void;
   /** The account must choose a new password before anything else. */
   onPasswordChangeRequired: () => void;
+  /** The company requires two-step sign-in for this account and it is not set up yet. */
+  onMfaSetupRequired: () => void;
 }
 
 function handleGlobalError(error: unknown, handlers: QueryClientHandlers) {
   if (!(error instanceof ApiError)) return;
   if (error.isSessionEnded) handlers.onSessionEnded();
   else if (error.code === 'AUTH_PASSWORD_CHANGE_REQUIRED') handlers.onPasswordChangeRequired();
+  else if (error.code === 'AUTH_MFA_REQUIRED') handlers.onMfaSetupRequired();
 }
 
 export function createQueryClient(handlers: QueryClientHandlers): QueryClient {

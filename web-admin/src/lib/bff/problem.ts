@@ -22,7 +22,7 @@ const TITLES: Partial<Record<number, string>> = {
 export function bffProblem(
   status: number,
   code: ErrorCode,
-  extra: { fieldErrors?: Problem['fieldErrors']; reference?: string } = {},
+  extra: { fieldErrors?: Problem['fieldErrors']; reference?: string; remainingAttempts?: number } = {},
 ): Response {
   const body: Problem = {
     type: `urn:fiberglass-aa:problem:${code.toLowerCase().replaceAll('_', '-')}`,
@@ -31,6 +31,7 @@ export function bffProblem(
     code,
     reference: extra.reference ?? newReference(),
     fieldErrors: extra.fieldErrors ?? [],
+    ...(extra.remainingAttempts === undefined ? {} : { remainingAttempts: extra.remainingAttempts }),
   };
   return new Response(JSON.stringify(body), {
     status,
