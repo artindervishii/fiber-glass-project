@@ -35,6 +35,10 @@ public class EmployeeAssignment {
     @Column(name = "valid_to")
     private @Nullable LocalDate validTo;
 
+    /** The team assignment that created this one for a team member; null for assignments made one by one. */
+    @Column(name = "team_assignment_id")
+    private @Nullable UUID teamAssignmentId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -55,6 +59,18 @@ public class EmployeeAssignment {
         this.validFrom = validFrom;
         this.validTo = validTo;
         this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    /** A team member's assignment created by a team assignment. */
+    EmployeeAssignment(UUID employeeId, ProjectTeamAssignment team, LocalDate validFrom, Instant now) {
+        this(employeeId, team.getProjectId(), team.getJobSiteId(), validFrom, team.getValidTo(), now);
+        this.teamAssignmentId = team.getId();
+    }
+
+    /** Ends the assignment on the date (inclusive). */
+    void endOn(LocalDate date, Instant now) {
+        this.validTo = date;
         this.updatedAt = now;
     }
 

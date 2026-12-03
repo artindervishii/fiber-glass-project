@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -32,6 +33,29 @@ public interface EmployeeAssignmentRepository extends JpaRepository<EmployeeAssi
               and j.active = true and p.status = com.fiberglassaa.organization.api.ProjectStatus.ACTIVE
               and a.validFrom <= :date and (a.validTo is null or a.validTo >= :date)""")
     List<Object[]> findAssignedJobSites(@Param("employeeId") UUID employeeId, @Param("date") LocalDate date);
+
+    /** Whether the employee has an assignment from the team assignment that has not ended before the date. */
+    @Query("""
+            select count(a) > 0 from EmployeeAssignment a
+            where a.teamAssignmentId = :teamAssignmentId and a.employeeId = :employeeId
+              and (a.validTo is null or a.validTo >= :date)""")
+    boolean hasNotEndedFromTeam(@Param("teamAssignmentId") UUID teamAssignmentId, @Param("employeeId") UUID employeeId,
+                                @Param("date") LocalDate date);
+
+    /** The employee's assignments created by the team's assignments that have not ended before the date. */
+    @Query("""
+            select a from EmployeeAssignment a, ProjectTeamAssignment t
+            where t.id = a.teamAssignmentId and t.teamId = :teamId and a.employeeId = :employeeId
+              and (a.validTo is null or a.validTo >= :date)""")
+    List<EmployeeAssignment> findNotEndedFromTeam(@Param("teamId") UUID teamId, @Param("employeeId") UUID employeeId,
+                                                  @Param("date") LocalDate date);
+
+    @Query("select a.employeeId from EmployeeAssignment a where a.teamAssignmentId = :teamAssignmentId")
+    List<UUID> findEmployeeIdsByTeamAssignment(@Param("teamAssignmentId") UUID teamAssignmentId);
+
+    @Modifying
+    @Query("delete from EmployeeAssignment a where a.teamAssignmentId = :teamAssignmentId")
+    int deleteByTeamAssignment(@Param("teamAssignmentId") UUID teamAssignmentId);
 
     @Query("""
             select a from EmployeeAssignment a
