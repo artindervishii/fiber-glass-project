@@ -106,7 +106,8 @@ public class ReportService {
     /** Hours summary rows (timesheets.read team/all, the summary's period limit); checks run now. */
     PreparedReport prepareTimesheets(TimesheetSummaryFilter filter) {
         Page<TimesheetSummaryRow> first = summaries.page(filter, PageRequest.of(0, PAGE_SIZE));
-        return new PreparedReport(ReportKey.TIMESHEET_SUMMARY, "timesheets_" + filter.from() + "_" + filter.to(),
+        return new PreparedReport(ReportKey.TIMESHEET_SUMMARY,
+                ReportCatalog.baseName(ReportKey.TIMESHEET_SUMMARY, null, filter.from(), filter.to(), null),
                 ReportCatalog.TIMESHEET_COLUMNS, first.getTotalElements(), sink -> {
             Page<TimesheetSummaryRow> page = first;
             while (true) {
@@ -147,7 +148,8 @@ public class ReportService {
      */
     PreparedReport prepareAttendance(TimesheetSummaryFilter filter) {
         Page<EmployeeInfo> first = summaries.employees(filter, PageRequest.of(0, PAGE_SIZE));
-        return new PreparedReport(ReportKey.ATTENDANCE_SESSIONS, "attendance_" + filter.from() + "_" + filter.to(),
+        return new PreparedReport(ReportKey.ATTENDANCE_SESSIONS,
+                ReportCatalog.baseName(ReportKey.ATTENDANCE_SESSIONS, null, filter.from(), filter.to(), null),
                 ReportCatalog.ATTENDANCE_COLUMNS, null, sink -> {
             Page<EmployeeInfo> page = first;
             while (true) {
@@ -180,8 +182,7 @@ public class ReportService {
         Pageable firstPage = PageRequest.of(0, PAGE_SIZE, Sort.by("startDate", "submittedAt"));
         PageResponse<LeaveRequestResponse> first = leavePage(filter, firstPage);
         ZoneId zone = ZoneId.of(settings.profile().defaultTimeZone());
-        String baseName = filter.from() != null && filter.to() != null
-                ? "leave-requests_" + filter.from() + "_" + filter.to() : "leave-requests";
+        String baseName = ReportCatalog.baseName(ReportKey.LEAVE_REQUESTS, null, filter.from(), filter.to(), null);
         return new PreparedReport(ReportKey.LEAVE_REQUESTS, baseName, ReportCatalog.LEAVE_REQUEST_COLUMNS,
                 first.totalItems(), sink -> {
             PageResponse<LeaveRequestResponse> page = first;
@@ -212,7 +213,8 @@ public class ReportService {
                                         @Nullable Boolean active) {
         Pageable firstPage = PageRequest.of(0, PAGE_SIZE);
         PageResponse<LeaveBalanceRow> first = balances.list(year, teamId, search, active, firstPage);
-        return new PreparedReport(ReportKey.LEAVE_BALANCES, "leave-balances_" + year,
+        return new PreparedReport(ReportKey.LEAVE_BALANCES,
+                ReportCatalog.baseName(ReportKey.LEAVE_BALANCES, null, null, null, year),
                 ReportCatalog.LEAVE_BALANCE_COLUMNS, first.totalItems(), sink -> {
             PageResponse<LeaveBalanceRow> page = first;
             Pageable pageable = firstPage;

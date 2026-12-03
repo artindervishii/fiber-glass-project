@@ -13,25 +13,33 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 /**
- * Runs catalog reports for the caller: hours and attendance need timesheets.read, leave reports leave.read, each for
- * the team or all employees. The list services behind them check the rest (scope, filters, period limits).
+ * Runs catalog reports for the caller: hours and attendance reports need timesheets.read, leave reports leave.read,
+ * each for the team or all employees. The list services behind them check the rest (scope, filters, period limits).
  */
 @Component
 class ReportRunner {
 
     private final ReportService reports;
+    private final HoursReports hours;
     private final AccessScope accessScope;
 
-    ReportRunner(ReportService reports, AccessScope accessScope) {
+    ReportRunner(ReportService reports, HoursReports hours, AccessScope accessScope) {
         this.reports = reports;
+        this.hours = hours;
         this.accessScope = accessScope;
     }
 
+    /** The absence report also lists leave requests, so it needs leave.read team/all as well. */
     boolean canRun(ReportKey key) {
-        ScopedPermission permission = switch (key) {
-            case TIMESHEET_SUMMARY, ATTENDANCE_SESSIONS -> ScopedPermission.TIMESHEETS_READ;
-            case LEAVE_REQUESTS, LEAVE_BALANCES -> ScopedPermission.LEAVE_READ;
+        return switch (key) {
+            case LEAVE_REQUESTS, LEAVE_BALANCES -> manages(ScopedPermission.LEAVE_READ);
+            case ABSENCES -> manages(ScopedPermission.TIMESHEETS_READ) && manages(ScopedPermission.LEAVE_READ);
+            case TIMESHEET_SUMMARY, ATTENDANCE_SESSIONS, WORKING_HOURS, OVERTIME, BREAK_DURATIONS, MONTHLY_TIMESHEETS,
+                 TEAM_HOURS, PROJECT_HOURS, PAYROLL_PREPARATION -> manages(ScopedPermission.TIMESHEETS_READ);
         };
+    }
+
+    private boolean manages(ScopedPermission permission) {
         return accessScope.scopeOf(permission).orElse(Scope.SELF) != Scope.SELF;
     }
 
@@ -48,6 +56,14 @@ class ReportRunner {
                     parameters.to()));
             case LEAVE_BALANCES -> reports.prepareLeaveBalances(required(parameters.year(), "year"),
                     parameters.teamId(), parameters.search(), parameters.active());
+            case WORKING_HOURS -> hours.workingHours(period(parameters));
+            case OVERTIME -> hours.overtime(period(parameters));
+            case BREAK_DURATIONS -> hours.breakDurations(period(parameters));
+            case MONTHLY_TIMESHEETS -> hours.monthlyTimesheets(period(parameters), parameters.approval());
+            case ABSENCES -> hours.absences(period(parameters));
+            case TEAM_HOURS -> hours.teamHours(period(parameters));
+            case PROJECT_HOURS -> hours.projectHours(period(parameters), parameters.projectId());
+            case PAYROLL_PREPARATION -> hours.payrollPreparation(period(parameters), parameters.approval());
         };
     }
 

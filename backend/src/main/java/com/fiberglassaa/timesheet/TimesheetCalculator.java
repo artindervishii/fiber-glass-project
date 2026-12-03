@@ -128,6 +128,27 @@ public final class TimesheetCalculator {
         return weekly ? attributeWeeklyOvertime(days) : days;
     }
 
+    /**
+     * The statutory break for a day's worked minutes: the longest break whose threshold the work exceeds, 0 below
+     * the first threshold.
+     */
+    public static int requiredBreakMinutes(int workedMinutes, Rules rules) {
+        int required = 0;
+        if (workedMinutes > rules.breakAfterMinutes()) {
+            required = rules.breakRequiredMinutes();
+        }
+        if (workedMinutes > rules.extendedBreakAfterMinutes()) {
+            required = Math.max(required, rules.extendedBreakRequiredMinutes());
+        }
+        return required;
+    }
+
+    /** The rest the break rule counts on a day: its sessions' breaks plus the gaps between them. */
+    public static int restMinutes(Day day, Instant asOf) {
+        return SessionMath.minutes(SessionMath.restSeconds(
+                day.sessions().stream().map(SessionResult::session).toList(), asOf));
+    }
+
     /** Totals of the given days; overtime is the sum of the days' overtime under the rule they were computed with. */
     public static Totals totals(List<Day> days) {
         int target = 0;
@@ -221,8 +242,7 @@ public final class TimesheetCalculator {
         }
         Instant lastEnd = sessions.isEmpty() ? null : sessions.getLast().clockOutAt();
         int rest = SessionMath.minutes(SessionMath.restSeconds(sessions, input.now()));
-        boolean breakTooShort = !inProgress && ((worked > rules.breakAfterMinutes() && rest < rules.breakRequiredMinutes())
-                || (worked > rules.extendedBreakAfterMinutes() && rest < rules.extendedBreakRequiredMinutes()));
+        boolean breakTooShort = !inProgress && rest < requiredBreakMinutes(worked, rules);
         boolean overLimit = worked > rules.dailyLimitMinutes();
 
         List<SessionResult> results = new ArrayList<>();

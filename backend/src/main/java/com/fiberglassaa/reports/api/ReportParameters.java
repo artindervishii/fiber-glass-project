@@ -21,5 +21,9 @@ public record ReportParameters(
         @Schema(description = "Only active (true) or inactive (false) employees.") @Nullable Boolean active,
         @Schema(description = "LEAVE_REQUESTS only.") @Nullable LeaveRequestStatus leaveStatus,
         @Schema(description = "LEAVE_REQUESTS only.") @Nullable LeaveType leaveType,
-        @Schema(description = "LEAVE_BALANCES only.", example = "2026") @Nullable @Min(2000) @Max(2100) Integer year) {
+        @Schema(description = "LEAVE_BALANCES only.", example = "2026") @Nullable @Min(2000) @Max(2100) Integer year,
+        @Schema(description = "PROJECT_HOURS only: sessions at the job sites of this project.") @Nullable UUID projectId,
+        @Schema(description = "MONTHLY_TIMESHEETS and PAYROLL_PREPARATION: which weeks of the weekly hours review "
+                + "are included; absent means the definition's defaultValue (APPROVED_ONLY).")
+        @Nullable ReportApproval approval) {
 }

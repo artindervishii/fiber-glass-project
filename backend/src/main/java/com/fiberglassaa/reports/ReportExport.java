@@ -70,16 +70,47 @@ public class ReportExport {
     @Column(name = "failure_code", length = 40)
     private @Nullable ErrorCode failureCode;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private @Nullable String columns;
+
+    @Column(name = "include_totals", nullable = false)
+    private boolean includeTotals;
+
+    @Column(name = "rows_written")
+    private @Nullable Long rowsWritten;
+
+    @Column(name = "expected_rows")
+    private @Nullable Long expectedRows;
+
+    @Column(name = "schedule_id")
+    private @Nullable UUID scheduleId;
+
     protected ReportExport() {
     }
 
     ReportExport(UUID userId, ReportKey report, ReportFormat format, String parameters, Instant createdAt,
                  Instant expiresAt) {
+        this(userId, report, format, parameters, null, false, createdAt, expiresAt);
+    }
+
+    /** @param columns JSON array of the chosen column keys, null for all columns */
+    ReportExport(UUID userId, ReportKey report, ReportFormat format, String parameters, @Nullable String columns,
+                 boolean includeTotals, Instant createdAt, Instant expiresAt) {
+        this(userId, report, format, parameters, columns, includeTotals, null, createdAt, expiresAt);
+    }
+
+    /** @param scheduleId the scheduled export that made it, null when its owner started it */
+    ReportExport(UUID userId, ReportKey report, ReportFormat format, String parameters, @Nullable String columns,
+                 boolean includeTotals, @Nullable UUID scheduleId, Instant createdAt, Instant expiresAt) {
+        this.scheduleId = scheduleId;
         this.userId = userId;
         this.report = report;
         this.format = format;
         this.status = ReportExportStatus.QUEUED;
         this.parameters = parameters;
+        this.columns = columns;
+        this.includeTotals = includeTotals;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
     }
@@ -138,5 +169,25 @@ public class ReportExport {
 
     public @Nullable ErrorCode getFailureCode() {
         return failureCode;
+    }
+
+    public @Nullable String getColumns() {
+        return columns;
+    }
+
+    public boolean isIncludeTotals() {
+        return includeTotals;
+    }
+
+    public @Nullable Long getRowsWritten() {
+        return rowsWritten;
+    }
+
+    public @Nullable Long getExpectedRows() {
+        return expectedRows;
+    }
+
+    public @Nullable UUID getScheduleId() {
+        return scheduleId;
     }
 }

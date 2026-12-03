@@ -5,6 +5,7 @@ import com.fiberglassaa.common.events.LeaveRequestCancelled;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.ScheduledExportFinished;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.WeekReviewApproved;
 import com.fiberglassaa.common.events.WeekReviewReopened;
@@ -66,6 +67,11 @@ class AlertEventListener {
     @TransactionalEventListener
     void on(WeekReviewApproved event) {
         safely("WeekReviewApproved", () -> alerts.weekApproved(event));
+    }
+
+    @TransactionalEventListener
+    void on(ScheduledExportFinished event) {
+        safely("ScheduledExportFinished", () -> alerts.scheduledExportFinished(event));
     }
 
     private static void safely(String eventName, Runnable handler) {

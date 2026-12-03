@@ -57,6 +57,13 @@ public class UserAccountService {
                 .orElseThrow(() -> ApiException.notFound("User not found."));
     }
 
+    /** Where emails to the user go: the login email, else the employee's contact email. */
+    @Transactional(readOnly = true)
+    public Optional<String> emailAddress(UUID userId) {
+        return users.findById(userId)
+                .map(user -> PasswordTokenService.emailOf(user, employees.findByUserId(userId)));
+    }
+
     /** Every normalised login of the user (email and employee number). */
     @Transactional(readOnly = true)
     public List<String> loginKeys(UUID userId) {

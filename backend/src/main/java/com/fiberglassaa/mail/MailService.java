@@ -53,11 +53,16 @@ public class MailService {
 
     /** A link into the admin dashboard; the token goes in the fragment so it never reaches a server log. */
     public String webAdminLink(String path, String token) {
+        return webAdminLink(path) + "#token=" + token;
+    }
+
+    /** A plain link to a page of the admin dashboard (the page asks for sign-in as usual). */
+    public String webAdminLink(String path) {
         String base = properties.webAdminUrl() == null ? "" : properties.webAdminUrl().strip();
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
-        return base + (path.startsWith("/") ? path : "/" + path) + "#token=" + token;
+        return base + (path.startsWith("/") ? path : "/" + path);
     }
 
     /**

@@ -3,6 +3,7 @@ package com.fiberglassaa.reports;
 import com.fiberglassaa.audit.AuditService;
 import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.common.api.Pagination;
+import com.fiberglassaa.common.api.Search;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.reports.api.ReportDefinitionResponse;
@@ -20,6 +21,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +37,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -48,6 +51,8 @@ class ReportExportService {
     private static final Logger log = LoggerFactory.getLogger(ReportExportService.class);
     private static final Set<String> SORTABLE = Set.of("createdAt");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");
+    static final TypeReference<List<String>> COLUMN_LIST = new TypeReference<>() {
+    };
 
     /** A file ready to stream to its owner. */
     record Download(Path path, String fileName, String contentType, long sizeBytes) {
@@ -77,16 +82,26 @@ class ReportExportService {
         this.clock = clock;
     }
 
-    List<ReportDefinitionResponse> definitions() {
+    @Transactional(readOnly = true)
+    public List<ReportDefinitionResponse> definitions() {
+        Map<ReportKey, Instant> lastExports = new EnumMap<>(ReportKey.class);
+        for (Object[] last : exports.lastExports(accessScope.currentUserId())) {
+            lastExports.put((ReportKey) last[0], (Instant) last[1]);
+        }
         return Arrays.stream(ReportKey.values())
                 .filter(runner::canRun)
-                .map(ReportCatalog::definition)
+                .map(key -> ReportCatalog.definition(key, lastExports.get(key)))
                 .toList();
     }
 
-    /** The first rows, exactly as the files hold them. Not audited: nothing leaves the dashboard. */
+    /**
+     * The first rows, exactly as the files hold them (chosen columns included; totals rows are added to files only).
+     * Not audited: nothing leaves the dashboard.
+     */
     ReportPreviewResponse preview(ReportPreviewRequest request) {
-        PreparedReport report = runner.prepare(request.report(), request.parameters());
+        List<String> columns = ReportLayout.validColumns(request.report(), request.columns());
+        PreparedReport report = ReportLayout.apply(runner.prepare(request.report(), request.parameters()), columns,
+                false);
         int limit = ReportCatalog.PREVIEW_ROW_LIMIT;
         List<List<@Nullable Object>> rows = new ArrayList<>();
         boolean[] more = {false};
@@ -118,23 +133,56 @@ class ReportExportService {
     public ReportExportResponse start(ReportExportRequest request) {
         UUID userId = accessScope.currentUserId();
         ReportParameters parameters = request.parameters();
+        List<String> columns = ReportLayout.validColumns(request.report(), request.columns());
         PreparedReport report = runner.prepare(request.report(), parameters);
         Instant now = clock.instant();
         ReportExport export = exports.saveAndFlush(new ReportExport(userId, report.key(), request.format(),
-                json.writeValueAsString(parameters), now, now.plus(properties.retention())));
+                json.writeValueAsString(parameters), columns == null ? null : json.writeValueAsString(columns),
+                Boolean.TRUE.equals(request.includeTotals()), now, now.plus(properties.retention())));
         audit.recordAccess("REPORT_EXPORTED", "REPORT_EXPORT", export.getId(), parameters.employeeId(),
                 details(export, parameters));
         worker.submitAfterCommit(export.getId());
         return toResponse(export);
     }
 
+    /**
+     * Queues one run of a schedule as an export owned by the schedule's owner, in the caller's transaction (the
+     * schedule runner's). The worker checks the owner's current access when it generates the file. Audited as
+     * REPORT_EXPORTED with the schedule.
+     */
+    UUID queueScheduled(ReportSchedule schedule, ReportParameters parameters, Instant now) {
+        ReportExport export = exports.saveAndFlush(new ReportExport(schedule.getUserId(), schedule.getReport(),
+                schedule.getFormat(), json.writeValueAsString(parameters), schedule.getColumns(),
+                schedule.isIncludeTotals(), schedule.getId(), now, now.plus(properties.retention())));
+        Map<String, Object> details = details(export, parameters);
+        details.put("scheduleId", schedule.getId().toString());
+        details.put("ownerUserId", schedule.getUserId().toString());
+        audit.recordAccess("REPORT_EXPORTED", "REPORT_EXPORT", export.getId(), parameters.employeeId(), details);
+        worker.submitAfterCommit(export.getId());
+        return export.getId();
+    }
+
     @Transactional(readOnly = true)
-    public PageResponse<ReportExportResponse> list(Pageable pageable) {
+    public PageResponse<ReportExportResponse> list(@Nullable ReportKey report, @Nullable String search,
+                                                   Pageable pageable) {
         Pageable sorted = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
+        String term = Search.containsPattern(search);
         // Exports started in the same instant keep the order they were started in (IDs are time-ordered).
-        Page<ReportExport> page = exports.findByUserId(accessScope.currentUserId(), PageRequest.of(
+        Page<ReportExport> page = exports.search(accessScope.currentUserId(), report, term, PageRequest.of(
                 sorted.getPageNumber(), sorted.getPageSize(), sorted.getSort().and(Sort.by(Sort.Direction.DESC, "id"))));
         return PageResponse.of(page, this::toResponse);
+    }
+
+    /** QUEUED or RUNNING only (CONFLICT otherwise); a running export stops at its next page of rows. Audited. */
+    @Transactional
+    public ReportExportResponse cancel(UUID exportId) {
+        ReportExport export = loadOwn(exportId);
+        if (exports.cancel(export.getId(), clock.instant()) == 0) {
+            throw ApiException.conflict("Only a queued or running export can be cancelled.");
+        }
+        audit.record("REPORT_EXPORT_CANCELLED", "REPORT_EXPORT", export.getId(), null,
+                Map.of("report", export.getReport().name(), "format", export.getFormat().name()));
+        return toResponse(loadOwn(exportId));
     }
 
     @Transactional(readOnly = true)
@@ -148,7 +196,7 @@ class ReportExportService {
         ReportExport export = loadOwn(exportId);
         switch (export.getStatus()) {
             case QUEUED, RUNNING -> throw ApiException.conflict("The export is still being generated.");
-            case FAILED, EXPIRED -> throw ApiException.notFound("The export has no file.");
+            case FAILED, EXPIRED, CANCELLED -> throw ApiException.notFound("The export has no file.");
             case READY -> {
             }
         }
@@ -187,7 +235,12 @@ class ReportExportService {
         return new ReportExportResponse(export.getId(), export.getReport(), export.getFormat(), export.getStatus(),
                 json.readValue(export.getParameters(), ReportParameters.class), export.getCreatedAt(),
                 export.getStartedAt(), export.getCompletedAt(), export.getExpiresAt(), export.getFileName(),
-                export.getSizeBytes(), export.getRowCount(), export.getFailureCode());
+                export.getSizeBytes(), export.getRowCount(), export.getFailureCode(), columns(export),
+                export.isIncludeTotals(), export.getRowsWritten(), export.getExpectedRows(), export.getScheduleId());
+    }
+
+    private @Nullable List<String> columns(ReportExport export) {
+        return export.getColumns() == null ? null : json.readValue(export.getColumns(), COLUMN_LIST);
     }
 
     /** Which report and filters, never the search text itself. */
@@ -202,7 +255,15 @@ class ReportExportService {
         putIfPresent(details, "active", parameters.active());
         putIfPresent(details, "leaveStatus", parameters.leaveStatus());
         putIfPresent(details, "leaveType", parameters.leaveType());
+        putIfPresent(details, "projectId", parameters.projectId());
+        putIfPresent(details, "approval", parameters.approval());
         putIfPresent(details, "search", parameters.search() == null || parameters.search().isBlank() ? null : true);
+        if (export.getColumns() != null) {
+            details.put("columns", export.getColumns());
+        }
+        if (export.isIncludeTotals()) {
+            details.put("includeTotals", "true");
+        }
         return details;
     }
 

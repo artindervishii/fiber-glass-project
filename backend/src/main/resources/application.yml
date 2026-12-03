@@ -134,6 +134,8 @@ app:
     storage-path: ${REPORT_STORAGE_PATH:./data/reports}
     retention: 30d
     workers: 2
+    history-path: /reports/exports
+    file-prefix: fiberglass-aa
   dev-seed:
     enabled: false
 

@@ -6,6 +6,7 @@ import com.fiberglassaa.common.events.LeaveRequestCancelled;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.ScheduledExportFinished;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.WeekReviewApproved;
 import com.fiberglassaa.common.events.WeekReviewReopened;
@@ -113,6 +114,22 @@ class AdminAlerts {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void weekApproved(WeekReviewApproved event) {
         alerts.resolveDay(AlertType.WEEK_REOPENED, event.employeeId(), event.weekStart(), clock.instant());
+    }
+
+    /**
+     * The owner's personal alert that their scheduled export is in the export history, or failed. Only they see
+     * it; params carry the report key only.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void scheduledExportFinished(ScheduledExportFinished event) {
+        AlertType type = event.ready() ? AlertType.REPORT_EXPORT_READY : AlertType.REPORT_EXPORT_FAILED;
+        String sourceKey = "REPORT_EXPORT:" + event.exportId();
+        int added = alerts.insertIfAbsent(type.name(), AlertCategory.SYSTEM.name(), null, null, event.ownerUserId(),
+                json.writeValueAsString(Map.of("report", event.report())), AlertTargetType.REPORT_EXPORT.name(),
+                event.exportId(), null, sourceKey, clock.instant());
+        if (added == 0) {
+            log.debug("Alert {} for {} already open", type, sourceKey);
+        }
     }
 
     /** Alerts are a feed, not the queue itself: they are dropped after the retention period, open or not. */

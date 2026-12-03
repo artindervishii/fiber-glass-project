@@ -19,7 +19,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A dashboard alert about one employee's matter. Readers see it when they hold {@code permission} in a scope that
- * covers the employee (and are not the employee); rows are written by {@link AdminAlerts} only.
+ * covers the employee (and are not the employee). A personal alert (no employee, no permission) is seen by its
+ * recipient only. Rows are written by {@link AdminAlerts} only.
  */
 @Entity
 @Table(name = "admin_alerts")
@@ -37,11 +38,11 @@ public class AdminAlert {
     private AlertCategory category;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 60)
-    private ScopedPermission permission;
+    @Column(length = 60)
+    private @Nullable ScopedPermission permission;
 
-    @Column(name = "employee_id", nullable = false)
-    private UUID employeeId;
+    @Column(name = "employee_id")
+    private @Nullable UUID employeeId;
 
     @Column(name = "recipient_user_id")
     private @Nullable UUID recipientUserId;
@@ -84,7 +85,7 @@ public class AdminAlert {
         return category;
     }
 
-    public UUID getEmployeeId() {
+    public @Nullable UUID getEmployeeId() {
         return employeeId;
     }
 

@@ -51,6 +51,19 @@ public class MailTemplates {
                 text(locale, "invitation.ignore")));
     }
 
+    /**
+     * A scheduled export finished: ready in the export history (kept {@code keptDays}) or failed. Links to the
+     * history, never to or with the file.
+     */
+    public MailContent scheduledExport(String language, String name, String company, String scheduleName,
+                                       boolean ready, String link, long keptDays) {
+        Locale locale = locale(language);
+        String kind = ready ? "scheduledExportReady" : "scheduledExportFailed";
+        return render(locale, kind, name, company, link, List.of(text(locale, kind + ".intro", scheduleName)),
+                List.of(ready ? text(locale, kind + ".kept", keptDays) : text(locale, kind + ".next"),
+                        text(locale, "scheduledExport.manage")));
+    }
+
     private MailContent render(Locale locale, String kind, String name, String company, String link,
                                List<String> before, List<String> after) {
         String greeting = text(locale, "greeting", name);

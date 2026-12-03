@@ -9,5 +9,7 @@ public enum AlertTargetType {
     /** One employee's day (hours). */
     EMPLOYEE_DAY,
     /** One employee's week review. */
-    EMPLOYEE_WEEK
+    EMPLOYEE_WEEK,
+    /** One of the reader's report exports (export history). */
+    REPORT_EXPORT
 }
