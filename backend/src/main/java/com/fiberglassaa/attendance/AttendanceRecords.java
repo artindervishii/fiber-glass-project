@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -98,6 +99,30 @@ public class AttendanceRecords {
     public Optional<UUID> lastUsedJobSite(UUID employeeId) {
         return sessions.findFirstByEmployeeIdAndJobSiteIdIsNotNullOrderByStartedAtDesc(employeeId)
                 .map(session -> session.toView().jobSiteId());
+    }
+
+    /**
+     * A recorded start or stop as the server took it: when it happened on the device ({@code occurredAt}, before any
+     * correction) and arrived; {@code location} only when a location status was saved.
+     */
+    public record RecordedPoint(UUID eventId, Instant occurredAt, Instant receivedAt, AttendanceEventStatus status,
+                                @Nullable LocationResponse location) {
+    }
+
+    /**
+     * The given start/stop events with their status, arrival time and location. Contains coordinates: only for
+     * callers allowed to read the employees' attendance.
+     */
+    public Map<UUID, RecordedPoint> recordedPoints(Collection<UUID> eventIds) {
+        Map<UUID, RecordedPoint> result = new HashMap<>();
+        if (eventIds.isEmpty()) {
+            return result;
+        }
+        for (AttendanceEvent event : events.findAllByIdIn(Set.copyOf(eventIds))) {
+            result.put(event.getId(), new RecordedPoint(event.getId(), event.getOccurredAt(), event.getReceivedAt(),
+                    event.getStatus(), event.getLocationStatus() == null ? null : AttendanceMapper.location(event)));
+        }
+        return result;
     }
 
     /**
