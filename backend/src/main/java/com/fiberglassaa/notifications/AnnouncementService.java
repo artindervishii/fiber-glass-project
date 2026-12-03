@@ -318,11 +318,8 @@ public class AnnouncementService {
             recipients.computeIfAbsent((UUID) row[0], id -> new HashSet<>()).add((UUID) row[1]);
         }
         Map<UUID, Set<UUID>> readers = new HashMap<>();
-        for (Notification notification : notifications.findByTargets(TargetScreen.ANNOUNCEMENT, announcementIds)) {
-            if (notification.getReadAt() != null) {
-                readers.computeIfAbsent(notification.getTargetId(), id -> new HashSet<>())
-                        .add(notification.getEmployeeId());
-            }
+        for (Object[] row : notifications.findReaders(TargetScreen.ANNOUNCEMENT, announcementIds)) {
+            readers.computeIfAbsent((UUID) row[0], id -> new HashSet<>()).add((UUID) row[1]);
         }
         Map<UUID, Set<UUID>> confirmers = new HashMap<>();
         for (AnnouncementConfirmation confirmation : confirmations.findByAnnouncementIds(announcementIds)) {

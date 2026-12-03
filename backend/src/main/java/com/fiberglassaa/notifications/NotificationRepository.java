@@ -33,6 +33,12 @@ interface NotificationRepository extends JpaRepository<Notification, UUID> {
 
     boolean existsByEmployeeIdAndSourceKey(UUID employeeId, String sourceKey);
 
+    /** [targetId, employeeId] of read notifications, for the given targets of one screen. */
+    @Query("""
+            select n.targetId, n.employeeId from Notification n
+            where n.targetScreen = :screen and n.targetId in :targetIds and n.readAt is not null""")
+    List<Object[]> findReaders(@Param("screen") TargetScreen screen, @Param("targetIds") Collection<UUID> targetIds);
+
     @Query("select n from Notification n where n.targetScreen = :screen and n.targetId in :targetIds")
     List<Notification> findByTargets(@Param("screen") TargetScreen screen,
                                      @Param("targetIds") Collection<UUID> targetIds);
