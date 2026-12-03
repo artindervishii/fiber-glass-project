@@ -6,6 +6,8 @@ import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
+import com.fiberglassaa.common.events.WeekReviewApproved;
+import com.fiberglassaa.common.events.WeekReviewReopened;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -54,6 +56,16 @@ class AlertEventListener {
     @TransactionalEventListener
     void on(AttendanceSyncProblem event) {
         safely("AttendanceSyncProblem", () -> alerts.syncProblem(event));
+    }
+
+    @TransactionalEventListener
+    void on(WeekReviewReopened event) {
+        safely("WeekReviewReopened", () -> alerts.weekReopened(event));
+    }
+
+    @TransactionalEventListener
+    void on(WeekReviewApproved event) {
+        safely("WeekReviewApproved", () -> alerts.weekApproved(event));
     }
 
     private static void safely(String eventName, Runnable handler) {

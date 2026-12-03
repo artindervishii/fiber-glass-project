@@ -13,6 +13,7 @@ import com.fiberglassaa.attendance.api.LocationInput;
 import com.fiberglassaa.attendance.api.LocationStatus;
 import com.fiberglassaa.attendance.api.SyncResultStatus;
 import com.fiberglassaa.common.error.ErrorCode;
+import com.fiberglassaa.common.events.AttendanceDaysChanged;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.GlobalPermission;
@@ -129,6 +130,15 @@ public class AttendanceSyncService {
         }
         if (!problems.isEmpty()) {
             publisher.publishEvent(new AttendanceSyncProblem(employeeId, List.copyOf(problems)));
+        }
+        Set<LocalDate> changedDays = new HashSet<>();
+        for (AttendanceEvent event : created) {
+            if (event.getWorkDate() != null) {
+                changedDays.add(event.getWorkDate());
+            }
+        }
+        if (!changedDays.isEmpty()) {
+            publisher.publishEvent(new AttendanceDaysChanged(employeeId, changedDays));
         }
         log.info("Attendance sync: employee={} events={} new={} problems={} skewSeconds={}", employeeId,
                 request.events().size(), created.size(), problems.size(), skewSeconds);

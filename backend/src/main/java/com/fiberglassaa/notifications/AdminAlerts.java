@@ -7,6 +7,8 @@ import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
+import com.fiberglassaa.common.events.WeekReviewApproved;
+import com.fiberglassaa.common.events.WeekReviewReopened;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.notifications.api.AlertCategory;
 import com.fiberglassaa.notifications.api.AlertTargetType;
@@ -98,6 +100,19 @@ class AdminAlerts {
         raise(AlertType.SYNC_PROBLEM, AlertCategory.SYSTEM, ScopedPermission.ATTENDANCE_RESOLVE, event.employeeId(),
                 Map.of("count", String.valueOf(event.eventIds().size())), AlertTargetType.ATTENDANCE_EVENT, first,
                 null, "SYNC:" + first);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void weekReopened(WeekReviewReopened event) {
+        raise(AlertType.WEEK_REOPENED, AlertCategory.ATTENDANCE, ScopedPermission.TIMESHEETS_APPROVE, event.employeeId(),
+                Map.of("weekStart", event.weekStart().toString(), "reason", event.reason()),
+                AlertTargetType.EMPLOYEE_WEEK, null, event.weekStart(),
+                "WEEK:" + event.employeeId() + ":" + event.weekStart());
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void weekApproved(WeekReviewApproved event) {
+        alerts.resolveDay(AlertType.WEEK_REOPENED, event.employeeId(), event.weekStart(), clock.instant());
     }
 
     /** Alerts are a feed, not the queue itself: they are dropped after the retention period, open or not. */
