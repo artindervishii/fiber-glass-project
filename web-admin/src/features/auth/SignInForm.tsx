@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Clock, Lock, Mail } from 'lucide-react';
 import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -16,7 +17,7 @@ import { ApiError } from '@/lib/api/errors';
 import { applyFieldErrors, useErrorMessage, useFieldErrorMessage } from '@/lib/api/messages';
 import { AUTH_ROUTES, withNext } from '@/lib/auth/routes';
 import type { SignInResult } from '@/lib/auth/types';
-import { AuthCard, AuthHeading, AuthNote } from './AuthCard';
+import { AuthCard, AuthHeading, authLinkClasses, AuthNote } from './AuthCard';
 import { postAuthRoute } from './api';
 import { useFinishSignIn } from './afterSignIn';
 import { type AuthNotice, NoticeBanner } from './NoticeBanner';
@@ -160,19 +161,24 @@ export function SignInForm({ next, sessionExpired = false }: SignInFormProps) {
               invalid={rejected || Boolean(errors.password)}
             />
           </Field>
-          <Controller
-            control={form.control}
-            name="remember"
-            render={({ field }) => (
-              <Checkbox
-                name={field.name}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                label={t('signIn.remember')}
-                disabled={pending}
-              />
-            )}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-8">
+            <Controller
+              control={form.control}
+              name="remember"
+              render={({ field }) => (
+                <Checkbox
+                  name={field.name}
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  label={t('signIn.remember')}
+                  disabled={pending}
+                />
+              )}
+            />
+            <Link href={AUTH_ROUTES.forgotPassword} className={authLinkClasses}>
+              {t('signIn.forgot')}
+            </Link>
+          </div>
         </fieldset>
         <Button
           type="submit"
