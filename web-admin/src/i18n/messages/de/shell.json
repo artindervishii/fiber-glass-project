@@ -36,12 +36,12 @@
     "shortcut": "Strg K",
     "label": "Suche",
     "dialogTitle": "Suche",
-    "inputPlaceholder": "Zu einer Seite oder Aktion springen …",
-    "inputLabel": "Seiten und Aktionen durchsuchen",
+    "inputPlaceholder": "Mitarbeitende, Teams, Projekte, Anträge suchen…",
+    "inputLabel": "Mitarbeitende, Teams, Projekte, Anträge und Seiten suchen",
     "jumpTo": "Springen zu",
     "quickActions": "Schnellaktionen",
     "noResultsTitle": "Keine Ergebnisse für „{query}“",
-    "noResultsBody": "Prüfen Sie die Schreibweise oder wählen Sie eine Seite in der Navigation.",
+    "noResultsBody": "Prüfen Sie die Schreibweise oder suchen Sie nach der Personalnummer. Inaktive Mitarbeitende, Teams und Baustellen sowie archivierte Projekte sind nicht enthalten.",
     "clear": "Suche leeren",
     "results": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
     "keys": {
@@ -54,7 +54,32 @@
       "navigate": "navigieren",
       "open": "öffnen",
       "close": "schließen"
-    }
+    },
+    "recent": "Letzte Suchen",
+    "recentQuery": "Suche",
+    "searching": "Wird gesucht…",
+    "failed": "Die Einträge konnten nicht durchsucht werden.",
+    "retry": "Erneut versuchen",
+    "noResultsArchivedBody": "Prüfen Sie die Schreibweise oder suchen Sie nach der Personalnummer. Inaktive und archivierte Einträge wurden einbezogen.",
+    "includeArchived": "Archivierte Einträge durchsuchen",
+    "groups": {
+      "EMPLOYEE": "Mitarbeitende",
+      "TEAM": "Teams",
+      "PROJECT": "Projekte",
+      "JOB_SITE": "Baustellen",
+      "LEAVE_REQUEST": "Urlaubsanträge",
+      "TIME_CORRECTION": "Zeitkorrekturen"
+    },
+    "types": {
+      "EMPLOYEE": "Mitarbeiter/in",
+      "TEAM": "Team",
+      "PROJECT": "Projekt",
+      "JOB_SITE": "Baustelle",
+      "LEAVE_REQUEST": "Urlaubsantrag",
+      "TIME_CORRECTION": "Zeitkorrektur"
+    },
+    "leaveNumber": "Urlaubsantrag {number}",
+    "leaveFrom": "Ab {date}"
   },
   "quickActions": {
     "label": "Neu",

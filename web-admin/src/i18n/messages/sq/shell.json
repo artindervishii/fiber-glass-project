@@ -36,12 +36,12 @@
     "shortcut": "Ctrl K",
     "label": "Kërko",
     "dialogTitle": "Kërko",
-    "inputPlaceholder": "Shko te një faqe ose veprim …",
-    "inputLabel": "Kërko faqe dhe veprime",
+    "inputPlaceholder": "Kërko punonjës, ekipe, projekte, kërkesa…",
+    "inputLabel": "Kërko punonjës, ekipe, projekte, kërkesa dhe faqe",
     "jumpTo": "Shko te",
     "quickActions": "Veprime të shpejta",
     "noResultsTitle": "Asnjë rezultat për “{query}”",
-    "noResultsBody": "Kontrollo drejtshkrimin ose zgjidh një faqe nga navigimi.",
+    "noResultsBody": "Kontrolloni drejtshkrimin ose kërkoni me numrin e punonjësit. Punonjësit, ekipet dhe kantieret joaktive si dhe projektet e arkivuara nuk përfshihen.",
     "clear": "Pastro kërkimin",
     "results": "{count, plural, one {# rezultat} other {# rezultate}}",
     "keys": {
@@ -54,7 +54,32 @@
       "navigate": "lëviz",
       "open": "hap",
       "close": "mbyll"
-    }
+    },
+    "recent": "Kërkimet e fundit",
+    "recentQuery": "Kërkim",
+    "searching": "Po kërkohet…",
+    "failed": "Regjistrimet nuk mund të kërkoheshin.",
+    "retry": "Provo përsëri",
+    "noResultsArchivedBody": "Kontrolloni drejtshkrimin ose kërkoni me numrin e punonjësit. U përfshinë edhe regjistrimet joaktive dhe të arkivuara.",
+    "includeArchived": "Kërko në regjistrimet e arkivuara",
+    "groups": {
+      "EMPLOYEE": "Punonjësit",
+      "TEAM": "Ekipet",
+      "PROJECT": "Projektet",
+      "JOB_SITE": "Kantieret",
+      "LEAVE_REQUEST": "Kërkesat për pushim",
+      "TIME_CORRECTION": "Korrigjimet e kohës"
+    },
+    "types": {
+      "EMPLOYEE": "Punonjës",
+      "TEAM": "Ekip",
+      "PROJECT": "Projekt",
+      "JOB_SITE": "Kantier",
+      "LEAVE_REQUEST": "Kërkesë për pushim",
+      "TIME_CORRECTION": "Korrigjim i kohës"
+    },
+    "leaveNumber": "Kërkesa për pushim {number}",
+    "leaveFrom": "Nga {date}"
   },
   "quickActions": {
     "label": "I ri",
