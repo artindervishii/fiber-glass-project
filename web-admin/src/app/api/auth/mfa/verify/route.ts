@@ -14,7 +14,12 @@ import { completeSignIn, problemResponse, unavailableProblem } from '@/lib/bff/s
 export const dynamic = 'force-dynamic';
 
 const VerifyBody = z.union([
-  z.object({ code: z.string().regex(/^ *[0-9]{3} ?[0-9]{3} *$/) }),
+  z.object({
+    code: z
+      .string()
+      .regex(/^ *[0-9]{3} ?[0-9]{3} *$/)
+      .transform((code) => code.replaceAll(' ', '')),
+  }),
   z.object({ recoveryCode: z.string().trim().min(1).max(20) }),
 ]);
 

@@ -1,0 +1,359 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
+import { withNext } from '@/lib/auth/routes';
+import { renderWithProviders } from '@/test/render';
+import { pathAfterSignIn } from './afterSignIn';
+import { ChangePasswordForm } from './ChangePasswordForm';
+import { normalizeCode } from './CodeInput';
+import { formatSecret } from './secret';
+import { SignInForm } from './SignInForm';
+import { TwoStepForm } from './TwoStepForm';
+import { TwoStepSetup } from './TwoStepSetup';
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/sign-in' }));
+
+/** Backend calls through the typed client (relative URLs, which the test environment's fetch can't take). */
+const backendPost = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api/client')>()),
+  api: { POST: backendPost },
+}));
+
+type Reply = { status: number; body?: unknown };
+type Call = { path: string; body: unknown };
+
+/** Answers the dashboard server's own routes (/api/auth/...) in order and records what was sent. */
+function stubAuthRoutes(replies: Record<string, Reply[]>): Call[] {
+  const calls: Call[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (path: string, init?: RequestInit) => {
+      calls.push({ path, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      const reply = replies[path]?.shift();
+      if (!reply) throw new Error(`Unexpected request to ${path}`);
+      const json = reply.status >= 400 ? 'application/problem+json' : 'application/json';
+      return reply.body === undefined
+        ? new Response(null, { status: reply.status })
+        : new Response(JSON.stringify(reply.body), {
+            status: reply.status,
+            headers: { 'content-type': json },
+          });
+    }),
+  );
+  return calls;
+}
+
+function backendReply(status: number, body?: unknown) {
+  return {
+    data: status < 400 ? body : undefined,
+    error: status >= 400 ? body : undefined,
+    response: new Response(null, { status }),
+  };
+}
+
+function renderAuth(ui: ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return renderWithProviders(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+}
+
+const signedIn = { mustChangePassword: false, mfaSetupRequired: false, language: 'en' };
+
+beforeEach(() => {
+  Object.values(router).forEach((fn) => fn.mockClear());
+  backendPost.mockReset();
+  document.cookie = 'fg_locale=; max-age=0; path=/';
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('where sign-in leads', () => {
+  it('asks for a new password first, then two-step setup, then the page the user wanted', () => {
+    expect(pathAfterSignIn({ mustChangePassword: true, mfaSetupRequired: true }, '/leave')).toBe(
+      '/change-password?next=%2Fleave',
+    );
+    expect(pathAfterSignIn({ mustChangePassword: false, mfaSetupRequired: true }, undefined)).toBe(
+      '/two-step-setup',
+    );
+    expect(pathAfterSignIn({ mustChangePassword: false, mfaSetupRequired: false }, '/leave?id=3')).toBe(
+      '/leave?id=3',
+    );
+  });
+
+  it('never carries an outside address along', () => {
+    expect(withNext('/two-step', 'https://evil.example')).toBe('/two-step');
+    expect(withNext('/two-step', '//evil.example')).toBe('/two-step');
+    expect(pathAfterSignIn(signedIn, '/sign-in')).toBe('/');
+  });
+});
+
+describe('code helpers', () => {
+  it('keeps only the digits of a pasted code', () => {
+    expect(normalizeCode('492 039')).toBe('492039');
+    expect(normalizeCode('49-20-39-77')).toBe('492039');
+  });
+
+  it('groups the setup key in fours for typing by hand', () => {
+    expect(formatSecret('JBSWY3DPEHPK3PXPQ')).toBe('JBSW Y3DP EHPK 3PXP Q');
+  });
+});
+
+describe('SignInForm', () => {
+  async function fillAndSubmit(password = 'wrong-password') {
+    await userEvent.type(screen.getByLabelText('Email or employee ID'), 'FG-0001');
+    await userEvent.type(screen.getByLabelText('Password'), password);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  }
+
+  it('asks for both fields before sending anything', async () => {
+    const calls = stubAuthRoutes({});
+    renderAuth(<SignInForm />);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Enter your email or employee ID.')).toBeInTheDocument();
+    expect(screen.getByText('Enter your password.')).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+  });
+
+  it('says how many attempts are left once three or fewer remain', async () => {
+    stubAuthRoutes({
+      '/api/auth/login': [
+        { status: 401, body: { status: 401, code: 'AUTH_INVALID_CREDENTIALS', remainingAttempts: 2 } },
+      ],
+    });
+    renderAuth(<SignInForm />);
+    await fillAndSubmit();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Email, employee ID or password is incorrect');
+    expect(alert).toHaveTextContent('2 attempts left before this account is locked for a while.');
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => expect(screen.getByLabelText('Password')).toHaveFocus());
+  });
+
+  it('does not count down while many attempts remain', async () => {
+    stubAuthRoutes({
+      '/api/auth/login': [
+        { status: 401, body: { status: 401, code: 'AUTH_INVALID_CREDENTIALS', remainingAttempts: 7 } },
+      ],
+    });
+    renderAuth(<SignInForm />);
+    await fillAndSubmit();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Check your details and try again.');
+  });
+
+  it('shows the locked account and the reference of server failures', async () => {
+    stubAuthRoutes({
+      '/api/auth/login': [
+        { status: 423, body: { status: 423, code: 'AUTH_ACCOUNT_LOCKED' } },
+        { status: 503, body: { status: 503, code: 'INTERNAL_ERROR', reference: 'req-7f3a' } },
+      ],
+    });
+    renderAuth(<SignInForm />);
+    await fillAndSubmit();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Account locked');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Reference req-7f3a')).toBeInTheDocument();
+  });
+
+  it('sends the password step to the dashboard server and opens the page asked for', async () => {
+    const calls = stubAuthRoutes({
+      '/api/auth/login': [{ status: 200, body: { ...signedIn, language: 'de' } }],
+    });
+    renderAuth(<SignInForm next="/leave" />);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Remember me on this device' }));
+    await fillAndSubmit('fiberglass-dev');
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/leave'));
+    expect(calls[0]).toEqual({
+      path: '/api/auth/login',
+      body: { login: 'FG-0001', password: 'fiberglass-dev', remember: true },
+    });
+    expect(document.cookie).toContain('fg_locale=de');
+    expect(screen.getByRole('button', { name: /Signing in/ })).toBeDisabled();
+    expect(screen.getByLabelText('Email or employee ID')).toBeDisabled();
+  });
+
+  it('continues with the code step when the account uses two-step sign-in', async () => {
+    stubAuthRoutes({
+      '/api/auth/login': [{ status: 403, body: { status: 403, code: 'AUTH_MFA_REQUIRED' } }],
+    });
+    renderAuth(<SignInForm next="/leave" />);
+    await fillAndSubmit('fiberglass-dev');
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/two-step?next=%2Fleave'));
+  });
+
+  it('explains a session that ended until the next attempt', async () => {
+    stubAuthRoutes({
+      '/api/auth/login': [{ status: 401, body: { status: 401, code: 'AUTH_INVALID_CREDENTIALS' } }],
+    });
+    renderAuth(<SignInForm sessionExpired />);
+    expect(screen.getByRole('status')).toHaveTextContent('You were signed out');
+    await fillAndSubmit();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email, employee ID or password is incorrect');
+    expect(screen.queryByText('You were signed out')).not.toBeInTheDocument();
+  });
+});
+
+describe('TwoStepForm', () => {
+  it('sends a pasted code as six digits and opens the next page', async () => {
+    const calls = stubAuthRoutes({ '/api/auth/mfa/verify': [{ status: 200, body: signedIn }] });
+    renderAuth(<TwoStepForm next="/attendance" />);
+    const input = screen.getByLabelText('6-digit code');
+    await userEvent.click(input);
+    await userEvent.paste('492 039');
+    expect(input).toHaveValue('492039');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/attendance'));
+    expect(calls[0]?.body).toEqual({ code: '492039' });
+  });
+
+  it('asks for all six digits', async () => {
+    const calls = stubAuthRoutes({});
+    renderAuth(<TwoStepForm />);
+    await userEvent.type(screen.getByLabelText('6-digit code'), '4921');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+    expect(screen.getByText('Enter all 6 digits.')).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+  });
+
+  it('counts down wrong codes and starts over when none are left', async () => {
+    stubAuthRoutes({
+      '/api/auth/mfa/verify': [
+        { status: 401, body: { status: 401, code: 'AUTH_MFA_INVALID', remainingAttempts: 2 } },
+        { status: 401, body: { status: 401, code: 'AUTH_MFA_INVALID', remainingAttempts: 0 } },
+      ],
+    });
+    renderAuth(<TwoStepForm next="/attendance" />);
+    const input = screen.getByLabelText('6-digit code');
+    await userEvent.type(input, '111111');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('This code is not correct');
+    expect(alert).toHaveTextContent('2 attempts left.');
+    expect(input).toHaveValue('');
+
+    await userEvent.type(input, '222222');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+    expect(await screen.findByText('Sign in again')).toBeInTheDocument();
+    expect(screen.queryByLabelText('6-digit code')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in?next=%2Fattendance',
+    );
+  });
+
+  it('takes a recovery code instead', async () => {
+    const calls = stubAuthRoutes({ '/api/auth/mfa/verify': [{ status: 200, body: signedIn }] });
+    renderAuth(<TwoStepForm />);
+    await userEvent.click(screen.getByRole('button', { name: 'Use a recovery code' }));
+    await userEvent.type(screen.getByLabelText('Recovery code'), ' 7KQ4M-X2PRT ');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+    expect(calls[0]?.body).toEqual({ recoveryCode: '7KQ4M-X2PRT' });
+  });
+});
+
+describe('TwoStepSetup', () => {
+  const setup = {
+    secret: 'JBSWY3DPEHPK3PXP',
+    otpauthUri: 'otpauth://totp/fiberglass-aa:sabine?secret=JBSWY3DPEHPK3PXP&issuer=fiberglass-aa',
+    issuer: 'fiberglass-aa',
+    accountName: 'sabine.krueger@example.com',
+    digits: 6,
+    periodSeconds: 30,
+    algorithm: 'SHA1',
+  };
+
+  it('shows the key, confirms a code, shows the recovery codes once and continues', async () => {
+    backendPost.mockImplementation(async (path: string, init?: { body?: { code: string } }) => {
+      if (path === '/api/v1/auth/mfa/setup') return backendReply(200, setup);
+      if (init?.body?.code === '000000') {
+        return backendReply(400, {
+          status: 400,
+          code: 'VALIDATION_FAILED',
+          fieldErrors: [{ field: 'code', code: 'INVALID' }],
+        });
+      }
+      return backendReply(200, {
+        generatedAt: '2026-12-03T08:15:00Z',
+        recoveryCodes: ['7KQ4M-X2PRT', 'H8WZN-3CDJF'],
+      });
+    });
+    const calls = stubAuthRoutes({ '/api/auth/session/refresh': [{ status: 204 }] });
+    renderAuth(<TwoStepSetup next="/settings" />);
+
+    expect(await screen.findByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open in authenticator app' })).toHaveAttribute(
+      'href',
+      setup.otpauthUri,
+    );
+    expect(backendPost).toHaveBeenCalledTimes(1);
+
+    const code = screen.getByLabelText('2. Enter the 6-digit code the app shows');
+    await userEvent.type(code, '000000');
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on two-step sign-in' }));
+    expect(await screen.findByText(/This code is not correct/)).toBeInTheDocument();
+
+    await userEvent.type(code, '492039');
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on two-step sign-in' }));
+    const list = await screen.findByRole('list', { name: 'Recovery codes' });
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['7KQ4M-X2PRT', 'H8WZN-3CDJF']);
+
+    const continueButton = screen.getByRole('button', { name: 'Continue' });
+    expect(continueButton).toBeDisabled();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'I have saved my recovery codes' }));
+    await userEvent.click(continueButton);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/settings'));
+    expect(calls.map((c) => c.path)).toEqual(['/api/auth/session/refresh']);
+  });
+});
+
+describe('ChangePasswordForm', () => {
+  async function fill(current: string, next: string, repeat = next) {
+    await userEvent.type(screen.getByLabelText('Current password'), current);
+    await userEvent.type(screen.getByLabelText('New password'), next);
+    await userEvent.type(screen.getByLabelText('Repeat new password'), repeat);
+    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
+  }
+
+  it('checks the new password before sending it', async () => {
+    renderAuth(<ChangePasswordForm />);
+    await fill('temporary-1', 'short', 'shorter');
+    expect(await screen.findByText('Use at least 8 characters.')).toBeInTheDocument();
+    expect(screen.getByText("The passwords don't match.")).toBeInTheDocument();
+    expect(backendPost).not.toHaveBeenCalled();
+  });
+
+  it('marks a wrong current password from the backend', async () => {
+    backendPost.mockResolvedValue(
+      backendReply(400, {
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        fieldErrors: [{ field: 'currentPassword', code: 'INVALID' }],
+      }),
+    );
+    renderAuth(<ChangePasswordForm />);
+    await fill('temporary-1', 'a-new-password');
+    expect(await screen.findByText('The current password is not correct.')).toBeInTheDocument();
+  });
+
+  it('changes the password, refreshes the session and continues', async () => {
+    backendPost.mockResolvedValue(backendReply(204));
+    const calls = stubAuthRoutes({ '/api/auth/session/refresh': [{ status: 204 }] });
+    renderAuth(<ChangePasswordForm next="/teams" />);
+    await fill('temporary-1', 'a-new-password');
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/teams'));
+    expect(backendPost).toHaveBeenCalledWith('/api/v1/auth/password', {
+      body: { currentPassword: 'temporary-1', newPassword: 'a-new-password' },
+    });
+    expect(calls.map((c) => c.path)).toEqual(['/api/auth/session/refresh']);
+  });
+});

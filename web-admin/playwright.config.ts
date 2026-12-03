@@ -5,7 +5,8 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${port}`;
 
 /**
  * End-to-end tests run against the real backend (BACKEND_URL, default http://localhost:8080, dev profile with
- * seeded accounts). Start the database and the backend first; see README.
+ * seeded accounts). Start the database (docker compose up -d db mail) and the backend (./gradlew bootRun)
+ * first.
  */
 export default defineConfig({
   testDir: './e2e',
