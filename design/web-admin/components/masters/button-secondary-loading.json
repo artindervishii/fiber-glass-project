@@ -1,0 +1,16 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:67446",
+ "name": "Button / Secondary / Loading",
+ "kind": "component master",
+ "board": "Design System · Buttons and forms",
+ "boardNodeId": "1:67376",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:67446","name":"Button / Secondary / Loading","type":"COMPONENT","box":[0,0,91,32],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,12,0,12],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#C5CEDB","token":"Admin/Border/Strong"},"radius":6,"children":[
+  {"id":"1:67447","name":"Icon","type":"FRAME","box":[13,8,16,16],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#0B14264C"}}},
+  {"id":"1:67450","type":"TEXT","box":[35,6,43,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Export","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20}}]}
+}
