@@ -46,7 +46,13 @@ server:
     include-stacktrace: never
     include-binding-errors: never
     include-exception: false
-  forward-headers-strategy: framework
+  # Tomcat's RemoteIpValve applies X-Forwarded-For/-Proto only when the request comes from a trusted proxy
+  # (TRUSTED_PROXIES, a regex of IP addresses; default loopback only). Anyone else's headers are ignored, so a
+  # client cannot fake its address to get around the per-address sign-in throttle.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: '${TRUSTED_PROXIES:127\.0\.0\.1|0:0:0:0:0:0:0:1|::1}'
 
 management:
   endpoints:

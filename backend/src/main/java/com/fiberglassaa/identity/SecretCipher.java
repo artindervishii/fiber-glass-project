@@ -12,11 +12,14 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
  * Encrypts authenticator secrets at rest with AES-256-GCM (random 12-byte IV, stored in front of the ciphertext).
- * The key is {@code app.mfa.encryption-key}, or derived from the JWT secret when that is not set.
+ * The key is {@code app.mfa.encryption-key}, or derived from the JWT secret when that is not set; outside the
+ * {@code dev} profile that fallback logs a warning at startup, because rotating the JWT secret would then make every
+ * stored authenticator secret unreadable.
  */
 @Component
 class SecretCipher {
@@ -28,7 +31,7 @@ class SecretCipher {
     private final SecretKeySpec key;
     private final SecureRandom random = new SecureRandom();
 
-    SecretCipher(MfaProperties mfa, AppSecurityProperties security) {
+    SecretCipher(MfaProperties mfa, AppSecurityProperties security, Environment environment) {
         byte[] material;
         if (mfa.encryptionKey() != null && !mfa.encryptionKey().isBlank()) {
             material = Base64.getDecoder().decode(mfa.encryptionKey().strip());
@@ -40,7 +43,13 @@ class SecretCipher {
             if (jwtSecret == null || jwtSecret.isBlank()) {
                 throw new IllegalStateException("Set MFA_ENCRYPTION_KEY or JWT_SECRET");
             }
-            log.info("MFA_ENCRYPTION_KEY is not set; authenticator secrets are encrypted with a key derived from JWT_SECRET");
+            if (environment.matchesProfiles("dev")) {
+                log.info("MFA_ENCRYPTION_KEY is not set; authenticator secrets are encrypted with a key derived "
+                        + "from JWT_SECRET");
+            } else {
+                log.warn("MFA_ENCRYPTION_KEY is not set: authenticator secrets are encrypted with a key derived from "
+                        + "JWT_SECRET, and changing JWT_SECRET will make them unreadable. Set MFA_ENCRYPTION_KEY.");
+            }
             material = ("fiberglass-aa/mfa-secrets/v1:" + jwtSecret).getBytes(StandardCharsets.UTF_8);
         }
         this.key = new SecretKeySpec(sha256(material), "AES");
