@@ -1,4 +1,4 @@
-import { isLocale, negotiateLocale } from './config';
+import { FORMAT_LOCALES, isLocale, languageOf, negotiateLocale } from './config';
 
 describe('negotiateLocale', () => {
   it('picks the best supported language by quality', () => {
@@ -17,5 +17,14 @@ describe('negotiateLocale', () => {
     expect(isLocale('de')).toBe(true);
     expect(isLocale('DE')).toBe(false);
     expect(isLocale(undefined)).toBe(false);
+  });
+});
+
+describe('formatting locales', () => {
+  it('formats English the British way and maps back to the app language', () => {
+    expect(FORMAT_LOCALES.en).toBe('en-GB');
+    expect(languageOf('en-GB')).toBe('en');
+    expect(languageOf('de')).toBe('de');
+    expect(languageOf('fr-FR')).toBe('en');
   });
 });

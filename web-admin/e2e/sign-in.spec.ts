@@ -49,8 +49,10 @@ async function freshCode(page: Page, state: TotpState): Promise<{ code: string; 
 }
 
 async function pageLanguage(page: Page): Promise<Language> {
-  const lang = await page.locator('html').getAttribute('lang');
-  if (lang !== 'en' && lang !== 'de' && lang !== 'sq') throw new Error(`Unexpected page language ${lang}`);
+  // The attribute is the formatting locale (en-GB for English); its first part is the app language.
+  const tag = await page.locator('html').getAttribute('lang');
+  const lang = tag?.split('-')[0];
+  if (lang !== 'en' && lang !== 'de' && lang !== 'sq') throw new Error(`Unexpected page language ${tag}`);
   return lang;
 }
 

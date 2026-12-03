@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft, Mail } from 'lucide-react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -15,7 +15,7 @@ import { Input } from '@/components/form/Input';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage, useFieldErrorMessage } from '@/lib/api/messages';
 import { AUTH_ROUTES } from '@/lib/auth/routes';
-import type { Locale } from '@/i18n/config';
+import { useLanguage } from '@/i18n/useLanguage';
 import { AuthCard, AuthHeading, authLinkClasses } from './AuthCard';
 import { postAuthRoute } from './api';
 import { type AuthNotice, NoticeBanner } from './NoticeBanner';
@@ -37,7 +37,7 @@ export function formatCountdown(seconds: number): string {
  */
 export function ForgotPasswordForm() {
   const t = useTranslations('auth.forgotPassword');
-  const locale = useLocale() as Locale;
+  const locale = useLanguage();
   const errorMessage = useErrorMessage();
   const fieldMessage = useFieldErrorMessage();
   const [sentTo, setSentTo] = useState<string>();

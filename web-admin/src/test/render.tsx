@@ -15,7 +15,7 @@ export const messages = Object.fromEntries(
 
 export function TestProviders({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider locale="en" messages={messages} timeZone="Europe/Berlin">
+    <NextIntlClientProvider locale="en-GB" messages={messages} timeZone="Europe/Berlin">
       <TooltipProvider>{children}</TooltipProvider>
     </NextIntlClientProvider>
   );

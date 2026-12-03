@@ -1,9 +1,9 @@
-import type { Locale } from './config';
+import type { FormatLocale } from './config';
 import type { Messages } from './types';
 
 declare module 'next-intl' {
   interface AppConfig {
-    Locale: Locale;
+    Locale: FormatLocale;
     Messages: Messages;
   }
 }
