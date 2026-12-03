@@ -76,5 +76,21 @@
     "emptyCategoryBody": "Keine Benachrichtigungen in dieser Kategorie.",
     "loadFailed": "Benachrichtigungen konnten nicht geladen werden",
     "markFailed": "Die Benachrichtigungen konnten nicht als gelesen markiert werden."
+  },
+  "page": {
+    "title": "Benachrichtigungen & Mitteilungen",
+    "titleAlertsOnly": "Benachrichtigungen",
+    "description": "Mitteilungen an Mitarbeitende in der mobilen App und Hinweise für das Büro",
+    "descriptionAlertsOnly": "Anträge, die auf Sie warten, Probleme bei der Zeiterfassung und fertige Exporte",
+    "newAnnouncement": "Neue Mitteilung",
+    "tabsLabel": "Bereiche der Benachrichtigungen",
+    "tabs": {
+      "announcements": "Mitteilungen",
+      "alerts": "Systemhinweise"
+    },
+    "review": "Prüfen",
+    "open": "Öffnen",
+    "loading": "Benachrichtigungen werden geladen…",
+    "items": "{count, plural, one {Benachrichtigung} other {Benachrichtigungen}}"
   }
 }

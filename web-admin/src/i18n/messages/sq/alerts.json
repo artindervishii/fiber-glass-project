@@ -76,5 +76,21 @@
     "emptyCategoryBody": "Nuk ka njoftime në këtë kategori.",
     "loadFailed": "Njoftimet nuk mund të ngarkoheshin",
     "markFailed": "Njoftimet nuk mund të shënoheshin si të lexuara."
+  },
+  "page": {
+    "title": "Njoftime dhe sinjalizime",
+    "titleAlertsOnly": "Njoftimet",
+    "description": "Mesazhe për punonjësit në aplikacionin celular dhe sinjalizime për zyrën",
+    "descriptionAlertsOnly": "Kërkesa që ju presin, probleme me praninë dhe eksporte të përfunduara",
+    "newAnnouncement": "Njoftim i ri",
+    "tabsLabel": "Seksionet e njoftimeve",
+    "tabs": {
+      "announcements": "Njoftimet",
+      "alerts": "Sinjalizimet e sistemit"
+    },
+    "review": "Shqyrto",
+    "open": "Hap",
+    "loading": "Po ngarkohen njoftimet…",
+    "items": "{count, plural, one {njoftim} other {njoftime}}"
   }
 }

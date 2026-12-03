@@ -2,22 +2,41 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { buttonVariants } from '@/components/button/Button';
 import { cn } from '@/lib/cn';
 import type { Alert } from './api';
 import { alertHref, alertLook, toneClasses } from './alertView';
 import { useAlertText, useAlertTime } from './useAlertText';
 
+/** Requests still waiting for a decision say "Review"; every other alert "Open". */
+function actionKey(alert: Alert): 'review' | 'open' {
+  const request = alert.target.type === 'LEAVE_REQUEST' || alert.target.type === 'TIME_CORRECTION';
+  return request && !alert.resolvedAt ? 'review' : 'open';
+}
+
 /**
- * One alert of the notification center: a tinted icon, what happened, the detail line and when. Unread alerts
- * carry the cyan dot; alerts somebody already dealt with say so. Opening one marks it as read.
+ * One alert: a tinted icon, what happened, the detail line and when. Unread alerts carry the cyan dot; alerts
+ * somebody already dealt with say so. Opening one marks it as read. `panel` is the bell's compact row; `page`
+ * is the System alerts row with the time and the drawn Review/Open button on the right (the whole row is the
+ * link, so the button is only its visible end).
  */
-export function AlertRow({ alert, onOpen }: { alert: Alert; onOpen: (alert: Alert) => void }) {
+export function AlertRow({
+  alert,
+  onOpen,
+  layout = 'panel',
+}: {
+  alert: Alert;
+  onOpen: (alert: Alert) => void;
+  layout?: 'panel' | 'page';
+}) {
   const t = useTranslations('alerts');
   const text = useAlertText()(alert);
   const time = useAlertTime()(alert.createdAt);
   const { icon: Icon, tone } = alertLook(alert);
   const href = alertHref(alert);
   const unread = !alert.readAt;
+  const page = layout === 'page';
+  const dealtWith = alert.resolvedAt ? ` · ${t('dealtWith')}` : null;
 
   const content = (
     <>
@@ -36,21 +55,47 @@ export function AlertRow({ alert, onOpen }: { alert: Alert; onOpen: (alert: Aler
         >
           {text.title}
         </span>
-        <span className="fga-body-default text-admin-text-secondary">{text.detail}</span>
-        <span className="mt-2 fga-caption text-admin-text-tertiary">
+        <span className="fga-body-default text-admin-text-secondary">
+          {text.detail}
+          {page ? dealtWith : null}
+        </span>
+        <span className={cn('mt-2 fga-caption text-admin-text-tertiary', page && 'tablet:hidden')}>
           {time}
-          {alert.resolvedAt ? ` · ${t('dealtWith')}` : null}
+          {page ? null : dealtWith}
         </span>
       </span>
+      {page ? (
+        <>
+          <span className="hidden shrink-0 fga-body-default whitespace-nowrap text-admin-text-tertiary tablet:block">
+            {time}
+          </span>
+          {href ? (
+            <span
+              aria-hidden
+              className={cn(
+                buttonVariants({ variant: 'secondary', size: 'small' }),
+                'hidden shrink-0 tablet:inline-flex',
+              )}
+            >
+              {t(`page.${actionKey(alert)}`)}
+            </span>
+          ) : null}
+        </>
+      ) : null}
       {unread ? (
-        <span className="mt-6 size-8 shrink-0 rounded-full bg-brand-fiber-cyan">
+        <span className={cn('mt-6 size-8 shrink-0 rounded-full bg-brand-fiber-cyan', page && 'tablet:mt-0')}>
           <span className="sr-only">{t('unread')}</span>
         </span>
+      ) : page ? (
+        <span aria-hidden className="size-8 shrink-0" />
       ) : null}
     </>
   );
 
-  const rowClasses = 'flex w-full items-start gap-12 px-16 py-12 text-left';
+  const rowClasses = cn(
+    'flex w-full gap-12 px-16 py-12 text-left',
+    page ? 'items-start tablet:items-center' : 'items-start',
+  );
   return (
     <li className="border-b border-admin-border-default last:border-b-0">
       {href ? (

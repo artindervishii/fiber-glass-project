@@ -7,6 +7,14 @@ import { AccessProvider } from '@/lib/auth/AccessProvider';
 import { renderWithProviders } from '@/test/render';
 import { alertHref } from './alertView';
 import type { Alert } from './api';
+import { NotificationsLayout } from './NotificationsLayout';
+import { SystemAlerts } from './SystemAlerts';
+
+const navigation = vi.hoisted(() => ({ pathname: '/' }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname: () => navigation.pathname,
+}));
 
 /** Backend calls through the typed client, answered from the alerts below. */
 const backend = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
@@ -188,5 +196,81 @@ describe('notification center', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Notifications' }));
     expect(await screen.findByText("You're all caught up")).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeDisabled();
+  });
+});
+
+describe('Notifications · System alerts', () => {
+  const publisher: Access = {
+    ...reviewer,
+    permissions: [...reviewer.permissions, { code: 'announcements.publish', scope: 'ALL' }],
+  };
+
+  function renderSection(user: Access, pathname = '/notifications/alerts') {
+    navigation.pathname = pathname;
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return renderWithProviders(
+      <QueryClientProvider client={queryClient}>
+        <AccessProvider access={user}>
+          <NotificationsLayout>
+            {pathname === '/notifications/alerts' ? <SystemAlerts /> : <p>Compose</p>}
+          </NotificationsLayout>
+        </AccessProvider>
+      </QueryClientProvider>,
+    );
+  }
+
+  it('sits under the section header, next to Announcements, with a way to write one', async () => {
+    answerAlerts();
+    renderSection(publisher);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Notifications & Announcements' }),
+    ).toBeInTheDocument();
+    const tabs = screen.getByRole('navigation', { name: 'Notification sections' });
+    expect(within(tabs).getByRole('link', { name: 'Announcements' })).toHaveAttribute(
+      'href',
+      '/notifications',
+    );
+    const alertsTab = await within(tabs).findByRole('link', { name: 'System alerts 2' });
+    expect(alertsTab).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'New announcement' })).toHaveAttribute(
+      'href',
+      '/notifications/new',
+    );
+  });
+
+  it('lists every alert with its way on, the unread counts per category and pages', async () => {
+    answerAlerts();
+    renderSection(publisher);
+    const leaveRow = await screen.findByRole('link', { name: /Leave request from Besnik Hoxha/ });
+    expect(leaveRow).toHaveTextContent('Review');
+    expect(screen.getByRole('link', { name: /Missing clock-out: Dragan Ilić/ })).toHaveTextContent('Open');
+    expect(screen.getByRole('radio', { name: 'Requests 1' })).toBeInTheDocument();
+    expect(screen.getByText(/1–3 of 3 notifications/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: /Attendance/ }));
+    await waitFor(() =>
+      expect(backend.GET).toHaveBeenLastCalledWith(
+        '/api/v1/alerts',
+        expect.objectContaining({ params: { query: { category: 'ATTENDANCE', page: 0, size: 20 } } }),
+      ),
+    );
+    expect(await screen.findByRole('link', { name: /Missing clock-out/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Leave request/ })).not.toBeInTheDocument();
+  });
+
+  it('is only the alert list for a role that cannot publish announcements', async () => {
+    answerAlerts();
+    renderSection(reviewer);
+    expect(screen.getByRole('heading', { level: 1, name: 'Notifications' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Notification sections' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'New announcement' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Leave request from Besnik Hoxha/ })).toBeInTheDocument();
+  });
+
+  it('leaves the announcement pages their own header', () => {
+    answerAlerts();
+    renderSection(publisher, '/notifications/new');
+    expect(screen.getByText('Compose')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 });

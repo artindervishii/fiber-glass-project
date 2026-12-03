@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/api/schema';
 import { api, unwrap } from '@/lib/api/client';
 
@@ -61,6 +61,16 @@ export function useAlertList(category: AlertCategory | undefined, size: number, 
     queryFn: ({ signal }) =>
       unwrap(api.GET('/api/v1/alerts', { params: { query: { category, page: 0, size } }, signal })),
     enabled,
+  });
+}
+
+/** One page of alerts for Notifications · System alerts; the previous page stays while the next one loads. */
+export function useAlertPage(category: AlertCategory | undefined, page: number, size: number) {
+  return useQuery({
+    queryKey: [...alertKeys.all, 'page', { category, page, size }] as const,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/api/v1/alerts', { params: { query: { category, page, size } }, signal })),
+    placeholderData: keepPreviousData,
   });
 }
 

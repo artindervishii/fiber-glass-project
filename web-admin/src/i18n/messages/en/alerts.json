@@ -76,5 +76,21 @@
     "emptyCategoryBody": "No notifications in this category.",
     "loadFailed": "Notifications could not be loaded",
     "markFailed": "The notifications could not be marked as read."
+  },
+  "page": {
+    "title": "Notifications & Announcements",
+    "titleAlertsOnly": "Notifications",
+    "description": "Messages to employees in the mobile app, and alerts for the office",
+    "descriptionAlertsOnly": "Requests waiting for you, attendance problems and finished exports",
+    "newAnnouncement": "New announcement",
+    "tabsLabel": "Notification sections",
+    "tabs": {
+      "announcements": "Announcements",
+      "alerts": "System alerts"
+    },
+    "review": "Review",
+    "open": "Open",
+    "loading": "Loading notifications…",
+    "items": "{count, plural, one {notification} other {notifications}}"
   }
 }
