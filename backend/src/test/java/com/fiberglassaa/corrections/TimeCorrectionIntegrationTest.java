@@ -150,6 +150,32 @@ class TimeCorrectionIntegrationTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void aBreakThatNeverEndedKeepsTheRecordedTotalWhenTheEndIsCorrected() throws Exception {
+        String body = api.sync(worker, located(WORK_START, "2026-11-26T07:05", site),
+                event(BREAK_START, "2026-11-26T09:00"), event(BREAK_END, "2026-11-26T09:15"),
+                event(BREAK_START, "2026-11-26T12:10"));
+        UUID session = UUID.fromString(read(body, "$.results[0].eventId"));
+        clock.setBerlin("2026-11-28T08:00");
+        api.myStatus(worker);
+        Map<String, Object> request = request("2026-11-26", session, "MISSING_END", null, "2026-11-26T16:20", null,
+                "FORGOT_TO_STOP");
+
+        String preview = api.postRaw(api.employee(worker), MINE + "/preview", request)
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String created = create(worker, request).andExpect(status().isCreated()).andReturn().getResponse()
+                .getContentAsString();
+        api.postRaw(api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE"), REVIEW + "/{id}/approve", Map.of(),
+                UUID.fromString(read(created, "$.id"))).andExpect(status().isOk());
+
+        // Only the 15-minute break that ended counts: 07:05-16:20 is 555 minutes, minus 15.
+        assertThat(AttendanceTestClient.<Integer>read(created, "$.original.breakMinutes")).isEqualTo(15);
+        assertThat(AttendanceTestClient.<Integer>read(preview, "$.requestedWorkedMinutes")).isEqualTo(540);
+        String day = api.day(worker, "2026-11-26");
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.workedMinutes")).isEqualTo(540);
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.breakMinutes")).isEqualTo(15);
+    }
+
+    @Test
     void aBreakPreviewMatchesTheApprovedDayWithOtherSessions() throws Exception {
         clock.setBerlin("2026-11-26T18:00");
         String synced = api.sync(worker, located(WORK_START, "2026-11-26T06:00", site),

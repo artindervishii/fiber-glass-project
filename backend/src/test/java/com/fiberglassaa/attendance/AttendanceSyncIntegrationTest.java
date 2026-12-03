@@ -238,6 +238,46 @@ class AttendanceSyncIntegrationTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void theAppLearnsTheVerdictOnlyForItsOwnEvents() throws Exception {
+        Map<String, Object> noFix = event(WORK_START, "2026-11-26T07:00");
+        noFix.put("location", Map.of("status", "UNAVAILABLE"));
+        Map<String, Object> stop = located(WORK_STOP, "2026-11-26T15:00");
+        Map<String, Object> orphan = event(BREAK_END, "2026-11-26T15:30");
+        String synced = api.sync(worker, noFix, stop, orphan);
+        UUID flagged = UUID.fromString(read(synced, "$.results[0].eventId"));
+        List<Object> ids = List.of(noFix.get("clientEventId"), stop.get("clientEventId"),
+                orphan.get("clientEventId"), UUID.randomUUID().toString());
+        String path = "/api/v1/me/attendance/events/status";
+
+        String before = api.postRaw(api.employee(worker), path, Map.of("clientEventIds", ids))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(AttendanceTestClient.<List<String>>read(before, "$[*].clientEventId"))
+                .containsExactly((String) ids.get(0), (String) ids.get(1), (String) ids.get(2));
+        assertThat(AttendanceTestClient.<List<String>>read(before, "$[*].status"))
+                .containsExactly("NEEDS_REVIEW", "ACCEPTED", "REJECTED");
+        assertThat(AttendanceTestClient.<String>read(before, "$[2].code")).isEqualTo("ATTENDANCE_INVALID_TRANSITION");
+
+        api.postRaw(api.bearer(data.account("HR_MANAGER"), "HR_MANAGER"), "/api/v1/attendance/events/{id}/resolve",
+                Map.of("decision", "ACCEPT"), flagged).andExpect(status().isOk());
+        String after = api.postRaw(api.employee(worker), path, Map.of("clientEventIds", ids))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(AttendanceTestClient.<String>read(after, "$[0].status")).isEqualTo("ACCEPTED");
+
+        // Another employee asking for these IDs learns nothing.
+        api.postRaw(api.employee(data.account("EMPLOYEE")), path, Map.of("clientEventIds", ids))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        api.postRaw("", path, Map.of("clientEventIds", ids)).andExpect(status().isUnauthorized());
+        api.postRaw(api.employee(worker), path, Map.of("clientEventIds", List.of()))
+                .andExpect(status().isBadRequest());
+        List<String> tooMany = new ArrayList<>();
+        for (int i = 0; i < 201; i++) {
+            tooMany.add(UUID.randomUUID().toString());
+        }
+        api.postRaw(api.employee(worker), path, Map.of("clientEventIds", tooMany))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+
+    @Test
     void onlyTheSignedInEmployeeCanSync() throws Exception {
         List<Map<String, Object>> batch = List.of(located(WORK_START, "2026-11-26T07:00", site));
         api.syncRaw("", clock.instant(), batch).andExpect(status().isUnauthorized());

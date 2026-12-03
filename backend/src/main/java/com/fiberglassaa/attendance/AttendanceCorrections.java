@@ -147,8 +147,14 @@ public class AttendanceCorrections {
                 start.correctTime(change.startAt(), correctionId, now);
                 from = AttendanceProjection.earliest(from, change.startAt());
             }
-            if (change.breakMinutes() != null) {
-                start.correctBreak(change.breakMinutes(), correctionId, now);
+            Integer breakMinutes = change.breakMinutes();
+            if (breakMinutes == null && change.endAt() != null && session.missingClockOut() && endlessBreak(session)) {
+                // A break that never ended would otherwise run until the new end; keep the recorded total the
+                // form showed and the checks used.
+                breakMinutes = validated.originalBreakMinutes();
+            }
+            if (breakMinutes != null) {
+                start.correctBreak(breakMinutes, correctionId, now);
             }
             if (change.endAt() != null) {
                 UUID stopEventId = session.stopEventId();
@@ -175,6 +181,10 @@ public class AttendanceCorrections {
             throw invalid("The corrected session conflicts with recorded attendance.");
         }
         return new Applied(session, after, validated.originalBreakMinutes());
+    }
+
+    private static boolean endlessBreak(SessionView session) {
+        return !session.breaks().isEmpty() && session.breaks().getLast().endedAt() == null;
     }
 
     /** Worked minutes of the work day as the timesheet shows them (sum of its sessions). */
