@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 
 /** Stable error codes from the backend (CLAUDE.md "API contract"). */
@@ -34,11 +35,13 @@ export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 /**
  * - `http`: the server answered with an error status (see `status` / `code`);
  * - `server`: 5xx or an unreadable answer: the server is having trouble;
- * - `network`: no connection / DNS / connection refused: the request never got an answer;
- * - `timeout`: no answer in time;
+ * - `network`: the device is offline: the request never left the phone;
+ * - `unreachable`: the device is online but our server didn't take the connection (refused, unknown
+ *   host, connect timeout): the backend or the way to it is down, not the phone's internet;
+ * - `timeout`: connected, but no answer within the request timeout;
  * - `config`: the app has no backend URL (release build without EXPO_PUBLIC_API_URL).
  */
-export type ApiErrorKind = 'http' | 'server' | 'network' | 'timeout' | 'config';
+export type ApiErrorKind = 'http' | 'server' | 'network' | 'unreachable' | 'timeout' | 'config';
 
 export interface FieldError {
   field: string;
@@ -81,7 +84,7 @@ export class ApiError extends Error {
 
   /** True when the request never reached the server or got no answer; worth retrying later. */
   get isConnectivity(): boolean {
-    return this.kind === 'network' || this.kind === 'timeout';
+    return this.kind === 'network' || this.kind === 'unreachable' || this.kind === 'timeout';
   }
 }
 
@@ -124,13 +127,17 @@ export function apiErrorFromResponse(status: number, body: unknown): ApiError {
   });
 }
 
-/** Normalises anything thrown by fetch or our code into an ApiError. */
-export function toApiError(error: unknown): ApiError {
+/**
+ * Normalises anything thrown by fetch or our code into an ApiError. `deviceOnline` defaults to
+ * NetInfo's view through TanStack's online manager (wired in `wireQueryManagers`).
+ */
+export function toApiError(error: unknown, deviceOnline: boolean = onlineManager.isOnline()): ApiError {
   if (isApiError(error)) return error;
   if (error instanceof Error && error.name === 'AbortError')
     return new ApiError({ kind: 'timeout', cause: error });
-  // fetch rejects with a TypeError ("Network request failed") when there is no connection.
-  return new ApiError({ kind: 'network', cause: error });
+  // fetch rejects with a TypeError ("Network request failed", or "timed out" after the connect timeout)
+  // when it gets no connection. With the phone online, that is our server, not the phone's internet.
+  return new ApiError({ kind: deviceOnline ? 'unreachable' : 'network', cause: error });
 }
 
 export const FIELD_ERROR_CODES = [
@@ -157,6 +164,7 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
       return 'network';
     case 'timeout':
       return 'timeout';
+    case 'unreachable':
     case 'server':
       return 'server';
     default:
