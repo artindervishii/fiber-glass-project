@@ -150,6 +150,26 @@ class AttendanceStatusIntegrationTest extends AttendanceIntegrationTestBase {
                 + "and status = 'VOIDED'", worker.employeeId())).isEqualTo(1);
     }
 
+    /** QA1 B2: a break still running when the system stopped the session must not count until that stop. */
+    @Test
+    void aBreakStillRunningAtTheSystemStopCountsNothing() throws Exception {
+        clock.setBerlin("2026-11-27T13:00");
+        // 06:05Z and 11:10Z, as in the QA repro; no stop and no break end.
+        api.sync(worker, located(WORK_START, "2026-11-27T07:05", site), event(BREAK_START, "2026-11-27T12:10"));
+
+        clock.setBerlin("2026-11-29T08:00");
+        String day = api.day(worker, "2026-11-27");
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.workedMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.breakMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.sessions[0].breakMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Map<String, Object>>read(day, "$.sessions[0].breaks[0]"))
+                .doesNotContainKey("endedAt");
+        assertThat(AttendanceTestClient.<List<String>>read(day, "$.statuses")).contains("MISSING_CLOCK_OUT");
+        String week = api.fetch(api.employee(worker), "/api/v1/me/timesheets/week?date=2026-11-27");
+        assertThat(AttendanceTestClient.<Integer>read(week, "$.breakMinutes")).isZero();
+        assertThat(AttendanceTestClient.<Integer>read(week, "$.days[4].breakMinutes")).isZero();
+    }
+
     @Test
     void theScheduledChecksStopSessionsAndAnnounceTheLimitOnce() throws Exception {
         api.sync(worker, located(WORK_START, "2026-11-26T07:00", site));

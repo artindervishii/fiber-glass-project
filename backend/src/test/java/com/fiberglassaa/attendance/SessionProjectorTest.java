@@ -245,6 +245,30 @@ class SessionProjectorTest {
     }
 
     @Test
+    void aBreakRunningAtTheSystemStopKeepsNoEnd() {
+        add(WORK_START, "2026-11-27T07:05");
+        add(BREAK_START, "2026-11-27T12:10");
+
+        SessionProjector.Session session = project(RULES, "2026-11-29T08:00").sessions().getFirst();
+
+        assertThat(session.endKind()).isEqualTo(SessionEndKind.AUTO_STOPPED);
+        assertThat(session.endedAt()).isEqualTo(at("2026-11-29T00:00"));
+        assertThat(session.breaks()).containsExactly(new BreakPeriod(at("2026-11-27T12:10"), null));
+    }
+
+    @Test
+    void reopeningASessionStoppedDuringABreakKeepsTheBreakRunning() {
+        add(WORK_START, "2026-11-26T07:00");
+        add(BREAK_START, "2026-11-26T17:30");
+        add(LIMIT_CONFIRMED, "2026-11-27T00:30");
+
+        SessionProjector.Session session = project(RULES, "2026-11-27T01:00").sessions().getFirst();
+
+        assertThat(session.endKind()).isEqualTo(SessionEndKind.OPEN);
+        assertThat(session.breaks()).containsExactly(new BreakPeriod(at("2026-11-26T17:30"), null));
+    }
+
+    @Test
     void aLateNightShiftIsNotCutAtItsFirstMidnight() {
         add(WORK_START, "2026-11-26T20:00");
 
