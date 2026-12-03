@@ -223,6 +223,53 @@ class DocumentEndpointsTest {
                 .andExpect(jsonPath("$.documents.length()").value(0));
         mvc.perform(get("/api/v1/leave-requests/{id}", leave).header(HttpHeaders.AUTHORIZATION, token(hr, "HR_MANAGER")))
                 .andExpect(jsonPath("$.documents.length()").value(2));
+
+        // HR's view of the employee's file links each certificate to its sick leave.
+        String list = "/api/v1/employees/{employeeId}/documents";
+        mvc.perform(get(list, owner.employeeId()).header(HttpHeaders.AUTHORIZATION, token(hr, "HR_MANAGER")))
+                .andExpect(jsonPath("$.items[?(@.id=='" + mine + "')].leaveRequest.id").value(leave))
+                .andExpect(jsonPath("$.items[?(@.id=='" + mine + "')].leaveRequest.type").value("SICK"))
+                .andExpect(jsonPath("$.items[?(@.id=='" + later + "')].leaveRequest.startDate")
+                        .value(monday.toString()))
+                .andExpect(jsonPath("$.items[?(@.id=='" + mine + "')].uploadedBy").isNotEmpty());
+        mvc.perform(get(list, owner.employeeId())
+                        .header(HttpHeaders.AUTHORIZATION, token(supervisor, "SUPERVISOR", "EMPLOYEE")))
+                .andExpect(jsonPath("$.items[*].leaveRequest").isEmpty())
+                .andExpect(jsonPath("$.items[*].uploadedBy").isEmpty());
+    }
+
+    @Test
+    void hrAddsDocumentsToAnEmployeesFileWhichOnlyHrAndTheEmployeeOpen() throws Exception {
+        String list = "/api/v1/employees/{employeeId}/documents";
+        MockMultipartFile contract = new MockMultipartFile("file", "Arbeitsvertrag.pdf", "application/pdf", PDF);
+
+        String added = id(hrUpload(owner.employeeId(), contract, "CONTRACT", token(hr, "HR_MANAGER"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.category").value("CONTRACT"))
+                .andExpect(jsonPath("$.restricted").value(false))
+                .andExpect(jsonPath("$.fileName").value("Arbeitsvertrag.pdf"))
+                .andExpect(jsonPath("$.uploadedBy").isNotEmpty()));
+        assertThat(jdbc.queryForObject("select owner_employee_id from documents where id = ?::uuid", UUID.class,
+                added)).isEqualTo(owner.employeeId());
+
+        // Supervisors don't manage employees; admins may not open the employees' documents.
+        hrUpload(owner.employeeId(), contract, "SAFETY", token(supervisor, "SUPERVISOR", "EMPLOYEE"))
+                .andExpect(status().isForbidden());
+        hrUpload(owner.employeeId(), contract, "QUALIFICATION", token(admin, "ADMIN"))
+                .andExpect(status().isForbidden());
+        hrUpload(UUID.randomUUID(), contract, "CONTRACT", token(hr, "HR_MANAGER")).andExpect(status().isNotFound());
+        // The app uploads certificates and other files only.
+        upload(owner, contract, "CONTRACT").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("category"))
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("NOT_ALLOWED"));
+
+        mvc.perform(get(list, owner.employeeId())
+                        .header(HttpHeaders.AUTHORIZATION, token(supervisor, "SUPERVISOR", "EMPLOYEE")))
+                .andExpect(jsonPath("$.items[?(@.id=='" + added + "')].restricted").value(true));
+        download(added, token(owner, "EMPLOYEE")).andExpect(status().isOk());
+        download(added, token(hr, "HR_MANAGER")).andExpect(status().isOk());
+        download(added, token(supervisor, "SUPERVISOR", "EMPLOYEE")).andExpect(status().isNotFound());
+        download(added, token(colleague, "EMPLOYEE")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -272,6 +319,12 @@ class DocumentEndpointsTest {
     private ResultActions upload(Account account, MockMultipartFile file, String category) throws Exception {
         return mvc.perform(multipart("/api/v1/me/documents").file(file).param("category", category)
                 .header(HttpHeaders.AUTHORIZATION, token(account, "EMPLOYEE")));
+    }
+
+    private ResultActions hrUpload(UUID employeeId, MockMultipartFile file, String category, String token)
+            throws Exception {
+        return mvc.perform(multipart("/api/v1/employees/{employeeId}/documents", employeeId).file(file)
+                .param("category", category).header(HttpHeaders.AUTHORIZATION, token));
     }
 
     private ResultActions download(String id, String token) throws Exception {

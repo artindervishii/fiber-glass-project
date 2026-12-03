@@ -62,13 +62,36 @@ public class DocumentService {
     public record DocumentContent(DocumentResponse metadata, Path file) {
     }
 
+    /** Categories the employee uploads from the app; HR adds the others to the employee's file. */
+    private static final Set<DocumentCategory> SELF_CATEGORIES =
+            Set.of(DocumentCategory.MEDICAL_CERTIFICATE, DocumentCategory.OTHER);
+
     /**
-     * Stores an upload of the caller. The type is decided by the file's first bytes (JPEG, PNG, HEIC, PDF);
-     * the size limit is the company's certificate limit and is enforced while streaming to disk.
+     * Stores an upload of the caller (MEDICAL_CERTIFICATE or OTHER). The type is decided by the file's first bytes
+     * (JPEG, PNG, HEIC, PDF); the size limit is the company's certificate limit and is enforced while streaming to
+     * disk.
      */
     @Transactional
     public DocumentResponse upload(MultipartFile file, DocumentCategory category) {
         UUID me = accessScope.requireSelf(GlobalPermission.DOCUMENTS_UPLOAD);
+        if (!SELF_CATEGORIES.contains(category)) {
+            throw ApiException.invalidField("category", FieldErrorCode.NOT_ALLOWED);
+        }
+        return toResponse(store(me, file, category));
+    }
+
+    /**
+     * HR adds a document to an employee's file. Needs employees.manage and documents.medical.read for the employee,
+     * so whoever adds a document can also open it; same types and size limit as the app's uploads.
+     */
+    @Transactional
+    public Document uploadFor(UUID employeeId, MultipartFile file, DocumentCategory category) {
+        accessScope.require(GlobalPermission.EMPLOYEES_MANAGE);
+        accessScope.require(ScopedPermission.DOCUMENTS_MEDICAL_READ, employeeId);
+        return store(employeeId, file, category);
+    }
+
+    private Document store(UUID ownerEmployeeId, MultipartFile file, DocumentCategory category) {
         long maxBytes = companySettings.leavePolicy().sickCertificateMaxBytes();
         if (file.isEmpty()) {
             throw ApiException.invalidField("file", FieldErrorCode.REQUIRED);
@@ -90,12 +113,12 @@ public class DocumentService {
             throw new UncheckedIOException("Could not read an upload", ex);
         }
         removeFileOnRollback(stored.key());
-        Document document = documents.save(new Document(me, category,
+        Document document = documents.save(new Document(ownerEmployeeId, category,
                 DocumentFileNames.safe(file.getOriginalFilename(), contentType), contentType, stored.sizeBytes(),
                 stored.sha256(), stored.key(), accessScope.currentUserId(), clock.instant()));
-        audit.record("DOCUMENT_UPLOADED", "DOCUMENT", document.getId(), me,
+        audit.record("DOCUMENT_UPLOADED", "DOCUMENT", document.getId(), ownerEmployeeId,
                 Map.of("category", category, "contentType", contentType, "sizeBytes", stored.sizeBytes()));
-        return toResponse(document);
+        return document;
     }
 
     /** The document for download, or NOT_FOUND when it doesn't exist or the caller may not open it. */
