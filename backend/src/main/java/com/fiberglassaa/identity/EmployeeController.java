@@ -119,8 +119,8 @@ public class EmployeeController {
     @Operation(summary = "Reset an employee's two-step sign-in",
             description = "Removes the authenticator and recovery codes and ends the account's dashboard sessions; the "
                     + "next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may "
-                    + "reset an administrator. Requires employees.manage.")
+                    + "reset an administrator. CONFLICT when it is not set up. Requires employees.manage.")
     public void resetEmployeeMfa(@PathVariable UUID employeeId) {
-        throw ApiException.notImplemented();
+        employees.resetMfa(employeeId);
     }
 }

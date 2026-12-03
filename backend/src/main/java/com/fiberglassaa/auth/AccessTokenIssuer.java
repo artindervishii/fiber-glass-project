@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Component;
 
-/** Signs HS256 access tokens: sub = user ID, emp, roles, sid (session family) and pcr when set. */
+/** Signs HS256 access tokens: sub = user ID, emp, roles, sid (session family), and pcr / msr when set. */
 @Component
 class AccessTokenIssuer {
 
@@ -31,7 +31,8 @@ class AccessTokenIssuer {
         this.lifetimes = lifetimes;
     }
 
-    IssuedAccessToken issue(LoginAccount account, UUID sessionFamily, ClientType clientType, Instant now) {
+    IssuedAccessToken issue(LoginAccount account, UUID sessionFamily, ClientType clientType, boolean mfaSetupRequired,
+                            Instant now) {
         Instant expiresAt = now.plus(lifetimes.accessToken(clientType));
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer(properties.jwt().issuer())
@@ -45,6 +46,9 @@ class AccessTokenIssuer {
         }
         if (account.mustChangePassword()) {
             claims.claim(JwtClaims.PASSWORD_CHANGE_REQUIRED, true);
+        }
+        if (mfaSetupRequired) {
+            claims.claim(JwtClaims.MFA_SETUP_REQUIRED, true);
         }
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).type("JWT").build();
         String value = encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();

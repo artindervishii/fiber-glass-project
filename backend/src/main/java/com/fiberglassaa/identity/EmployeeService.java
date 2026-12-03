@@ -73,6 +73,7 @@ public class EmployeeService {
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher events;
     private final AuditService audit;
+    private final MfaService mfa;
     private final Clock clock;
 
     public EmployeeService(EmployeeRepository employees, UserRepository users, RoleRepository roles,
@@ -80,7 +81,7 @@ public class EmployeeService {
                            CurrentUserProvider currentUser, TeamDirectory teamDirectory, TeamService teamService,
                            WorkCalendarService calendar, CompanySettingsService companySettings,
                            PasswordEncoder passwordEncoder, ApplicationEventPublisher events, AuditService audit,
-                           Clock clock) {
+                           MfaService mfa, Clock clock) {
         this.employees = employees;
         this.users = users;
         this.roles = roles;
@@ -94,6 +95,7 @@ public class EmployeeService {
         this.passwordEncoder = passwordEncoder;
         this.events = events;
         this.audit = audit;
+        this.mfa = mfa;
         this.clock = clock;
     }
 
@@ -234,6 +236,23 @@ public class EmployeeService {
         return new PasswordResetResponse(oneTimePassword);
     }
 
+    /**
+     * Removes the employee's authenticator and recovery codes and ends their dashboard sessions; the next dashboard
+     * sign-in sets it up again where the policy requires it. Mobile sessions are unaffected.
+     */
+    @Transactional
+    public void resetMfa(UUID employeeId) {
+        accessScope.require(GlobalPermission.EMPLOYEES_MANAGE);
+        User user = userOf(load(employeeId));
+        requireMayManageAccount(user);
+        if (!mfa.isEnabled(user.getId())) {
+            throw ApiException.conflict("Two-step sign-in is not set up.");
+        }
+        mfa.remove(user.getId());
+        events.publishEvent(new UserSessionsRevoked(user.getId(), SessionRevocationReason.MFA_RESET));
+        audit.record("MFA_RESET", "EMPLOYEE", employeeId, employeeId, Map.of());
+    }
+
     @Transactional
     public EmployeeResponse assignRoles(UUID employeeId, AssignRolesRequest request) {
         accessScope.require(GlobalPermission.EMPLOYEES_MANAGE);
@@ -257,7 +276,7 @@ public class EmployeeService {
         IdName team = teamDirectory.teamOf(employee.getId()).orElse(null);
         return IdentityMapper.employee(employee, user,
                 new WorkScheduleRef(schedule.id(), schedule.name(), schedule.weeklyMinutes()), team,
-                teamDirectory.teamsSupervisedBy(employee.getId()), false, null);
+                teamDirectory.teamsSupervisedBy(employee.getId()), user != null && mfa.isEnabled(user.getId()), null);
     }
 
     private Employee load(UUID employeeId) {

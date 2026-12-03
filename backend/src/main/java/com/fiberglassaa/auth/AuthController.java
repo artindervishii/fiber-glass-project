@@ -53,8 +53,8 @@ public class AuthController {
                     + "code; returns the tokens of the login. Errors: AUTH_MFA_INVALID (remainingAttempts when 3 or "
                     + "fewer remain; 0 means the sign-in has to start again with POST /auth/login), "
                     + "AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, VALIDATION_FAILED.")
-    public TokenResponse verifyMfa(@Valid @RequestBody MfaVerifyRequest request) {
-        throw ApiException.notImplemented();
+    public TokenResponse verifyMfa(@Valid @RequestBody MfaVerifyRequest request, HttpServletRequest http) {
+        return auth.verifyMfa(request, http.getRemoteAddr());
     }
 
     @PostMapping("/password/forgot")

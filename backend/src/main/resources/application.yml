@@ -77,6 +77,14 @@ app:
     web:
       access-token-ttl: 15m
       refresh-token-ttl: 12h
+  # Two-step sign-in (authenticator app) for dashboard sign-ins; who needs it is a company setting.
+  mfa:
+    issuer: fiberglass-aa
+    # Base64, at least 32 bytes. When empty, a key derived from JWT_SECRET encrypts the authenticator secrets.
+    encryption-key: ${MFA_ENCRYPTION_KEY:}
+    recovery-codes: 10
+    challenge-ttl: 5m
+    max-attempts: 5
   security:
     public-api-docs: false
     jwt:
