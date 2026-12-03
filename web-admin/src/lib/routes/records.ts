@@ -22,4 +22,7 @@ export const recordRoutes = {
     path(`/working-hours/${id(employeeId)}?date=${id(date)}`),
   exportHistory: () => path('/reports/exports'),
   systemAlerts: () => path('/notifications/alerts'),
+  settings: (section: 'company' | 'working-time' | 'leave' | 'location' | 'roles' | 'security') =>
+    path(`/settings/${section}`),
+  auditEntry: (entryId: string) => path(`/audit-log?entry=${id(entryId)}`),
 } as const;

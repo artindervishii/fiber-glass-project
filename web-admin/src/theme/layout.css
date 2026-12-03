@@ -8,6 +8,7 @@
   --container-dialog: 440px; /* Decision dialogs */
   --container-dialog-wide: 640px; /* Dialogs with a form */
   --container-drawer: 440px; /* Review drawers (Working session) */
+  --container-drawer-wide: 520px; /* Record drawers (Audit entry) */
   --container-panel: 420px; /* Notification center */
   --container-quick-actions: 268px; /* New (quick actions) menu */
   --container-search: 640px; /* Global search dialog */

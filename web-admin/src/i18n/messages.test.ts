@@ -22,8 +22,10 @@ function flatten(tree: Tree, prefix = ''): Map<string, string> {
 }
 
 /** ICU argument names: `{name}`, `{count, plural, …}`, nested branches included. */
+/** Argument names of an ICU message; the text of plural and select branches (`one {entry}`) is not one. */
 export function placeholders(message: string): string[] {
-  return [...new Set([...message.matchAll(/\{\s*([A-Za-z_][\w]*)\s*[,}]/g)].map((m) => m[1]!))].sort();
+  const argument = /(?<!\b(?:zero|one|two|few|many|other|=\d+)\s*)\{\s*([A-Za-z_][\w]*)\s*[,}]/g;
+  return [...new Set([...message.matchAll(argument)].map((m) => m[1]!))].sort();
 }
 
 describe('translation files', () => {
@@ -55,5 +57,6 @@ describe('translation files', () => {
   it('reads ICU placeholders, including plural arguments and nested ones', () => {
     expect(placeholders('{count, plural, one {# day for {name}} other {# days}}')).toEqual(['count', 'name']);
     expect(placeholders('No placeholders here')).toEqual([]);
+    expect(placeholders('{count, plural, one {Eintrag} other {Einträge}}')).toEqual(['count']);
   });
 });

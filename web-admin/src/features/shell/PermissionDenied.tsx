@@ -46,7 +46,9 @@ export function PermissionDenied({ area, children, headingLevel: Heading = 'h1' 
           <Heading className="fg-body-strong text-text-primary">
             {area ? t('title', { area }) : tCommon('forbiddenTitle')}
           </Heading>
-          <p className="fga-body-default text-admin-text-tertiary">{children ?? tCommon('forbiddenBody')}</p>
+          <p className="mx-auto max-w-state fga-body-default text-admin-text-tertiary">
+            {children ?? tCommon('forbiddenBody')}
+          </p>
         </div>
       </div>
       <div className="flex max-w-full items-center gap-12 rounded-card border border-admin-border-default px-12 py-10 text-left">

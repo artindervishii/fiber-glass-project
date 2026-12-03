@@ -5,6 +5,7 @@ export const containerKeys = [
   'dialog',
   'dialog-wide',
   'drawer',
+  'drawer-wide',
   'panel',
   'quick-actions',
   'search',
