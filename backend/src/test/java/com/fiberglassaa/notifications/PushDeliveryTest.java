@@ -23,6 +23,7 @@ import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.notifications.ExpoPushClient.Message;
 import com.fiberglassaa.notifications.ExpoPushClient.Receipt;
 import com.fiberglassaa.notifications.ExpoPushClient.Ticket;
+import com.jayway.jsonpath.JsonPath;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -152,6 +153,38 @@ class PushDeliveryTest {
 
         assertThat(jdbc.queryForList("select title || ' | ' || body from push_outbox where employee_id = ?",
                 String.class, me.employeeId())).containsExactly("Team-Update | Winter safety briefing");
+    }
+
+    @Test
+    void aReminderPushesTheAnnouncementAgainWithoutANewNotification() throws Exception {
+        jdbc.update("insert into user_preferences (user_id, language) values (?, 'en')", me.userId());
+        Account hr = data.account("HR_MANAGER", "EMPLOYEE");
+        String hrBearer = bearer(tokens.accessToken(hr.userId(), hr.employeeId(), "HR_MANAGER", "EMPLOYEE"));
+        UUID team = data.team(TestData.unique("Crew"), true);
+        data.member(team, me.employeeId());
+        String created = mvc.perform(post("/api/v1/announcements").header(HttpHeaders.AUTHORIZATION, hrBearer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"audience": "TEAMS", "teamIds": ["%s"], "title": "Winter tyre check",
+                                 "body": "All vans need winter tyres by Tuesday.", "confirmationRequested": true}"""
+                                .formatted(team)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(created, "$.id");
+        jdbc.update("delete from push_outbox");
+
+        mvc.perform(post("/api/v1/announcements/{id}/reminders", id).header(HttpHeaders.AUTHORIZATION, hrBearer))
+                .andExpect(status().isOk());
+        assertThat(jdbc.queryForList("select title || ' | ' || body from push_outbox where employee_id = ?",
+                String.class, me.employeeId())).containsExactly("Team update | Winter tyre check");
+        assertThat(count("select count(*) from notifications where employee_id = ?", me.employeeId())).isEqualTo(1);
+
+        // Once confirmed there is nobody left to remind.
+        mvc.perform(post("/api/v1/me/announcements/{id}/confirm", id).header(HttpHeaders.AUTHORIZATION,
+                bearer(tokens.accessToken(me.userId(), me.employeeId(), "EMPLOYEE")))).andExpect(status().isNoContent());
+        jdbc.update("delete from push_outbox");
+        mvc.perform(post("/api/v1/announcements/{id}/reminders", id).header(HttpHeaders.AUTHORIZATION, hrBearer))
+                .andExpect(status().isOk());
+        assertThat(count("select count(*) from push_outbox where employee_id = ?", me.employeeId())).isZero();
     }
 
     @Test

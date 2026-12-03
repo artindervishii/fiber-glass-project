@@ -3,6 +3,8 @@ package com.fiberglassaa.auth;
 import com.fiberglassaa.auth.api.ClientType;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -51,6 +53,14 @@ interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
             where t.userId = :userId and t.deviceId = :deviceId and t.revokedAt is null""")
     int revokeDevice(@Param("userId") UUID userId, @Param("deviceId") String deviceId,
                      @Param("reason") RevocationReason reason, @Param("now") Instant now);
+
+    /** [userId, newest issue time] of the given users' tokens of one client type. */
+    @Query("""
+            select t.userId, max(t.issuedAt) from RefreshToken t
+            where t.userId in :userIds and t.clientType = :clientType
+            group by t.userId""")
+    List<Object[]> lastIssuedByUser(@Param("userIds") Collection<UUID> userIds,
+                                    @Param("clientType") ClientType clientType);
 
     @Modifying
     @Query("delete from RefreshToken t where t.expiresAt < :cutoff")

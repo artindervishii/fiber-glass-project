@@ -17,5 +17,7 @@ public record CreateAnnouncementRequest(
         @Schema(description = "Optional event the announcement is about.") @Nullable Instant eventStartsAt,
         @Nullable Instant eventEndsAt,
         @Schema(example = "Leipzig depot") @Nullable @Size(max = 150) String locationName,
-        @Schema(example = "Torgauer Straße 231, 04347 Leipzig") @Nullable @Size(max = 255) String locationAddress) {
+        @Schema(example = "Torgauer Straße 231, 04347 Leipzig") @Nullable @Size(max = 255) String locationAddress,
+        @Schema(description = "Ask recipients to confirm that they have read it. Absent means no.")
+        @Nullable Boolean confirmationRequested) {
 }
