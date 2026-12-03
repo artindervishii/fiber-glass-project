@@ -1,0 +1,107 @@
+'use client';
+
+import { Check, ChevronDown } from 'lucide-react';
+import { Select as SelectPrimitive } from 'radix-ui';
+import { type ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+import { controlClasses, useFieldControl } from './Field';
+
+export interface SelectOption<V extends string = string> {
+  value: V;
+  label: ReactNode;
+  disabled?: boolean;
+}
+
+export interface SelectProps<V extends string = string> {
+  value: V | undefined;
+  onValueChange: (value: V) => void;
+  options: readonly SelectOption<V>[];
+  placeholder?: string;
+  size?: 'form' | 'filter';
+  disabled?: boolean;
+  invalid?: boolean;
+  /** Accessible name when the select is not inside a Field. */
+  'aria-label'?: string;
+  name?: string;
+  className?: string;
+  /** Width of the menu follows the trigger unless set. */
+  contentClassName?: string;
+}
+
+/** Select with the drawn chevron and a menu that marks the chosen item with a check. */
+export function Select<V extends string = string>({
+  value,
+  onValueChange,
+  options,
+  placeholder,
+  size = 'form',
+  disabled,
+  invalid,
+  name,
+  className,
+  contentClassName,
+  'aria-label': ariaLabel,
+}: SelectProps<V>) {
+  const field = useFieldControl();
+  const isInvalid = invalid ?? field.invalid ?? false;
+  return (
+    <SelectPrimitive.Root
+      value={value ?? ''}
+      onValueChange={(next) => onValueChange(next as V)}
+      disabled={disabled}
+      name={name}
+      required={field.required}
+    >
+      <SelectPrimitive.Trigger
+        id={field.id}
+        aria-label={ariaLabel}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={field.describedBy}
+        className={cn(
+          controlClasses({ size }),
+          'justify-between text-left focus-visible:border-border-focus focus-visible:shadow-input-focus-ring',
+          'disabled:cursor-not-allowed disabled:border-admin-border-default disabled:bg-surface-sunken disabled:text-admin-text-tertiary',
+          'data-[placeholder]:text-admin-text-tertiary',
+          className,
+        )}
+      >
+        <span className="min-w-0 truncate">
+          <SelectPrimitive.Value placeholder={placeholder} />
+        </span>
+        <SelectPrimitive.Icon asChild>
+          <ChevronDown aria-hidden className="size-16 shrink-0 text-admin-text-tertiary" strokeWidth={1.75} />
+        </SelectPrimitive.Icon>
+      </SelectPrimitive.Trigger>
+      <SelectPrimitive.Portal>
+        <SelectPrimitive.Content
+          position="popper"
+          sideOffset={4}
+          className={cn(
+            'z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden',
+            'rounded-card border border-admin-border-default bg-surface-default shadow-overlay motion-safe:animate-fade-in',
+            contentClassName,
+          )}
+        >
+          <SelectPrimitive.Viewport className="p-6">
+            {options.map((option) => (
+              <SelectPrimitive.Item
+                key={option.value}
+                value={option.value}
+                disabled={option.disabled}
+                className={cn(
+                  'flex h-control-default cursor-default items-center justify-between gap-10 rounded-cell px-10 fga-body-default text-text-primary outline-none select-none',
+                  'data-[disabled]:opacity-45 data-[highlighted]:bg-surface-sunken data-[state=checked]:bg-surface-sunken',
+                )}
+              >
+                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemIndicator className="flex items-center">
+                  <Check aria-hidden className="size-16 text-admin-text-tertiary" strokeWidth={1.75} />
+                </SelectPrimitive.ItemIndicator>
+              </SelectPrimitive.Item>
+            ))}
+          </SelectPrimitive.Viewport>
+        </SelectPrimitive.Content>
+      </SelectPrimitive.Portal>
+    </SelectPrimitive.Root>
+  );
+}

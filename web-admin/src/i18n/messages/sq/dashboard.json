@@ -1,0 +1,11 @@
+{
+  "greeting": {
+    "morning": "Mirëmëngjes, {name}",
+    "afternoon": "Mirëdita, {name}",
+    "evening": "Mirëmbrëma, {name}",
+    "anonymousMorning": "Mirëmëngjes",
+    "anonymousAfternoon": "Mirëdita",
+    "anonymousEvening": "Mirëmbrëma"
+  },
+  "today": "{date} · Java {week}"
+}
