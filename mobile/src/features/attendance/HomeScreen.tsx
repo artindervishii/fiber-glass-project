@@ -40,6 +40,7 @@ import { WorkStartedSheet } from './components/WorkStartedSheet';
 import type { JobSiteRef } from './derive';
 import { useAttendanceModel, useHomeWeek } from './useAttendanceModel';
 import { useWorkFlow, type FlowSheet } from './useWorkFlow';
+import { useFooterFit } from './useFooterFit';
 
 type StartedSheet = Extract<FlowSheet, { kind: 'started' }>;
 
@@ -108,6 +109,9 @@ export function HomeScreen() {
   const { jobSite, pick } = useJobSite(userId, sites, model.derived.suggestedJobSite);
   const flow = useWorkFlow({ userId, model, jobSite });
   const { height } = useWindowDimensions();
+  // Footer blocks: two buttons while working or on a break; otherwise a button, plus the hint line
+  // before the first start of the day and while locating.
+  const fit = useFooterFit(model.phase === 'dayCompleted' && !flow.starting ? 1 : 2);
   const [dismissed, setDismissed] = useState<string[]>(() =>
     userId ? (readUserJson<string[]>(userId, DISMISSED_ISSUES_KEY) ?? []) : [],
   );
@@ -286,169 +290,181 @@ export function HomeScreen() {
   if (sheet?.kind === 'started' && sheet !== lastStarted) setLastStarted(sheet);
   const started = sheet?.kind === 'started' ? sheet : lastStarted;
   return (
-    <Screen
-      edges={['top']}
-      testID="home-screen"
-      header={
-        <HomeHeader
-          date={formatWeekdayDate(nowMs)}
-          greeting={greeting}
-          unreadCount={unread.data ?? 0}
-          onBellPress={() => router.push('/notifications')}
-        />
-      }
-      footer={footer}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
-      {issue ? (
-        <MissedClockOutCard
-          date={formatWeekdayShortDate(parseLocalDate(issue.date))}
-          startTime={formatTime(issue.startedAt, timeZone)}
-          onRequestCorrection={() => openCorrection(issue.date, issue.sessionId)}
-          onLater={() => dismissIssue(issue.sessionId)}
-        />
-      ) : null}
-      {!model.online && !heroShowsOnDevice ? (
-        <InlineBanner
-          tone="brand"
-          title={t('offline.title')}
-          body={t('offline.body')}
-          testID="home-offline"
-        />
-      ) : null}
-      {model.online && statusQuery.isError && !model.statusLoaded ? (
-        <InlineBanner
-          tone="danger"
-          icon={RefreshCw}
-          title={t('statusError.title')}
-          body={t('statusError.body')}
-          action={{ label: t('statusError.retry'), onPress: () => void statusQuery.refetch() }}
-        />
-      ) : null}
-      <HomeHero
-        model={model}
-        starting={flow.starting}
-        jobSite={jobSite}
-        jobSiteFromCache={!model.online}
-        onChangeJobSite={() => flow.setSheet({ kind: 'sites' })}
-        onOpenSync={() => router.push('/sync')}
-      />
-      {flags.flags.has('BREAK_DUE') && rules ? (
-        <InlineBanner
-          tone="warning"
-          icon={Coffee}
-          testID="home-break-due"
-          title={
-            flags.breakDueAfterMinutes === rules.breakDueAfterMinutes && totals.restTodaySec < 60
-              ? t('breakDue.title', { count: Math.round(rules.breakDueAfterMinutes / 6) / 10 })
-              : t('breakDue.titleExtended')
-          }
-          body={
-            flags.breakDueAfterMinutes === rules.breakDueAfterMinutes
-              ? t('breakDue.body', { minutes: flags.breakRequiredMinutes ?? rules.requiredBreakMinutes })
-              : t('breakDue.bodyExtended', {
-                  hours: hoursLabel(flags.breakDueAfterMinutes ?? rules.extendedBreakDueAfterMinutes),
-                  minutes: flags.breakRequiredMinutes ?? rules.extendedRequiredBreakMinutes,
-                })
-          }
-        />
-      ) : null}
-      {flags.flags.has('NEAR_LIMIT') && rules ? (
-        <InlineBanner
-          tone="warning"
-          icon={TriangleAlert}
-          testID="home-near-limit"
-          title={t('nearLimit.title', { count: Math.ceil(flags.secondsToLimit / 60) })}
-          body={t('nearLimit.body', { hours: hoursLabel(rules.dailyLimitMinutes) })}
-        />
-      ) : null}
-      {week ? (
-        <WeekStrand
-          testID="home-week"
-          title={t('week.title')}
-          total={formatDuration(week.totalMinutes)}
-          target={tc('format.ofTarget', { value: formatDuration(week.targetMinutes) })}
-          days={week.days}
-          compact={running && height < COMPACT_WEEK_MAX_HEIGHT}
-          onPress={() => router.push('/hours')}
-        />
-      ) : null}
+    <View style={styles.root} onLayout={fit.onRootLayout} testID="home-root">
+      <Screen
+        edges={['top']}
+        testID="home-screen"
+        header={
+          <View onLayout={fit.onHeaderLayout} testID="home-header">
+            <HomeHeader
+              date={formatWeekdayDate(nowMs)}
+              greeting={greeting}
+              unreadCount={unread.data ?? 0}
+              onBellPress={() => router.push('/notifications')}
+            />
+          </View>
+        }
+        footer={
+          <View onLayout={fit.onFooterLayout} style={{ gap: fit.footerGap }} testID="home-footer">
+            {footer}
+          </View>
+        }
+        footerMode={fit.pinned ? 'pinned' : 'inline'}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        <View onLayout={fit.onContentLayout} style={{ gap: theme.space[16] }} testID="home-content">
+          {issue ? (
+            <MissedClockOutCard
+              date={formatWeekdayShortDate(parseLocalDate(issue.date))}
+              startTime={formatTime(issue.startedAt, timeZone)}
+              onRequestCorrection={() => openCorrection(issue.date, issue.sessionId)}
+              onLater={() => dismissIssue(issue.sessionId)}
+            />
+          ) : null}
+          {!model.online && !heroShowsOnDevice ? (
+            <InlineBanner
+              tone="brand"
+              title={t('offline.title')}
+              body={t('offline.body')}
+              testID="home-offline"
+            />
+          ) : null}
+          {model.online && statusQuery.isError && !model.statusLoaded ? (
+            <InlineBanner
+              tone="danger"
+              icon={RefreshCw}
+              title={t('statusError.title')}
+              body={t('statusError.body')}
+              action={{ label: t('statusError.retry'), onPress: () => void statusQuery.refetch() }}
+            />
+          ) : null}
+          <HomeHero
+            model={model}
+            starting={flow.starting}
+            jobSite={jobSite}
+            jobSiteFromCache={!model.online}
+            onChangeJobSite={() => flow.setSheet({ kind: 'sites' })}
+            onOpenSync={() => router.push('/sync')}
+          />
+          {flags.flags.has('BREAK_DUE') && rules ? (
+            <InlineBanner
+              tone="warning"
+              icon={Coffee}
+              testID="home-break-due"
+              title={
+                flags.breakDueAfterMinutes === rules.breakDueAfterMinutes && totals.restTodaySec < 60
+                  ? t('breakDue.title', { count: Math.round(rules.breakDueAfterMinutes / 6) / 10 })
+                  : t('breakDue.titleExtended')
+              }
+              body={
+                flags.breakDueAfterMinutes === rules.breakDueAfterMinutes
+                  ? t('breakDue.body', { minutes: flags.breakRequiredMinutes ?? rules.requiredBreakMinutes })
+                  : t('breakDue.bodyExtended', {
+                      hours: hoursLabel(flags.breakDueAfterMinutes ?? rules.extendedBreakDueAfterMinutes),
+                      minutes: flags.breakRequiredMinutes ?? rules.extendedRequiredBreakMinutes,
+                    })
+              }
+            />
+          ) : null}
+          {flags.flags.has('NEAR_LIMIT') && rules ? (
+            <InlineBanner
+              tone="warning"
+              icon={TriangleAlert}
+              testID="home-near-limit"
+              title={t('nearLimit.title', { count: Math.ceil(flags.secondsToLimit / 60) })}
+              body={t('nearLimit.body', { hours: hoursLabel(rules.dailyLimitMinutes) })}
+            />
+          ) : null}
+          {week ? (
+            <WeekStrand
+              testID="home-week"
+              title={t('week.title')}
+              total={formatDuration(week.totalMinutes)}
+              target={tc('format.ofTarget', { value: formatDuration(week.targetMinutes) })}
+              days={week.days}
+              compact={running && height < COMPACT_WEEK_MAX_HEIGHT}
+              onPress={() => router.push('/hours')}
+            />
+          ) : null}
+        </View>
 
-      <WorkStartedSheet
-        visible={sheet?.kind === 'started'}
-        date={started ? formatWeekdayShortDate(started.event.occurredAtMs) : ''}
-        time={started ? formatTime(started.event.occurredAtMs, timeZone) : ''}
-        jobSiteName={started?.event.jobSiteName}
-        captured={started?.captured ?? false}
-        flagged={started?.flagged ?? false}
-        accuracyMeters={started?.accuracyMeters}
-        address={started?.address ?? null}
-        onClose={flow.closeStarted}
-        onUndo={flow.undoStart}
-      />
-      <GpsUnavailableSheet
-        visible={sheet?.kind === 'gps'}
-        reason={sheet?.kind === 'gps' ? sheet.reason : 'timeout'}
-        supervisorName={supervisor?.name}
-        retrying={flow.retrying}
-        onRetry={flow.retryFix}
-        onStartFlagged={flow.startFlagged}
-        onClose={() => flow.setSheet(null)}
-      />
-      <LocationPermissionSheet
-        visible={sheet?.kind === 'permission'}
-        supervisorName={supervisor?.name}
-        supervisorPhone={supervisor?.phone}
-        onOpenSettings={flow.openSettings}
-        onClose={() => flow.setSheet(null)}
-      />
-      <StopWorkSheet
-        visible={sheet?.kind === 'stop'}
-        worked={tc('format.hoursValue', { value: stopSummary.worked })}
-        range={stopSummary.range}
-        breakTotal={tc('format.hoursValue', { value: stopSummary.breakTotal })}
-        jobSiteName={stopSummary.jobSiteName}
-        location={flow.stopLocation}
-        confirming={flow.confirmingStop}
-        onConfirm={flow.confirmStop}
-        onKeepWorking={flow.keepWorking}
-      />
-      <StillWorkingSheet
-        visible={flow.limitOpen}
-        limitHours={rules ? hoursLabel(rules.dailyLimitMinutes) : ''}
-        since={derived.session ? formatTime(derived.session.startMs, timeZone) : ''}
-        autoStopsAtMidnight={rules?.autoStopUnconfirmedAtMidnight ?? false}
-        busy={flow.limitBusy}
-        onStopNow={flow.stopNowAtLimit}
-        onStoppedEarlier={flow.stoppedEarlier}
-        onStillWorking={flow.confirmStillWorking}
-      />
-      <JobSitePickerSheet
-        visible={sheet?.kind === 'sites'}
-        sites={sites}
-        selectedId={jobSite?.id}
-        onSelect={(site) => {
-          pick(site);
-          flow.setSheet(null);
-        }}
-        onClose={() => flow.setSheet(null)}
-      />
-      <ConfirmDialog
-        visible={sheet?.kind === 'notify'}
-        tone="primary"
-        icon={Bell}
-        title={t('notifyPrompt.title')}
-        body={t('notifyPrompt.body')}
-        confirmLabel={t('notifyPrompt.allow')}
-        cancelLabel={t('notifyPrompt.notNow')}
-        onConfirm={flow.allowNotifications}
-        onCancel={flow.declineNotifications}
-      />
-    </Screen>
+        <WorkStartedSheet
+          visible={sheet?.kind === 'started'}
+          date={started ? formatWeekdayShortDate(started.event.occurredAtMs) : ''}
+          time={started ? formatTime(started.event.occurredAtMs, timeZone) : ''}
+          jobSiteName={started?.event.jobSiteName}
+          captured={started?.captured ?? false}
+          flagged={started?.flagged ?? false}
+          accuracyMeters={started?.accuracyMeters}
+          address={started?.address ?? null}
+          onClose={flow.closeStarted}
+          onUndo={flow.undoStart}
+        />
+        <GpsUnavailableSheet
+          visible={sheet?.kind === 'gps'}
+          reason={sheet?.kind === 'gps' ? sheet.reason : 'timeout'}
+          supervisorName={supervisor?.name}
+          retrying={flow.retrying}
+          onRetry={flow.retryFix}
+          onStartFlagged={flow.startFlagged}
+          onClose={() => flow.setSheet(null)}
+        />
+        <LocationPermissionSheet
+          visible={sheet?.kind === 'permission'}
+          supervisorName={supervisor?.name}
+          supervisorPhone={supervisor?.phone}
+          onOpenSettings={flow.openSettings}
+          onClose={() => flow.setSheet(null)}
+        />
+        <StopWorkSheet
+          visible={sheet?.kind === 'stop'}
+          worked={tc('format.hoursValue', { value: stopSummary.worked })}
+          range={stopSummary.range}
+          breakTotal={tc('format.hoursValue', { value: stopSummary.breakTotal })}
+          jobSiteName={stopSummary.jobSiteName}
+          location={flow.stopLocation}
+          confirming={flow.confirmingStop}
+          onConfirm={flow.confirmStop}
+          onKeepWorking={flow.keepWorking}
+        />
+        <StillWorkingSheet
+          visible={flow.limitOpen}
+          limitHours={rules ? hoursLabel(rules.dailyLimitMinutes) : ''}
+          since={derived.session ? formatTime(derived.session.startMs, timeZone) : ''}
+          autoStopsAtMidnight={rules?.autoStopUnconfirmedAtMidnight ?? false}
+          busy={flow.limitBusy}
+          onStopNow={flow.stopNowAtLimit}
+          onStoppedEarlier={flow.stoppedEarlier}
+          onStillWorking={flow.confirmStillWorking}
+        />
+        <JobSitePickerSheet
+          visible={sheet?.kind === 'sites'}
+          sites={sites}
+          selectedId={jobSite?.id}
+          onSelect={(site) => {
+            pick(site);
+            flow.setSheet(null);
+          }}
+          onClose={() => flow.setSheet(null)}
+        />
+        <ConfirmDialog
+          visible={sheet?.kind === 'notify'}
+          tone="primary"
+          icon={Bell}
+          title={t('notifyPrompt.title')}
+          body={t('notifyPrompt.body')}
+          confirmLabel={t('notifyPrompt.allow')}
+          cancelLabel={t('notifyPrompt.notNow')}
+          onConfirm={flow.allowNotifications}
+          onCancel={flow.declineNotifications}
+        />
+      </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   hintText: { textAlign: 'center', flexShrink: 1 },
 });

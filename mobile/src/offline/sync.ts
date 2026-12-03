@@ -2,7 +2,7 @@ import { api, queryClient, unwrap } from '@/api';
 import { getDeviceId } from '@/features/auth/secureStorage';
 import { useSessionStore } from '@/features/auth/session';
 
-import { resetFailed } from './outbox';
+import { parseReviewVerdicts, resetFailed, type ReviewVerdict } from './outbox';
 import {
   loadOfflineUser,
   recordSyncState,
@@ -53,6 +53,24 @@ export function onSyncFinished(listener: (event: SyncFinished) => void): () => v
   return () => finishedListeners.delete(listener);
 }
 
+/**
+ * `POST /me/attendance/events/status` as agreed with the backend: `{ clientEventIds }` in, the
+ * current `{ clientEventId, status, code? }` of each out. Typed locally because the generated schema
+ * does not list the endpoint yet; the answer is checked by `parseReviewVerdicts`.
+ */
+interface EventStatusClient {
+  POST: (
+    path: '/api/v1/me/attendance/events/status',
+    init: { body: { clientEventIds: string[] } },
+  ) => Promise<{ data?: unknown; error?: unknown; response: Response }>;
+}
+
+async function checkVerdicts(clientEventIds: string[]): Promise<ReviewVerdict[]> {
+  const client = api as unknown as EventStatusClient;
+  const data = await unwrap(client.POST('/api/v1/me/attendance/events/status', { body: { clientEventIds } }));
+  return parseReviewVerdicts(data);
+}
+
 export const syncEngine = createSyncEngine({
   send: (body) => unwrap(api.POST('/api/v1/me/attendance/events/sync', { body })),
   getDeviceId,
@@ -64,6 +82,7 @@ export const syncEngine = createSyncEngine({
   },
   onOutboxChanged: (userId) => reloadOfflineEvents(userId),
   onSyncStateChange: (userId, syncing, outcome) => recordSyncState(userId, syncing, outcome),
+  checkVerdicts,
 });
 
 function afterRun(event: SyncFinished): void {
@@ -71,6 +90,11 @@ function afterRun(event: SyncFinished): void {
   const { outcome } = event;
   if (outcome.kind === 'done' && outcome.synced + outcome.rejected + outcome.needsReview > 0) {
     void queryClient.invalidateQueries({ queryKey: TIMESHEETS_KEY });
+  }
+  if (outcome.kind === 'done' && (outcome.resolved ?? 0) > 0) {
+    // A rejected entry no longer counts toward the hours: totals and today's status change.
+    void queryClient.invalidateQueries({ queryKey: TIMESHEETS_KEY });
+    void queryClient.invalidateQueries({ queryKey: ATTENDANCE_STATUS_KEY });
   }
   for (const listener of finishedListeners) {
     try {

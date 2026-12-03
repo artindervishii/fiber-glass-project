@@ -1,11 +1,22 @@
 import { ApiError } from '@/api/errors';
 
 import { setDatabaseForTests } from '../db';
-import { appendEvent, getEvent, listEvents, markSending, toEventInput, unsentEvents } from '../outbox';
+import {
+  appendEvent,
+  applyResults,
+  getEvent,
+  listEvents,
+  markSending,
+  parseReviewVerdicts,
+  toEventInput,
+  unsentEvents,
+  type ReviewVerdict,
+} from '../outbox';
 import {
   BATCH_SIZE,
   createSyncEngine,
   MAX_ATTEMPTS,
+  REVIEW_CHECK_INTERVAL_MS,
   type SyncEngineDeps,
   type SyncRequest,
   type SyncResponse,
@@ -279,5 +290,122 @@ describe('sync engine', () => {
     await engine.sync(ARBEN, 'reconnect');
     expect(server.received.map((r) => r.events.length)).toEqual([BATCH_SIZE, 5]);
     expect(unsentEvents(ARBEN)).toHaveLength(0);
+  });
+});
+
+describe('events a supervisor reviews', () => {
+  /** Two events the server put in review when they were sent. */
+  function inReview() {
+    const start = add(ARBEN, 'WORK_START', 0);
+    const stop = add(ARBEN, 'WORK_STOP', 60);
+    applyResults(
+      ARBEN,
+      [start, stop].map((event) => ({
+        clientEventId: event.clientEventId,
+        status: 'NEEDS_REVIEW' as const,
+        eventId: `srv-${event.clientEventId}`,
+      })),
+      T0,
+    );
+    return { start, stop };
+  }
+
+  it('asks about rows still in review and stores what the supervisor decided', async () => {
+    const { start, stop } = inReview();
+    const checkVerdicts = jest.fn(async (ids: string[]): Promise<ReviewVerdict[]> => {
+      expect(ids).toEqual([start.clientEventId, stop.clientEventId]);
+      return [
+        { clientEventId: start.clientEventId, status: 'ACCEPTED' },
+        { clientEventId: stop.clientEventId, status: 'REJECTED', code: 'CORRECTION_INVALID' },
+      ];
+    });
+    const { engine, deps } = makeEngine({ checkVerdicts });
+
+    expect(await engine.sync(ARBEN, 'foreground')).toEqual({
+      kind: 'done',
+      synced: 0,
+      rejected: 0,
+      needsReview: 0,
+      resolved: 2,
+    });
+    expect(getEvent(ARBEN, start.clientEventId)?.status).toBe('SYNCED');
+    expect(getEvent(ARBEN, stop.clientEventId)).toMatchObject({
+      status: 'REJECTED',
+      resultCode: 'CORRECTION_INVALID',
+    });
+    expect(deps.onOutboxChanged).toHaveBeenCalledWith(ARBEN);
+  });
+
+  it('keeps a row in review while the server still reviews it', async () => {
+    const { start } = inReview();
+    const { engine } = makeEngine({
+      checkVerdicts: async (ids) =>
+        ids.map((clientEventId) => ({ clientEventId, status: 'NEEDS_REVIEW' as const })),
+    });
+    const outcome = await engine.sync(ARBEN, 'foreground');
+    expect(outcome).not.toHaveProperty('resolved');
+    expect(getEvent(ARBEN, start.clientEventId)?.status).toBe('NEEDS_REVIEW');
+  });
+
+  it('asks at most once a minute, but straight away on Sync now', async () => {
+    inReview();
+    const checkVerdicts = jest.fn(async (): Promise<ReviewVerdict[]> => []);
+    const { engine } = makeEngine({ checkVerdicts });
+
+    await engine.sync(ARBEN, 'foreground');
+    now += REVIEW_CHECK_INTERVAL_MS - 1000;
+    await engine.sync(ARBEN, 'action');
+    expect(checkVerdicts).toHaveBeenCalledTimes(1);
+
+    await engine.sync(ARBEN, 'manual');
+    expect(checkVerdicts).toHaveBeenCalledTimes(2);
+    now += REVIEW_CHECK_INTERVAL_MS;
+    await engine.sync(ARBEN, 'background');
+    expect(checkVerdicts).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves the rows in review when the check fails, and the sync still succeeds', async () => {
+    const { stop } = inReview();
+    const { engine } = makeEngine({
+      checkVerdicts: async () => {
+        throw new ApiError({ kind: 'network' });
+      },
+    });
+    expect((await engine.sync(ARBEN, 'foreground')).kind).toBe('done');
+    expect(getEvent(ARBEN, stop.clientEventId)?.status).toBe('NEEDS_REVIEW');
+  });
+
+  it('does not ask while offline, when nothing is in review, or before unsent rows went out', async () => {
+    const checkVerdicts = jest.fn(async (): Promise<ReviewVerdict[]> => []);
+    const quiet = makeEngine({ checkVerdicts });
+    await quiet.engine.sync(ARBEN, 'manual');
+    expect(checkVerdicts).not.toHaveBeenCalled();
+
+    inReview();
+    const offline = makeEngine({ checkVerdicts, isOnline: () => false });
+    await offline.engine.sync(ARBEN, 'manual');
+    expect(checkVerdicts).not.toHaveBeenCalled();
+
+    add(ARBEN, 'BREAK_START', 30);
+    const failing = makeEngine({ checkVerdicts });
+    expect((await failing.engine.sync(ARBEN, 'manual')).kind).toBe('failed');
+    expect(checkVerdicts).not.toHaveBeenCalled();
+  });
+
+  it('reads the status answer as a list (or wrapped in results) and skips anything else', () => {
+    const answer = [
+      { clientEventId: 'a', status: 'ACCEPTED' },
+      { clientEventId: 'b', status: 'REJECTED', code: 'CORRECTION_INVALID' },
+      { clientEventId: 'c', status: 'SOMETHING_NEW' },
+      { status: 'ACCEPTED' },
+      'nonsense',
+    ];
+    const expected = [
+      { clientEventId: 'a', status: 'ACCEPTED' },
+      { clientEventId: 'b', status: 'REJECTED', code: 'CORRECTION_INVALID' },
+    ];
+    expect(parseReviewVerdicts(answer)).toEqual(expected);
+    expect(parseReviewVerdicts({ results: answer })).toEqual(expected);
+    expect(parseReviewVerdicts(null)).toEqual([]);
   });
 });
