@@ -1,0 +1,66 @@
+package com.fiberglassaa.notifications;
+
+import com.fiberglassaa.common.events.AttendanceSyncProblem;
+import com.fiberglassaa.common.events.LeaveRequestCancelled;
+import com.fiberglassaa.common.events.LeaveRequestDecided;
+import com.fiberglassaa.common.events.LeaveRequestSubmitted;
+import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.TimeCorrectionDecided;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+/**
+ * Turns domain events into dashboard alerts after their transaction committed. A failure is logged and never
+ * reaches the request that caused the event.
+ */
+@Component
+class AlertEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(AlertEventListener.class);
+
+    private final AdminAlerts alerts;
+
+    AlertEventListener(AdminAlerts alerts) {
+        this.alerts = alerts;
+    }
+
+    @TransactionalEventListener
+    void on(LeaveRequestSubmitted event) {
+        safely("LeaveRequestSubmitted", () -> alerts.leaveSubmitted(event));
+    }
+
+    @TransactionalEventListener
+    void on(LeaveRequestDecided event) {
+        safely("LeaveRequestDecided", () -> alerts.leaveDecided(event));
+    }
+
+    @TransactionalEventListener
+    void on(LeaveRequestCancelled event) {
+        safely("LeaveRequestCancelled", () -> alerts.leaveCancelled(event));
+    }
+
+    @TransactionalEventListener
+    void on(TimeCorrectionDecided event) {
+        safely("TimeCorrectionDecided", () -> alerts.correctionDecided(event));
+    }
+
+    @TransactionalEventListener
+    void on(MissedClockOutDetected event) {
+        safely("MissedClockOutDetected", () -> alerts.missedClockOut(event));
+    }
+
+    @TransactionalEventListener
+    void on(AttendanceSyncProblem event) {
+        safely("AttendanceSyncProblem", () -> alerts.syncProblem(event));
+    }
+
+    private static void safely(String eventName, Runnable handler) {
+        try {
+            handler.run();
+        } catch (RuntimeException ex) {
+            log.error("Could not update dashboard alerts for {}", eventName, ex);
+        }
+    }
+}

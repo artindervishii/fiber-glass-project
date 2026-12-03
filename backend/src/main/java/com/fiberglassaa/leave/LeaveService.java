@@ -6,6 +6,8 @@ import com.fiberglassaa.common.api.Pagination;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.ErrorCode;
 import com.fiberglassaa.common.error.FieldErrorCode;
+import com.fiberglassaa.common.events.LeaveRequestCancelled;
+import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.ScopedPermission;
@@ -39,6 +41,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -69,12 +72,14 @@ public class LeaveService {
     private final CompanySettingsService companySettings;
     private final AccessScope accessScope;
     private final AuditService audit;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public LeaveService(LeaveRequestRepository requests, LeaveBalances balances, LeaveResponses responses,
                         LeaveLocks locks, DocumentService documents, EmployeeDirectory employees,
                         WorkCalendarService workCalendar, CompanySettingsService companySettings,
-                        AccessScope accessScope, AuditService audit, Clock clock) {
+                        AccessScope accessScope, AuditService audit, ApplicationEventPublisher events,
+                        Clock clock) {
         this.requests = requests;
         this.balances = balances;
         this.responses = responses;
@@ -85,6 +90,7 @@ public class LeaveService {
         this.companySettings = companySettings;
         this.accessScope = accessScope;
         this.audit = audit;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -176,6 +182,8 @@ public class LeaveService {
         details.put("unpaidDays", leave.getUnpaidDays());
         details.put("documentIds", documentIds);
         audit.record("LEAVE_REQUESTED", "LEAVE_REQUEST", leave.getId(), meId, details);
+        events.publishEvent(new LeaveRequestSubmitted(leave.getId(), meId, leave.getType().name(),
+                leave.getStartDate(), leave.getEndDate(), leave.getWorkingDays(), now));
         return responses.one(leave);
     }
 
@@ -188,10 +196,12 @@ public class LeaveService {
         if (!LeaveResponses.cancellable(leave, employees.get(meId).today(clock))) {
             throw new ApiException(ErrorCode.LEAVE_NOT_CANCELLABLE);
         }
-        leave.cancel(clock.instant());
+        Instant now = clock.instant();
+        leave.cancel(now);
         requests.flush();
         audit.record("LEAVE_REQUEST_CANCELLED", "LEAVE_REQUEST", leave.getId(), meId,
                 Map.of("requestNumber", leave.getRequestNumber(), "previousStatus", previous));
+        events.publishEvent(new LeaveRequestCancelled(leave.getId(), meId, now));
         return responses.one(leave);
     }
 

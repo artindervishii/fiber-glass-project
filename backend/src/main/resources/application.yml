@@ -117,6 +117,9 @@ app:
     reset-path: /reset-password
     invitation-path: /accept-invitation
     max-resets-per-hour: 3
+  # Dashboard alerts are a feed next to the review queues; older ones are deleted, open or not.
+  alerts:
+    retention: 90d
   dev-seed:
     enabled: false
 

@@ -2,7 +2,6 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.notifications.api.AlertCategory;
 import com.fiberglassaa.notifications.api.AlertResponse;
 import com.fiberglassaa.notifications.api.UnreadCountResponse;
@@ -28,6 +27,12 @@ import org.springframework.web.bind.annotation.RestController;
         + "and sync problems of employees in their scope. Each user sees only their own alerts.")
 public class AlertController {
 
+    private final AlertService alerts;
+
+    AlertController(AlertService alerts) {
+        this.alerts = alerts;
+    }
+
     @GetMapping
     @Operation(summary = "List my alerts", description = "Newest first. Sort: createdAt.")
     public PageResponse<AlertResponse> listMyAlerts(
@@ -36,33 +41,33 @@ public class AlertController {
             @Parameter(description = "false: only alerts whose matter is still open.")
             @RequestParam(required = false) @Nullable Boolean includeResolved,
             @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return alerts.list(category, unreadOnly, includeResolved, pageable);
     }
 
     @GetMapping("/unread-count")
     @Operation(summary = "Count my unread alerts", description = "Resolved alerts are not counted.")
     public UnreadCountResponse getMyUnreadAlertCount() {
-        throw ApiException.notImplemented();
+        return alerts.unreadCount();
     }
 
     @PostMapping("/{alertId}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Mark an alert as read")
     public void markMyAlertRead(@PathVariable UUID alertId) {
-        throw ApiException.notImplemented();
+        alerts.markRead(alertId);
     }
 
     @PostMapping("/{alertId}/unread")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Mark an alert as unread again")
     public void markMyAlertUnread(@PathVariable UUID alertId) {
-        throw ApiException.notImplemented();
+        alerts.markUnread(alertId);
     }
 
     @PostMapping("/read-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Mark all my alerts as read", description = "Optionally only one category.")
     public void markAllMyAlertsRead(@RequestParam(required = false) @Nullable AlertCategory category) {
-        throw ApiException.notImplemented();
+        alerts.markAllRead(category);
     }
 }
