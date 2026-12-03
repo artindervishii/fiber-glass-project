@@ -20,3 +20,7 @@ app:
       secret: test-only-signing-key-0123456789-abcdefghijklmnopqrstuvwxyz
   documents:
     storage-path: ./build/test-documents
+  # Emails go to the in-process GreenMail server (GreenMailConfiguration).
+  mail:
+    from: no-reply@fiberglass-aa.test
+    web-admin-url: https://admin.fiberglass-aa.test/

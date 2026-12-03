@@ -10,7 +10,6 @@ import com.fiberglassaa.auth.api.RefreshRequest;
 import com.fiberglassaa.auth.api.ResetPasswordRequest;
 import com.fiberglassaa.auth.api.TokenResponse;
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.identity.api.PasswordTokenInfoResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -65,15 +64,16 @@ public class AuthController {
                     + "link opens the dashboard's reset page and works once, for a short time. RATE_LIMITED "
                     + "(Retry-After) when one client asks too often.")
     public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {
-        throw ApiException.notImplemented();
+        auth.forgotPassword(request, http.getRemoteAddr());
     }
 
     @PostMapping("/password/token-info")
     @SecurityRequirements
     @Operation(summary = "Check a set-password link before showing the form",
             description = "AUTH_RESET_TOKEN_INVALID when the link is unknown, expired, revoked or used.")
-    public PasswordTokenInfoResponse getPasswordTokenInfo(@Valid @RequestBody PasswordTokenRequest request) {
-        throw ApiException.notImplemented();
+    public PasswordTokenInfoResponse getPasswordTokenInfo(@Valid @RequestBody PasswordTokenRequest request,
+                                                          HttpServletRequest http) {
+        return auth.passwordTokenInfo(request, http.getRemoteAddr());
     }
 
     @PostMapping("/password/reset")
@@ -82,8 +82,8 @@ public class AuthController {
     @Operation(summary = "Set a new password with an emailed link",
             description = "For password-reset and invitation links alike. Ends every session of the account and lifts "
                     + "a temporary lock; sign in afterwards. Errors: AUTH_RESET_TOKEN_INVALID, VALIDATION_FAILED.")
-    public void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-        throw ApiException.notImplemented();
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest request, HttpServletRequest http) {
+        auth.resetPassword(request, http.getRemoteAddr());
     }
 
     @PostMapping("/refresh")

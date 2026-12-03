@@ -5,9 +5,12 @@ import com.fiberglassaa.auth.RefreshTokenService.IssuedRefreshToken;
 import com.fiberglassaa.auth.api.AuthUser;
 import com.fiberglassaa.auth.api.ChangePasswordRequest;
 import com.fiberglassaa.auth.api.ClientType;
+import com.fiberglassaa.auth.api.ForgotPasswordRequest;
 import com.fiberglassaa.auth.api.LoginRequest;
 import com.fiberglassaa.auth.api.MfaVerifyRequest;
+import com.fiberglassaa.auth.api.PasswordTokenRequest;
 import com.fiberglassaa.auth.api.RefreshRequest;
+import com.fiberglassaa.auth.api.ResetPasswordRequest;
 import com.fiberglassaa.auth.api.TokenResponse;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.events.DeviceSignedOut;
@@ -19,6 +22,8 @@ import com.fiberglassaa.common.security.JwtClaims;
 import com.fiberglassaa.identity.LoginAccount;
 import com.fiberglassaa.identity.MfaProperties;
 import com.fiberglassaa.identity.MfaService;
+import com.fiberglassaa.identity.PasswordTokenService;
+import com.fiberglassaa.identity.api.PasswordTokenInfoResponse;
 import com.fiberglassaa.identity.UserAccountService;
 import java.time.Clock;
 import java.time.Duration;
@@ -61,6 +66,7 @@ public class AuthService {
     private final MfaProperties mfaProperties;
     /** Wrong second-step codes per account: at the limit the account is locked like after wrong passwords. */
     private final LoginAttemptTracker mfaAttempts;
+    private final PasswordTokenService passwordTokens;
     private final String dummyHash;
 
     public AuthService(UserAccountService accounts, RefreshTokenService refreshTokens,
@@ -68,7 +74,7 @@ public class AuthService {
                        LoginAttemptTracker attempts, RequestThrottle throttle, PasswordEncoder passwordEncoder,
                        CurrentUserProvider currentUser, AuthProperties properties, Clock clock,
                        ApplicationEventPublisher events, MfaService mfa, MfaChallengeRepository challenges,
-                       MfaProperties mfaProperties) {
+                       MfaProperties mfaProperties, PasswordTokenService passwordTokens) {
         this.accounts = accounts;
         this.refreshTokens = refreshTokens;
         this.tokenRepository = tokenRepository;
@@ -83,6 +89,7 @@ public class AuthService {
         this.mfa = mfa;
         this.challenges = challenges;
         this.mfaProperties = mfaProperties;
+        this.passwordTokens = passwordTokens;
         this.mfaAttempts = new LoginAttemptTracker(mfaProperties.maxAttempts(), properties.failureWindow(),
                 properties.lockDuration());
         // Unknown logins are checked against this hash so they take as long as known ones.
@@ -283,6 +290,31 @@ public class AuthService {
             refreshTokens.revokeFamily(token.getFamilyId(), RevocationReason.LOGOUT);
             events.publishEvent(new DeviceSignedOut(token.getUserId(), token.getDeviceId()));
         });
+    }
+
+    /** Emails a reset link when the login belongs to an active account with an email; answers alike in every case. */
+    public void forgotPassword(ForgotPasswordRequest request, String clientKey) {
+        throttlePasswordLinks(clientKey);
+        passwordTokens.requestReset(UserAccountService.normaliseLogin(request.login()), request.language());
+    }
+
+    public PasswordTokenInfoResponse passwordTokenInfo(PasswordTokenRequest request, String clientKey) {
+        throttlePasswordLinks(clientKey);
+        return passwordTokens.tokenInfo(request.token());
+    }
+
+    /** Sets a password through an emailed link; every session of the account ends (in the same transaction). */
+    public void resetPassword(ResetPasswordRequest request, String clientKey) {
+        throttlePasswordLinks(clientKey);
+        passwordTokens.setPassword(request.token(), request.newPassword());
+    }
+
+    /** The emailed-link endpoints share a per-client budget, apart from logins. */
+    private void throttlePasswordLinks(String clientKey) {
+        OptionalLong wait = throttle.tryAcquire("password-link:" + clientKey, clock.instant());
+        if (wait.isPresent()) {
+            throw ApiException.retryAfter(ErrorCode.RATE_LIMITED, wait.getAsLong());
+        }
     }
 
     @Transactional
