@@ -61,7 +61,7 @@ class MfaFlowTest {
         String restricted = (String) first.get("accessToken");
         mvc.perform(get("/api/v1/me").header("Authorization", TestTokens.bearer(restricted)))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("AUTH_MFA_REQUIRED"))
+                .andExpect(jsonPath("$.code").value("AUTH_MFA_SETUP_REQUIRED"))
                 .andExpect(jsonPath("$.mfaChallengeToken").doesNotExist());
         mvc.perform(get("/api/v1/auth/mfa").header("Authorization", TestTokens.bearer(restricted)))
                 .andExpect(status().isOk())

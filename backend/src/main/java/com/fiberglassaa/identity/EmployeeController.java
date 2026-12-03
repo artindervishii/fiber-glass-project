@@ -2,7 +2,6 @@ package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.identity.api.AssignRolesRequest;
 import com.fiberglassaa.identity.api.CreateEmployeeRequest;
 import com.fiberglassaa.identity.api.EmployeeCreatedResponse;
@@ -104,14 +103,14 @@ public class EmployeeController {
                     + "yet (CONFLICT otherwise) and have an email (VALIDATION_FAILED otherwise). Requires "
                     + "employees.manage.")
     public InvitationResponse sendEmployeeInvitation(@PathVariable UUID employeeId) {
-        throw ApiException.notImplemented();
+        return employees.sendInvitation(employeeId);
     }
 
     @DeleteMapping("/{employeeId}/invitation")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Revoke the pending invitation", description = "Its link stops working. Requires employees.manage.")
     public void revokeEmployeeInvitation(@PathVariable UUID employeeId) {
-        throw ApiException.notImplemented();
+        employees.revokeInvitation(employeeId);
     }
 
     @PostMapping("/{employeeId}/mfa/reset")

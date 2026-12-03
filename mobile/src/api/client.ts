@@ -5,6 +5,11 @@ import type { paths } from '@/api/schema';
 import { getApiBaseUrl } from './config';
 import { ApiError, apiErrorFromResponse, toApiError } from './errors';
 
+/**
+ * Budget for a whole request: connecting, sending and reading the answer. On Android, connecting alone
+ * has a much shorter timeout in the native HTTP client (plugins/withConnectTimeout.js), so a server that
+ * doesn't take the connection fails within seconds while a slow answer over a weak signal still has time.
+ */
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**

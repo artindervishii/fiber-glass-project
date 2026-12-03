@@ -1,5 +1,6 @@
 package com.fiberglassaa.organization;
 
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -7,10 +8,16 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface TeamRepository extends JpaRepository<Team, UUID> {
+
+    /** The team, locked until the transaction ends (assigning it to a project). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Team t where t.id = :id")
+    Optional<Team> findByIdForUpdate(@Param("id") UUID id);
 
     @Query("""
             select distinct m from Team t join t.supervisorIds s join t.memberIds m
@@ -63,4 +70,18 @@ public interface TeamRepository extends JpaRepository<Team, UUID> {
             where (:allowAll = true or t.id in :teamIds) and (:active is null or t.active = :active)""")
     Page<Team> search(@Param("allowAll") boolean allowAll, @Param("teamIds") Collection<UUID> teamIds,
                       @Param("active") Boolean active, Pageable pageable);
+
+    /** Global search: name contains the term (lower case, no wildcards); exact name, then prefix, then the rest. */
+    @Query(value = """
+            select t from Team t
+            where (:allowAll = true or t.id in :visibleIds) and lower(t.name) like concat('%', :term, '%')
+            order by case when lower(t.name) = :term then 0 when lower(t.name) like concat(:term, '%') then 1 else 2 end,
+                     case when t.active = true then 0 else 1 end, t.name, t.id""",
+            countQuery = """
+            select count(t) from Team t
+            where (:allowAll = true or t.id in :visibleIds) and lower(t.name) like concat('%', :term, '%')""")
+    Page<Team> rankedSearch(@Param("allowAll") boolean allowAll, @Param("visibleIds") Collection<UUID> visibleIds,
+                            @Param("term") String term, Pageable pageable);
+
+    List<Team> findAllByIdIn(Collection<UUID> ids);
 }

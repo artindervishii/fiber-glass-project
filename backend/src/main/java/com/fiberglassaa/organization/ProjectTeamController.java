@@ -1,7 +1,6 @@
 package com.fiberglassaa.organization;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.organization.api.CreateProjectTeamAssignmentRequest;
 import com.fiberglassaa.organization.api.ProjectTeamAssignmentResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,10 +23,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Projects", description = "Construction projects. Changes require projects.manage.")
 public class ProjectTeamController {
 
+    private final ProjectTeamService projectTeams;
+
+    public ProjectTeamController(ProjectTeamService projectTeams) {
+        this.projectTeams = projectTeams;
+    }
+
     @GetMapping
     @Operation(summary = "List the teams assigned to a project", description = "Newest validFrom first.")
     public List<ProjectTeamAssignmentResponse> listProjectTeams(@PathVariable UUID projectId) {
-        throw ApiException.notImplemented();
+        return projectTeams.list(projectId);
     }
 
     @PostMapping
@@ -38,13 +43,13 @@ public class ProjectTeamController {
                     + "automatically. CONFLICT when the team already has an overlapping assignment to the project.")
     public ProjectTeamAssignmentResponse assignProjectTeam(@PathVariable UUID projectId,
                                                            @Valid @RequestBody CreateProjectTeamAssignmentRequest request) {
-        throw ApiException.notImplemented();
+        return projectTeams.assign(projectId, request);
     }
 
     @DeleteMapping("/{teamAssignmentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Remove a team from a project", description = "Removes the members' assignments it created.")
     public void removeProjectTeam(@PathVariable UUID projectId, @PathVariable UUID teamAssignmentId) {
-        throw ApiException.notImplemented();
+        projectTeams.remove(projectId, teamAssignmentId);
     }
 }

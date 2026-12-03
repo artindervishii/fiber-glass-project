@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -131,6 +132,26 @@ class PushDeliveryTest {
         assertThat(jdbc.queryForList("select body from push_outbox where employee_id = ? order by created_at",
                 String.class, me.employeeId()))
                 .containsExactly("A working day has no clock-out. Open the app to check.");
+    }
+
+    @Test
+    void anAnnouncementPushShowsItsTitleButNeverItsBody() throws Exception {
+        jdbc.update("insert into user_preferences (user_id, language) values (?, 'de')", me.userId());
+        Account hr = data.account("HR_MANAGER", "EMPLOYEE");
+        UUID team = data.team(TestData.unique("Crew"), true);
+        data.member(team, me.employeeId());
+
+        mvc.perform(post("/api/v1/announcements")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(tokens.accessToken(hr.userId(),
+                                hr.employeeId(), "HR_MANAGER", "EMPLOYEE")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"audience": "TEAMS", "teamIds": ["%s"], "title": " Winter safety briefing ",
+                                 "body": "Thursday 07:00 at the Leipzig depot"}""".formatted(team)))
+                .andExpect(status().isCreated());
+
+        assertThat(jdbc.queryForList("select title || ' | ' || body from push_outbox where employee_id = ?",
+                String.class, me.employeeId())).containsExactly("Team-Update | Winter safety briefing");
     }
 
     @Test

@@ -43,15 +43,17 @@ public class TeamService {
     private final TeamDirectory directory;
     private final EmployeeDirectory employees;
     private final AccessScope accessScope;
+    private final ProjectTeamService projectTeams;
     private final AuditService audit;
     private final Clock clock;
 
     public TeamService(TeamRepository teams, TeamDirectory directory, EmployeeDirectory employees,
-                       AccessScope accessScope, AuditService audit, Clock clock) {
+                       AccessScope accessScope, ProjectTeamService projectTeams, AuditService audit, Clock clock) {
         this.teams = teams;
         this.directory = directory;
         this.employees = employees;
         this.accessScope = accessScope;
+        this.projectTeams = projectTeams;
         this.audit = audit;
         this.clock = clock;
     }
@@ -140,8 +142,10 @@ public class TeamService {
             old.removeMember(employeeId, clock.instant());
             // Delete the old membership row before inserting the new one (one team per employee).
             teams.flush();
+            projectTeams.memberLeft(old.getId(), employeeId);
         });
         team.addMember(employeeId, clock.instant());
+        projectTeams.memberJoined(teamId, employeeId);
         audit.record("TEAM_MEMBER_ADDED", "TEAM", teamId, employeeId,
                 previous.<Map<String, Object>>map(old -> Map.of("fromTeamId", old.getId())).orElse(Map.of()));
     }
@@ -151,6 +155,7 @@ public class TeamService {
         accessScope.require(GlobalPermission.TEAMS_MANAGE);
         Team team = load(teamId);
         if (team.removeMember(employeeId, clock.instant())) {
+            projectTeams.memberLeft(teamId, employeeId);
             audit.record("TEAM_MEMBER_REMOVED", "TEAM", teamId, employeeId, Map.of());
         }
         return toResponse(team);

@@ -3388,7 +3388,7 @@ export interface components {
         InvitationResponse: {
             /** Format: date-time */
             acceptedAt?: string;
-            /** @description False while mail delivery is not configured on the server: the link was created but no email left. Resend once mail works. */
+            /** @description True once the mail server accepted the email. False while it is still being sent, when sending failed, or when mail is not configured on the server (the link exists but no email left); resend once mail works. */
             delivered: boolean;
             /**
              * Format: date-time

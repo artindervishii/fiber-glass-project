@@ -2,7 +2,7 @@ import { api, queryClient, unwrap } from '@/api';
 import { getDeviceId } from '@/features/auth/secureStorage';
 import { useSessionStore } from '@/features/auth/session';
 
-import { parseReviewVerdicts, resetFailed, type ReviewVerdict } from './outbox';
+import { resetFailed, type ReviewVerdict } from './outbox';
 import {
   loadOfflineUser,
   recordSyncState,
@@ -53,22 +53,9 @@ export function onSyncFinished(listener: (event: SyncFinished) => void): () => v
   return () => finishedListeners.delete(listener);
 }
 
-/**
- * `POST /me/attendance/events/status` as agreed with the backend: `{ clientEventIds }` in, the
- * current `{ clientEventId, status, code? }` of each out. Typed locally because the generated schema
- * does not list the endpoint yet; the answer is checked by `parseReviewVerdicts`.
- */
-interface EventStatusClient {
-  POST: (
-    path: '/api/v1/me/attendance/events/status',
-    init: { body: { clientEventIds: string[] } },
-  ) => Promise<{ data?: unknown; error?: unknown; response: Response }>;
-}
-
-async function checkVerdicts(clientEventIds: string[]): Promise<ReviewVerdict[]> {
-  const client = api as unknown as EventStatusClient;
-  const data = await unwrap(client.POST('/api/v1/me/attendance/events/status', { body: { clientEventIds } }));
-  return parseReviewVerdicts(data);
+/** Current verdicts on events still shown as in review (`POST /me/attendance/events/status`). */
+function checkVerdicts(clientEventIds: string[]): Promise<ReviewVerdict[]> {
+  return unwrap(api.POST('/api/v1/me/attendance/events/status', { body: { clientEventIds } }));
 }
 
 export const syncEngine = createSyncEngine({

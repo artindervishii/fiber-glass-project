@@ -7,7 +7,6 @@ import {
   getEvent,
   listEvents,
   markSending,
-  parseReviewVerdicts,
   toEventInput,
   unsentEvents,
   type ReviewVerdict,
@@ -390,22 +389,5 @@ describe('events a supervisor reviews', () => {
     const failing = makeEngine({ checkVerdicts });
     expect((await failing.engine.sync(ARBEN, 'manual')).kind).toBe('failed');
     expect(checkVerdicts).not.toHaveBeenCalled();
-  });
-
-  it('reads the status answer as a list (or wrapped in results) and skips anything else', () => {
-    const answer = [
-      { clientEventId: 'a', status: 'ACCEPTED' },
-      { clientEventId: 'b', status: 'REJECTED', code: 'CORRECTION_INVALID' },
-      { clientEventId: 'c', status: 'SOMETHING_NEW' },
-      { status: 'ACCEPTED' },
-      'nonsense',
-    ];
-    const expected = [
-      { clientEventId: 'a', status: 'ACCEPTED' },
-      { clientEventId: 'b', status: 'REJECTED', code: 'CORRECTION_INVALID' },
-    ];
-    expect(parseReviewVerdicts(answer)).toEqual(expected);
-    expect(parseReviewVerdicts({ results: answer })).toEqual(expected);
-    expect(parseReviewVerdicts(null)).toEqual([]);
   });
 });

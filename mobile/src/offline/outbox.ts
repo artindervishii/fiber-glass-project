@@ -272,41 +272,8 @@ export function applyResults(userId: string, results: readonly SyncResult[], now
   return applied;
 }
 
-/** A verdict the server reports for an event it already has (after a supervisor's review). */
-export interface ReviewVerdict {
-  clientEventId: string;
-  status: 'ACCEPTED' | 'DUPLICATE' | 'REJECTED' | 'NEEDS_REVIEW';
-  code?: string;
-}
-
-const REVIEW_STATUSES: readonly ReviewVerdict['status'][] = [
-  'ACCEPTED',
-  'DUPLICATE',
-  'REJECTED',
-  'NEEDS_REVIEW',
-];
-
-/**
- * Reads the answer of `POST /me/attendance/events/status`: a list of `{ clientEventId, status, code? }`
- * (also accepted wrapped as `{ results }`). Entries that do not look like that are left out.
- */
-export function parseReviewVerdicts(data: unknown): ReviewVerdict[] {
-  const list = Array.isArray(data)
-    ? data
-    : typeof data === 'object' && data !== null && Array.isArray((data as { results?: unknown }).results)
-      ? (data as { results: unknown[] }).results
-      : [];
-  const verdicts: ReviewVerdict[] = [];
-  for (const item of list) {
-    if (typeof item !== 'object' || item === null) continue;
-    const { clientEventId, status, code } = item as Record<string, unknown>;
-    if (typeof clientEventId !== 'string') continue;
-    const known = REVIEW_STATUSES.find((value) => value === status);
-    if (!known) continue;
-    verdicts.push({ clientEventId, status: known, ...(typeof code === 'string' ? { code } : {}) });
-  }
-  return verdicts;
-}
+/** The server's current verdict on an event it already has (after a supervisor's review). */
+export type ReviewVerdict = components['schemas']['AttendanceEventVerdict'];
 
 /** IDs of this user's events the server is still reviewing (status NEEDS_REVIEW). */
 export function inReviewEventIds(userId: string): string[] {
