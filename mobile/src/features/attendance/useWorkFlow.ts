@@ -19,6 +19,7 @@ import {
 import type { JobSiteRef } from './derive';
 import {
   captureFix,
+  captureStopFix,
   askToEnableLocation,
   ensureLocationPermission,
   formatAddress,
@@ -252,7 +253,7 @@ export function useWorkFlow(params: {
     stopFixResult.current = null;
     stopAddress.current = null;
     const fix = getLocationPermission().then((permission) =>
-      permission.status === 'granted' ? captureFix(STOP_FIX_TIMEOUT_MS) : ({ kind: 'denied' } as const),
+      permission.status === 'granted' ? captureStopFix(STOP_FIX_TIMEOUT_MS) : ({ kind: 'denied' } as const),
     );
     stopFix.current = fix;
     void fix.then(async (result) => {
@@ -313,7 +314,7 @@ export function useWorkFlow(params: {
         const permission = await getLocationPermission();
         const fix =
           permission.status === 'granted'
-            ? await captureFix(LIMIT_STOP_FIX_MS)
+            ? await captureStopFix(LIMIT_STOP_FIX_MS)
             : ({ kind: 'denied' } as const);
         const startDate = model.derived.session?.date ?? model.derived.today;
         const sessionId = model.derived.session?.serverId;

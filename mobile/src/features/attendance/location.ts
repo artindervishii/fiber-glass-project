@@ -12,6 +12,8 @@ import type { LocationInput } from '@/offline/outbox';
 export const START_FIX_TIMEOUT_MS = 8_000;
 /** Stop is never blocked: the fix runs while the confirmation sheet is open. */
 export const STOP_FIX_TIMEOUT_MS = 8_000;
+/** A stop may use the phone's last known position when it is at most this old (starts never do). */
+export const STOP_LAST_KNOWN_MAX_AGE_MS = 2 * 60_000;
 const GEOCODE_TIMEOUT_MS = 4_000;
 
 export type LocationPermission = { status: 'granted' | 'denied' | 'undetermined'; canAskAgain: boolean };
@@ -80,6 +82,17 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+function captured(position: Location.LocationObject): FixResult & { kind: 'captured' } {
+  const { latitude, longitude, accuracy } = position.coords;
+  const accuracyMeters = accuracy === null || accuracy === undefined ? undefined : Math.round(accuracy);
+  const coords: Coordinates = {
+    latitude,
+    longitude,
+    ...(accuracyMeters !== undefined ? { accuracyMeters } : {}),
+  };
+  return { kind: 'captured', location: { status: 'CAPTURED', ...coords }, coords };
+}
+
 /** One foreground GPS fix with a timeout. Never asks for permission (the caller decides when). */
 export async function captureFix(timeoutMs: number): Promise<FixResult> {
   const permission = await getLocationPermission();
@@ -90,19 +103,38 @@ export async function captureFix(timeoutMs: number): Promise<FixResult> {
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
       timeoutMs,
     );
-    const { latitude, longitude, accuracy } = position.coords;
-    const accuracyMeters = accuracy === null || accuracy === undefined ? undefined : Math.round(accuracy);
-    const coords: Coordinates = {
-      latitude,
-      longitude,
-      ...(accuracyMeters !== undefined ? { accuracyMeters } : {}),
-    };
-    return { kind: 'captured', location: { status: 'CAPTURED', ...coords }, coords };
+    return captured(position);
   } catch (error) {
     if (error instanceof FixTimeout) return { kind: 'unavailable', reason: 'timeout' };
     // The error text can contain provider details; never coordinates. Log the kind only.
     console.warn('Location fix failed', error instanceof Error ? error.name : 'unknown');
     return { kind: 'unavailable', reason: 'error' };
+  }
+}
+
+/**
+ * The end position of a stop: a fresh fix if one comes in time, otherwise the phone's last known
+ * position when it is at most two minutes old and says how accurate it is (recorded as captured,
+ * with that accuracy). A stop then rarely goes out without a location and into review. With
+ * location switched off or not allowed there is no fallback: the user turned it off.
+ */
+export async function captureStopFix(timeoutMs: number): Promise<FixResult> {
+  const fresh = await captureFix(timeoutMs);
+  if (fresh.kind !== 'unavailable' || fresh.reason === 'servicesOff') return fresh;
+  return (await lastKnownFix(Date.now())) ?? fresh;
+}
+
+async function lastKnownFix(nowMs: number): Promise<FixResult | null> {
+  try {
+    const position = await Location.getLastKnownPositionAsync({ maxAge: STOP_LAST_KNOWN_MAX_AGE_MS });
+    if (!position) return null;
+    if (nowMs - position.timestamp > STOP_LAST_KNOWN_MAX_AGE_MS) return null;
+    const { accuracy } = position.coords;
+    if (accuracy === null || accuracy === undefined) return null;
+    return captured(position);
+  } catch (error) {
+    console.warn('Last known position unavailable', error instanceof Error ? error.name : 'unknown');
+    return null;
   }
 }
 
