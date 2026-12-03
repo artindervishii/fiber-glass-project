@@ -123,6 +123,28 @@ The dashboard shows what the backend computes; sample figures and texts on the s
 - **Leave**: full days only and the configured entitlement apply, whatever sample rows show (e.g. "28 days", "half-day").
 - **Colours and spacing**: `design/web-admin/tokens.json` wins over boards and stray drawn values (e.g. dark Danger).
 - **Settings > Notifications and Settings > Mobile app** have no screens: leave them out of the navigation.
+- **Settings pages** (orchestrator, 2026-12-03). Build every drawn setting that configures something the system already does; defaults stay the current values, not the drawn samples.
+  - Company: name, commercial register, contact email and phone, address, logo (PNG/JPEG only, no SVG; used on PDF exports and in the dashboard), default language, time zone.
+  - Working time: schedules, break rules, overtime rule, overtime notice and daily limit.
+  - Leave: entitlement, carry-over expiry, sick-certificate rules, holiday region and holidays.
+  - Location: `locationRequiredToStart`, `autoStopUnconfirmedAtMidnight`, and the fixed "start and stop only" notice.
+  - Security: two-step requirement, own two-step, minimum password length, failed-attempt lockout, dashboard inactivity sign-out, active sessions with sign-out (no location).
+  - Roles and permissions.
+- **Settings not built**: these are new rules or conflict with decisions; list them for the user and build none without their go-ahead.
+  - lock approved weeks (nothing is hard-locked)
+  - automatic deduction of missing breaks
+  - correction request window and "reason required" toggle (reasons are always required)
+  - timesheet approval selector (weekly, by the supervisor)
+  - configurable leave types and multi-step leave approval
+  - carry-over cap
+  - staffing warning
+  - GPS wait and last-known position (app constants)
+  - job-site distance check
+  - offline toggles and sync flags
+  - email notification preferences
+  - data-retention settings
+  - date/number format and first day of week (formats follow the language; weeks start Monday)
+  - available languages (always EN/DE/SQ)
 
 ## Security rules (non-negotiable)
 - No secrets in the repo: use env vars (see `.env.example`). Dev seed accounts exist only in the `dev` profile.
