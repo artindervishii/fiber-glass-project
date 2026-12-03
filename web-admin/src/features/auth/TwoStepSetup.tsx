@@ -20,6 +20,7 @@ import { AuthCard, AuthHeading, authLinkClasses } from './AuthCard';
 import { postAuthRoute } from './api';
 import { useContinueToNext } from './afterSignIn';
 import { CODE_LENGTH, CodeInput } from './CodeInput';
+import { QrCode } from './QrCode';
 import { type AuthNotice, NoticeBanner } from './NoticeBanner';
 import { formatSecret, recoveryCodesText } from './secret';
 
@@ -153,6 +154,9 @@ function SetupSteps({ setup, onConfirmed }: { setup: MfaSetup; onConfirmed: (cod
       <section className="flex flex-col gap-10">
         <h2 className="fga-heading-card text-text-primary">{t('step1')}</h2>
         <p className="fga-body-default text-admin-text-secondary">{t('step1Body')}</p>
+        <div className="flex justify-center rounded-card border border-admin-border-default p-12">
+          <QrCode value={setup.otpauthUri} label={t('qrLabel')} />
+        </div>
         <div className="flex items-center gap-8 rounded-card border border-admin-border-default bg-admin-surface-subtle py-6 pr-6 pl-12">
           <span className="min-w-0 flex-1 fga-body-strong break-all text-text-primary tabular-nums select-all">
             {formatSecret(setup.secret)}

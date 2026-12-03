@@ -13,4 +13,5 @@ export const containerKeys = [
   'auth-card',
   'auth-panel',
   'state',
+  'qr',
 ] as const;

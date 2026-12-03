@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/render';
 import { pathAfterSignIn } from './afterSignIn';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { normalizeCode } from './CodeInput';
+import { qrPath } from './QrCode';
 import { formatSecret } from './secret';
 import { SignInForm } from './SignInForm';
 import { TwoStepForm } from './TwoStepForm';
@@ -101,6 +102,28 @@ describe('code helpers', () => {
 
   it('groups the setup key in fours for typing by hand', () => {
     expect(formatSecret('JBSWY3DPEHPK3PXPQ')).toBe('JBSW Y3DP EHPK 3PXP Q');
+  });
+
+  it('draws the QR code with its finder squares inside a light quiet zone', () => {
+    const uri = 'otpauth://totp/fiberglass-aa:FG-0001?secret=JBSWY3DPEHPK3PXP&issuer=fiberglass-aa';
+    const { path, size } = qrPath(uri);
+    const dark = new Set(path.match(/M\d+ \d+/g));
+    const symbol = size - 8;
+    expect((symbol - 17) % 4).toBe(0);
+    // The 7×7 finder pattern in the top-left corner: a dark ring around a light ring around a dark 3×3 centre.
+    expect(dark.has('M4 4')).toBe(true);
+    expect(dark.has('M10 10')).toBe(true);
+    expect(dark.has('M5 5')).toBe(false);
+    expect(dark.has('M7 7')).toBe(true);
+    // Nothing is drawn in the four-module margin.
+    expect(
+      [...dark].every((m) =>
+        m
+          .split(/[M ]/)
+          .slice(1)
+          .every((n) => Number(n) >= 4 && Number(n) < size - 4),
+      ),
+    ).toBe(true);
   });
 });
 
@@ -305,6 +328,7 @@ describe('TwoStepSetup', () => {
     renderAuth(<TwoStepSetup next="/settings" />);
 
     expect(await screen.findByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'QR code for your authenticator app' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open in authenticator app' })).toHaveAttribute(
       'href',
       setup.otpauthUri,

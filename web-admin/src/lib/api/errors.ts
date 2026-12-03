@@ -1,11 +1,7 @@
 import type { components } from '@/api/schema';
 
 export type Problem = components['schemas']['Problem'];
-/**
- * Error codes from the contract, plus AUTH_MFA_SETUP_REQUIRED: the backend already sends it while two-step
- * setup is pending, but the exported openapi.json does not list it yet. Drop the addition once it does.
- */
-export type ErrorCode = Problem['code'] | 'AUTH_MFA_SETUP_REQUIRED';
+export type ErrorCode = Problem['code'];
 export type FieldError = components['schemas']['FieldError'];
 export type FieldErrorCode = FieldError['code'];
 

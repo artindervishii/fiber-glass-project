@@ -16,4 +16,5 @@
   --container-auth-card: 430px; /* Sign-in card */
   --container-auth-panel: 560px; /* Navy brand panel on the sign-in pages */
   --container-state: 480px; /* Text column of empty, error and permission states */
+  --container-qr: 168px; /* QR code on the two-step setup step (not drawn) */
 }
