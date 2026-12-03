@@ -1,7 +1,6 @@
 package com.fiberglassaa.search;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.search.api.AddRecentSearchRequest;
 import com.fiberglassaa.search.api.RecentSearchEntry;
 import com.fiberglassaa.search.api.RecentSearchesResponse;
@@ -30,6 +29,14 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Search", description = "Global search of the dashboard, within the caller's scope.")
 public class SearchController {
 
+    private final SearchService search;
+    private final RecentSearchService recent;
+
+    SearchController(SearchService search, RecentSearchService recent) {
+        this.search = search;
+        this.recent = recent;
+    }
+
     @GetMapping
     @Operation(summary = "Search employees, teams, projects, job sites and requests",
             description = "Each type only where the caller may read it (the same checks as its list). Best matches "
@@ -39,32 +46,32 @@ public class SearchController {
             @Parameter(description = "At least 2 characters.", example = "krasn") @RequestParam String q,
             @Parameter(description = "Only these types; default all.") @RequestParam(required = false) @Nullable List<SearchResultType> types,
             @Parameter(description = "Hits per type, 1–20 (default 5).") @RequestParam(required = false) @Nullable Integer limit) {
-        throw ApiException.notImplemented();
+        return search.search(q, types, limit);
     }
 
     @GetMapping("/recent")
     @Operation(summary = "My recent searches")
     public RecentSearchesResponse listMyRecentSearches() {
-        throw ApiException.notImplemented();
+        return recent.list();
     }
 
     @PostMapping("/recent")
     @Operation(summary = "Remember a search or an opened result")
     public RecentSearchEntry addMyRecentSearch(@Valid @RequestBody AddRecentSearchRequest request) {
-        throw ApiException.notImplemented();
+        return recent.add(request);
     }
 
     @DeleteMapping("/recent/{entryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Remove one recent search")
     public void deleteMyRecentSearch(@PathVariable UUID entryId) {
-        throw ApiException.notImplemented();
+        recent.delete(entryId);
     }
 
     @DeleteMapping("/recent")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Clear my recent searches")
     public void clearMyRecentSearches() {
-        throw ApiException.notImplemented();
+        recent.clear();
     }
 }

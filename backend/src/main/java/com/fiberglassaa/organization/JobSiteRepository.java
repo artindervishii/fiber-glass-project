@@ -24,4 +24,15 @@ public interface JobSiteRepository extends JpaRepository<JobSite, UUID> {
             select j from JobSite j
             where (:projectId is null or j.projectId = :projectId) and (:active is null or j.active = :active)""")
     Page<JobSite> search(@Param("projectId") UUID projectId, @Param("active") Boolean active, Pageable pageable);
+
+    /** Global search: name or city contains the term; name prefix first, active sites before inactive ones. */
+    @Query(value = """
+            select j from JobSite j
+            where lower(j.name) like concat('%', :term, '%') or lower(j.city) like concat('%', :term, '%')
+            order by case when lower(j.name) = :term then 0 when lower(j.name) like concat(:term, '%') then 1 else 2 end,
+                     case when j.active = true then 0 else 1 end, j.name, j.id""",
+            countQuery = """
+            select count(j) from JobSite j
+            where lower(j.name) like concat('%', :term, '%') or lower(j.city) like concat('%', :term, '%')""")
+    Page<JobSite> rankedSearch(@Param("term") String term, Pageable pageable);
 }
