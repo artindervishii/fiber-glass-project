@@ -795,7 +795,7 @@ export interface paths {
         put?: never;
         /**
          * Reset an employee's two-step sign-in
-         * @description Removes the authenticator and recovery codes and ends the account's dashboard sessions; the next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may reset an administrator. Requires employees.manage.
+         * @description Removes the authenticator and recovery codes and ends the account's dashboard sessions; the next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may reset an administrator. CONFLICT when it is not set up. Requires employees.manage.
          */
         post: operations["resetEmployeeMfa"];
         delete?: never;
@@ -1165,6 +1165,26 @@ export interface paths {
         get: operations["getMyAnnouncement"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attendance/events/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get the current verdict of my synced events
+         * @description For events the app still shows as in review: returns ACCEPTED, REJECTED or NEEDS_REVIEW after any supervisor decision, in request order. Only the caller's own events; unknown IDs are left out. At most 200 IDs.
+         */
+        post: operations["getMyAttendanceEventVerdicts"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2563,6 +2583,22 @@ export interface components {
             type: "WORK_START" | "BREAK_START" | "BREAK_END" | "WORK_STOP" | "VOID" | "LIMIT_CONFIRMED";
             /** Format: uuid */
             voidsClientEventId?: string;
+        };
+        AttendanceEventStatusRequest: {
+            /** @description clientEventIds of synced events, e.g. those still shown as "In review". At most 200. */
+            clientEventIds: string[];
+        };
+        /** @description The current verdict on one of the caller's synced events. */
+        AttendanceEventVerdict: {
+            /** Format: uuid */
+            clientEventId: string;
+            /**
+             * @description Why it was rejected or needs review, when known.
+             * @enum {string}
+             */
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            /** @enum {string} */
+            status: "ACCEPTED" | "REJECTED" | "NEEDS_REVIEW";
         };
         /** @description One work session of the day with its recorded start and stop locations. */
         AttendanceMapEntry: {
@@ -8768,6 +8804,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnouncementResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyAttendanceEventVerdicts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceEventStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceEventVerdict"][];
                 };
             };
             /** @description Client error (see `code`). */

@@ -2800,7 +2800,7 @@
     },
     "/api/v1/employees/{employeeId}/mfa/reset" : {
       "post" : {
-        "description" : "Removes the authenticator and recovery codes and ends the account's dashboard sessions; the next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may reset an administrator. Requires employees.manage.",
+        "description" : "Removes the authenticator and recovery codes and ends the account's dashboard sessions; the next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may reset an administrator. CONFLICT when it is not set up. Requires employees.manage.",
         "operationId" : "resetEmployeeMfa",
         "parameters" : [ {
           "in" : "path",
@@ -4177,6 +4177,59 @@
         },
         "summary" : "Get an announcement I received",
         "tags" : [ "Announcements" ]
+      }
+    },
+    "/api/v1/me/attendance/events/status" : {
+      "post" : {
+        "description" : "For events the app still shows as in review: returns ACCEPTED, REJECTED or NEEDS_REVIEW after any supervisor decision, in request order. Only the caller's own events; unknown IDs are left out. At most 200 IDs.",
+        "operationId" : "getMyAttendanceEventVerdicts",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttendanceEventStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttendanceEventVerdict"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Get the current verdict of my synced events",
+        "tags" : [ "Attendance" ]
       }
     },
     "/api/v1/me/attendance/events/sync" : {
@@ -9002,6 +9055,42 @@
           }
         },
         "required" : [ "clientEventId", "deviceId", "employee", "id", "occurredAt", "receivedAt", "status", "timeZone", "type" ]
+      },
+      "AttendanceEventStatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clientEventIds" : {
+            "type" : "array",
+            "description" : "clientEventIds of synced events, e.g. those still shown as \"In review\". At most 200.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "clientEventIds" ]
+      },
+      "AttendanceEventVerdict" : {
+        "type" : "object",
+        "description" : "The current verdict on one of the caller's synced events.",
+        "properties" : {
+          "clientEventId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "Why it was rejected or needs review, when known.",
+            "enum" : [ "VALIDATION_FAILED", "AUTH_INVALID_CREDENTIALS", "AUTH_ACCOUNT_LOCKED", "AUTH_ACCOUNT_DISABLED", "AUTH_TOKEN_EXPIRED", "AUTH_TOKEN_INVALID", "AUTH_REFRESH_INVALID", "AUTH_PASSWORD_CHANGE_REQUIRED", "AUTH_MFA_REQUIRED", "AUTH_MFA_INVALID", "AUTH_RESET_TOKEN_INVALID", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "ATTENDANCE_INVALID_TRANSITION", "ATTENDANCE_SESSION_ALREADY_OPEN", "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE", "CORRECTION_INVALID", "CORRECTION_NOT_PENDING", "LEAVE_INSUFFICIENT_BALANCE", "LEAVE_OVERLAP", "LEAVE_INVALID_RANGE", "LEAVE_NOT_CANCELLABLE", "DOCUMENT_TOO_LARGE", "DOCUMENT_TYPE_NOT_ALLOWED", "RATE_LIMITED", "INTERNAL_ERROR", "NOT_IMPLEMENTED" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACCEPTED", "REJECTED", "NEEDS_REVIEW" ]
+          }
+        },
+        "required" : [ "clientEventId", "status" ]
       },
       "AttendanceMapEntry" : {
         "type" : "object",
