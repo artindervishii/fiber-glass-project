@@ -108,7 +108,8 @@ public class EmployeeService {
 
     @Transactional(readOnly = true)
     public PageResponse<EmployeeSummaryResponse> list(@Nullable String search, @Nullable UUID teamId,
-                                                      @Nullable Boolean active, Pageable pageable) {
+                                                      @Nullable Boolean active, @Nullable String role,
+                                                      Pageable pageable) {
         EmployeeFilter filter = accessScope.filterFor(ScopedPermission.EMPLOYEES_READ);
         Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
         if (filter.isEmpty()) {
@@ -116,7 +117,8 @@ public class EmployeeService {
         }
         Set<UUID> teamMembers = teamId == null ? Set.of(NO_ID) : withPlaceholder(teamDirectory.membersOf(List.of(teamId)));
         Page<Employee> result = employees.search(filter.all(), withPlaceholder(filter.employeeIds()), teamId != null,
-                teamMembers, active, Search.containsPattern(search), page);
+                teamMembers, active, role == null || role.isBlank() ? null : role.strip(),
+                Search.containsPattern(search), page);
         Map<UUID, IdName> teams = teamDirectory.teamsOf(result.map(Employee::getId).getContent());
         return PageResponse.of(result, employee -> IdentityMapper.summary(employee, teams.get(employee.getId())));
     }

@@ -105,6 +105,26 @@ class EmployeeAccessTest {
     }
 
     @Test
+    void theRoleFilterKeepsEmployeesWhoseAccountHoldsTheRole() throws Exception {
+        Tokens tokens = auth.dashboardLogin(data.account("HR_MANAGER").email(), TestData.PASSWORD);
+
+        mvc.perform(get("/api/v1/employees").param("role", "SUPERVISOR").param("search", supervisor.employeeNumber())
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(supervisor.employeeId().toString()));
+        mvc.perform(get("/api/v1/employees").param("role", "SUPERVISOR").param("search", member.employeeNumber())
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(jsonPath("$.totalItems").value(0));
+        mvc.perform(get("/api/v1/employees").param("role", "EMPLOYEE").param("teamId", team.toString())
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(jsonPath("$.totalItems").value(1));
+        mvc.perform(get("/api/v1/employees").param("role", "NO_SUCH_ROLE")
+                        .header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(0));
+    }
+
+    @Test
     void teamChangesNeedTeamsManage() throws Exception {
         Tokens admin = auth.dashboardLogin(data.account("ADMIN").email(), TestData.PASSWORD);
 
