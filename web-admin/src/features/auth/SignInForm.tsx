@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, Mail } from 'lucide-react';
+import { Clock, Lock, Mail } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -50,7 +50,7 @@ export function SignInForm({ next, sessionExpired = false }: SignInFormProps) {
   const finish = useFinishSignIn(next);
   const [notice, setNotice] = useState<AuthNotice | null>(
     sessionExpired
-      ? { tone: 'info', title: t('sessionExpired.title'), body: t('sessionExpired.body') }
+      ? { tone: 'info', icon: Clock, title: t('sessionExpired.title'), body: t('sessionExpired.body') }
       : null,
   );
   const [rejected, setRejected] = useState(false);
@@ -118,6 +118,7 @@ export function SignInForm({ next, sessionExpired = false }: SignInFormProps) {
   }
 
   async function onSubmit(values: SignInValues) {
+    setNotice(null);
     setRejected(false);
     setPending(true);
     try {

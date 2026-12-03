@@ -28,12 +28,13 @@ export function PageHeader({ title, description, actions, titleExtra, className 
   );
 }
 
-/** The page body under the top bar: drawn padding 24/32/40, 20 px between sections. */
+/** The page body under the top bar: drawn padding 16 on phones, 20/24 on tablets and 24/32/40 on desktops. */
 export function PageBody({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-20 px-16 pt-page-padding-top pb-40 tablet:px-24 desktop:px-page-padding-sides',
+        'flex flex-col gap-12 p-16 tablet:gap-20 tablet:px-24 tablet:py-20',
+        'desktop:px-page-padding-sides desktop:pt-page-padding-top desktop:pb-40',
         className,
       )}
     >

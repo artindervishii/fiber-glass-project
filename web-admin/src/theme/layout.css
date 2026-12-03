@@ -8,7 +8,8 @@
   --container-dialog: 440px; /* Decision dialogs */
   --container-dialog-wide: 640px; /* Dialogs with a form */
   --container-drawer: 440px; /* Review drawers (Working session) */
-  --container-panel: 400px; /* Notification center and quick actions panels */
+  --container-panel: 420px; /* Notification center */
+  --container-quick-actions: 268px; /* New (quick actions) menu */
   --container-search: 640px; /* Global search dialog */
   --container-search-trigger: 280px; /* Search box in the top bar */
   --container-nav-drawer: 300px; /* Navigation drawer below 1280 px */

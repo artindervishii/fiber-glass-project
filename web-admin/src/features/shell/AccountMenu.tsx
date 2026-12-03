@@ -66,19 +66,21 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         align="end"
         className="w-account-menu max-w-(--radix-dropdown-menu-content-available-width)"
       >
-        <div className="flex items-start gap-10 px-10 pt-10 pb-12">
-          <Avatar name={account.name} size="large" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate fga-body-strong text-text-primary">{account.name}</p>
-            {account.email ? (
-              <p className="truncate fga-caption text-admin-text-tertiary">{account.email}</p>
-            ) : null}
-            {account.role ? (
-              <Badge tone="accent" icon={ShieldCheck} className="mt-8">
-                {account.role}
-              </Badge>
-            ) : null}
+        <div className="flex flex-col items-start gap-10 px-10 pt-10 pb-12">
+          <div className="flex w-full items-center gap-10">
+            <Avatar name={account.name} size="large" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate fga-body-strong text-text-primary">{account.name}</p>
+              {account.email ? (
+                <p className="truncate fga-caption text-admin-text-tertiary">{account.email}</p>
+              ) : null}
+            </div>
           </div>
+          {account.role ? (
+            <Badge tone="accent" icon={ShieldCheck}>
+              {account.role}
+            </Badge>
+          ) : null}
         </div>
         <MenuSeparator />
         <MenuSub>

@@ -38,7 +38,8 @@ export function QuickActionsMenu() {
         </Button>
       </MenuTrigger>
       <MenuContent
-        align="end"
+        align="center"
+        className="w-quick-actions max-w-(--radix-dropdown-menu-content-available-width)"
         onKeyDown={(event) => {
           const action = quickActionForKey(actions, event);
           if (!action) return;

@@ -186,6 +186,21 @@ describe('SignInForm', () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/two-step?next=%2Fleave'));
   });
 
+  it('takes the last failure away while the next attempt is under way', async () => {
+    stubAuthRoutes({
+      '/api/auth/login': [{ status: 401, body: { status: 401, code: 'AUTH_INVALID_CREDENTIALS' } }],
+    });
+    renderAuth(<SignInForm />);
+    await fillAndSubmit();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('button', { name: /Signing in/ })).toBeDisabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('explains a session that ended until the next attempt', async () => {
     stubAuthRoutes({
       '/api/auth/login': [{ status: 401, body: { status: 401, code: 'AUTH_INVALID_CREDENTIALS' } }],

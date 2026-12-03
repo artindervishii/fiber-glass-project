@@ -28,10 +28,10 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 flex justify-center overflow-y-auto bg-overlay-scrim px-16 pt-top-bar pb-16 motion-safe:animate-fade-in">
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-overlay-scrim px-16 pt-top-bar pb-16 motion-safe:animate-fade-in tablet:pb-40">
           <DialogPrimitive.Content
             aria-describedby={undefined}
-            className="mt-40 flex h-fit max-h-full w-full max-w-search flex-col overflow-hidden rounded-dialog border border-admin-border-default bg-surface-default shadow-overlay outline-none motion-safe:animate-scale-in max-tablet:mt-0"
+            className="mt-40 flex min-h-0 w-full max-w-search flex-col overflow-hidden rounded-dialog border border-admin-border-default bg-surface-default shadow-overlay outline-none motion-safe:animate-scale-in max-tablet:mt-0"
           >
             <DialogPrimitive.Title className="sr-only">{t('search.dialogTitle')}</DialogPrimitive.Title>
             {open ? <SearchPanel onClose={() => onOpenChange(false)} /> : null}

@@ -33,7 +33,7 @@ export function TopBar({ crumbs, title, onOpenSearch, onOpenNavigation }: TopBar
         size="shell"
         noTooltip
         onClick={onOpenNavigation}
-        className="max-tablet:text-text-on-brand max-tablet:hover:bg-admin-sidebar-item-active desktop:hidden"
+        className="max-tablet:-mx-6 max-tablet:text-text-on-brand max-tablet:hover:bg-admin-sidebar-item-active desktop:hidden"
       />
       <LogoMark className="text-brand-navy max-tablet:hidden desktop:hidden dark:text-text-primary" />
       <p className="min-w-0 flex-1 truncate ui-wordmark text-text-primary max-tablet:fga-heading-dialog max-tablet:text-text-on-brand desktop:hidden">

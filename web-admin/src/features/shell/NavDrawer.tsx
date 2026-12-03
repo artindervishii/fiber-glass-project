@@ -48,7 +48,11 @@ export function NavDrawer({ open, onOpenChange, groups, activeKey, counters }: N
               <X aria-hidden className="size-18" strokeWidth={1.75} />
             </DialogPrimitive.Close>
           </div>
-          <nav aria-label={t('sidebar.label')} className="-mx-12 min-h-0 flex-1 overflow-y-auto px-12 pb-16">
+          {/* The drawn drawer reuses the 256 px sidebar column inside its 300 px panel. */}
+          <nav
+            aria-label={t('sidebar.label')}
+            className="-ml-12 min-h-0 w-sidebar-expanded max-w-full flex-1 overflow-y-auto px-12 pb-16"
+          >
             <NavList
               groups={groups}
               activeKey={activeKey}

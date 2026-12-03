@@ -1,10 +1,10 @@
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
+import { CircleAlert, CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export type BannerTone = 'info' | 'warning' | 'danger' | 'success';
 
-const tones: Record<BannerTone, { box: string; icon: string; Icon: typeof Info }> = {
+const tones: Record<BannerTone, { box: string; icon: string; Icon: LucideIcon }> = {
   info: { box: 'border-admin-accent-border bg-accent-subtle', icon: 'text-admin-accent-strong', Icon: Info },
   warning: {
     box: 'border-status-warning/40 bg-status-warning-subtle',
@@ -29,6 +29,8 @@ export interface BannerProps {
   children?: ReactNode;
   /** Buttons or links on the right ("Status page", "Send reminder"). */
   actions?: ReactNode;
+  /** Replaces the tone's icon where the board draws another one (a clock for "You were signed out"). */
+  icon?: LucideIcon;
   className?: string;
 }
 
@@ -36,8 +38,9 @@ export interface BannerProps {
  * A banner stays until its cause is gone (Toasts and banners board): tinted card, 16 px icon, bold title and
  * one line of detail. Danger and warning banners are announced to screen readers.
  */
-export function Banner({ tone, title, children, actions, className }: BannerProps) {
-  const { box, icon, Icon } = tones[tone];
+export function Banner({ tone, title, children, actions, icon: iconOverride, className }: BannerProps) {
+  const { box, icon, Icon: ToneIcon } = tones[tone];
+  const Icon = iconOverride ?? ToneIcon;
   return (
     <div
       role={tone === 'danger' || tone === 'warning' ? 'alert' : 'status'}

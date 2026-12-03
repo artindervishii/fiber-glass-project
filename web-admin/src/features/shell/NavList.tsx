@@ -8,7 +8,11 @@ import { cn } from '@/lib/cn';
 import type { SidebarPreference } from '@/lib/preferences/sidebar';
 import type { DashboardOverview, NavGroup, NavKey } from './navigation';
 
-/** Classes per sidebar width: `auto` switches from the icon rail to full width at 1440 px (wide). */
+/**
+ * Classes per sidebar width: `auto` switches from the icon rail to full width at 1440 px (wide). On the rail
+ * (Responsive · Laptop 1280) the group labels give way to a 24 px divider with 10 px above and below, and the
+ * first item starts 12 px under the logo.
+ */
 export const SIDEBAR_MODE = {
   expanded: {
     width: 'w-sidebar-expanded',
@@ -16,6 +20,11 @@ export const SIDEBAR_MODE = {
     wideOnly: '',
     railOnly: 'hidden',
     tooltip: undefined,
+    firstGroup: 'pt-16',
+    group: 'pt-16',
+    firstHeading: 'h-16',
+    heading: 'h-16',
+    list: 'mt-6',
   },
   collapsed: {
     width: 'w-sidebar-collapsed',
@@ -23,6 +32,11 @@ export const SIDEBAR_MODE = {
     wideOnly: 'hidden',
     railOnly: '',
     tooltip: '',
+    firstGroup: 'pt-12',
+    group: '',
+    firstHeading: 'h-0',
+    heading: 'py-10',
+    list: '',
   },
   auto: {
     width: 'w-sidebar-collapsed wide:w-sidebar-expanded',
@@ -30,10 +44,26 @@ export const SIDEBAR_MODE = {
     wideOnly: 'hidden wide:flex',
     railOnly: 'wide:hidden',
     tooltip: 'wide:hidden',
+    firstGroup: 'pt-12 wide:pt-16',
+    group: 'wide:pt-16',
+    firstHeading: 'h-0 wide:h-16',
+    heading: 'py-10 wide:h-16 wide:py-0',
+    list: 'wide:mt-6',
   },
 } as const satisfies Record<
   SidebarPreference,
-  { width: string; label: string; wideOnly: string; railOnly: string; tooltip: string | undefined }
+  {
+    width: string;
+    label: string;
+    wideOnly: string;
+    railOnly: string;
+    tooltip: string | undefined;
+    firstGroup: string;
+    group: string;
+    firstHeading: string;
+    heading: string;
+    list: string;
+  }
 >;
 
 export interface NavListProps {
@@ -53,16 +83,24 @@ export function NavList({ groups, activeKey, counters, mode, onNavigate }: NavLi
       {groups.map((group, groupIndex) => {
         const headingId = `nav-group-${group.key}`;
         return (
-          <div key={group.key} className="pt-16">
-            <div className="flex h-16 items-center px-10">
+          <div key={group.key} className={groupIndex === 0 ? classes.firstGroup : classes.group}>
+            <div
+              className={cn(
+                'flex items-center px-10',
+                groupIndex === 0 ? classes.firstHeading : classes.heading,
+              )}
+            >
               <h2 id={headingId} className={cn('fga-overline text-admin-sidebar-group-label', classes.label)}>
                 {t(`groups.${group.key}`)}
               </h2>
               {groupIndex > 0 ? (
-                <span aria-hidden className={cn('h-px w-full bg-admin-sidebar-divider', classes.railOnly)} />
+                <span
+                  aria-hidden
+                  className={cn('-mx-2 h-px w-24 shrink-0 bg-admin-sidebar-divider', classes.railOnly)}
+                />
               ) : null}
             </div>
-            <ul aria-labelledby={headingId} className="mt-6 flex flex-col">
+            <ul aria-labelledby={headingId} className={cn('flex flex-col', classes.list)}>
               {group.items.map((item) => {
                 const active = item.key === activeKey;
                 const label = t(`nav.${item.key}`);

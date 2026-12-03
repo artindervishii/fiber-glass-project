@@ -26,7 +26,7 @@ export function AlertsButton({ onBrand = false }: { onBrand?: boolean }) {
         />
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        align="center"
         label={t('alerts.title')}
         className="w-panel max-w-(--radix-popover-content-available-width)"
       >

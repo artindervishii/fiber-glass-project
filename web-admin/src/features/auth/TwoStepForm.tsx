@@ -1,6 +1,6 @@
 'use client';
 
-import { KeyRound, ShieldCheck } from 'lucide-react';
+import { KeyRound, Shield } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -112,7 +112,7 @@ export function TwoStepForm({ next }: { next?: string }) {
   if (restart) {
     return (
       <AuthCard>
-        <AuthHeading icon={<ShieldCheck strokeWidth={1.75} />} title={t('title')} />
+        <AuthHeading icon={<Shield strokeWidth={1.75} />} title={t('title')} />
         <NoticeBanner notice={restart} />
         <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
           <Link href={signInHref}>{t('backToSignIn')}</Link>
@@ -124,7 +124,7 @@ export function TwoStepForm({ next }: { next?: string }) {
   return (
     <AuthCard>
       <AuthHeading
-        icon={mode === 'code' ? <ShieldCheck strokeWidth={1.75} /> : <KeyRound strokeWidth={1.75} />}
+        icon={mode === 'code' ? <Shield strokeWidth={1.75} /> : <KeyRound strokeWidth={1.75} />}
         title={t('title')}
         subtitle={mode === 'code' ? t('subtitle') : t('recoverySubtitle')}
       />
