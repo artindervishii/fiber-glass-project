@@ -55,6 +55,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-font',
     'expo-background-task',
     './plugins/withAndroidShortObjectPaths',
+    // A server that never answers the connection fails after this instead of the whole request
+    // timeout (src/api/client.ts). Generous enough for a weak signal on site: a lost handshake packet
+    // is resent after 1 s and 3 s, and the query layer tries a failed connection once more.
+    ['./plugins/withConnectTimeout', { connectTimeoutMs: 6_000 }],
     [
       'expo-splash-screen',
       {

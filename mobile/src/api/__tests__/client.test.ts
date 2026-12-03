@@ -1,6 +1,8 @@
+import { onlineManager } from '@tanstack/react-query';
+
 import { api, registerAuthHooks, unwrap } from '../client';
-import { ApiError, apiErrorFromResponse, errorMessageKey } from '../errors';
-import { shouldRetry } from '../queryClient';
+import { ApiError, apiErrorFromResponse, errorMessageKey, toApiError } from '../errors';
+import { createQueryClient, shouldRetry } from '../queryClient';
 import { installFetch, jsonResponse, problemResponse } from './testServer';
 
 jest.mock('../config', () => ({
@@ -14,7 +16,47 @@ type LooseClient = {
 };
 const loose = api as unknown as LooseClient;
 
-afterEach(() => registerAuthHooks(null));
+afterEach(() => {
+  registerAuthHooks(null);
+  onlineManager.setOnline(true);
+  jest.useRealTimers();
+});
+
+function signedIn() {
+  registerAuthHooks({
+    getAccessToken: () => 't',
+    refresh: jest.fn(),
+    onSessionExpired: jest.fn(),
+    onPasswordChangeRequired: jest.fn(),
+  });
+}
+
+/** fetch that never gets a connection: rejects like React Native's fetch does. Records when it was called. */
+function failConnections(message = 'Network request failed') {
+  const calledAt: number[] = [];
+  globalThis.fetch = jest.fn(async () => {
+    calledAt.push(Date.now());
+    throw new TypeError(message);
+  }) as unknown as typeof fetch;
+  return calledAt;
+}
+
+/** Fake clock only: promise jobs run for real, so the request chain never waits on the fake clock. */
+function fakeClock() {
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'] });
+}
+
+/** Settles `promise` by moving the fake clock forward in small steps (bounded). */
+async function settle<T>(promise: Promise<T>, stepMs = 100, maxMs = 60_000): Promise<T> {
+  let done = false;
+  const tracked = promise.finally(() => {
+    done = true;
+  });
+  for (let elapsed = 0; !done && elapsed < maxMs; elapsed += stepMs) {
+    await jest.advanceTimersByTimeAsync(stepMs);
+  }
+  return tracked;
+}
 
 describe('authenticated client', () => {
   it('sends the bearer token', async () => {
@@ -110,21 +152,48 @@ describe('authenticated client', () => {
     expect(onSessionExpired).not.toHaveBeenCalled();
   });
 
-  it('classifies a failed fetch as a network error', async () => {
-    globalThis.fetch = jest.fn(async () => {
-      throw new TypeError('Network request failed');
-    }) as unknown as typeof fetch;
-    registerAuthHooks({
-      getAccessToken: () => 't',
-      refresh: jest.fn(),
-      onSessionExpired: jest.fn(),
-      onPasswordChangeRequired: jest.fn(),
-    });
+  it('tells the user to check their internet when the phone is offline', async () => {
+    failConnections();
+    signedIn();
+    onlineManager.setOnline(false);
 
     const error = await unwrap(loose.GET('/api/v1/me')).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).kind).toBe('network');
     expect(errorMessageKey(error)).toBe('network');
+  });
+
+  it('blames the server, not the internet, when the phone is online but gets no connection', async () => {
+    signedIn();
+    for (const message of ['Network request failed', 'Network request timed out']) {
+      failConnections(message);
+      const error = (await unwrap(loose.GET('/api/v1/me')).catch((e: unknown) => e)) as ApiError;
+      expect(error.kind).toBe('unreachable');
+      expect(error.isConnectivity).toBe(true);
+      expect(errorMessageKey(error)).toBe('server');
+    }
+  });
+
+  it('gives up after the request timeout when the server never answers', async () => {
+    fakeClock();
+    signedIn();
+    let sentAt = 0;
+    let abortedAt = 0;
+    globalThis.fetch = jest.fn((request: Request) => {
+      sentAt = Date.now();
+      return new Promise<Response>((_resolve, reject) => {
+        request.signal.addEventListener('abort', () => {
+          abortedAt = Date.now();
+          reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+        });
+      });
+    }) as unknown as typeof fetch;
+
+    const error = (await settle(unwrap(loose.GET('/api/v1/me')).catch((e: unknown) => e))) as ApiError;
+
+    expect(abortedAt - sentAt).toBe(20_000);
+    expect(error.kind).toBe('timeout');
+    expect(errorMessageKey(error)).toBe('timeout');
   });
 
   it('maps problem+json to ApiError with code, field errors and reference', async () => {
@@ -158,6 +227,15 @@ describe('authenticated client', () => {
 });
 
 describe('error classification', () => {
+  it('reads a failed connection by whether the phone is online', () => {
+    const failure = new TypeError('Network request failed');
+    expect(toApiError(failure, false).kind).toBe('network');
+    expect(toApiError(failure, true).kind).toBe('unreachable');
+    expect(toApiError(Object.assign(new Error('Aborted'), { name: 'AbortError' }), false).kind).toBe(
+      'timeout',
+    );
+  });
+
   it('treats a 5xx without problem body as a server error', () => {
     expect(apiErrorFromResponse(503, null).kind).toBe('server');
     expect(errorMessageKey(apiErrorFromResponse(503, null))).toBe('server');
@@ -176,11 +254,36 @@ describe('error classification', () => {
 });
 
 describe('query retries', () => {
-  it('retries connectivity and server problems, never client errors', () => {
-    expect(shouldRetry(0, new ApiError({ kind: 'network' }))).toBe(true);
-    expect(shouldRetry(0, new ApiError({ kind: 'server', status: 503 }))).toBe(true);
-    expect(shouldRetry(2, new ApiError({ kind: 'network' }))).toBe(false);
+  it('tries a failed connection or a timeout once more, then stops', () => {
+    for (const kind of ['network', 'unreachable', 'timeout'] as const) {
+      expect(shouldRetry(0, new ApiError({ kind }))).toBe(true);
+      expect(shouldRetry(1, new ApiError({ kind }))).toBe(false);
+    }
+  });
+
+  it('retries temporary server answers twice, never client errors', () => {
+    expect(shouldRetry(1, new ApiError({ kind: 'server', status: 503 }))).toBe(true);
+    expect(shouldRetry(2, new ApiError({ kind: 'server', status: 503 }))).toBe(false);
+    expect(shouldRetry(1, apiErrorFromResponse(429, { code: 'RATE_LIMITED' }))).toBe(true);
     expect(shouldRetry(0, apiErrorFromResponse(404, { code: 'NOT_FOUND' }))).toBe(false);
-    expect(shouldRetry(0, apiErrorFromResponse(429, { code: 'RATE_LIMITED' }))).toBe(true);
+    expect(shouldRetry(0, new ApiError({ kind: 'config' }))).toBe(false);
+  });
+
+  it('shows the server error after two attempts a second apart when the backend is down', async () => {
+    fakeClock();
+    signedIn();
+    const calledAt = failConnections();
+    const client = createQueryClient();
+
+    const error = await settle(
+      client
+        .fetchQuery({ queryKey: ['me'], queryFn: () => unwrap(loose.GET('/api/v1/me')) })
+        .catch((e: unknown) => e),
+    );
+
+    expect(errorMessageKey(error)).toBe('server');
+    expect(calledAt).toHaveLength(2);
+    expect(calledAt[1]! - calledAt[0]!).toBe(1_000);
+    client.clear();
   });
 });
