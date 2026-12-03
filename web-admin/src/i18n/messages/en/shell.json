@@ -1,0 +1,81 @@
+{
+  "skipToContent": "Skip to content",
+  "groups": {
+    "overview": "Overview",
+    "workforce": "Workforce",
+    "operations": "Operations",
+    "administration": "Administration"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "attendance": "Attendance",
+    "employees": "Employees",
+    "teams": "Teams",
+    "workingHours": "Working Hours",
+    "corrections": "Time Corrections",
+    "leave": "Leave Management",
+    "leaveCalendar": "Leave Calendar",
+    "projects": "Projects & Job Sites",
+    "notifications": "Notifications",
+    "reports": "Reports & Exports",
+    "audit": "Audit Log",
+    "settings": "Settings"
+  },
+  "sidebar": {
+    "label": "Main navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "pending": "{count, plural, one {# waiting for a decision} other {# waiting for a decision}}",
+    "open": "Open navigation",
+    "close": "Close navigation"
+  },
+  "breadcrumbs": "Breadcrumbs",
+  "search": {
+    "placeholder": "Search or jump to…",
+    "shortcut": "Ctrl K",
+    "label": "Search",
+    "dialogTitle": "Search",
+    "jumpTo": "Jump to",
+    "noResults": "No pages match “{query}”.",
+    "unavailable": "Searching people and records is not available yet. Jump to a page instead.",
+    "hint": "Type to filter pages"
+  },
+  "quickActions": {
+    "label": "New",
+    "menuTitle": "Create",
+    "announcement": "Announcement",
+    "employee": "Employee",
+    "team": "Team",
+    "project": "Project",
+    "report": "Report"
+  },
+  "alerts": {
+    "label": "Alerts",
+    "title": "Alerts",
+    "unread": "{count, plural, one {# unread alert} other {# unread alerts}}",
+    "emptyTitle": "You're all caught up",
+    "emptyBody": "Alerts about approvals, missing clock-outs and sync problems show up here.",
+    "markAllRead": "Mark all as read"
+  },
+  "account": {
+    "label": "Account menu",
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "noProfile": "Administrator account"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "languageCodes": {
+    "en": "EN",
+    "de": "DE",
+    "sq": "SQ"
+  }
+}

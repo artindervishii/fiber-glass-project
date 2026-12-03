@@ -1,0 +1,81 @@
+{
+  "skipToContent": "Kalo te përmbajtja",
+  "groups": {
+    "overview": "Përmbledhje",
+    "workforce": "Personeli",
+    "operations": "Operacionet",
+    "administration": "Administrimi"
+  },
+  "nav": {
+    "dashboard": "Paneli",
+    "attendance": "Prania",
+    "employees": "Punonjësit",
+    "teams": "Ekipet",
+    "workingHours": "Orët e punës",
+    "corrections": "Korrigjimet e kohës",
+    "leave": "Menaxhimi i pushimeve",
+    "leaveCalendar": "Kalendari i pushimeve",
+    "projects": "Projektet & kantieret",
+    "notifications": "Njoftimet",
+    "reports": "Raportet & eksportet",
+    "audit": "Regjistri i auditimit",
+    "settings": "Cilësimet"
+  },
+  "sidebar": {
+    "label": "Navigimi kryesor",
+    "collapse": "Palos shiritin anësor",
+    "expand": "Hap shiritin anësor",
+    "pending": "{count, plural, one {# pret vendim} other {# presin vendim}}",
+    "open": "Hap navigimin",
+    "close": "Mbyll navigimin"
+  },
+  "breadcrumbs": "Gjurma e navigimit",
+  "search": {
+    "placeholder": "Kërko ose shko te…",
+    "shortcut": "Ctrl K",
+    "label": "Kërko",
+    "dialogTitle": "Kërko",
+    "jumpTo": "Shko te",
+    "noResults": "Asnjë faqe nuk përputhet me “{query}”.",
+    "unavailable": "Kërkimi i personave dhe regjistrimeve nuk është ende i disponueshëm. Shkoni te një faqe.",
+    "hint": "Shkruani për të filtruar faqet"
+  },
+  "quickActions": {
+    "label": "E re",
+    "menuTitle": "Krijo",
+    "announcement": "Njoftim",
+    "employee": "Punonjës",
+    "team": "Ekip",
+    "project": "Projekt",
+    "report": "Raport"
+  },
+  "alerts": {
+    "label": "Sinjalizimet",
+    "title": "Sinjalizimet",
+    "unread": "{count, plural, one {# sinjalizim i palexuar} other {# sinjalizime të palexuara}}",
+    "emptyTitle": "Nuk ka asgjë të re",
+    "emptyBody": "Këtu shfaqen sinjalizimet për miratime, mbylljet e harruara të punës dhe problemet e sinkronizimit.",
+    "markAllRead": "Shëno të gjitha si të lexuara"
+  },
+  "account": {
+    "label": "Menyja e llogarisë",
+    "language": "Gjuha",
+    "theme": "Pamja",
+    "themeLight": "E çelët",
+    "themeDark": "E errët",
+    "themeSystem": "Sistemi",
+    "signOut": "Dil",
+    "signingOut": "Duke dalë…",
+    "noProfile": "Llogari administratori"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "languageCodes": {
+    "en": "EN",
+    "de": "DE",
+    "sq": "SQ"
+  }
+}

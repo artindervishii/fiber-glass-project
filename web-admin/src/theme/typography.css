@@ -1,0 +1,64 @@
+/*
+ * Component text variants for sizes the admin drawings use without an FG/ or FGA/ style (design/web-admin/
+ * text-styles.json "unstyledCombinations"). Prefer an FGA/ style plus a weight utility where one fits
+ * (e.g. Inter 500 13/20 = fga-body-default font-medium).
+ */
+
+/* Manrope 800 17/24: the wordmark next to the logo mark (sidebar, sign-in panel). */
+@utility ui-wordmark {
+  font-family: var(--font-manrope);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.4px;
+}
+
+/* Inter 600 11/18: counters in the sidebar, tabs and the bell. */
+@utility ui-counter {
+  font-family: var(--font-inter);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inter 400 11/16: chart axes and legends, keyboard hints. */
+@utility ui-micro {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* Inter 600 10/14: tiny badges (avatar initials in compact rows). */
+@utility ui-tiny {
+  font-family: var(--font-inter);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+/* Manrope 800 40/48: the sign-in panel headline. */
+@utility ui-display {
+  font-family: var(--font-manrope);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 48px;
+  letter-spacing: -1px;
+}
+
+/* Manrope 700 20/28: section titles on system-state pages. */
+@utility ui-heading-section {
+  font-family: var(--font-manrope);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* Inter 600 11/14: avatar initials (28 px avatars), the account role line uses ui-micro. */
+@utility ui-initials {
+  font-family: var(--font-inter);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 14px;
+}

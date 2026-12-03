@@ -1,0 +1,81 @@
+{
+  "skipToContent": "Zum Inhalt springen",
+  "groups": {
+    "overview": "Überblick",
+    "workforce": "Personal",
+    "operations": "Betrieb",
+    "administration": "Verwaltung"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "attendance": "Anwesenheit",
+    "employees": "Mitarbeitende",
+    "teams": "Teams",
+    "workingHours": "Arbeitszeiten",
+    "corrections": "Zeitkorrekturen",
+    "leave": "Urlaubsverwaltung",
+    "leaveCalendar": "Urlaubskalender",
+    "projects": "Projekte & Baustellen",
+    "notifications": "Mitteilungen",
+    "reports": "Berichte & Exporte",
+    "audit": "Prüfprotokoll",
+    "settings": "Einstellungen"
+  },
+  "sidebar": {
+    "label": "Hauptnavigation",
+    "collapse": "Seitenleiste einklappen",
+    "expand": "Seitenleiste ausklappen",
+    "pending": "{count, plural, one {# wartet auf Entscheidung} other {# warten auf Entscheidung}}",
+    "open": "Navigation öffnen",
+    "close": "Navigation schließen"
+  },
+  "breadcrumbs": "Brotkrümelnavigation",
+  "search": {
+    "placeholder": "Suchen oder springen…",
+    "shortcut": "Strg K",
+    "label": "Suche",
+    "dialogTitle": "Suche",
+    "jumpTo": "Springen zu",
+    "noResults": "Keine Seite passt zu „{query}“.",
+    "unavailable": "Die Suche nach Personen und Einträgen ist noch nicht verfügbar. Springen Sie stattdessen zu einer Seite.",
+    "hint": "Tippen, um Seiten zu filtern"
+  },
+  "quickActions": {
+    "label": "Neu",
+    "menuTitle": "Erstellen",
+    "announcement": "Mitteilung",
+    "employee": "Mitarbeiter:in",
+    "team": "Team",
+    "project": "Projekt",
+    "report": "Bericht"
+  },
+  "alerts": {
+    "label": "Hinweise",
+    "title": "Hinweise",
+    "unread": "{count, plural, one {# ungelesener Hinweis} other {# ungelesene Hinweise}}",
+    "emptyTitle": "Alles erledigt",
+    "emptyBody": "Hinweise zu Freigaben, fehlendem Ausstempeln und Synchronisierungsproblemen erscheinen hier.",
+    "markAllRead": "Alle als gelesen markieren"
+  },
+  "account": {
+    "label": "Kontomenü",
+    "language": "Sprache",
+    "theme": "Darstellung",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "signOut": "Abmelden",
+    "signingOut": "Abmeldung läuft…",
+    "noProfile": "Administrationskonto"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "languageCodes": {
+    "en": "EN",
+    "de": "DE",
+    "sq": "SQ"
+  }
+}

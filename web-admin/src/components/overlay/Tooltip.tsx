@@ -1,0 +1,39 @@
+'use client';
+
+import { Tooltip as TooltipPrimitive } from 'radix-ui';
+import { type ReactElement, type ReactNode } from 'react';
+
+export function TooltipProvider({ children }: { children: ReactNode }) {
+  return (
+    <TooltipPrimitive.Provider delayDuration={400} skipDelayDuration={200}>
+      {children}
+    </TooltipPrimitive.Provider>
+  );
+}
+
+export interface TooltipProps {
+  content: ReactNode;
+  children: ReactElement;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  /** Extra hint such as a keyboard shortcut, shown dimmed after the text. */
+  shortcut?: string;
+}
+
+/** The dark tooltip from the overlays board: navy surface, white text, short labels only. */
+export function Tooltip({ content, children, side = 'top', shortcut }: TooltipProps) {
+  return (
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          side={side}
+          sideOffset={6}
+          className="z-50 flex items-center gap-8 rounded-control bg-action-primary px-8 py-6 fga-label text-action-on-primary shadow-overlay motion-safe:animate-fade-in"
+        >
+          {content}
+          {shortcut ? <kbd className="ui-micro text-action-on-primary/70">{shortcut}</kbd> : null}
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
+  );
+}
