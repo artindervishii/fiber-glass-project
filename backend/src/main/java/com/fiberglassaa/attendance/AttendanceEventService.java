@@ -2,6 +2,7 @@ package com.fiberglassaa.attendance;
 
 import com.fiberglassaa.attendance.api.AttendanceEventResponse;
 import com.fiberglassaa.attendance.api.AttendanceEventStatus;
+import com.fiberglassaa.attendance.api.AttendanceEventType;
 import com.fiberglassaa.attendance.api.ResolutionDecision;
 import com.fiberglassaa.attendance.api.ResolveAttendanceEventRequest;
 import com.fiberglassaa.audit.AuditService;
@@ -10,6 +11,7 @@ import com.fiberglassaa.common.api.JobSiteRef;
 import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.common.api.Pagination;
 import com.fiberglassaa.common.events.AttendanceDaysChanged;
+import com.fiberglassaa.common.events.AttendanceEventResolved;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.ErrorCode;
 import com.fiberglassaa.common.error.FieldErrorCode;
@@ -161,6 +163,9 @@ public class AttendanceEventService {
         }
         details.put("statusAfter", event.getStatus().name());
         audit.record("ATTENDANCE_EVENT_RESOLVED", "ATTENDANCE_EVENT", event.getId(), employee.id(), details);
+        publisher.publishEvent(new AttendanceEventResolved(event.getId(), employee.id(), event.getWorkDate(),
+                event.getType() == AttendanceEventType.WORK_STOP && request.decision() == ResolutionDecision.ACCEPT,
+                events.countByStatusAndEmployeeIdIn(AttendanceEventStatus.NEEDS_REVIEW, List.of(employee.id()))));
         return toResponses(List.of(event)).getFirst();
     }
 

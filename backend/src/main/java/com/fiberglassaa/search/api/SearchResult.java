@@ -10,7 +10,8 @@ import org.jspecify.annotations.Nullable;
 public record SearchResult(
         SearchResultType type,
         UUID id,
-        @Schema(example = "Arben Krasniqi") String title,
+        @Schema(description = "LEAVE_REQUEST: the request number; TIME_CORRECTION: the reason code "
+                + "(FORGOT_TO_STOP …).", example = "Arben Krasniqi") String title,
         @Schema(description = "EMPLOYEE: employee number and team; PROJECT: code; JOB_SITE: project and city; "
                 + "requests: the employee's name.", example = "FG-1042 · Fibre Crew Leipzig North")
         @Nullable String subtitle,

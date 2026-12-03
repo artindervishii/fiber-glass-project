@@ -118,6 +118,13 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
                    @Param("date") LocalDate date, @Param("now") Instant now);
 
     @Modifying
+    @Query("""
+            update AdminAlert a set a.resolvedAt = :now
+            where a.type in :types and a.employeeId = :employeeId and a.resolvedAt is null""")
+    int resolveOfEmployee(@Param("types") Collection<AlertType> types, @Param("employeeId") UUID employeeId,
+                          @Param("now") Instant now);
+
+    @Modifying
     @Query("delete from AdminAlert a where a.createdAt < :cutoff")
     int deleteCreatedBefore(@Param("cutoff") Instant cutoff);
 }

@@ -1,5 +1,6 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.common.events.AttendanceEventResolved;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
 import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.LeaveRequestCancelled;
@@ -7,7 +8,9 @@ import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
 import com.fiberglassaa.common.events.ScheduledExportFinished;
+import com.fiberglassaa.common.events.TimeCorrectionCancelled;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
+import com.fiberglassaa.common.events.TimeCorrectionSubmitted;
 import com.fiberglassaa.common.events.WeekReviewApproved;
 import com.fiberglassaa.common.events.WeekReviewReopened;
 import com.fiberglassaa.common.security.ScopedPermission;
@@ -16,8 +19,10 @@ import com.fiberglassaa.notifications.api.AlertTargetType;
 import com.fiberglassaa.notifications.api.AlertType;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -73,6 +78,40 @@ class AdminAlerts {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void leaveCancelled(LeaveRequestCancelled event) {
         alerts.resolveTarget(AlertTargetType.LEAVE_REQUEST, event.leaveRequestId(), clock.instant());
+    }
+
+    /** A submitted correction waits for its reviewers (corrections.approve in scope). */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void correctionSubmitted(TimeCorrectionSubmitted event) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("date", event.date().toString());
+        params.put("type", event.type());
+        params.put("reason", event.reason());
+        raise(AlertType.CORRECTION_SUBMITTED, AlertCategory.REQUESTS, ScopedPermission.CORRECTIONS_APPROVE,
+                event.employeeId(), params, AlertTargetType.TIME_CORRECTION, event.correctionId(), null,
+                "TIME_CORRECTION:" + event.correctionId());
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void correctionCancelled(TimeCorrectionCancelled event) {
+        alerts.resolveTarget(AlertTargetType.TIME_CORRECTION, event.correctionId(), clock.instant());
+    }
+
+    /**
+     * Once none of the employee's events wait for review, their sync-problem and needs-review alerts close. A sync
+     * alert counts every event of a batch, so resolving the one it points at does not close it while others wait.
+     * An accepted stop closes that day's missed clock-out.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void attendanceEventResolved(AttendanceEventResolved event) {
+        Instant now = clock.instant();
+        if (event.stillNeedsReview() == 0) {
+            alerts.resolveOfEmployee(List.of(AlertType.SYNC_PROBLEM, AlertType.ATTENDANCE_NEEDS_REVIEW),
+                    event.employeeId(), now);
+        }
+        if (event.stopAccepted() && event.workDate() != null) {
+            alerts.resolveDay(AlertType.MISSED_CLOCK_OUT, event.employeeId(), event.workDate(), now);
+        }
     }
 
     /** A decided correction closes its own alert; an approved one also fixes the missed clock-out of that day. */
