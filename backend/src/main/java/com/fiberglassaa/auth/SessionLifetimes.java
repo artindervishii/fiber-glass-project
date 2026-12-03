@@ -22,24 +22,23 @@ class SessionLifetimes {
     }
 
     /**
-     * A dashboard session counts as idle when its last refresh lies further back than the company's idle timeout
-     * plus one access-token lifetime. Any request after the access token expired would have refreshed it, so the
-     * last request is then at least the idle timeout ago: nobody is signed out while working. Mobile sessions
-     * never go idle.
+     * A dashboard session is idle once its last refresh lies the company's window back. Its refresh token expires
+     * then anyway; this also applies a window shortened since the token was issued. Mobile sessions never go idle.
      */
     boolean idle(ClientType clientType, Instant lastRefresh, Instant now) {
-        if (clientType != ClientType.WEB) {
-            return false;
-        }
-        Duration timeout = Duration.ofMinutes(settings.securityPolicy().webIdleTimeoutMinutes());
-        return lastRefresh.plus(timeout).plus(web.accessTokenTtl()).isBefore(now);
+        return clientType == ClientType.WEB && !lastRefresh.plus(webWindow()).isAfter(now);
     }
 
     Duration accessToken(ClientType clientType) {
         return clientType == ClientType.WEB ? web.accessTokenTtl() : security.jwt().accessTokenTtl();
     }
 
+    /** Dashboard refresh tokens last the company's inactivity window: every refresh slides it. */
     Duration refreshToken(ClientType clientType) {
-        return clientType == ClientType.WEB ? web.refreshTokenTtl() : security.jwt().refreshTokenTtl();
+        return clientType == ClientType.WEB ? webWindow() : security.jwt().refreshTokenTtl();
+    }
+
+    private Duration webWindow() {
+        return Duration.ofMinutes(settings.securityPolicy().webIdleTimeoutMinutes());
     }
 }

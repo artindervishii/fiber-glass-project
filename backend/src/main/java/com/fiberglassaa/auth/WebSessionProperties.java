@@ -4,18 +4,16 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * {@code app.auth.web.*}: token lifetimes of browser sessions (login with {@code clientType = WEB}). The
- * refresh lifetime is an idle timeout: every refresh issues a token valid for this long from then on.
- * Mobile sessions keep {@code app.security.jwt.*}.
+ * {@code app.auth.web.*}: the access-token lifetime of browser sessions (login with {@code clientType = WEB}).
+ * Their refresh tokens last the company's inactivity window ({@code security.webIdleTimeoutMinutes}). Mobile
+ * sessions keep {@code app.security.jwt.*}.
  */
 @ConfigurationProperties("app.auth.web")
-public record WebSessionProperties(Duration accessTokenTtl, Duration refreshTokenTtl) {
+public record WebSessionProperties(Duration accessTokenTtl) {
 
     public WebSessionProperties {
-        if (accessTokenTtl == null || accessTokenTtl.isNegative() || accessTokenTtl.isZero()
-                || refreshTokenTtl == null || refreshTokenTtl.compareTo(accessTokenTtl) <= 0) {
-            throw new IllegalArgumentException(
-                    "app.auth.web needs a positive access-token-ttl and a longer refresh-token-ttl");
+        if (accessTokenTtl == null || accessTokenTtl.isNegative() || accessTokenTtl.isZero()) {
+            throw new IllegalArgumentException("app.auth.web needs a positive access-token-ttl");
         }
     }
 }

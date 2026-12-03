@@ -31,6 +31,8 @@ class WebSessionTest {
 
     private static final Duration APP_ACCESS = Duration.ofMinutes(15);
     private static final Duration APP_REFRESH = Duration.ofDays(30);
+    /** The company's default dashboard inactivity window. */
+    private static final Duration WEB_WINDOW = Duration.ofHours(12);
 
     @Autowired
     MockMvc mvc;
@@ -53,10 +55,10 @@ class WebSessionTest {
         String deviceId = "browser-" + UUID.randomUUID();
 
         Map<?, ?> login = body(login(admin, deviceId, "WEB").andExpect(status().isOk()));
-        assertExpiries(login, web.accessTokenTtl(), web.refreshTokenTtl());
+        assertExpiries(login, web.accessTokenTtl(), WEB_WINDOW);
 
         Map<?, ?> refreshed = body(refresh((String) login.get("refreshToken"), deviceId).andExpect(status().isOk()));
-        assertExpiries(refreshed, web.accessTokenTtl(), web.refreshTokenTtl());
+        assertExpiries(refreshed, web.accessTokenTtl(), WEB_WINDOW);
         assertThat(jdbc.queryForList("select client_type from refresh_tokens where user_id = ?", String.class,
                 admin.userId())).hasSize(2).containsOnly("WEB");
     }
@@ -88,7 +90,8 @@ class WebSessionTest {
 
     @Test
     void theShippedBrowserLifetimesAreShorterThanTheAppsOnes() {
-        assertThat(web.refreshTokenTtl()).isEqualTo(Duration.ofHours(12)).isLessThan(APP_REFRESH);
+        Integer window = jdbc.queryForObject("select web_idle_timeout_minutes from company_settings", Integer.class);
+        assertThat(Duration.ofMinutes(window == null ? 0 : window)).isEqualTo(WEB_WINDOW).isLessThan(APP_REFRESH);
         assertThat(web.accessTokenTtl()).isLessThanOrEqualTo(APP_ACCESS);
     }
 

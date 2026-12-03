@@ -51,7 +51,7 @@ class SignInPolicyTest {
         // The settings row is shared by every test.
         jdbc.update("""
                 update company_settings set password_min_length = 8, lockout_attempts = 5, lockout_minutes = 15,
-                web_idle_timeout_minutes = 30""");
+                web_idle_timeout_minutes = 720""");
     }
 
     @Test
@@ -61,7 +61,7 @@ class SignInPolicyTest {
                 .andExpect(jsonPath("$.security.passwordMinLength").value(8))
                 .andExpect(jsonPath("$.security.lockoutAttempts").value(5))
                 .andExpect(jsonPath("$.security.lockoutMinutes").value(15))
-                .andExpect(jsonPath("$.security.webIdleTimeoutMinutes").value(30))
+                .andExpect(jsonPath("$.security.webIdleTimeoutMinutes").value(720))
                 .andReturn().getResponse().getContentAsString().transform(this::map);
         @SuppressWarnings("unchecked")
         Map<String, Object> security = (Map<String, Object>) settings.get("security");
@@ -118,16 +118,20 @@ class SignInPolicyTest {
     void anIdleDashboardSessionCannotBeRefreshedWhileTheAppsCan() throws Exception {
         Account account = data.account("EMPLOYEE", "HR_MANAGER");
         String browser = "browser-" + UUID.randomUUID();
+        jdbc.update("update company_settings set web_idle_timeout_minutes = 30");
         Map<String, Object> web = map(webLogin(account, browser).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
         Tokens app = auth.login(account.employeeNumber(), TestData.PASSWORD);
 
-        // 30 minutes idle plus one access-token lifetime (15 min) since the last refresh: still within.
-        backdate(account, 44);
+        // Refreshed 29 minutes ago: still within the 30-minute window, which slides with the refresh.
+        backdate(account, 29);
         web = map(auth.refreshRaw((String) web.get("refreshToken"), browser).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
 
-        backdate(account, 46);
+        // Even a token issued under a longer window ends once the current window has passed.
+        jdbc.update("update refresh_tokens set expires_at = now() + interval '12 hours' where user_id = ? "
+                + "and revoked_at is null and client_type = 'WEB'", account.userId());
+        backdate(account, 31);
         auth.refreshRaw((String) web.get("refreshToken"), browser).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
         auth.refreshRaw(app.refreshToken(), app.deviceId()).andExpect(status().isOk());
