@@ -2,6 +2,7 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.identity.EmployeePreferences;
 import com.fiberglassaa.identity.PreferencesDirectory;
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import com.fiberglassaa.notifications.api.NotificationTarget;
 import com.fiberglassaa.notifications.api.NotificationType;
 import java.time.Clock;
@@ -21,7 +22,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Creates in-app notifications and queues their pushes. The in-app notification always exists; the push
  * is queued only when push is configured, the employee has a device with a token, wants the category and
- * is not in quiet hours (timer reminders ignore quiet hours).
+ * is not in quiet hours (timer reminders ignore quiet hours). Announcements follow their priority: NORMAL ones get
+ * no push, IMPORTANT ones a push without sound, URGENT ones a push with sound like every other push.
  */
 @Service
 class NotificationCenter {
@@ -48,13 +50,22 @@ class NotificationCenter {
     /**
      * A notification to create.
      *
-     * @param sourceKey identifies the event per employee; a second draft with the same key is ignored
+     * @param sourceKey   identifies the event per employee; a second draft with the same key is ignored
+     * @param priority    announcements only
+     * @param pinnedUntil IMPORTANT announcements only
      */
     record Draft(UUID employeeId, NotificationType type, Map<String, String> params, @Nullable String title,
-                 @Nullable String body, NotificationTarget target, @Nullable String sourceKey, PushKind push) {
+                 @Nullable String body, NotificationTarget target, @Nullable String sourceKey, PushKind push,
+                 @Nullable AnnouncementPriority priority, @Nullable Instant pinnedUntil) {
 
         Draft {
             params = Map.copyOf(params);
+        }
+
+        /** A notification that is not an announcement. */
+        Draft(UUID employeeId, NotificationType type, Map<String, String> params, @Nullable String title,
+              @Nullable String body, NotificationTarget target, @Nullable String sourceKey, PushKind push) {
+            this(employeeId, type, params, title, body, target, sourceKey, push, null, null);
         }
     }
 
@@ -75,8 +86,12 @@ class NotificationCenter {
             }
             Notification notification = notifications.save(new Notification(draft.employeeId(), draft.type(),
                     json.writeValueAsString(draft.params()), draft.title(), draft.body(), draft.target().screen(),
-                    draft.target().id(), draft.target().date(), draft.sourceKey(), now));
+                    draft.target().id(), draft.target().date(), draft.sourceKey(), draft.priority(),
+                    draft.pinnedUntil(), now));
             created.add(notification);
+            if (draft.priority() == AnnouncementPriority.NORMAL) {
+                continue;
+            }
             Map<String, String> data = new LinkedHashMap<>();
             data.put("notificationId", notification.getId().toString());
             data.putAll(targetData(draft.target()));
@@ -87,7 +102,8 @@ class NotificationCenter {
 
     /**
      * Queues another push for notifications that already exist, such as a reminder: nothing new appears in the
-     * app's list. The employees' devices, preferences and quiet hours decide as for a new one.
+     * app's list. The employees' devices, preferences and quiet hours decide as for a new one. A reminder is always
+     * pushed, also for a NORMAL announcement; only URGENT ones play a sound.
      */
     @Transactional
     void pushAgain(List<Notification> existing, PushKind kind) {
@@ -100,7 +116,8 @@ class NotificationCenter {
             NotificationTarget target = new NotificationTarget(notification.getTargetScreen(),
                     notification.getTargetId(), notification.getTargetDate());
             Draft draft = new Draft(notification.getEmployeeId(), notification.getType(), Map.of(),
-                    notification.getTitle(), notification.getBody(), target, null, kind);
+                    notification.getTitle(), notification.getBody(), target, null, kind, notification.getPriority(),
+                    null);
             Map<String, String> data = new LinkedHashMap<>();
             data.put("notificationId", notification.getId().toString());
             data.putAll(targetData(target));
@@ -139,8 +156,9 @@ class NotificationCenter {
             PushKind.Text text = kind.text(prefs.language());
             String title = draft.title();
             String body = kind.showsTitle() && title != null && !title.isBlank() ? title.strip() : text.body();
+            boolean silent = draft.priority() != null && draft.priority() != AnnouncementPriority.URGENT;
             outbox.save(new PushOutboxItem(employeeId, notificationId, text.title(), body,
-                    json.writeValueAsString(data), now));
+                    json.writeValueAsString(data), silent, now));
         }
     }
 

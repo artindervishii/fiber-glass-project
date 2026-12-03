@@ -31,5 +31,6 @@ public record PublishedAnnouncementResponse(
         int deliveredCount,
         @Schema(description = "Recipients who confirmed that they have read it.", example = "12")
         int confirmedCount,
-        @Schema(description = "When the last reminder went out.") @Nullable Instant lastRemindedAt) {
+        @Schema(description = "When the last reminder went out.") @Nullable Instant lastRemindedAt,
+        AnnouncementPriority priority) {
 }

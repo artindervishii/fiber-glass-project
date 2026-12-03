@@ -15,6 +15,7 @@ import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
 import com.fiberglassaa.notifications.api.AnnouncementAudience;
 import com.fiberglassaa.notifications.api.AnnouncementAuthor;
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import com.fiberglassaa.notifications.api.AnnouncementRecipientResponse;
 import com.fiberglassaa.notifications.api.AnnouncementRecipientStatus;
 import com.fiberglassaa.notifications.api.AnnouncementReminderResponse;
@@ -134,12 +135,13 @@ public class AnnouncementService {
                 request.audience(), targetTeams, audience, accessScope.currentUserId(), author,
                 request.eventStartsAt(), request.eventEndsAt(), blankToNull(request.locationName()),
                 blankToNull(request.locationAddress()), Boolean.TRUE.equals(request.confirmationRequested()),
-                clock.instant()));
+                request.priority() == null ? AnnouncementPriority.IMPORTANT : request.priority(), clock.instant()));
         Map<String, Object> details = new LinkedHashMap<>();
         details.put("audience", request.audience());
         details.put("teamIds", teamIds);
         details.put("recipientCount", announcement.getRecipientCount());
         details.put("confirmationRequested", announcement.isConfirmationRequested());
+        details.put("priority", announcement.getPriority());
         audit.record("ANNOUNCEMENT_PUBLISHED", "ANNOUNCEMENT", announcement.getId(), null, details);
         events.publishEvent(new AnnouncementPublished(announcement.getId()));
         return toResponse(announcement, true, null);
@@ -307,7 +309,7 @@ public class AnnouncementService {
                     announcement.getLocationAddress(), announcement.getRecipientCount(),
                     reads.getOrDefault(announcement.getId(), 0), announcement.isConfirmationRequested(),
                     delivery.delivered(announcement), delivery.confirmed(announcement),
-                    announcement.getLastRemindedAt());
+                    announcement.getLastRemindedAt(), announcement.getPriority());
         }).toList();
     }
 
@@ -387,7 +389,7 @@ public class AnnouncementService {
                 author == null ? null : author.displayName(), author == null ? null : author.jobTitle(),
                 announcement.getEventStartsAt(), announcement.getEventEndsAt(), announcement.getLocationName(),
                 announcement.getLocationAddress(), management ? announcement.getRecipientCount() : null,
-                announcement.isConfirmationRequested(), confirmedAt);
+                announcement.isConfirmationRequested(), confirmedAt, announcement.getPriority());
     }
 
     private static @Nullable String blankToNull(@Nullable String value) {

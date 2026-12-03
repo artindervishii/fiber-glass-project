@@ -116,6 +116,9 @@ app:
       refresh-token-ttl: 30d
   documents:
     storage-path: ${DOCUMENT_STORAGE_PATH:./data/documents}
+  # IMPORTANT announcements stay pinned at the top of the app's list this long after they are sent.
+  announcements:
+    important-pinned-for: 24h
   push:
     expo-access-token: ${EXPO_ACCESS_TOKEN:}
   mail:

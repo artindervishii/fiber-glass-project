@@ -16,5 +16,8 @@ public record NotificationResponse(
         @Schema(description = "Announcements and team updates only.") @Nullable String body,
         Instant createdAt,
         @Nullable Instant readAt,
-        NotificationTarget target) {
+        NotificationTarget target,
+        @Schema(description = "Announcements and team updates only.") @Nullable AnnouncementPriority priority,
+        @Schema(description = "IMPORTANT announcements only: keep it at the top of the list until then.")
+        @Nullable Instant pinnedUntil) {
 }

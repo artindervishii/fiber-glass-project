@@ -25,5 +25,6 @@ public record AnnouncementResponse(
         @Schema(description = "Recipients are asked to confirm that they have read it "
                 + "(POST /me/announcements/{id}/confirm).")
         boolean confirmationRequested,
-        @Schema(description = "When I confirmed it; in my own copy only.") @Nullable Instant confirmedAt) {
+        @Schema(description = "When I confirmed it; in my own copy only.") @Nullable Instant confirmedAt,
+        AnnouncementPriority priority) {
 }

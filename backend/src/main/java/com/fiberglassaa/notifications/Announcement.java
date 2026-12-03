@@ -1,6 +1,7 @@
 package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.notifications.api.AnnouncementAudience;
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -66,6 +67,10 @@ public class Announcement {
     @Column(name = "confirmation_requested", nullable = false)
     private boolean confirmationRequested;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private AnnouncementPriority priority;
+
     @Column(name = "last_reminded_at")
     private @Nullable Instant lastRemindedAt;
 
@@ -86,7 +91,8 @@ public class Announcement {
                  Set<UUID> recipientIds,
                  UUID publishedByUserId, @Nullable UUID publishedByEmployeeId, @Nullable Instant eventStartsAt,
                  @Nullable Instant eventEndsAt, @Nullable String locationName, @Nullable String locationAddress,
-                 boolean confirmationRequested, Instant publishedAt) {
+                 boolean confirmationRequested, AnnouncementPriority priority, Instant publishedAt) {
+        this.priority = priority;
         this.title = title;
         this.body = body;
         this.audience = audience;
@@ -162,6 +168,10 @@ public class Announcement {
     /** Recipients are asked to confirm that they have read it. */
     public boolean isConfirmationRequested() {
         return confirmationRequested;
+    }
+
+    public AnnouncementPriority getPriority() {
+        return priority;
     }
 
     public @Nullable Instant getLastRemindedAt() {

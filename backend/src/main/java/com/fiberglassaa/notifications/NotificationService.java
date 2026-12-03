@@ -5,6 +5,7 @@ import com.fiberglassaa.common.api.Pagination;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.security.AccessScope;
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import com.fiberglassaa.notifications.api.NotificationResponse;
 import com.fiberglassaa.notifications.api.NotificationTarget;
 import com.fiberglassaa.notifications.api.RegisterDeviceRequest;
@@ -49,12 +50,12 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<NotificationResponse> list(@Nullable Boolean unreadOnly, Pageable pageable) {
+    public PageResponse<NotificationResponse> list(@Nullable Boolean unreadOnly, @Nullable AnnouncementPriority priority,
+                                                   @Nullable Boolean pinned, Pageable pageable) {
         UUID me = accessScope.currentEmployeeId();
         Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
-        Page<Notification> result = Boolean.TRUE.equals(unreadOnly)
-                ? notifications.findByEmployeeIdAndReadAtIsNull(me, page)
-                : notifications.findByEmployeeId(me, page);
+        Page<Notification> result = notifications.findMine(me, Boolean.TRUE.equals(unreadOnly), priority,
+                Boolean.TRUE.equals(pinned), clock.instant(), page);
         return PageResponse.of(result, this::toResponse);
     }
 
@@ -132,6 +133,6 @@ public class NotificationService {
         return new NotificationResponse(notification.getId(), notification.getType(), params, notification.getTitle(),
                 notification.getBody(), notification.getCreatedAt(), notification.getReadAt(),
                 new NotificationTarget(notification.getTargetScreen(), notification.getTargetId(),
-                        notification.getTargetDate()));
+                        notification.getTargetDate()), notification.getPriority(), notification.getPinnedUntil());
     }
 }

@@ -19,5 +19,8 @@ public record CreateAnnouncementRequest(
         @Schema(example = "Leipzig depot") @Nullable @Size(max = 150) String locationName,
         @Schema(example = "Torgauer Straße 231, 04347 Leipzig") @Nullable @Size(max = 255) String locationAddress,
         @Schema(description = "Ask recipients to confirm that they have read it. Absent means no.")
-        @Nullable Boolean confirmationRequested) {
+        @Nullable Boolean confirmationRequested,
+        @Schema(description = "NORMAL: listed in the app, no push. IMPORTANT: push, pinned at the top of the app's list "
+                + "for 24 h. URGENT: push with sound. Absent means IMPORTANT.")
+        @Nullable AnnouncementPriority priority) {
 }

@@ -2,6 +2,7 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import com.fiberglassaa.notifications.api.NotificationResponse;
 import com.fiberglassaa.notifications.api.RegisterDeviceRequest;
 import com.fiberglassaa.notifications.api.UnreadCountResponse;
@@ -37,11 +38,15 @@ public class NotificationController {
     }
 
     @GetMapping("/notifications")
-    @Operation(summary = "List my notifications", description = "Newest first.")
+    @Operation(summary = "List my notifications", description = "Newest first. Filters: unreadOnly; priority "
+            + "(announcements of that priority, e.g. unread URGENT ones for Home); pinned=true (IMPORTANT announcements "
+            + "still within pinnedUntil).")
     public PageResponse<NotificationResponse> listMyNotifications(
             @RequestParam(required = false) @Nullable Boolean unreadOnly,
+            @RequestParam(required = false) @Nullable AnnouncementPriority priority,
+            @RequestParam(required = false) @Nullable Boolean pinned,
             @ParameterObject Pageable pageable) {
-        return notifications.list(unreadOnly, pageable);
+        return notifications.list(unreadOnly, priority, pinned, pageable);
     }
 
     @GetMapping("/notifications/unread-count")
