@@ -1,0 +1,118 @@
+{
+  "skipToContent": "Kalo te përmbajtja",
+  "groups": {
+    "overview": "Përmbledhje",
+    "workforce": "Fuqia punëtore",
+    "operations": "Operacionet",
+    "administration": "Administrimi"
+  },
+  "nav": {
+    "dashboard": "Paneli",
+    "attendance": "Prezenca",
+    "employees": "Punonjësit",
+    "teams": "Ekipet",
+    "workingHours": "Orët e punës",
+    "corrections": "Korrigjimet e orarit",
+    "leave": "Menaxhimi i pushimeve",
+    "leaveCalendar": "Kalendari i pushimeve",
+    "projects": "Projektet & kantieret",
+    "notifications": "Njoftimet",
+    "reports": "Raportet & eksportet",
+    "audit": "Regjistri i auditimit",
+    "settings": "Cilësimet"
+  },
+  "sidebar": {
+    "label": "Navigimi kryesor",
+    "collapse": "Palos menynë",
+    "expand": "Hap menynë",
+    "pending": "{count, plural, one {# pret vendim} other {# presin vendim}}",
+    "open": "Hap navigimin",
+    "close": "Mbyll navigimin",
+    "drawerTitle": "Navigimi"
+  },
+  "breadcrumbs": "Gjurma e navigimit",
+  "search": {
+    "placeholder": "Kërko ose shko te …",
+    "shortcut": "Ctrl K",
+    "label": "Kërko",
+    "dialogTitle": "Kërko",
+    "inputPlaceholder": "Shko te një faqe ose veprim …",
+    "inputLabel": "Kërko faqe dhe veprime",
+    "jumpTo": "Shko te",
+    "quickActions": "Veprime të shpejta",
+    "noResultsTitle": "Asnjë rezultat për “{query}”",
+    "noResultsBody": "Kontrollo drejtshkrimin ose zgjidh një faqe nga navigimi.",
+    "clear": "Pastro kërkimin",
+    "results": "{count, plural, one {# rezultat} other {# rezultate}}",
+    "keys": {
+      "up": "↑",
+      "down": "↓",
+      "enter": "Enter",
+      "esc": "Esc"
+    },
+    "hints": {
+      "navigate": "lëviz",
+      "open": "hap",
+      "close": "mbyll"
+    }
+  },
+  "quickActions": {
+    "label": "I ri",
+    "create": "Krijo",
+    "export": "Eksporto",
+    "addEmployee": "Shto punonjës",
+    "createTeam": "Krijo ekip",
+    "createProject": "Krijo projekt",
+    "sendAnnouncement": "Dërgo njoftim",
+    "exportTimesheets": "Eksporto fletët mujore të orëve",
+    "addEmployeeHint": "Krijo profilin dhe dërgo ftesën",
+    "createTeamHint": "Emërto ekipin dhe zgjidh mbikëqyrësin",
+    "createProjectHint": "Shto një projekt dhe kantieret e tij",
+    "sendAnnouncementHint": "Për të gjithë punonjësit, ekipet ose individë",
+    "exportTimesheetsHint": "{month} · Excel, CSV ose PDF"
+  },
+  "alerts": {
+    "label": "Njoftimet",
+    "title": "Njoftimet",
+    "emptyTitle": "Je në rregull me gjithçka",
+    "emptyBody": "Kërkesat që presin për ty, problemet e prezencës dhe eksportet e përfunduara shfaqen këtu."
+  },
+  "account": {
+    "label": "Menyja e llogarisë",
+    "language": "Gjuha",
+    "appearance": "Pamja",
+    "themeLight": "E çelët",
+    "themeDark": "E errët",
+    "themeSystem": "Sistemi",
+    "themeSwitch": "Tema",
+    "lightTheme": "Tema e çelët",
+    "darkTheme": "Tema e errët",
+    "languageButton": "Gjuha: {language}",
+    "signOut": "Dil",
+    "signingOut": "Duke dalë…",
+    "signOutFailed": "Dalja nuk u krye. Kontrollo lidhjen dhe provo përsëri.",
+    "noProfile": "Llogari e panelit"
+  },
+  "roles": {
+    "SUPER_ADMIN": "Superadministrator",
+    "ADMIN": "Administrator",
+    "HR_MANAGER": "Menaxher i burimeve njerëzore",
+    "SUPERVISOR": "Mbikëqyrës",
+    "PAYROLL": "Pagat / kontabiliteti",
+    "EMPLOYEE": "Punonjës"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "languageCodes": {
+    "en": "EN",
+    "de": "DE",
+    "sq": "SQ"
+  },
+  "unavailable": {
+    "title": "Serveri nuk arrihet",
+    "body": "Paneli nuk mundi ta ngarkojë llogarinë tënde. Të dhënat e tua janë të sigurta; provo përsëri pas pak."
+  }
+}

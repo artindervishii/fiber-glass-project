@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+@import '../theme/tokens.css';
+@import '../theme/typography.css';
+@import '../theme/layout.css';
+
+/* Dark utilities follow the theme cookie (.dark / .light on <html>) and otherwise the system setting. */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
+
+/* Short entrance animations for overlays; `motion-safe:` keeps them off for reduced motion. */
+@theme {
+  --animate-fade-in: fg-fade-in 120ms ease-out;
+  --animate-slide-in-right: fg-slide-in-right 180ms ease-out;
+  --animate-slide-in-left: fg-slide-in-left 180ms ease-out;
+  --animate-scale-in: fg-scale-in 140ms ease-out;
+
+  @keyframes fg-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fg-slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes fg-slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes fg-scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background-app fga-body-default text-text-primary antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fg-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--fg-color-accent-subtle);
+  }
+}

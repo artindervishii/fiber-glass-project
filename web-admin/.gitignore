@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.env*.local
+next-env.d.ts
+*.tsbuildinfo
+
+# End-to-end test state (the authenticator secret enrolled for the dev account)
+e2e/.auth/

@@ -1,0 +1,118 @@
+{
+  "skipToContent": "Skip to content",
+  "groups": {
+    "overview": "Overview",
+    "workforce": "Workforce",
+    "operations": "Operations",
+    "administration": "Administration"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "attendance": "Attendance",
+    "employees": "Employees",
+    "teams": "Teams",
+    "workingHours": "Working Hours",
+    "corrections": "Time Corrections",
+    "leave": "Leave Management",
+    "leaveCalendar": "Leave Calendar",
+    "projects": "Projects & Job Sites",
+    "notifications": "Notifications",
+    "reports": "Reports & Exports",
+    "audit": "Audit Log",
+    "settings": "Settings"
+  },
+  "sidebar": {
+    "label": "Main navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "pending": "{count, plural, one {# waiting for a decision} other {# waiting for a decision}}",
+    "open": "Open navigation",
+    "close": "Close navigation",
+    "drawerTitle": "Navigation"
+  },
+  "breadcrumbs": "Breadcrumbs",
+  "search": {
+    "placeholder": "Search or jump to…",
+    "shortcut": "Ctrl K",
+    "label": "Search",
+    "dialogTitle": "Search",
+    "inputPlaceholder": "Jump to a page or an action…",
+    "inputLabel": "Search pages and actions",
+    "jumpTo": "Jump to",
+    "quickActions": "Quick actions",
+    "noResultsTitle": "No results for “{query}”",
+    "noResultsBody": "Check the spelling, or choose a page from the navigation.",
+    "clear": "Clear search",
+    "results": "{count, plural, one {# result} other {# results}}",
+    "keys": {
+      "up": "↑",
+      "down": "↓",
+      "enter": "Enter",
+      "esc": "Esc"
+    },
+    "hints": {
+      "navigate": "navigate",
+      "open": "open",
+      "close": "close"
+    }
+  },
+  "quickActions": {
+    "label": "New",
+    "create": "Create",
+    "export": "Export",
+    "addEmployee": "Add employee",
+    "createTeam": "Create team",
+    "createProject": "Create project",
+    "sendAnnouncement": "Send announcement",
+    "exportTimesheets": "Export monthly timesheets",
+    "addEmployeeHint": "Create a profile and send the invitation",
+    "createTeamHint": "Name the team and choose its supervisor",
+    "createProjectHint": "Add a project and its job sites",
+    "sendAnnouncementHint": "To all employees, teams or individuals",
+    "exportTimesheetsHint": "{month} · Excel, CSV or PDF"
+  },
+  "alerts": {
+    "label": "Notifications",
+    "title": "Notifications",
+    "emptyTitle": "You're all caught up",
+    "emptyBody": "Requests that wait for you, attendance problems and finished exports show up here."
+  },
+  "account": {
+    "label": "Account menu",
+    "language": "Language",
+    "appearance": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "themeSwitch": "Theme",
+    "lightTheme": "Light theme",
+    "darkTheme": "Dark theme",
+    "languageButton": "Language: {language}",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutFailed": "You could not be signed out. Check your connection and try again.",
+    "noProfile": "Dashboard account"
+  },
+  "roles": {
+    "SUPER_ADMIN": "Super administrator",
+    "ADMIN": "Administrator",
+    "HR_MANAGER": "HR manager",
+    "SUPERVISOR": "Supervisor",
+    "PAYROLL": "Payroll / accounting",
+    "EMPLOYEE": "Employee"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch",
+    "sq": "Shqip"
+  },
+  "languageCodes": {
+    "en": "EN",
+    "de": "DE",
+    "sq": "SQ"
+  },
+  "unavailable": {
+    "title": "The server can't be reached",
+    "body": "The dashboard could not load your account. Your data is safe; try again in a moment."
+  }
+}
