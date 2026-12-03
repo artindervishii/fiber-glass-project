@@ -1,6 +1,6 @@
 import { type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { BackendUnavailableError, backendFetch, clientIp } from '@/lib/bff/backend';
+import { BackendUnavailableError, backendFetch, forwardedFor } from '@/lib/bff/backend';
 import {
   clearMfaChallengeCookie,
   cookieContext,
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ challengeToken: challenge.token, ...parsed.data }),
-      clientIp: clientIp(request.headers),
+      forwardedFor: forwardedFor(request.headers),
     });
   } catch (error) {
     if (error instanceof BackendUnavailableError) return unavailableProblem(error, 'Two-step sign-in');

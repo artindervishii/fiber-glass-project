@@ -194,7 +194,10 @@ describe('SignInForm', () => {
     await fillAndSubmit();
     expect(await screen.findByRole('alert')).toBeInTheDocument();
 
-    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('button', { name: /Signing in/ })).toBeDisabled();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

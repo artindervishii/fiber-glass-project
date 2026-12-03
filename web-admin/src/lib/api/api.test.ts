@@ -62,7 +62,7 @@ describe('query retries', () => {
     await expect(
       fail(ApiError.fromProblem(403, { code: 'AUTH_PASSWORD_CHANGE_REQUIRED' })),
     ).rejects.toThrow();
-    await expect(fail(ApiError.fromProblem(403, { code: 'AUTH_MFA_REQUIRED' }))).rejects.toThrow();
+    await expect(fail(ApiError.fromProblem(403, { code: 'AUTH_MFA_SETUP_REQUIRED' }))).rejects.toThrow();
     await expect(fail(ApiError.fromProblem(403, { code: 'FORBIDDEN' }))).rejects.toThrow();
     expect(handlers.onSessionEnded).toHaveBeenCalledTimes(1);
     expect(handlers.onPasswordChangeRequired).toHaveBeenCalledTimes(1);

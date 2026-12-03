@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { accessToken, browserRequest, json, setCookies, stubBackend, tokenResponse } from '@/test/bff';
-import { clientIp } from './backend';
+import { forwardedFor } from './backend';
 import {
   clearMfaChallengeCookie,
   cookieContext,
@@ -232,15 +232,18 @@ describe('problems', () => {
 });
 
 describe('browser details', () => {
-  it('names the device without versions and reads the client address', () => {
+  it('names the device without versions and passes the forwarding chain on whole', () => {
     expect(
       browserDeviceName(
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36',
       ),
     ).toBe('Web dashboard · Chrome on Windows');
     expect(browserDeviceName(null)).toBe('Web dashboard · Browser');
-    expect(clientIp(new Headers({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' }))).toBe('203.0.113.7');
-    expect(clientIp(new Headers())).toBeUndefined();
+    expect(forwardedFor(new Headers({ 'x-forwarded-for': '203.0.113.7,10.0.0.1 , ' }))).toBe(
+      '203.0.113.7, 10.0.0.1',
+    );
+    expect(forwardedFor(new Headers({ 'x-real-ip': '198.51.100.4' }))).toBeUndefined();
+    expect(forwardedFor(new Headers())).toBeUndefined();
   });
 
   it('allows map tiles only from an https origin', () => {
@@ -334,7 +337,7 @@ describe('forwardToBackend', () => {
     const response = await forwardToBackend(
       browserRequest('/api/backend/api/v1/employees?page=1', {
         cookies: session,
-        headers: { 'accept-language': 'de', 'x-forwarded-for': '203.0.113.7' },
+        headers: { 'accept-language': 'de', 'x-forwarded-for': '203.0.113.7, 10.0.0.2' },
       }),
       ['api', 'v1', 'employees'],
     );
@@ -343,7 +346,7 @@ describe('forwardToBackend', () => {
     expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${session.fg_at}`);
     expect(calls[0]?.headers.get('accept-language')).toBe('de');
     expect(calls[0]?.headers.get('cookie')).toBeNull();
-    expect(calls[0]?.headers.get('x-forwarded-for')).toBe('203.0.113.7');
+    expect(calls[0]?.headers.get('x-forwarded-for')).toBe('203.0.113.7, 10.0.0.2');
     expect(response.headers.get('etag')).toBe('"v3"');
     expect(response.headers.get('x-internal')).toBeNull();
     expect(response.headers.getSetCookie()).toEqual([]);

@@ -1,6 +1,6 @@
 import { type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { BackendUnavailableError, backendFetch, clientIp } from '@/lib/bff/backend';
+import { BackendUnavailableError, backendFetch, forwardedFor } from '@/lib/bff/backend';
 import {
   cookieContext,
   readSessionCookies,
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         deviceName: browserDeviceName(request.headers.get('user-agent')),
         clientType: 'WEB',
       }),
-      clientIp: clientIp(request.headers),
+      forwardedFor: forwardedFor(request.headers),
     });
   } catch (error) {
     if (error instanceof BackendUnavailableError) return unavailableProblem(error, 'Sign-in');

@@ -38,7 +38,7 @@ export const getServerAccess = cache(async (): Promise<ServerAccess> => {
   const problem = (await readJsonBody(response)) as { code?: string; reference?: string } | undefined;
   if (response.status === 401) return { kind: 'unauthenticated' };
   if (problem?.code === 'AUTH_PASSWORD_CHANGE_REQUIRED') return { kind: 'password-change-required' };
-  if (problem?.code === 'AUTH_MFA_REQUIRED') return { kind: 'mfa-setup-required' };
+  if (problem?.code === 'AUTH_MFA_SETUP_REQUIRED') return { kind: 'mfa-setup-required' };
   return { kind: 'unavailable', reference: problem?.reference };
 });
 

@@ -20,7 +20,7 @@ export type SessionState =
 export async function resolveSession(
   jar: CookieReader,
   context: CookieContext,
-  options: { forceRefresh?: boolean; clientIp?: string } = {},
+  options: { forceRefresh?: boolean; forwardedFor?: string } = {},
 ): Promise<SessionState> {
   const cookies = readSessionCookies(jar, context);
   if (!cookies.refreshToken || !cookies.deviceId) {
@@ -33,7 +33,7 @@ export async function resolveSession(
   ) {
     return { kind: 'active', accessToken: cookies.accessToken, persistent: cookies.persistent };
   }
-  const result = await refreshSession(cookies.refreshToken, cookies.deviceId, options.clientIp);
+  const result = await refreshSession(cookies.refreshToken, cookies.deviceId, options.forwardedFor);
   switch (result.kind) {
     case 'ok':
       return {

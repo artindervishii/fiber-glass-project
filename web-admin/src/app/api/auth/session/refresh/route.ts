@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clientIp } from '@/lib/bff/backend';
+import { forwardedFor } from '@/lib/bff/backend';
 import { clearSessionCookies, cookieContext, writeSessionCookies } from '@/lib/bff/cookies';
 import { isSameOriginRequest } from '@/lib/bff/csrf';
 import { bffProblem, sanitizeProblem } from '@/lib/bff/problem';
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   const context = cookieContext(request.headers);
   const state = await resolveSession(request.cookies, context, {
     forceRefresh: true,
-    clientIp: clientIp(request.headers),
+    forwardedFor: forwardedFor(request.headers),
   });
   switch (state.kind) {
     case 'active': {

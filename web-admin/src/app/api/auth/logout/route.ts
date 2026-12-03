@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { BackendUnavailableError, backendFetch, clientIp } from '@/lib/bff/backend';
+import { BackendUnavailableError, backendFetch, forwardedFor } from '@/lib/bff/backend';
 import { clearSessionCookies, cookieContext, readSessionCookies } from '@/lib/bff/cookies';
 import { isSameOriginRequest } from '@/lib/bff/csrf';
 import { bffLog } from '@/lib/bff/log';
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
-        clientIp: clientIp(request.headers),
+        forwardedFor: forwardedFor(request.headers),
       });
       if (!upstream.ok) bffLog.warn('Sign-out rejected upstream', { status: upstream.status });
     } catch (error) {

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { BackendUnavailableError, backendFetch, clientIp } from './backend';
+import { BackendUnavailableError, backendFetch, forwardedFor } from './backend';
 import { clearSessionCookies, cookieContext, writeSessionCookies } from './cookies';
 import { isSafeMethod, isSameOriginRequest } from './csrf';
 import { bffLog } from './log';
@@ -75,7 +75,7 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   if (body && body.byteLength > MAX_BODY_BYTES) return bffProblem(413, 'DOCUMENT_TOO_LARGE');
 
   const context = cookieContext(request.headers);
-  const ip = clientIp(request.headers);
+  const ip = forwardedFor(request.headers);
   const headers = new Headers();
   for (const name of REQUEST_HEADERS) {
     const value = request.headers.get(name);
@@ -83,18 +83,21 @@ export async function forwardToBackend(request: NextRequest, segments: string[])
   }
   const target = `${path}${request.nextUrl.search}`;
 
-  let session = await resolveSession(request.cookies, context, { clientIp: ip });
+  let session = await resolveSession(request.cookies, context, { forwardedFor: ip });
   if (session.kind === 'signed-out' || session.kind === 'expired') return sessionEnded(session, request);
   if (session.kind === 'unavailable') return bffProblem(503, 'INTERNAL_ERROR');
 
   const send = (accessToken: string) =>
-    backendFetch(target, { method, headers, body: body ?? null, accessToken, clientIp: ip });
+    backendFetch(target, { method, headers, body: body ?? null, accessToken, forwardedFor: ip });
 
   let upstream: Response;
   try {
     upstream = await send(session.accessToken);
     if (upstream.status === 401 && (await upstreamCode(upstream)) === 'AUTH_TOKEN_EXPIRED') {
-      const retried = await resolveSession(request.cookies, context, { forceRefresh: true, clientIp: ip });
+      const retried = await resolveSession(request.cookies, context, {
+        forceRefresh: true,
+        forwardedFor: ip,
+      });
       if (retried.kind === 'signed-out' || retried.kind === 'expired') return sessionEnded(retried, request);
       if (retried.kind === 'unavailable') return bffProblem(503, 'INTERNAL_ERROR');
       session = retried;

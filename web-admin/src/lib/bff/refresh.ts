@@ -39,7 +39,7 @@ function prune(recent: RefreshStore['recent'], now: number) {
 async function callRefresh(
   refreshToken: string,
   deviceId: string,
-  clientIp?: string,
+  forwardedFor?: string,
 ): Promise<RefreshResult> {
   let response: Response;
   try {
@@ -47,7 +47,7 @@ async function callRefresh(
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ refreshToken, deviceId }),
-      clientIp,
+      forwardedFor,
     });
   } catch (error) {
     if (error instanceof BackendUnavailableError) {
@@ -78,7 +78,7 @@ async function callRefresh(
 export function refreshSession(
   refreshToken: string,
   deviceId: string,
-  clientIp?: string,
+  forwardedFor?: string,
 ): Promise<RefreshResult> {
   const { inflight, recent } = store();
   const now = Date.now();
@@ -88,7 +88,7 @@ export function refreshSession(
   if (cached) return Promise.resolve(cached.result);
   const pending = inflight.get(key);
   if (pending) return pending;
-  const flight = callRefresh(refreshToken, deviceId, clientIp)
+  const flight = callRefresh(refreshToken, deviceId, forwardedFor)
     .then((result) => {
       if (result.kind !== 'unavailable') recent.set(key, { result, until: Date.now() + RECENT_MS });
       return result;

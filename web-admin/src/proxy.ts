@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { isPublicPath, isSessionOptionalPath, safeNextPath } from '@/lib/auth/routes';
-import { clientIp } from '@/lib/bff/backend';
+import { forwardedFor } from '@/lib/bff/backend';
 import {
   clearSessionCookies,
   cookieContext,
@@ -62,7 +62,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const state = await resolveSession(request.cookies, context, { clientIp: clientIp(request.headers) });
+  const state = await resolveSession(request.cookies, context, {
+    forwardedFor: forwardedFor(request.headers),
+  });
   switch (state.kind) {
     case 'signed-out': {
       if (!state.hadSession) return redirect('/sign-in', here);

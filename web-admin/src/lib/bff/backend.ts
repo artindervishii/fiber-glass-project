@@ -15,8 +15,8 @@ export interface BackendRequest {
   body?: BodyInit | null;
   headers?: HeadersInit;
   accessToken?: string;
-  /** Browser address, forwarded so the backend's per-address limits see the user, not this server. */
-  clientIp?: string;
+  /** X-Forwarded-For chain to pass on, so the backend's per-address limits see the user, not this server. */
+  forwardedFor?: string;
 }
 
 /** Calls the backend. Throws BackendUnavailableError when it cannot be reached in time. */
@@ -24,7 +24,7 @@ export async function backendFetch(path: string, request: BackendRequest = {}): 
   const headers = new Headers(request.headers);
   if (!headers.has('accept')) headers.set('accept', 'application/json, application/problem+json');
   if (request.accessToken) headers.set('authorization', `Bearer ${request.accessToken}`);
-  if (request.clientIp) headers.set('x-forwarded-for', request.clientIp);
+  if (request.forwardedFor) headers.set('x-forwarded-for', request.forwardedFor);
   try {
     return await fetch(`${backendUrl()}${path}`, {
       method: request.method ?? 'GET',
@@ -43,8 +43,16 @@ export async function backendFetch(path: string, request: BackendRequest = {}): 
   }
 }
 
-/** Address of the browser as reported by the reverse proxy (first X-Forwarded-For entry) or Next itself. */
-export function clientIp(headers: Headers): string | undefined {
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || headers.get('x-real-ip')?.trim() || undefined;
+/**
+ * The X-Forwarded-For chain to pass on to the backend, unchanged. Next.js appends nothing itself: it fills the
+ * header with the socket's peer address only when no proxy sent one, and route handlers cannot see the peer
+ * behind a chain. The backend reads the chain right to left and trusts entries only from TRUSTED_PROXIES, so in
+ * production this server must be reachable only through the reverse proxy.
+ */
+export function forwardedFor(headers: Headers): string | undefined {
+  const chain = (headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return chain.length > 0 ? chain.join(', ') : undefined;
 }

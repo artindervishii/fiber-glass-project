@@ -22,7 +22,7 @@ function handleGlobalError(error: unknown, handlers: QueryClientHandlers) {
   if (!(error instanceof ApiError)) return;
   if (error.isSessionEnded) handlers.onSessionEnded();
   else if (error.code === 'AUTH_PASSWORD_CHANGE_REQUIRED') handlers.onPasswordChangeRequired();
-  else if (error.code === 'AUTH_MFA_REQUIRED') handlers.onMfaSetupRequired();
+  else if (error.code === 'AUTH_MFA_SETUP_REQUIRED') handlers.onMfaSetupRequired();
 }
 
 export function createQueryClient(handlers: QueryClientHandlers): QueryClient {
