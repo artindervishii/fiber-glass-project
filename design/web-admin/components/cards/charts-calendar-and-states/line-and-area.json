@@ -1,0 +1,33 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:68464",
+ "name": "Line and area Attendance rate · card",
+ "kind": "board card",
+ "board": "Design System · Charts, calendar and states",
+ "boardNodeId": "1:68416",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:68464","name":"Line and area Attendance rate · card","type":"FRAME","box":[0,0,490,306],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":16,"pad":[24,24,24,24]},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#E1E6EE","token":"Admin/Border/Default"},"radius":12,"children":[
+  {"id":"1:68465","name":"Column","type":"FRAME","box":[25,25,440,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:68466","type":"TEXT","box":[0,0,120,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Line and area","font":{"family":"Manrope","weight":700,"size":17,"lineHeight":24,"letterSpacing":-0.2},"textStyle":"FGA/Heading/Dialog"},
+   {"id":"1:68467","type":"TEXT","box":[0,24,231,16],"sizing":["HUG","HUG"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Attendance rate · last point marked","font":{"family":"Inter","weight":400,"size":12,"lineHeight":16},"textStyle":"FGA/Caption"}]},
+  {"id":"1:68468","name":"Column","type":"FRAME","box":[25,81,440,200],"sizing":["FILL","FIXED"],"children":[
+   {"id":"1:68469","name":"Divider","type":"FRAME","box":[40,178,394,1],"absolute":true,"fill":{"hex":"#E1E6EE","token":"Admin/Border/Default"}},
+   {"id":"1:68470","type":"TEXT","box":[7,170,19,16],"sizing":["HUG","HUG"],"absolute":true,"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"85%","font":{"family":"Inter","weight":400,"size":11,"lineHeight":16,"align":"RIGHT"}},
+   {"id":"1:68471","name":"Divider","type":"FRAME","box":[40,122,394,1],"absolute":true,"fill":{"hex":"#E1E6EE","token":"Admin/Border/Default"}},
+   {"id":"1:68472","type":"TEXT","box":[7,114,19,16],"sizing":["HUG","HUG"],"absolute":true,"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"90%","font":{"family":"Inter","weight":400,"size":11,"lineHeight":16,"align":"RIGHT"}},
+   {"id":"1:68473","name":"Divider","type":"FRAME","box":[40,66,394,1],"absolute":true,"fill":{"hex":"#E1E6EE","token":"Admin/Border/Default"}},
+   {"id":"1:68474","type":"TEXT","box":[7,58,19,16],"sizing":["HUG","HUG"],"absolute":true,"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"95%","font":{"family":"Inter","weight":400,"size":11,"lineHeight":16,"align":"RIGHT"}},
+   {"id":"1:68475","name":"Divider","type":"FRAME","box":[40,10,394,1],"absolute":true,"fill":{"hex":"#E1E6EE","token":"Admin/Border/Default"}},
+   {"id":"1:68476","type":"TEXT","box":[2,2,25,16],"sizing":["HUG","HUG"],"absolute":true,"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"100%","font":{"family":"Inter","weight":400,"size":11,"lineHeight":16,"align":"RIGHT"}},
+   {"id":"1:68477","name":"Icon","type":"FRAME","box":[0,0,440,200],"absolute":true,"children":[
+    {"id":"1:68478","type":"VECTOR","box":[40,33,394,145],"fill":{"hex":"#00C2E81F"}},
+    {"id":"1:68479","name":"Polyline","type":"VECTOR","box":[40,33,394,71],"stroke":{"hex":"#0B1426","token":"Admin/Chart/Series","or":["Admin/Brand/Navy","Admin/Inverse/Surface","Admin/Text/Primary"]}},
+    {"id":"1:68480","type":"ELLIPSE","box":[430,91,8,8],"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#0B1426","token":"Admin/Chart/Series","or":["Admin/Brand/Navy","Admin/Inverse/Surface","Admin/Text/Primary"]}}]},
+   {"id":"1:68481","type":"TEXT","box":[21.07,184,37.86,16],"sizing":["FIXED","FIXED"],"absolute":true,"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"2 Nov","font":{"family":"Inter","weight":400,"size":11,"lineHeight":16,"align":"CENTER","fixedBox":true}},
+   {"id":"1:68482","type":"TEXT","box":[164.01,184,37.97,16],"sizing":["FIXED","FIXED"],"absolute":true,"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"9 Nov","font":{"family":"Inter","weight":400,"size":11,"lineHeight":16,"align":"CENTER","fixedBox":true}},
+   {"id":"1:68483","type":"TEXT","box":[304.77,184,42.45,16],"sizing":["FIXED","FIXED"],"absolute":true,"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"16 Nov","font":{"family":"Inter","weight":400,"size":11,"lineHeight":16,"align":"CENTER","fixedBox":true}}]}]}
+}

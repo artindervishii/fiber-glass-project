@@ -1,0 +1,325 @@
+{
+ "source": {
+  "tool": "Lindi",
+  "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+  "documentRevision": 420,
+  "page": "fiberglass-aa · Admin Platform",
+  "kind": "text styles used by the Admin Platform page: FGA/ (web-only, 9) and the FG/ styles that also occur on admin screens"
+ },
+ "styles": {
+  "FG/Body/Strong": {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 15,
+   "lineHeight": 22,
+   "letterSpacing": 0,
+   "use": "Row titles and values",
+   "scope": "shared with mobile",
+   "textNodes": 14
+  },
+  "FG/Label/Caption": {
+   "fontFamily": "Inter",
+   "fontWeight": 500,
+   "fontSize": 13,
+   "lineHeight": 18,
+   "letterSpacing": 0,
+   "use": "Captions, helper and error text",
+   "scope": "shared with mobile",
+   "textNodes": 671
+  },
+  "FG/Label/Section": {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 13,
+   "lineHeight": 18,
+   "letterSpacing": 0,
+   "use": "Section labels, chips",
+   "scope": "shared with mobile",
+   "textNodes": 310
+  },
+  "FG/Body/Small": {
+   "fontFamily": "Inter",
+   "fontWeight": 500,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "use": "Banners, hero sub line",
+   "scope": "shared with mobile",
+   "textNodes": 47
+  },
+  "FG/Label/Tab": {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "letterSpacing": 0,
+   "use": "Tab labels (700 when active)",
+   "scope": "shared with mobile",
+   "textNodes": 777
+  },
+  "FG/Label/Field": {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "use": "Label above an input",
+   "scope": "shared with mobile",
+   "textNodes": 241,
+   "sameValuesAs": [
+    "FGA/Heading/Card"
+   ]
+  },
+  "FGA/Display/KPI": {
+   "fontFamily": "Manrope",
+   "fontWeight": 700,
+   "fontSize": 26,
+   "lineHeight": 32,
+   "letterSpacing": -0.5,
+   "use": "KPI numerals on the dashboard and report cards",
+   "board": "Display / KPI · sample '1,482:35'",
+   "scope": "web-only",
+   "textNodes": 143
+  },
+  "FGA/Heading/Page": {
+   "fontFamily": "Manrope",
+   "fontWeight": 700,
+   "fontSize": 22,
+   "lineHeight": 28,
+   "letterSpacing": -0.3,
+   "use": "Page title in the top of every screen",
+   "board": "Heading / Page · sample 'Working Hours'",
+   "scope": "web-only",
+   "textNodes": 95
+  },
+  "FGA/Heading/Dialog": {
+   "fontFamily": "Manrope",
+   "fontWeight": 700,
+   "fontSize": 17,
+   "lineHeight": 24,
+   "letterSpacing": -0.2,
+   "use": "Dialog and drawer titles",
+   "board": "Heading / Dialog · sample 'Approve 8 timesheets?'",
+   "scope": "web-only",
+   "textNodes": 58
+  },
+  "FGA/Heading/Card": {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "use": "Card titles",
+   "board": "Heading / Card · sample 'Needs attention'",
+   "scope": "web-only",
+   "textNodes": 241,
+   "sameValuesAs": [
+    "FG/Label/Field"
+   ]
+  },
+  "FGA/Body/Default": {
+   "fontFamily": "Inter",
+   "fontWeight": 400,
+   "fontSize": 13,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "use": "Table cells and body text",
+   "board": "Body / Default · sample 'Recorded by the mobile app'",
+   "scope": "web-only",
+   "textNodes": 3551
+  },
+  "FGA/Body/Strong": {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 13,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "use": "Names and emphasised values",
+   "board": "Body / Strong · sample 'Arben Krasniqi'",
+   "scope": "web-only",
+   "textNodes": 528
+  },
+  "FGA/Label": {
+   "fontFamily": "Inter",
+   "fontWeight": 500,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "letterSpacing": 0,
+   "use": "Field labels, chips, small buttons",
+   "board": "Label · sample 'Pending leave requests'",
+   "scope": "web-only",
+   "textNodes": 1937
+  },
+  "FGA/Caption": {
+   "fontFamily": "Inter",
+   "fontWeight": 400,
+   "fontSize": 12,
+   "lineHeight": 16,
+   "letterSpacing": 0,
+   "use": "Secondary lines, timestamps",
+   "board": "Caption · sample 'FG-2041 · Crew 4'",
+   "scope": "web-only",
+   "textNodes": 1923
+  },
+  "FGA/Overline": {
+   "fontFamily": "Inter",
+   "fontWeight": 600,
+   "fontSize": 11,
+   "lineHeight": 16,
+   "letterSpacing": 0.66,
+   "use": "Sidebar group labels, table-group headings (caps)",
+   "board": "Overline · sample 'Workforce' (caps)",
+   "scope": "web-only",
+   "textNodes": 460
+  }
+ },
+ "unstyledCombinations": {
+  "note": "Text on the admin screens that has no exact FG/ or FGA/ style. Sizes come straight from the outlines: the web build should either map each to the nearest style or add a style. 'textNodes' counts text layers over all exported frames.",
+  "items": [
+   {
+    "font": "Inter 500 13/20",
+    "textNodes": 2611
+   },
+   {
+    "font": "Inter 400 11/16",
+    "textNodes": 382
+   },
+   {
+    "font": "Inter 600 11/18",
+    "textNodes": 312
+   },
+   {
+    "font": "Inter 600 11/14",
+    "textNodes": 312
+   },
+   {
+    "font": "Inter 500 10/12",
+    "textNodes": 248
+   },
+   {
+    "font": "Inter 400 10/12",
+    "textNodes": 203
+   },
+   {
+    "font": "Inter 600 10/14",
+    "textNodes": 167
+   },
+   {
+    "font": "Inter 500 12/20",
+    "textNodes": 142
+   },
+   {
+    "font": "Inter 400 11/14",
+    "textNodes": 124
+   },
+   {
+    "font": "Inter 500 11/18",
+    "textNodes": 120
+   },
+   {
+    "font": "Manrope 800 17/24 ls-0.4",
+    "textNodes": 108
+   },
+   {
+    "font": "Inter 700 10/16",
+    "textNodes": 104
+   },
+   {
+    "font": "Inter 600 9/14",
+    "textNodes": 97
+   },
+   {
+    "font": "Inter 500 11/16",
+    "textNodes": 77
+   },
+   {
+    "font": "Manrope 700 20/28",
+    "textNodes": 72
+   },
+   {
+    "font": "Inter 500 11/24",
+    "textNodes": 49
+   },
+   {
+    "font": "Inter 500 12/28",
+    "textNodes": 40
+   },
+   {
+    "font": "Inter 400 15/20",
+    "textNodes": 24
+   },
+   {
+    "font": "Inter 600 15/20",
+    "textNodes": 24
+   },
+   {
+    "font": "Manrope 800 40/48 ls-1",
+    "textNodes": 18
+   },
+   {
+    "font": "Inter 500 15/20",
+    "textNodes": 16
+   },
+   {
+    "font": "Manrope 700 15/20",
+    "textNodes": 14
+   },
+   {
+    "font": "Inter 600 12/28",
+    "textNodes": 12
+   },
+   {
+    "font": "Manrope 800 24/32 ls-0.6",
+    "textNodes": 9
+   },
+   {
+    "font": "Inter 600 13/14",
+    "textNodes": 9
+   },
+   {
+    "font": "Inter 600 12/16 ls0.96",
+    "textNodes": 8
+   },
+   {
+    "font": "Inter 500 11/14",
+    "textNodes": 8
+   },
+   {
+    "font": "Manrope 800 34/40 ls-0.8",
+    "textNodes": 6
+   },
+   {
+    "font": "Inter 400 14/20",
+    "textNodes": 6
+   },
+   {
+    "font": "Manrope 700 20/24",
+    "textNodes": 5
+   },
+   {
+    "font": "Inter 500 12/26",
+    "textNodes": 4
+   },
+   {
+    "font": "Inter 400 16/24",
+    "textNodes": 3
+   },
+   {
+    "font": "Inter 500 15/18",
+    "textNodes": 2
+   }
+  ]
+ },
+ "rules": [
+  "Numerals use tabular figures (fontVariant tabular-nums): KPI values, table numbers, hours.",
+  "Sentence case everywhere; Overline is the only all-caps style (letter spacing 0.66).",
+  "Manrope for numerals and headings, Inter for the interface.",
+  "Honour browser text zoom; tables keep a minimum row height from tokens.json layout.sizes.",
+  "Ignore ds:* text styles in the Lindi file.",
+  "Outlines carry 'textStyle' on a text layer only for an exact style match (including letter spacing); 'textStyleApprox' marks an FGA style whose letter spacing differs."
+ ],
+ "totals": {
+  "textNodesWithAnyFont": 16553,
+  "textNodesWithoutExactStyle": 5336
+ }
+}

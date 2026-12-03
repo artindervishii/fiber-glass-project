@@ -1,0 +1,33 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:68768",
+ "name": "Loading skeleton Shape of the card",
+ "kind": "board card",
+ "board": "Design System · Charts, calendar and states",
+ "boardNodeId": "1:68416",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:68768","name":"Loading skeleton Shape of the card","type":"FRAME","box":[0,0,300,226],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":16,"pad":[24,24,24,24]},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#E1E6EE","token":"Admin/Border/Default"},"radius":12,"children":[
+  {"id":"1:68769","name":"Column","type":"FRAME","box":[25,25,250,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:68770","type":"TEXT","box":[0,0,147,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Loading skeleton","font":{"family":"Manrope","weight":700,"size":17,"lineHeight":24,"letterSpacing":-0.2},"textStyle":"FGA/Heading/Dialog"},
+   {"id":"1:68771","type":"TEXT","box":[0,24,278,16],"sizing":["HUG","HUG"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Shape of the content, no spinner for lists","font":{"family":"Inter","weight":400,"size":12,"lineHeight":16},"textStyle":"FGA/Caption"}]},
+  {"id":"1:68772","name":"Column","type":"FRAME","box":[25,81,250,120],"sizing":["FILL","HUG"],"layout":{"dir":"column","gap":12},"children":[
+   {"id":"1:68773","name":"Row","type":"FRAME","box":[0,0,250,32],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:68774","type":"FRAME","box":[0,0,32,32],"sizing":["FIXED","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":16},
+    {"id":"1:68775","name":"Column","type":"FRAME","box":[44,1,180,30],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":6},"children":[
+     {"id":"1:68776","type":"FRAME","box":[0,0,180,12],"sizing":["FILL","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":4},
+     {"id":"1:68777","type":"FRAME","box":[0,18,120,12],"sizing":["FIXED","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":4}]}]},
+   {"id":"1:68778","name":"Row","type":"FRAME","box":[0,44,250,32],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:68779","type":"FRAME","box":[0,0,32,32],"sizing":["FIXED","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":16},
+    {"id":"1:68780","name":"Column","type":"FRAME","box":[44,1,160,30],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":6},"children":[
+     {"id":"1:68781","type":"FRAME","box":[0,0,160,12],"sizing":["FILL","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":4},
+     {"id":"1:68782","type":"FRAME","box":[0,18,120,12],"sizing":["FIXED","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":4}]}]},
+   {"id":"1:68783","name":"Row","type":"FRAME","box":[0,88,250,32],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":12,"align":"CENTER"},"children":[
+    {"id":"1:68784","type":"FRAME","box":[0,0,32,32],"sizing":["FIXED","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":16},
+    {"id":"1:68785","name":"Column","type":"FRAME","box":[44,1,140,30],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":6},"children":[
+     {"id":"1:68786","type":"FRAME","box":[0,0,140,12],"sizing":["FILL","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":4},
+     {"id":"1:68787","type":"FRAME","box":[0,18,120,12],"sizing":["FIXED","FIXED"],"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":4}]}]}]}]}
+}

@@ -1,0 +1,1366 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "page": "fiberglass-aa · Admin Platform",
+ "documentRevision": 420,
+ "note": "Component masters (real Lindi components) are in masters/; the rest of the design system is drawn on the boards as cards with no master (inputs, tables, overlays, charts, calendar, states): each card has an outline and a cropped image under cards/. Screens are drawings that match these; they are not linked instances. Groups: buttons, forms, data-tables, navigation, overlays, status-badges, charts, calendar, states. Mobile components in the same Lindi file (Button/Primary etc. without ' / ') belong to the mobile export in ../../components.",
+ "boards": [
+  {
+   "nodeId": "1:25421",
+   "name": "Components · Shell dark",
+   "outline": "boards/components-shell-dark.json",
+   "image": "boards/components-shell-dark.jpg",
+   "width": 640,
+   "height": 240,
+   "theme": "dark",
+   "revision": 420
+  },
+  {
+   "nodeId": "1:24175",
+   "name": "Components · Shell",
+   "outline": "boards/components-shell.json",
+   "image": "boards/components-shell.jpg",
+   "width": 2560,
+   "height": 1500,
+   "theme": "light",
+   "revision": 420
+  },
+  {
+   "nodeId": "1:67376",
+   "name": "Design System · Buttons and forms",
+   "outline": "boards/design-system-buttons-and-forms.json",
+   "image": "boards/design-system-buttons-and-forms.jpg",
+   "width": 2560,
+   "height": 1223,
+   "theme": "light",
+   "revision": 420
+  },
+  {
+   "nodeId": "1:68416",
+   "name": "Design System · Charts, calendar and states",
+   "outline": "boards/design-system-charts-calendar-and-states.json",
+   "image": "boards/design-system-charts-calendar-and-states.jpg",
+   "width": 2560,
+   "height": 1294,
+   "theme": "light",
+   "revision": 420
+  },
+  {
+   "nodeId": "1:74475",
+   "name": "Design System · Data tables",
+   "outline": "boards/design-system-data-tables.json",
+   "image": "boards/design-system-data-tables.jpg",
+   "width": 2560,
+   "height": 1226,
+   "theme": "light",
+   "revision": 420
+  },
+  {
+   "nodeId": "1:66423",
+   "name": "Design System · Foundations",
+   "outline": "boards/design-system-foundations.json",
+   "image": "boards/design-system-foundations.jpg",
+   "width": 2560,
+   "height": 1630,
+   "theme": "light",
+   "revision": 420
+  },
+  {
+   "nodeId": "1:70940",
+   "name": "Design System · Navigation and overlays",
+   "outline": "boards/design-system-navigation-and-overlays.json",
+   "image": "boards/design-system-navigation-and-overlays.jpg",
+   "width": 2560,
+   "height": 1240,
+   "theme": "light",
+   "revision": 420
+  }
+ ],
+ "masters": [
+  {
+   "name": "Button / Danger / Default",
+   "nodeId": "1:67501",
+   "file": "masters/button-danger-default.json",
+   "size": [
+    98,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger / Disabled",
+   "nodeId": "1:67513",
+   "file": "masters/button-danger-disabled.json",
+   "size": [
+    98,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger / Focus",
+   "nodeId": "1:67510",
+   "file": "masters/button-danger-focus.json",
+   "size": [
+    98,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger / Hover",
+   "nodeId": "1:67504",
+   "file": "masters/button-danger-hover.json",
+   "size": [
+    98,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger / Loading",
+   "nodeId": "1:67516",
+   "file": "masters/button-danger-loading.json",
+   "size": [
+    120,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger / Pressed",
+   "nodeId": "1:67507",
+   "file": "masters/button-danger-pressed.json",
+   "size": [
+    98,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger tonal / Default",
+   "nodeId": "1:67524",
+   "file": "masters/button-danger-tonal-default.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger tonal / Disabled",
+   "nodeId": "1:67536",
+   "file": "masters/button-danger-tonal-disabled.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger tonal / Focus",
+   "nodeId": "1:67533",
+   "file": "masters/button-danger-tonal-focus.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger tonal / Hover",
+   "nodeId": "1:67527",
+   "file": "masters/button-danger-tonal-hover.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger tonal / Loading",
+   "nodeId": "1:67539",
+   "file": "masters/button-danger-tonal-loading.json",
+   "size": [
+    91,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Danger tonal / Pressed",
+   "nodeId": "1:67530",
+   "file": "masters/button-danger-tonal-pressed.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Ghost / Default",
+   "nodeId": "1:67454",
+   "file": "masters/button-ghost-default.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Ghost / Disabled",
+   "nodeId": "1:67467",
+   "file": "masters/button-ghost-disabled.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Ghost / Focus",
+   "nodeId": "1:67463",
+   "file": "masters/button-ghost-focus.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Ghost / Hover",
+   "nodeId": "1:67457",
+   "file": "masters/button-ghost-hover.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Ghost / Loading",
+   "nodeId": "1:67470",
+   "file": "masters/button-ghost-loading.json",
+   "size": [
+    91,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Ghost / Pressed",
+   "nodeId": "1:67460",
+   "file": "masters/button-ghost-pressed.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Primary / Default",
+   "nodeId": "1:67408",
+   "file": "masters/button-primary-default.json",
+   "size": [
+    112,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Primary / Disabled",
+   "nodeId": "1:67420",
+   "file": "masters/button-primary-disabled.json",
+   "size": [
+    112,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Primary / Focus",
+   "nodeId": "1:67417",
+   "file": "masters/button-primary-focus.json",
+   "size": [
+    112,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Primary / Hover",
+   "nodeId": "1:67411",
+   "file": "masters/button-primary-hover.json",
+   "size": [
+    112,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Primary / Loading",
+   "nodeId": "1:67423",
+   "file": "masters/button-primary-loading.json",
+   "size": [
+    134,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Primary / Pressed",
+   "nodeId": "1:67414",
+   "file": "masters/button-primary-pressed.json",
+   "size": [
+    112,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Secondary / Default",
+   "nodeId": "1:67431",
+   "file": "masters/button-secondary-default.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Secondary / Disabled",
+   "nodeId": "1:67443",
+   "file": "masters/button-secondary-disabled.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Secondary / Focus",
+   "nodeId": "1:67440",
+   "file": "masters/button-secondary-focus.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Secondary / Hover",
+   "nodeId": "1:67434",
+   "file": "masters/button-secondary-hover.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Secondary / Loading",
+   "nodeId": "1:67446",
+   "file": "masters/button-secondary-loading.json",
+   "size": [
+    91,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Secondary / Pressed",
+   "nodeId": "1:67437",
+   "file": "masters/button-secondary-pressed.json",
+   "size": [
+    69,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Success / Default",
+   "nodeId": "1:67478",
+   "file": "masters/button-success-default.json",
+   "size": [
+    77,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Success / Disabled",
+   "nodeId": "1:67490",
+   "file": "masters/button-success-disabled.json",
+   "size": [
+    77,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Success / Focus",
+   "nodeId": "1:67487",
+   "file": "masters/button-success-focus.json",
+   "size": [
+    77,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Success / Hover",
+   "nodeId": "1:67481",
+   "file": "masters/button-success-hover.json",
+   "size": [
+    77,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Success / Loading",
+   "nodeId": "1:67493",
+   "file": "masters/button-success-loading.json",
+   "size": [
+    99,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Button / Success / Pressed",
+   "nodeId": "1:67484",
+   "file": "masters/button-success-pressed.json",
+   "size": [
+    77,
+    32
+   ],
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "group": "buttons"
+  },
+  {
+   "name": "Sidebar / Attendance",
+   "nodeId": "1:24267",
+   "file": "masters/sidebar-attendance.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Audit Log",
+   "nodeId": "1:25167",
+   "file": "masters/sidebar-audit-log.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Dashboard",
+   "nodeId": "1:24177",
+   "file": "masters/sidebar-dashboard.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Employees",
+   "nodeId": "1:24357",
+   "file": "masters/sidebar-employees.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Leave Calendar",
+   "nodeId": "1:24807",
+   "file": "masters/sidebar-leave-calendar.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Leave Management",
+   "nodeId": "1:24717",
+   "file": "masters/sidebar-leave-management.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Notifications",
+   "nodeId": "1:24987",
+   "file": "masters/sidebar-notifications.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Projects & Job Sites",
+   "nodeId": "1:24897",
+   "file": "masters/sidebar-projects-and-job-sites.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Reports & Exports",
+   "nodeId": "1:25077",
+   "file": "masters/sidebar-reports-and-exports.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Settings",
+   "nodeId": "1:25257",
+   "file": "masters/sidebar-settings.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Teams",
+   "nodeId": "1:24447",
+   "file": "masters/sidebar-teams.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Time Corrections",
+   "nodeId": "1:24627",
+   "file": "masters/sidebar-time-corrections.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Sidebar / Working Hours",
+   "nodeId": "1:24537",
+   "file": "masters/sidebar-working-hours.json",
+   "size": [
+    256,
+    650
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  },
+  {
+   "name": "Status badge / Approval / Approved",
+   "nodeId": "1:71235",
+   "file": "masters/status-badge-approval-approved.json",
+   "size": [
+    87,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Approval / Cancelled",
+   "nodeId": "1:71243",
+   "file": "masters/status-badge-approval-cancelled.json",
+   "size": [
+    88,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Approval / Clarification requested",
+   "nodeId": "1:71246",
+   "file": "masters/status-badge-approval-clarification-requested.json",
+   "size": [
+    186,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Approval / Locked",
+   "nodeId": "1:71254",
+   "file": "masters/status-badge-approval-locked.json",
+   "size": [
+    74,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Approval / Pending",
+   "nodeId": "1:71232",
+   "file": "masters/status-badge-approval-pending.json",
+   "size": [
+    75,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Approval / Rejected",
+   "nodeId": "1:71239",
+   "file": "masters/status-badge-approval-rejected.json",
+   "size": [
+    87,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Approval / Returned",
+   "nodeId": "1:71250",
+   "file": "masters/status-badge-approval-returned.json",
+   "size": [
+    87,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / Absent",
+   "nodeId": "1:71216",
+   "file": "masters/status-badge-attendance-absent.json",
+   "size": [
+    74,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / Finished",
+   "nodeId": "1:71209",
+   "file": "masters/status-badge-attendance-finished.json",
+   "size": [
+    87,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / Missing clock-out",
+   "nodeId": "1:71221",
+   "file": "masters/status-badge-attendance-missing-clock-out.json",
+   "size": [
+    147,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / Not started",
+   "nodeId": "1:71206",
+   "file": "masters/status-badge-attendance-not-started.json",
+   "size": [
+    101,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / On break",
+   "nodeId": "1:71203",
+   "file": "masters/status-badge-attendance-on-break.json",
+   "size": [
+    81,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / On leave",
+   "nodeId": "1:71213",
+   "file": "masters/status-badge-attendance-on-leave.json",
+   "size": [
+    81,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / Pending sync",
+   "nodeId": "1:71225",
+   "file": "masters/status-badge-attendance-pending-sync.json",
+   "size": [
+    114,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Attendance / Working",
+   "nodeId": "1:71200",
+   "file": "masters/status-badge-attendance-working.json",
+   "size": [
+    75,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Delivery / Draft",
+   "nodeId": "1:71300",
+   "file": "masters/status-badge-delivery-draft.json",
+   "size": [
+    61,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Delivery / Failed",
+   "nodeId": "1:71307",
+   "file": "masters/status-badge-delivery-failed.json",
+   "size": [
+    74,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Delivery / Ready",
+   "nodeId": "1:71303",
+   "file": "masters/status-badge-delivery-ready.json",
+   "size": [
+    67,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Delivery / Scheduled",
+   "nodeId": "1:71295",
+   "file": "masters/status-badge-delivery-scheduled.json",
+   "size": [
+    94,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Delivery / Sent",
+   "nodeId": "1:71291",
+   "file": "masters/status-badge-delivery-sent.json",
+   "size": [
+    61,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Delivery / Synced",
+   "nodeId": "1:71312",
+   "file": "masters/status-badge-delivery-synced.json",
+   "size": [
+    74,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Record / Active",
+   "nodeId": "1:71263",
+   "file": "masters/status-badge-record-active.json",
+   "size": [
+    68,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Record / Archived",
+   "nodeId": "1:71285",
+   "file": "masters/status-badge-record-archived.json",
+   "size": [
+    81,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Record / Completed",
+   "nodeId": "1:71281",
+   "file": "masters/status-badge-record-completed.json",
+   "size": [
+    94,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Record / Inactive",
+   "nodeId": "1:71271",
+   "file": "masters/status-badge-record-inactive.json",
+   "size": [
+    81,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Record / Invited",
+   "nodeId": "1:71266",
+   "file": "masters/status-badge-record-invited.json",
+   "size": [
+    81,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Record / On hold",
+   "nodeId": "1:71277",
+   "file": "masters/status-badge-record-on-hold.json",
+   "size": [
+    81,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Status badge / Record / Planning",
+   "nodeId": "1:71274",
+   "file": "masters/status-badge-record-planning.json",
+   "size": [
+    81,
+    22
+   ],
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "group": "status-badges"
+  },
+  {
+   "name": "Top bar actions / Dark",
+   "nodeId": "1:25424",
+   "file": "masters/top-bar-actions-dark.json",
+   "size": [
+    452,
+    40
+   ],
+   "board": "Components · Shell dark",
+   "boardNodeId": "1:25421",
+   "group": "navigation"
+  },
+  {
+   "name": "Top bar actions / Light",
+   "nodeId": "1:25348",
+   "file": "masters/top-bar-actions-light.json",
+   "size": [
+    452,
+    40
+   ],
+   "board": "Components · Shell",
+   "boardNodeId": "1:24175",
+   "group": "navigation"
+  }
+ ],
+ "cards": [
+  {
+   "title": "Buttons",
+   "nodeId": "1:67393",
+   "group": "buttons",
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "outline": "cards/buttons-and-forms/buttons.json",
+   "image": "cards/buttons-and-forms/buttons.jpg",
+   "size": [
+    1140,
+    555
+   ],
+   "subtitle": "One primary action per view · success and danger only for decisions · tonal danger for reject next to approve"
+  },
+  {
+   "title": "Text fields, select and search",
+   "nodeId": "1:67568",
+   "group": "forms",
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "outline": "cards/buttons-and-forms/text-fields-select-and-search.json",
+   "image": "cards/buttons-and-forms/text-fields-select-and-search.jpg",
+   "size": [
+    1180,
+    454
+   ],
+   "subtitle": "Height 36 in forms, 32 in filter bars · label above · helper or error text below · border contrast 3:1"
+  },
+  {
+   "title": "Selection controls and menu",
+   "nodeId": "1:67641",
+   "group": "forms",
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "outline": "cards/buttons-and-forms/selection-controls-and-menu.json",
+   "image": "cards/buttons-and-forms/selection-controls-and-menu.jpg",
+   "size": [
+    820,
+    298
+   ],
+   "subtitle": "Toggles save at once · checkboxes and radios need a Save button"
+  },
+  {
+   "title": "Date range picker and file upload",
+   "nodeId": "1:67725",
+   "group": "forms",
+   "board": "Design System · Buttons and forms",
+   "boardNodeId": "1:67376",
+   "outline": "cards/buttons-and-forms/date-range-picker-and-file-upload.json",
+   "image": "cards/buttons-and-forms/date-range-picker-and-file-upload.jpg",
+   "size": [
+    1010,
+    448
+   ],
+   "subtitle": "European dates (DD.MM.YYYY), week starts Monday, presets on the left"
+  },
+  {
+   "title": "Bar chart with reference line",
+   "nodeId": "1:68433",
+   "group": "charts",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/bar-chart-with-reference-line.json",
+   "image": "cards/charts-calendar-and-states/bar-chart-with-reference-line.jpg",
+   "size": [
+    490,
+    306
+   ],
+   "subtitle": "Recorded hours vs contracted · today in cyan"
+  },
+  {
+   "title": "Line and area",
+   "nodeId": "1:68464",
+   "group": "charts",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/line-and-area.json",
+   "image": "cards/charts-calendar-and-states/line-and-area.jpg",
+   "size": [
+    490,
+    306
+   ],
+   "subtitle": "Attendance rate · last point marked"
+  },
+  {
+   "title": "Horizontal bars and status bar",
+   "nodeId": "1:68484",
+   "group": "charts",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/horizontal-bars-and-status-bar.json",
+   "image": "cards/charts-calendar-and-states/horizontal-bars-and-status-bar.jpg",
+   "size": [
+    560,
+    316
+   ],
+   "subtitle": "Team hours vs contract · workforce by status"
+  },
+  {
+   "title": "Timesheet day cells",
+   "nodeId": "1:68531",
+   "group": "calendar",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/timesheet-day-cells.json",
+   "image": "cards/charts-calendar-and-states/timesheet-day-cells.jpg",
+   "size": [
+    560,
+    188
+   ],
+   "subtitle": "One cell per employee and day"
+  },
+  {
+   "title": "Month calendar",
+   "nodeId": "1:68568",
+   "group": "calendar",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/month-calendar.json",
+   "image": "cards/charts-calendar-and-states/month-calendar.jpg",
+   "size": [
+    300,
+    326
+   ],
+   "subtitle": "Presence on the employee profile"
+  },
+  {
+   "title": "Leave timeline",
+   "nodeId": "1:68660",
+   "group": "calendar",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/leave-timeline.json",
+   "image": "cards/charts-calendar-and-states/leave-timeline.jpg",
+   "size": [
+    620,
+    252
+   ],
+   "subtitle": "Approved, pending, sick and unpaid bars on the leave calendar"
+  },
+  {
+   "title": "Availability cells",
+   "nodeId": "1:68753",
+   "group": "calendar",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/availability-cells.json",
+   "image": "cards/charts-calendar-and-states/availability-cells.jpg",
+   "size": [
+    440,
+    166
+   ],
+   "subtitle": "Crew on site per day"
+  },
+  {
+   "title": "Loading skeleton",
+   "nodeId": "1:68768",
+   "group": "states",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/loading-skeleton.json",
+   "image": "cards/charts-calendar-and-states/loading-skeleton.jpg",
+   "size": [
+    300,
+    226
+   ],
+   "subtitle": "Shape of the content, no spinner for lists"
+  },
+  {
+   "title": "Empty state",
+   "nodeId": "1:68788",
+   "group": "states",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/empty-state.json",
+   "image": "cards/charts-calendar-and-states/empty-state.jpg",
+   "size": [
+    340,
+    400
+   ],
+   "subtitle": "Icon tile, one sentence, one action"
+  },
+  {
+   "title": "Error state",
+   "nodeId": "1:68803",
+   "group": "states",
+   "board": "Design System · Charts, calendar and states",
+   "boardNodeId": "1:68416",
+   "outline": "cards/charts-calendar-and-states/error-state.json",
+   "image": "cards/charts-calendar-and-states/error-state.jpg",
+   "size": [
+    360,
+    286
+   ],
+   "subtitle": "What happened, that data is safe, how to retry"
+  },
+  {
+   "title": "Data table · anatomy",
+   "nodeId": "1:74492",
+   "group": "data-tables",
+   "board": "Design System · Data tables",
+   "boardNodeId": "1:74475",
+   "outline": "cards/data-tables/data-table-anatomy.json",
+   "image": "cards/data-tables/data-table-anatomy.jpg",
+   "size": [
+    1180,
+    496
+   ],
+   "subtitle": "Filter bar, header with sort, rows, pagination · one component with slots for cells"
+  },
+  {
+   "title": "Bulk actions, columns, sorting",
+   "nodeId": "1:74673",
+   "group": "data-tables",
+   "board": "Design System · Data tables",
+   "boardNodeId": "1:74475",
+   "outline": "cards/data-tables/bulk-actions-columns-sorting.json",
+   "image": "cards/data-tables/bulk-actions-columns-sorting.jpg",
+   "size": [
+    560,
+    475
+   ],
+   "subtitle": "The bulk bar floats above the table while rows are selected"
+  },
+  {
+   "title": "Cell types",
+   "nodeId": "1:74760",
+   "group": "data-tables",
+   "board": "Design System · Data tables",
+   "boardNodeId": "1:74475",
+   "outline": "cards/data-tables/cell-types.json",
+   "image": "cards/data-tables/cell-types.jpg",
+   "size": [
+    560,
+    608
+   ],
+   "subtitle": "Use the same cell for the same kind of data on every page"
+  },
+  {
+   "title": "Table states",
+   "nodeId": "1:74819",
+   "group": "states",
+   "board": "Design System · Data tables",
+   "boardNodeId": "1:74475",
+   "outline": "cards/data-tables/table-states.json",
+   "image": "cards/data-tables/table-states.jpg",
+   "size": [
+    1180,
+    398
+   ],
+   "subtitle": "Loading, empty and error use the table frame so the page does not jump"
+  },
+  {
+   "title": "Density",
+   "nodeId": "1:74886",
+   "group": "data-tables",
+   "board": "Design System · Data tables",
+   "boardNodeId": "1:74475",
+   "outline": "cards/data-tables/density.json",
+   "image": "cards/data-tables/density.jpg",
+   "size": [
+    560,
+    198
+   ],
+   "subtitle": "Three row heights"
+  },
+  {
+   "title": "Sidebar",
+   "nodeId": "1:70957",
+   "group": "navigation",
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "outline": "cards/navigation-and-overlays/sidebar.json",
+   "image": "cards/navigation-and-overlays/sidebar.jpg",
+   "size": [
+    780,
+    278
+   ],
+   "subtitle": "Components “Sidebar / …” in 13 variants · 256 wide, 64 collapsed"
+  },
+  {
+   "title": "Top bar, breadcrumbs, tabs",
+   "nodeId": "1:71002",
+   "group": "navigation",
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "outline": "cards/navigation-and-overlays/top-bar-breadcrumbs-tabs.json",
+   "image": "cards/navigation-and-overlays/top-bar-breadcrumbs-tabs.jpg",
+   "size": [
+    1180,
+    226
+   ],
+   "subtitle": "Component “Top bar actions / Light · Dark” · breadcrumbs show at most three levels"
+  },
+  {
+   "title": "Dialog, drawer, menu, tooltip",
+   "nodeId": "1:71071",
+   "group": "overlays",
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "outline": "cards/navigation-and-overlays/dialog-drawer-menu-tooltip.json",
+   "image": "cards/navigation-and-overlays/dialog-drawer-menu-tooltip.jpg",
+   "size": [
+    1180,
+    406
+   ],
+   "subtitle": "Dialogs for decisions and destructive actions · drawers for quick review without leaving the list"
+  },
+  {
+   "title": "Toasts and banners",
+   "nodeId": "1:71139",
+   "group": "overlays",
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "outline": "cards/navigation-and-overlays/toasts-and-banners.json",
+   "image": "cards/navigation-and-overlays/toasts-and-banners.jpg",
+   "size": [
+    920,
+    378
+   ],
+   "subtitle": "Toasts confirm an action and offer Undo · banners stay until the cause is gone"
+  },
+  {
+   "title": "Status badges",
+   "nodeId": "1:71192",
+   "group": "status-badges",
+   "board": "Design System · Navigation and overlays",
+   "boardNodeId": "1:70940",
+   "outline": "cards/navigation-and-overlays/status-badges.json",
+   "image": "cards/navigation-and-overlays/status-badges.jpg",
+   "size": [
+    860,
+    304
+   ],
+   "subtitle": "Colour plus icon or dot, never colour alone"
+  }
+ ]
+}

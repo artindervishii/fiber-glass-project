@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+<rect x="0" y="0" width="72" height="72" rx="12" ry="12" fill="rgba(11,20,38,1)" fill-opacity="1" />
+<rect x="14" y="14" width="44" height="44" rx="0" ry="0" fill="none" />
+<ellipse cx="36" cy="36" rx="19.25" ry="19.25" fill="none" stroke="rgba(255,255,255,1)" stroke-opacity="1" stroke-width="2.383333333333333" stroke-linejoin="miter" stroke-linecap="butt"/>
+<ellipse cx="35.999999999999964" cy="35.99999999999758" rx="4.583333333333333" ry="4.583333333333333" fill="rgba(0,194,232,1)" fill-opacity="1" />
+<ellipse cx="46.99999999999998" cy="36.00000000000146" rx="3.85" ry="3.85" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="41.49999999999998" cy="45.533333333334305" rx="3.85" ry="3.85" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="30.49999999999998" cy="45.533333333334305" rx="3.85" ry="3.85" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="24.99999999999998" cy="36.00000000000146" rx="3.85" ry="3.85" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="30.49999999999998" cy="26.46666666666861" rx="3.85" ry="3.85" fill="rgba(255,255,255,1)" fill-opacity="1" />
+<ellipse cx="41.49999999999998" cy="26.46666666666861" rx="3.85" ry="3.85" fill="rgba(255,138,0,1)" fill-opacity="1" />
+</svg>

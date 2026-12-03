@@ -1,0 +1,27 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:68753",
+ "name": "Availability cells Crew on site card",
+ "kind": "board card",
+ "board": "Design System · Charts, calendar and states",
+ "boardNodeId": "1:68416",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:68753","name":"Availability cells Crew on site card","type":"FRAME","box":[0,0,440,166],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":16,"pad":[24,24,24,24]},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#E1E6EE","token":"Admin/Border/Default"},"radius":12,"children":[
+  {"id":"1:68754","name":"Column","type":"FRAME","box":[25,25,390,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:68755","type":"TEXT","box":[0,0,165,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Availability cells","font":{"family":"Manrope","weight":700,"size":17,"lineHeight":24,"letterSpacing":-0.2},"textStyle":"FGA/Heading/Dialog"},
+   {"id":"1:68756","type":"TEXT","box":[0,24,132,16],"sizing":["HUG","HUG"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Crew on site per day","font":{"family":"Inter","weight":400,"size":12,"lineHeight":16},"textStyle":"FGA/Caption"}]},
+  {"id":"1:68757","name":"Row","type":"FRAME","box":[25,81,390,28],"sizing":["FILL","HUG"],"layout":{"dir":"row","gap":4,"align":"CENTER"},"children":[
+   {"id":"1:68758","name":"8/8","type":"FRAME","box":[0,0,46,28],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","pad":[1,1,1,1],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#DCFCE7","token":"Admin/Status/Success Subtle","or":["Status/Success Subtle"]},"radius":4,"children":[
+    {"id":"1:68759","type":"TEXT","box":[13,6,20,16],"sizing":["HUG","HUG"],"fill":{"hex":"#166534","token":"Admin/Status/Success Text","or":["Status/Success Text","Status/Success Pressed"]},"text":"8/8","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}]},
+   {"id":"1:68760","name":"7/8","type":"FRAME","box":[50,0,46,28],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","pad":[1,1,1,1],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":4,"children":[
+    {"id":"1:68761","type":"TEXT","box":[13,6,20,16],"sizing":["HUG","HUG"],"fill":{"hex":"#3F4C5F","token":"Admin/Text/Secondary"},"text":"7/8","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}]},
+   {"id":"1:68762","name":"7/8","type":"FRAME","box":[100,0,46,28],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#FF8A00","token":"Admin/Status/Warning","or":["Brand/Safety Orange","Status/Warning"]},"radius":4,"children":[
+    {"id":"1:68763","type":"TEXT","box":[13,6,20,16],"sizing":["HUG","HUG"],"fill":{"hex":"#B45309","token":"Admin/Status/Warning Text","or":["Status/Warning Text"]},"text":"7/8","font":{"family":"Inter","weight":600,"size":12,"lineHeight":16},"textStyle":"FG/Label/Tab"}]},
+   {"id":"1:68764","name":"5/8","type":"FRAME","box":[150,0,46,28],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Admin/Status/Danger Subtle","or":["Status/Danger Subtle"]},"radius":4,"children":[
+    {"id":"1:68765","type":"TEXT","box":[13.5,6,19,16],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Admin/Status/Danger Text","or":["Status/Danger Text","Status/Danger Pressed"]},"text":"5/8","font":{"family":"Inter","weight":600,"size":11,"lineHeight":16},"textStyleApprox":"FGA/Overline"}]}]},
+  {"id":"1:68766","type":"TEXT","box":[25,125,377,16],"sizing":["HUG","HUG"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Full crew · approved leave · with pending · below minimum","font":{"family":"Inter","weight":400,"size":12,"lineHeight":16},"textStyle":"FGA/Caption"}]}
+}
