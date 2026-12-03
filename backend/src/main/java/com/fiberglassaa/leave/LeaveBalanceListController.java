@@ -2,7 +2,6 @@ package com.fiberglassaa.leave;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
-import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.leave.api.LeaveBalanceAdjustmentRequest;
 import com.fiberglassaa.leave.api.LeaveBalanceAdjustmentResponse;
 import com.fiberglassaa.leave.api.LeaveBalanceResponse;
@@ -29,6 +28,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Leave management", description = "Leave review and balances (leave.read.*, leave.approve.*, leave.balances.manage.all).")
 public class LeaveBalanceListController {
 
+    private final LeaveBalanceAdminService balances;
+
+    public LeaveBalanceListController(LeaveBalanceAdminService balances) {
+        this.balances = balances;
+    }
+
     @GetMapping("/leave-balances")
     @Operation(summary = "List leave balances of many employees",
             description = "Needs leave.read team/all; employees in scope who are employed in the year. Sort: lastName, "
@@ -40,7 +45,7 @@ public class LeaveBalanceListController {
             @RequestParam(required = false) @Nullable String search,
             @RequestParam(required = false) @Nullable Boolean active,
             @ParameterObject Pageable pageable) {
-        throw ApiException.notImplemented();
+        return balances.list(year, teamId, search, active, pageable);
     }
 
     @PostMapping("/employees/{employeeId}/leave-balances/{year}/adjustments")
@@ -49,13 +54,13 @@ public class LeaveBalanceListController {
                     + "adjustment may leave remainingDays below 0.")
     public LeaveBalanceResponse adjustEmployeeLeaveBalance(@PathVariable UUID employeeId, @PathVariable int year,
                                                            @Valid @RequestBody LeaveBalanceAdjustmentRequest request) {
-        throw ApiException.notImplemented();
+        return balances.adjust(employeeId, year, request);
     }
 
     @GetMapping("/employees/{employeeId}/leave-balances/{year}/adjustments")
     @Operation(summary = "List the adjustments of a year's balance", description = "Newest first. Needs leave.read.")
     public List<LeaveBalanceAdjustmentResponse> listEmployeeLeaveBalanceAdjustments(@PathVariable UUID employeeId,
                                                                                    @PathVariable int year) {
-        throw ApiException.notImplemented();
+        return balances.adjustments(employeeId, year);
     }
 }
