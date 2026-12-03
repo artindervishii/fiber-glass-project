@@ -300,6 +300,21 @@ class TimesheetCalculatorTest {
     }
 
     @Test
+    void aMissingClockOutCountsOnlyBreaksThatEnded() {
+        sessions.add(new SessionView(UUID.randomUUID(), EMPLOYEE, LocalDate.of(2026, 11, 27), at("2026-11-27T07:05"),
+                at("2026-11-29T00:00"), SessionEndKind.AUTO_STOPPED, false, null, null, null, UUID.randomUUID(),
+                List.of(brk("2026-11-27T09:00", "2026-11-27T09:15"),
+                        new BreakPeriod(at("2026-11-27T12:10"), null)), null, false, true, false));
+
+        TimesheetCalculator.Day day = TimesheetCalculator.days(input(LocalDate.of(2026, 11, 27),
+                LocalDate.of(2026, 11, 27), "2026-11-30", "2026-11-30T08:00", DAILY)).getFirst();
+
+        assertThat(day.workedMinutes()).isZero();
+        assertThat(day.breakMinutes()).isEqualTo(15);
+        assertThat(day.sessions().getFirst().breakMinutes()).isEqualTo(15);
+    }
+
+    @Test
     void aCorrectedBreakTotalReplacesTheRecordedBreaks() {
         sessions.add(new SessionView(UUID.randomUUID(), EMPLOYEE, LocalDate.of(2026, 11, 24), at("2026-11-24T07:00"),
                 at("2026-11-24T16:00"), SessionEndKind.STOPPED, false, null, null, null, UUID.randomUUID(),

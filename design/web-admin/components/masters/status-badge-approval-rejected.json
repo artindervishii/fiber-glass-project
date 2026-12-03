@@ -1,0 +1,16 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:71239",
+ "name": "Status badge / Approval / Rejected",
+ "kind": "component master",
+ "board": "Design System · Navigation and overlays",
+ "boardNodeId": "1:70940",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:71239","name":"Status badge / Approval / Rejected","type":"COMPONENT","box":[0,0,87,22],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,8,0,8],"align":"CENTER"},"fill":{"hex":"#FEE2E2","token":"Admin/Status/Danger Subtle","or":["Status/Danger Subtle"]},"radius":6,"children":[
+  {"id":"1:71240","name":"Icon","type":"FRAME","box":[8,5,12,12],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#B91C1C","token":"Admin/Status/Danger Text","or":["Status/Danger Text","Status/Danger Pressed"]}}},
+  {"id":"1:71242","type":"TEXT","box":[26,3,53,16],"sizing":["HUG","HUG"],"fill":{"hex":"#B91C1C","token":"Admin/Status/Danger Text","or":["Status/Danger Text","Status/Danger Pressed"]},"text":"Rejected","font":{"family":"Inter","weight":500,"size":12,"lineHeight":16},"textStyle":"FGA/Label"}]}
+}

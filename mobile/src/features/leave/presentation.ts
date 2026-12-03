@@ -2,8 +2,9 @@ import { t as translate } from 'i18next';
 import { Calendar, CalendarX, Plus, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import type { Language } from '@/i18n';
+import { zonedIsoDate } from '@/features/hours/datetime';
 import { formatListDate } from '@/features/hours/presentation';
-import { formatWeekdayShort, formatWeekdayShortDate, parseLocalDate } from '@/i18n/format';
+import { formatTime, formatWeekdayShort, formatWeekdayShortDate, parseLocalDate } from '@/i18n/format';
 import type { ColorName } from '@/theme';
 
 import type { LeaveRequest, LeaveType } from './types';
@@ -81,4 +82,35 @@ export function leaveTypeIcon(type: LeaveType): {
     default:
       return { icon: Calendar, background: 'accentSubtle', color: 'textAccent' };
   }
+}
+
+/**
+ * "Sent to Markus Vogel today at 18:41." under "Certificate received": when the newest document arrived,
+ * in the employee's time zone, and who reviews the request (field/certificate-added).
+ */
+export function certificateSentCaption(
+  uploadedAt: string,
+  reviewer: string | undefined,
+  { timeZone, language, now = new Date() }: { timeZone?: string; language?: Language; now?: Date } = {},
+): string {
+  const day = zonedIsoDate(uploadedAt, timeZone);
+  const time = formatTime(uploadedAt, timeZone);
+  const today = day === zonedIsoDate(now, timeZone);
+  const date = formatListDate(parseLocalDate(day), language);
+  if (reviewer) {
+    return today
+      ? translate('leave:certificate.sentToday', { name: reviewer, time })
+      : translate('leave:certificate.sentOn', { name: reviewer, date, time });
+  }
+  return today
+    ? translate('leave:certificate.sentTodayNoName', { time })
+    : translate('leave:certificate.sentOnNoName', { date, time });
+}
+
+/** The document handed in last; the caption and Retake are about it. */
+export function newestDocument<T extends { uploadedAt: string }>(documents: readonly T[]): T | undefined {
+  return documents.reduce<T | undefined>(
+    (newest, document) => (!newest || document.uploadedAt > newest.uploadedAt ? document : newest),
+    undefined,
+  );
 }

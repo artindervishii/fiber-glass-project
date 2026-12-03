@@ -30,6 +30,7 @@ import { formatShortDate, formatWeekdayShortDate, parseLocalDate } from '@/i18n/
 import { useTheme } from '@/theme';
 
 import { useCancelLeaveRequest, useLeaveRequest } from './api';
+import { isPdf } from './certificates/fileRules';
 import { useCertificateActions, useCertificateEntries } from './certificates/hooks';
 import { useCertificatePicker } from './certificates/useCertificatePicker';
 import { clearViewedDocuments, openDocument } from './certificates/viewer';
@@ -37,7 +38,7 @@ import { CertificateNeededCard, DocumentsCard } from './components/CertificateBl
 import { CertificateEntryCard } from './components/CertificateEntryCard';
 import { FileSourceSheet } from './components/FileSourceSheet';
 import { NoteCard, ResponseCard } from './components/ResponseCard';
-import { formatDateRange, leaveTypeIcon } from './presentation';
+import { certificateSentCaption, formatDateRange, leaveTypeIcon, newestDocument } from './presentation';
 import type { LeaveDocument, LeaveRequest } from './types';
 
 /** One leave request: pending, approved, rejected, sick with certificate (leave/details-*, field/*). */
@@ -98,6 +99,9 @@ function LeaveDetails({ request }: { request: LeaveRequest }) {
   const dueOn = request.certificateDueOn
     ? formatWeekdayShortDate(parseLocalDate(request.certificateDueOn), language)
     : null;
+  const pending = request.status === 'PENDING';
+  const confirmed = pending && request.certificateRequired;
+  const newest = newestDocument(request.documents);
   const waitingOffline = queued.some(
     (entry) => entry.status === 'failed' && !entry.errorCode?.startsWith('DOCUMENT_'),
   );
@@ -151,9 +155,15 @@ function LeaveDetails({ request }: { request: LeaveRequest }) {
       {request.documents.length > 0 ? (
         <DocumentsCard
           documents={request.documents}
-          confirmed={request.status === 'PENDING' && request.certificateRequired}
+          confirmed={confirmed}
+          sentCaption={
+            confirmed && newest
+              ? certificateSentCaption(newest.uploadedAt, reviewer, { timeZone, language })
+              : undefined
+          }
           onView={(document) => void view(document)}
-          onAddPage={request.status === 'PENDING' ? picker.chooseFile : undefined}
+          onRetake={pending && newest && !isPdf(newest.contentType) ? picker.takePhoto : undefined}
+          onAddPage={pending ? picker.chooseFile : undefined}
         />
       ) : null}
 

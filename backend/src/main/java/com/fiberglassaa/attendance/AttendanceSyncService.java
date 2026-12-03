@@ -2,6 +2,9 @@ package com.fiberglassaa.attendance;
 
 import com.fiberglassaa.attendance.api.AttendanceEventInput;
 import com.fiberglassaa.attendance.api.AttendanceEventStatus;
+import com.fiberglassaa.attendance.api.AttendanceEventStatusRequest;
+import com.fiberglassaa.attendance.api.AttendanceEventVerdict;
+import com.fiberglassaa.attendance.api.EventVerdictStatus;
 import com.fiberglassaa.attendance.api.AttendanceEventType;
 import com.fiberglassaa.attendance.api.AttendanceSyncRequest;
 import com.fiberglassaa.attendance.api.AttendanceSyncResponse;
@@ -130,6 +133,33 @@ public class AttendanceSyncService {
         log.info("Attendance sync: employee={} events={} new={} problems={} skewSeconds={}", employeeId,
                 request.events().size(), created.size(), problems.size(), skewSeconds);
         return new AttendanceSyncResponse(results, status.snapshot(employee, policy));
+    }
+
+    /**
+     * Current verdicts of the caller's own events, in request order; unknown IDs and other employees' events
+     * are left out. Lets the app learn a supervisor's decision on events it still shows as in review.
+     */
+    @Transactional(readOnly = true)
+    public List<AttendanceEventVerdict> verdicts(AttendanceEventStatusRequest request) {
+        UUID employeeId = accessScope.requireSelf(GlobalPermission.ATTENDANCE_RECORD);
+        Set<UUID> requested = new LinkedHashSet<>(request.clientEventIds());
+        Map<UUID, AttendanceEvent> byClientId = new HashMap<>();
+        events.findByEmployeeIdAndClientEventIdIn(employeeId, requested)
+                .forEach(event -> byClientId.put(event.getClientEventId(), event));
+        List<AttendanceEventVerdict> verdicts = new ArrayList<>();
+        for (UUID clientEventId : requested) {
+            AttendanceEvent event = byClientId.get(clientEventId);
+            if (event != null) {
+                verdicts.add(switch (event.getStatus()) {
+                    case ACCEPTED, VOIDED -> new AttendanceEventVerdict(clientEventId, EventVerdictStatus.ACCEPTED, null);
+                    case REJECTED -> new AttendanceEventVerdict(clientEventId, EventVerdictStatus.REJECTED,
+                            event.getCode());
+                    case NEEDS_REVIEW -> new AttendanceEventVerdict(clientEventId, EventVerdictStatus.NEEDS_REVIEW,
+                            event.getCode());
+                });
+            }
+        }
+        return verdicts;
     }
 
     /**

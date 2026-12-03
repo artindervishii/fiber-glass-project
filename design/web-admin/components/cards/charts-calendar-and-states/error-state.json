@@ -1,0 +1,27 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:68803",
+ "name": "Error state What happened, that card",
+ "kind": "board card",
+ "board": "Design System · Charts, calendar and states",
+ "boardNodeId": "1:68416",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:68803","name":"Error state What happened, that card","type":"FRAME","box":[0,0,360,286],"sizing":["FIXED","HUG"],"layout":{"dir":"column","gap":16,"pad":[24,24,24,24]},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#E1E6EE","token":"Admin/Border/Default"},"radius":12,"children":[
+  {"id":"1:68804","name":"Column","type":"FRAME","box":[25,25,310,40],"sizing":["FILL","HUG"],"layout":{"dir":"column"},"children":[
+   {"id":"1:68805","type":"TEXT","box":[0,0,101,24],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Error state","font":{"family":"Manrope","weight":700,"size":17,"lineHeight":24,"letterSpacing":-0.2},"textStyle":"FGA/Heading/Dialog"},
+   {"id":"1:68806","type":"TEXT","box":[0,24,304,16],"sizing":["HUG","HUG"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"What happened, that data is safe, how to retry","font":{"family":"Inter","weight":400,"size":12,"lineHeight":16},"textStyle":"FGA/Caption"}]},
+  {"id":"1:68807","name":"Column","type":"FRAME","box":[25,81,310,180],"sizing":["FILL","FIXED"],"children":[
+   {"id":"1:68808","name":"Icon","type":"FRAME","box":[133,12,44,44],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","justify":"CENTER","align":"CENTER"},"icon":{"color":{"hex":"#3F4C5F","token":"Admin/Text/Secondary"}}},
+   {"id":"1:68811","type":"TEXT","box":[-19.01,69.5,348,22],"sizing":["FIXED","FIXED"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Timesheets could not be loaded","font":{"family":"Inter","weight":600,"size":15,"lineHeight":22,"align":"CENTER","fixedBox":true},"textStyle":"FG/Body/Strong"},
+   {"id":"1:68812","type":"TEXT","box":[3,98,304,20],"sizing":["FIXED","FIXED"],"fill":{"hex":"#56657A","token":"Admin/Text/Tertiary"},"text":"Nothing was changed. Try again.","font":{"family":"Inter","weight":400,"size":13,"lineHeight":20,"align":"CENTER","fixedBox":true},"textStyle":"FGA/Body/Default"},
+   {"id":"1:68813","name":"Row","type":"FRAME","box":[46.47,136,233,32],"sizing":["HUG","HUG"],"layout":{"dir":"row","gap":8,"align":"CENTER"},"children":[
+    {"id":"1:68814","name":"Try again","type":"FRAME","box":[0,0,113,32],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[1,13,1,13],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#0B1426","token":"Admin/Action/Primary","or":["Admin/Inverse/Surface","Admin/Brand/Navy","Admin/Chart/Series"]},"radius":6,"children":[
+     {"id":"1:68815","name":"Icon","type":"FRAME","box":[13,8,16,16],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]}}},
+     {"id":"1:68817","type":"TEXT","box":[35,6,65,20],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Admin/Inverse/Text","or":["Admin/Action/On Primary","Admin/Surface/Default","Surface/Default"]},"text":"Try again","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"align":"CENTER"}}]},
+    {"id":"1:68818","name":"Copy details","type":"FRAME","box":[121,0,112,32],"sizing":["HUG","FIXED"],"layout":{"dir":"row","pad":[0,12,0,12],"justify":"CENTER","align":"CENTER"},"fill":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]},"stroke":{"hex":"#C5CEDB","token":"Admin/Border/Strong"},"radius":6,"children":[
+     {"id":"1:68819","type":"TEXT","box":[13,6,86,20],"sizing":["HUG","HUG"],"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"Copy details","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"align":"CENTER"}}]}]}]}]}
+}

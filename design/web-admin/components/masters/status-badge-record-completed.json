@@ -1,0 +1,16 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:71281",
+ "name": "Status badge / Record / Completed",
+ "kind": "component master",
+ "board": "Design System · Navigation and overlays",
+ "boardNodeId": "1:70940",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:71281","name":"Status badge / Record / Completed","type":"COMPONENT","box":[0,0,94,22],"sizing":["HUG","FIXED"],"layout":{"dir":"row","gap":6,"pad":[0,8,0,8],"align":"CENTER"},"fill":{"hex":"#EDF1F6","token":"Admin/Surface/Sunken","or":["Admin/Status/Neutral Subtle","Surface/Sunken","Status/Neutral Subtle"]},"radius":6,"children":[
+  {"id":"1:71282","name":"Icon","type":"FRAME","box":[8,5,12,12],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#3F4C5F","token":"Admin/Text/Secondary"}}},
+  {"id":"1:71284","type":"TEXT","box":[26,3,60,16],"sizing":["HUG","HUG"],"fill":{"hex":"#3F4C5F","token":"Admin/Text/Secondary"},"text":"Completed","font":{"family":"Inter","weight":500,"size":12,"lineHeight":16},"textStyle":"FGA/Label"}]}
+}

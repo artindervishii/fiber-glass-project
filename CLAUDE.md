@@ -46,7 +46,7 @@ Workforce system for a fibre-optic construction company: an Expo employee app (`
 - Base path `/api/v1`. Employee self-service under `/me/...`; management under resource paths (`/employees`, `/leave-requests`, `/time-corrections`, …) for the future dashboard.
 - JSON: instants ISO-8601 UTC (`2026-11-29T07:12:00Z`), dates `YYYY-MM-DD`, durations as integer **minutes**, IDs UUID, enums UPPER_SNAKE (language codes are lowercase `en|de|sq`). Optional fields are absent, not `null`. Lists: `page`, `size`, `sort`; response `{ items, page, size, totalItems, totalPages }`.
 - Errors (problem+json): `{ type, title, status, code, detail, reference, fieldErrors: [{ field, code }] }`. The mobile app maps `code` to localized text; never show `detail` to users.
-- Error codes (extend only through the orchestrator): `VALIDATION_FAILED`, `AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED`, `AUTH_ACCOUNT_DISABLED`, `AUTH_TOKEN_EXPIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_INVALID`, `AUTH_PASSWORD_CHANGE_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `ATTENDANCE_INVALID_TRANSITION`, `ATTENDANCE_SESSION_ALREADY_OPEN`, `ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE`, `CORRECTION_INVALID`, `CORRECTION_NOT_PENDING`, `LEAVE_INSUFFICIENT_BALANCE`, `LEAVE_OVERLAP`, `LEAVE_INVALID_RANGE`, `LEAVE_NOT_CANCELLABLE`, `DOCUMENT_TOO_LARGE`, `DOCUMENT_TYPE_NOT_ALLOWED`, `RATE_LIMITED`, `INTERNAL_ERROR`.
+- Error codes (extend only through the orchestrator): `VALIDATION_FAILED`, `AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED`, `AUTH_ACCOUNT_DISABLED`, `AUTH_TOKEN_EXPIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_INVALID`, `AUTH_PASSWORD_CHANGE_REQUIRED`, `AUTH_MFA_REQUIRED`, `AUTH_MFA_INVALID`, `AUTH_MFA_SETUP_REQUIRED`, `AUTH_RESET_TOKEN_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `ATTENDANCE_INVALID_TRANSITION`, `ATTENDANCE_SESSION_ALREADY_OPEN`, `ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE`, `CORRECTION_INVALID`, `CORRECTION_NOT_PENDING`, `LEAVE_INSUFFICIENT_BALANCE`, `LEAVE_OVERLAP`, `LEAVE_INVALID_RANGE`, `LEAVE_NOT_CANCELLABLE`, `DOCUMENT_TOO_LARGE`, `DOCUMENT_TYPE_NOT_ALLOWED`, `RATE_LIMITED`, `INTERNAL_ERROR`.
 - The source of truth is springdoc's output, exported to `mobile/src/api/openapi.json`; TypeScript types are generated from it into `mobile/src/api/schema.d.ts` (`npm run api:types`). Only the orchestrator changes the contract after gate G1: a brief names the additions a session may make. Backend sessions don't commit `openapi.json`; the orchestrator re-exports it (`./gradlew exportOpenApi`) and regenerates `schema.d.ts` after each merge.
 
 ### Auth contract (fixed now so mobile can start)
@@ -112,6 +112,17 @@ Where the drawings and the rules disagree, this is what we build. Policy values 
 - **Attendance map**: OpenStreetMap tiles in development; production uses a map provider key the user supplies later (env var). No continuous tracking: only the recorded start/stop locations.
 - **Weekly hours review**: supervisors approve an employee's week or request clarification, as drawn. A later approved correction or late event reopens that week; nothing is hard-locked. Mobile is unchanged.
 - **Reports**: preview, CSV/XLSX/PDF, and an export history; generated files are kept 30 days in server storage outside any web root, served only through authorised endpoints.
+
+### Where the admin design disagrees with these rules (orchestrator, 2026-12-03)
+The dashboard shows what the backend computes; sample figures and texts on the screens are not rules.
+- **Forgotten clock-out**: the backend rule stays (auto-stop at midnight of the start day unless confirmed, `autoStopUnconfirmedAtMidnight`). Screens that say "stopped at the 10:00 check" show the backend's actual stop time instead.
+- **Overtime** follows `overtimeRule` (weekly by default, per the user's decision). Labels such as "Above contracted daily hours" change with the rule.
+- **Invitations**: by email when the employee has an email address; otherwise the admin gets a one-time set-password link/code to hand over (shown once). SMS invitations are not built until the user provides an SMS provider.
+- **Announcement pushes** carry a generic line plus the announcement's title, never its body; the compose screen says the title appears on lock screens. Other push text stays generic.
+- **Role scopes**: the design's "Team / All / Whole company" labels map onto the backend's self / team / all scopes; no new scope model.
+- **Leave**: full days only and the configured entitlement apply, whatever sample rows show (e.g. "28 days", "half-day").
+- **Colours and spacing**: `design/web-admin/tokens.json` wins over boards and stray drawn values (e.g. dark Danger).
+- **Settings > Notifications and Settings > Mobile app** have no screens: leave them out of the navigation.
 
 ## Security rules (non-negotiable)
 - No secrets in the repo: use env vars (see `.env.example`). Dev seed accounts exist only in the `dev` profile.

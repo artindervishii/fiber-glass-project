@@ -37,6 +37,7 @@ import {
   WorkingDaysChip,
 } from './components/PreviewBlocks';
 import { coveredDays, LEAVE_NOTE_MAX_LENGTH, type LeaveValidationCode } from './leaveForm';
+import { useSheetOffDays } from './offDays';
 import { formatDateRange } from './presentation';
 import { LEAVE_TYPES, type LeaveType } from './types';
 import { useLeaveRequestForm } from './useLeaveRequestForm';
@@ -64,6 +65,7 @@ export function NewLeaveRequestScreen({
   const balance = useLeaveBalance(today.getFullYear()).data;
   const [serverError, setServerError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const sheetOffDays = useSheetOffDays(pickerOpen);
   const [pending, setPending] = useState<{ from: string | null; to: string | null }>({
     from: null,
     to: null,
@@ -296,6 +298,8 @@ export function NewLeaveRequestScreen({
             to: range.to ? toIsoDate(range.to) : null,
           })
         }
+        offDays={sheetOffDays.offDays}
+        onMonthChange={sheetOffDays.onMonthChange}
         workingDays={sheetPreview.data && pending.from ? sheetPreview.data.workingDays : null}
         note={sheetHolidays ? t('leave:form.holidaysLeftOut', { list: sheetHolidays }) : undefined}
         onApply={(range) => {

@@ -111,18 +111,25 @@ function DocumentRow({
 }
 
 /**
- * Documents on the request. While the request is pending a fresh hand-in is confirmed in green with
- * "Add page" (field/certificate-added); later it is a plain attachment card (leave/details-sick-leave).
+ * Documents on the request. While the request is pending a fresh hand-in is confirmed in green with who
+ * it went to, Retake and "Add page" (field/certificate-added); later it is a plain attachment card
+ * (leave/details-sick-leave).
  */
 export function DocumentsCard({
   documents,
   confirmed,
+  sentCaption,
   onView,
+  onRetake,
   onAddPage,
 }: {
   documents: readonly LeaveDocument[];
   confirmed: boolean;
+  /** "Sent to Markus Vogel today at 18:41." */
+  sentCaption?: string;
   onView: (document: LeaveDocument) => void;
+  /** Opens the camera for a new photo; offered when the newest document is a photo. */
+  onRetake?: () => void;
   onAddPage?: () => void;
 }) {
   const theme = useTheme();
@@ -152,22 +159,43 @@ export function DocumentsCard({
         gap: theme.space[12],
       }}
     >
-      <View style={[styles.row, { gap: theme.space[12] }]}>
+      <View style={[styles.row, { gap: theme.space[12], alignItems: 'flex-start' }]}>
         <Icon icon={CircleCheck} size={theme.size.icon} color={theme.colors.statusSuccessText} />
-        <Text variant="titleBanner" style={styles.flex}>
-          {t('certificate.receivedTitle')}
-        </Text>
+        <View style={styles.flex}>
+          <Text variant="titleBanner">{t('certificate.receivedTitle')}</Text>
+          {sentCaption ? (
+            <Text variant="bodySmall" color="textSecondary" testID="certificate-sent">
+              {sentCaption}
+            </Text>
+          ) : null}
+        </View>
       </View>
       {rows}
-      {onAddPage ? (
-        <AppButton
-          label={t('certificate.addPageShort')}
-          icon={Plus}
-          variant="secondary"
-          size="compact"
-          onPress={onAddPage}
-          testID="certificate-add-page"
-        />
+      {onRetake || onAddPage ? (
+        <View style={[styles.row, { gap: theme.space[8] }]}>
+          {onRetake ? (
+            <AppButton
+              label={t('certificate.retake')}
+              icon={Camera}
+              variant="secondary"
+              size="compact"
+              onPress={onRetake}
+              style={styles.flex}
+              testID="certificate-retake"
+            />
+          ) : null}
+          {onAddPage ? (
+            <AppButton
+              label={t('certificate.addPageShort')}
+              icon={Plus}
+              variant="secondary"
+              size="compact"
+              onPress={onAddPage}
+              style={styles.flex}
+              testID="certificate-add-page"
+            />
+          ) : null}
+        </View>
       ) : null}
     </View>
   );

@@ -1,0 +1,3259 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "documentRevision": 420,
+ "page": "fiberglass-aa · Admin Platform",
+ "note": "from/to are screen keys: screens/<key>.jpg and .json (see screens/index.json). 'fromId'/'toId'/'elementId' are Lindi node ids. The prototype API returns at most 200 interactions of the 695 on this page and at most 64 screens per flow, so this file lists the 14 flows with their start screens and the 200 interactions returned; the remaining 495 interactions are not available. The returned records carry no trigger, action or transition fields: every listed link is a click that navigates to the target screen (as in the prototype). Flow overview image: flows-map.jpg (the 'Prototype · Flow map' frame, 1:80377). Flow ids of flows 1-3 and 5-12 (flow-mx31lelchb4v:82070 to 82080) are not matched to a name because the list gave no order guarantee.",
+ "flowCount": 14,
+ "interactionCount": 200,
+ "interactionsOnPage": 695,
+ "unmatchedNodeIds": [],
+ "flows": [
+  {
+   "number": 1,
+   "name": "1 · Sign in to the dashboard",
+   "startId": "1:26193",
+   "startName": "Auth · Sign in",
+   "start": "02-authentication/auth-sign-in",
+   "screenCount": 5
+  },
+  {
+   "number": 2,
+   "name": "2 · Dashboard to an employee",
+   "startId": "1:73521",
+   "startName": "Dashboard",
+   "start": "03-dashboard/dashboard"
+  },
+  {
+   "number": 3,
+   "name": "3 · Add an employee",
+   "startId": "1:30784",
+   "startName": "Employees · Directory",
+   "start": "04-employees/employees-directory"
+  },
+  {
+   "number": 4,
+   "name": "4 · Attendance to a working session",
+   "startId": "1:40520",
+   "startName": "Attendance · Today",
+   "start": "06-attendance/attendance-today",
+   "flowId": "flow-mx31lelchb4v:82082"
+  },
+  {
+   "number": 5,
+   "name": "5 · Review and approve timesheets",
+   "startId": "1:37027",
+   "startName": "Working hours · Week 48",
+   "start": "07-working-hours/working-hours-week-48"
+  },
+  {
+   "number": 6,
+   "name": "6 · Decide a time correction",
+   "startId": "1:47331",
+   "startName": "Time corrections · Inbox",
+   "start": "08-time-corrections/time-corrections-inbox"
+  },
+  {
+   "number": 7,
+   "name": "7 · Decide a leave request",
+   "startId": "1:45121",
+   "startName": "Leave · Requests",
+   "start": "09-leave-management/leave-requests"
+  },
+  {
+   "number": 8,
+   "name": "8 · Leave calendar to availability",
+   "startId": "1:52371",
+   "startName": "Leave calendar · Month",
+   "start": "10-leave-calendar/leave-calendar-month"
+  },
+  {
+   "number": 9,
+   "name": "9 · Create a project and assign teams",
+   "startId": "1:55399",
+   "startName": "Projects · Directory",
+   "start": "11-projects-job-sites/projects-directory"
+  },
+  {
+   "number": 10,
+   "name": "10 · Send an announcement",
+   "startId": "1:61443",
+   "startName": "Announcements · History",
+   "start": "12-notifications/announcements-history"
+  },
+  {
+   "number": 11,
+   "name": "11 · Configure, preview and export a report",
+   "startId": "1:61044",
+   "startName": "Reports · Catalog",
+   "start": "13-reports-exports/reports-catalog"
+  },
+  {
+   "number": 12,
+   "name": "12 · Edit role permissions",
+   "startId": "1:61806",
+   "startName": "Settings · Company",
+   "start": "15-settings/settings-company"
+  },
+  {
+   "number": 13,
+   "name": "13 · Shell navigation (sidebar and top bar)",
+   "startId": "1:24175",
+   "startName": "Components · Shell",
+   "start": "components/boards/components-shell",
+   "flowId": "flow-mx31lelchb4v:82164"
+  },
+  {
+   "number": 14,
+   "name": "14 · Failed sign-in and password reset",
+   "startId": "1:26955",
+   "startName": "Auth · Invalid credentials",
+   "start": "02-authentication/auth-invalid-credentials",
+   "flowId": "flow-mx31lelchb4v:82168",
+   "screenCount": 6
+  }
+ ],
+ "interactions": [
+  {
+   "interactionId": "1:27222",
+   "from": "02-authentication/auth-forgot-password",
+   "fromId": "1:27137",
+   "fromName": "Auth · Forgot password",
+   "element": "Back to sign in",
+   "elementId": "1:27205",
+   "to": "02-authentication/auth-sign-in",
+   "toId": "1:26193",
+   "toName": "Auth · Sign in"
+  },
+  {
+   "interactionId": "1:28290",
+   "from": "02-authentication/auth-signing-in",
+   "fromId": "1:28193",
+   "fromName": "Auth · Signing in",
+   "element": "Forgot password?",
+   "elementId": "1:28274",
+   "to": "02-authentication/auth-forgot-password",
+   "toId": "1:27137",
+   "toName": "Auth · Forgot password"
+  },
+  {
+   "interactionId": "1:28435",
+   "from": "02-authentication/auth-reset-link-sent",
+   "fromId": "1:28361",
+   "fromName": "Auth · Reset link sent",
+   "element": "Back to sign in",
+   "elementId": "1:28425",
+   "to": "02-authentication/auth-sign-in",
+   "toId": "1:26193",
+   "toName": "Auth · Sign in"
+  },
+  {
+   "interactionId": "1:29165",
+   "from": "02-authentication/auth-two-step-verification",
+   "fromId": "1:29080",
+   "fromName": "Auth · Two-step verification",
+   "element": "Back to sign in",
+   "elementId": "1:29158",
+   "to": "02-authentication/auth-sign-in",
+   "toId": "1:26193",
+   "toName": "Auth · Sign in"
+  },
+  {
+   "interactionId": "1:29367",
+   "from": "02-authentication/auth-session-expired",
+   "fromId": "1:29265",
+   "fromName": "Auth · Session expired",
+   "element": "Forgot password?",
+   "elementId": "1:29354",
+   "to": "02-authentication/auth-forgot-password",
+   "toId": "1:27137",
+   "toName": "Auth · Forgot password"
+  },
+  {
+   "interactionId": "1:29520",
+   "from": "02-authentication/auth-access-denied",
+   "fromId": "1:29439",
+   "fromName": "Auth · Access denied",
+   "element": "Sign in with another acc",
+   "elementId": "1:29511",
+   "to": "02-authentication/auth-sign-in",
+   "toId": "1:26193",
+   "toName": "Auth · Sign in"
+  },
+  {
+   "interactionId": "1:32751",
+   "from": "04-employees/employee-overview",
+   "fromId": "1:32428",
+   "fromName": "Employee · Overview",
+   "element": "Working hours",
+   "elementId": "1:32492",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:33785",
+   "from": "03-dashboard/dashboard-account-menu",
+   "fromId": "1:33383",
+   "fromName": "Dashboard · Account menu",
+   "element": "Row",
+   "elementId": "1:33772",
+   "to": "02-authentication/auth-sign-in",
+   "toId": "1:26193",
+   "toName": "Auth · Sign in"
+  },
+  {
+   "interactionId": "1:34516",
+   "from": "04-employees/employee-leave",
+   "fromId": "1:34307",
+   "fromName": "Employee · Leave",
+   "element": "Overview",
+   "elementId": "1:34367",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:34517",
+   "from": "04-employees/employee-leave",
+   "fromId": "1:34307",
+   "fromName": "Employee · Leave",
+   "element": "Working hours",
+   "elementId": "1:34371",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:34239",
+   "from": "04-employees/employee-attendance",
+   "fromId": "1:33876",
+   "fromName": "Employee · Attendance",
+   "element": "Overview",
+   "elementId": "1:33936",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:34240",
+   "from": "04-employees/employee-attendance",
+   "fromId": "1:33876",
+   "fromName": "Employee · Attendance",
+   "element": "Working hours",
+   "elementId": "1:33940",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:35331",
+   "from": "04-employees/employees-filters-and-bulk-selection",
+   "fromId": "1:34756",
+   "fromName": "Employees · Filters and bulk selection",
+   "element": "Row",
+   "elementId": "1:34867",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:35670",
+   "from": "04-employees/employees-add-employee",
+   "fromId": "1:35402",
+   "fromName": "Employees · Add employee",
+   "element": "Create and send invitati",
+   "elementId": "1:35445",
+   "to": "04-employees/employees-invitation-sent",
+   "toId": "1:30149",
+   "toName": "Employees · Invitation sent"
+  },
+  {
+   "interactionId": "1:35876",
+   "from": "04-employees/employee-corrections",
+   "fromId": "1:35719",
+   "fromName": "Employee · Corrections",
+   "element": "Overview",
+   "elementId": "1:35779",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:35877",
+   "from": "04-employees/employee-corrections",
+   "fromId": "1:35719",
+   "fromName": "Employee · Corrections",
+   "element": "Attendance",
+   "elementId": "1:35781",
+   "to": "04-employees/employee-attendance",
+   "toId": "1:33876",
+   "toName": "Employee · Attendance"
+  },
+  {
+   "interactionId": "1:35878",
+   "from": "04-employees/employee-corrections",
+   "fromId": "1:35719",
+   "fromName": "Employee · Corrections",
+   "element": "Working hours",
+   "elementId": "1:35783",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:35879",
+   "from": "04-employees/employee-corrections",
+   "fromId": "1:35719",
+   "fromName": "Employee · Corrections",
+   "element": "Leave",
+   "elementId": "1:35785",
+   "to": "04-employees/employee-leave",
+   "toId": "1:34307",
+   "toName": "Employee · Leave"
+  },
+  {
+   "interactionId": "1:36282",
+   "from": "04-employees/employee-documents",
+   "fromId": "1:36027",
+   "fromName": "Employee · Documents",
+   "element": "Overview",
+   "elementId": "1:36087",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:36283",
+   "from": "04-employees/employee-documents",
+   "fromId": "1:36027",
+   "fromName": "Employee · Documents",
+   "element": "Attendance",
+   "elementId": "1:36089",
+   "to": "04-employees/employee-attendance",
+   "toId": "1:33876",
+   "toName": "Employee · Attendance"
+  },
+  {
+   "interactionId": "1:36284",
+   "from": "04-employees/employee-documents",
+   "fromId": "1:36027",
+   "fromName": "Employee · Documents",
+   "element": "Working hours",
+   "elementId": "1:36091",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:36285",
+   "from": "04-employees/employee-documents",
+   "fromId": "1:36027",
+   "fromName": "Employee · Documents",
+   "element": "Leave",
+   "elementId": "1:36093",
+   "to": "04-employees/employee-leave",
+   "toId": "1:34307",
+   "toName": "Employee · Leave"
+  },
+  {
+   "interactionId": "1:36286",
+   "from": "04-employees/employee-documents",
+   "fromId": "1:36027",
+   "fromName": "Employee · Documents",
+   "element": "Corrections",
+   "elementId": "1:36095",
+   "to": "04-employees/employee-corrections",
+   "toId": "1:35719",
+   "toName": "Employee · Corrections"
+  },
+  {
+   "interactionId": "1:36546",
+   "from": "04-employees/employee-activity",
+   "fromId": "1:36381",
+   "fromName": "Employee · Activity",
+   "element": "Overview",
+   "elementId": "1:36441",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:36547",
+   "from": "04-employees/employee-activity",
+   "fromId": "1:36381",
+   "fromName": "Employee · Activity",
+   "element": "Attendance",
+   "elementId": "1:36443",
+   "to": "04-employees/employee-attendance",
+   "toId": "1:33876",
+   "toName": "Employee · Attendance"
+  },
+  {
+   "interactionId": "1:36548",
+   "from": "04-employees/employee-activity",
+   "fromId": "1:36381",
+   "fromName": "Employee · Activity",
+   "element": "Working hours",
+   "elementId": "1:36445",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:36549",
+   "from": "04-employees/employee-activity",
+   "fromId": "1:36381",
+   "fromName": "Employee · Activity",
+   "element": "Leave",
+   "elementId": "1:36447",
+   "to": "04-employees/employee-leave",
+   "toId": "1:34307",
+   "toName": "Employee · Leave"
+  },
+  {
+   "interactionId": "1:36550",
+   "from": "04-employees/employee-activity",
+   "fromId": "1:36381",
+   "fromName": "Employee · Activity",
+   "element": "Corrections",
+   "elementId": "1:36449",
+   "to": "04-employees/employee-corrections",
+   "toId": "1:35719",
+   "toName": "Employee · Corrections"
+  },
+  {
+   "interactionId": "1:36551",
+   "from": "04-employees/employee-activity",
+   "fromId": "1:36381",
+   "fromName": "Employee · Activity",
+   "element": "Documents",
+   "elementId": "1:36453",
+   "to": "04-employees/employee-documents",
+   "toId": "1:36027",
+   "toName": "Employee · Documents"
+  },
+  {
+   "interactionId": "1:38999",
+   "from": "05-teams/team-assign-employees",
+   "fromId": "1:38485",
+   "fromName": "Team · Assign employees",
+   "element": "Row",
+   "elementId": "1:38627",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:38319",
+   "from": "06-attendance/attendance-session-drawer",
+   "fromId": "1:37820",
+   "fromName": "Attendance · Session drawer",
+   "element": "Open employee",
+   "elementId": "1:38313",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:39530",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Attendance",
+   "elementId": "1:39190",
+   "to": "04-employees/employee-attendance",
+   "toId": "1:33876",
+   "toName": "Employee · Attendance"
+  },
+  {
+   "interactionId": "1:39531",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Working hours",
+   "elementId": "1:39192",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:39532",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Leave",
+   "elementId": "1:39194",
+   "to": "04-employees/employee-leave",
+   "toId": "1:34307",
+   "toName": "Employee · Leave"
+  },
+  {
+   "interactionId": "1:39533",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Corrections",
+   "elementId": "1:39196",
+   "to": "04-employees/employee-corrections",
+   "toId": "1:35719",
+   "toName": "Employee · Corrections"
+  },
+  {
+   "interactionId": "1:39534",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Documents",
+   "elementId": "1:39200",
+   "to": "04-employees/employee-documents",
+   "toId": "1:36027",
+   "toName": "Employee · Documents"
+  },
+  {
+   "interactionId": "1:39535",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Activity",
+   "elementId": "1:39202",
+   "to": "04-employees/employee-activity",
+   "toId": "1:36381",
+   "toName": "Employee · Activity"
+  },
+  {
+   "interactionId": "1:39536",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Open timesheet",
+   "elementId": "1:39243",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:39537",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "All attendance",
+   "elementId": "1:39313",
+   "to": "04-employees/employee-attendance",
+   "toId": "1:33876",
+   "toName": "Employee · Attendance"
+  },
+  {
+   "interactionId": "1:39538",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Cancel",
+   "elementId": "1:39525",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:39539",
+   "from": "04-employees/employee-edit-details",
+   "fromId": "1:39128",
+   "fromName": "Employee · Edit details",
+   "element": "Save changes",
+   "elementId": "1:39527",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:40055",
+   "from": "05-teams/team-crew-4",
+   "fromId": "1:39662",
+   "fromName": "Team · Crew 4",
+   "element": "Assign employees",
+   "elementId": "1:39712",
+   "to": "05-teams/team-assign-employees",
+   "toId": "1:38485",
+   "toName": "Team · Assign employees"
+  },
+  {
+   "interactionId": "1:40056",
+   "from": "05-teams/team-crew-4",
+   "fromId": "1:39662",
+   "fromName": "Team · Crew 4",
+   "element": "Row",
+   "elementId": "1:39804",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:40906",
+   "from": "06-attendance/attendance-today",
+   "fromId": "1:40520",
+   "fromName": "Attendance · Today",
+   "element": "Row",
+   "elementId": "1:40652",
+   "to": "06-attendance/attendance-session-drawer",
+   "toId": "1:37820",
+   "toName": "Attendance · Session drawer"
+  },
+  {
+   "interactionId": "1:41845",
+   "from": "07-working-hours/working-hours-month",
+   "fromId": "1:40979",
+   "fromName": "Working hours · Month",
+   "element": "Week",
+   "elementId": "1:41028",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:42671",
+   "from": "07-working-hours/working-hours-review-week-47",
+   "fromId": "1:41993",
+   "fromName": "Working hours · Review week 47",
+   "element": "Week",
+   "elementId": "1:42042",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:42672",
+   "from": "07-working-hours/working-hours-review-week-47",
+   "fromId": "1:41993",
+   "fromName": "Working hours · Review week 47",
+   "element": "Month",
+   "elementId": "1:42044",
+   "to": "07-working-hours/working-hours-month",
+   "toId": "1:40979",
+   "toName": "Working hours · Month"
+  },
+  {
+   "interactionId": "1:43192",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Edit",
+   "elementId": "1:42855",
+   "to": "04-employees/employee-edit-details",
+   "toId": "1:39128",
+   "toName": "Employee · Edit details"
+  },
+  {
+   "interactionId": "1:43193",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Attendance",
+   "elementId": "1:42869",
+   "to": "04-employees/employee-attendance",
+   "toId": "1:33876",
+   "toName": "Employee · Attendance"
+  },
+  {
+   "interactionId": "1:43194",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Working hours",
+   "elementId": "1:42871",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:43195",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Leave",
+   "elementId": "1:42873",
+   "to": "04-employees/employee-leave",
+   "toId": "1:34307",
+   "toName": "Employee · Leave"
+  },
+  {
+   "interactionId": "1:43196",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Corrections",
+   "elementId": "1:42875",
+   "to": "04-employees/employee-corrections",
+   "toId": "1:35719",
+   "toName": "Employee · Corrections"
+  },
+  {
+   "interactionId": "1:43197",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Documents",
+   "elementId": "1:42879",
+   "to": "04-employees/employee-documents",
+   "toId": "1:36027",
+   "toName": "Employee · Documents"
+  },
+  {
+   "interactionId": "1:43198",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Activity",
+   "elementId": "1:42881",
+   "to": "04-employees/employee-activity",
+   "toId": "1:36381",
+   "toName": "Employee · Activity"
+  },
+  {
+   "interactionId": "1:43199",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Open timesheet",
+   "elementId": "1:42922",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:43200",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "All attendance",
+   "elementId": "1:42992",
+   "to": "04-employees/employee-attendance",
+   "toId": "1:33876",
+   "toName": "Employee · Attendance"
+  },
+  {
+   "interactionId": "1:43201",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Button",
+   "elementId": "1:43069",
+   "to": "04-employees/employee-edit-details",
+   "toId": "1:39128",
+   "toName": "Employee · Edit details"
+  },
+  {
+   "interactionId": "1:43202",
+   "from": "04-employees/employee-deactivate-dialog",
+   "fromId": "1:42807",
+   "fromName": "Employee · Deactivate dialog",
+   "element": "Cancel",
+   "elementId": "1:43187",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:44091",
+   "from": "05-teams/teams-create-team",
+   "fromId": "1:43674",
+   "fromName": "Teams · Create team",
+   "element": "Row",
+   "elementId": "1:43843",
+   "to": "05-teams/team-crew-4",
+   "toId": "1:39662",
+   "toName": "Team · Crew 4"
+  },
+  {
+   "interactionId": "1:44092",
+   "from": "05-teams/teams-create-team",
+   "fromId": "1:43674",
+   "fromName": "Teams · Create team",
+   "element": "Add employees",
+   "elementId": "1:44074",
+   "to": "05-teams/team-assign-employees",
+   "toId": "1:38485",
+   "toName": "Team · Assign employees"
+  },
+  {
+   "interactionId": "1:43550",
+   "from": "06-attendance/attendance-map",
+   "fromId": "1:43320",
+   "fromName": "Attendance · Map",
+   "element": "Table",
+   "elementId": "1:43371",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:44992",
+   "from": "07-working-hours/working-hours-approve-dialog",
+   "fromId": "1:44266",
+   "fromName": "Working hours · Approve dialog",
+   "element": "Button",
+   "elementId": "1:44303",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:44993",
+   "from": "07-working-hours/working-hours-approve-dialog",
+   "fromId": "1:44266",
+   "fromName": "Working hours · Approve dialog",
+   "element": "Week",
+   "elementId": "1:44315",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:44994",
+   "from": "07-working-hours/working-hours-approve-dialog",
+   "fromId": "1:44266",
+   "fromName": "Working hours · Approve dialog",
+   "element": "Month",
+   "elementId": "1:44317",
+   "to": "07-working-hours/working-hours-month",
+   "toId": "1:40979",
+   "toName": "Working hours · Month"
+  },
+  {
+   "interactionId": "1:44995",
+   "from": "07-working-hours/working-hours-approve-dialog",
+   "fromId": "1:44266",
+   "fromName": "Working hours · Approve dialog",
+   "element": "Cancel",
+   "elementId": "1:44986",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:46413",
+   "from": "07-working-hours/time-entry-details",
+   "fromId": "1:46088",
+   "fromName": "Time entry · Details",
+   "element": "Working Hours",
+   "elementId": "1:46106",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:46414",
+   "from": "07-working-hours/time-entry-details",
+   "fromId": "1:46088",
+   "fromName": "Time entry · Details",
+   "element": "Arben Krasniqi",
+   "elementId": "1:46109",
+   "to": "04-employees/employee-working-hours",
+   "toId": "1:30317",
+   "toName": "Employee · Working hours"
+  },
+  {
+   "interactionId": "1:45994",
+   "from": "09-leave-management/leave-request-approved",
+   "fromId": "1:45514",
+   "fromName": "Leave request · Approved",
+   "element": "Leave Management",
+   "elementId": "1:45535",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:47247",
+   "from": "07-working-hours/working-hours-approved",
+   "fromId": "1:46575",
+   "fromName": "Working hours · Approved",
+   "element": "Button",
+   "elementId": "1:46612",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:47248",
+   "from": "07-working-hours/working-hours-approved",
+   "fromId": "1:46575",
+   "fromName": "Working hours · Approved",
+   "element": "Week",
+   "elementId": "1:46624",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:47249",
+   "from": "07-working-hours/working-hours-approved",
+   "fromId": "1:46575",
+   "fromName": "Working hours · Approved",
+   "element": "Month",
+   "elementId": "1:46626",
+   "to": "07-working-hours/working-hours-month",
+   "toId": "1:40979",
+   "toName": "Working hours · Month"
+  },
+  {
+   "interactionId": "1:48574",
+   "from": "09-leave-management/leave-request-reject-dialog",
+   "fromId": "1:48068",
+   "fromName": "Leave request · Reject dialog",
+   "element": "Leave Management",
+   "elementId": "1:48089",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:48575",
+   "from": "09-leave-management/leave-request-reject-dialog",
+   "fromId": "1:48068",
+   "fromName": "Leave request · Reject dialog",
+   "element": "Reject request",
+   "elementId": "1:48572",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:47994",
+   "from": "08-time-corrections/time-correction-approve-dialog",
+   "fromId": "1:47702",
+   "fromName": "Time correction · Approve dialog",
+   "element": "Time Corrections",
+   "elementId": "1:47723",
+   "to": "08-time-corrections/time-corrections-inbox",
+   "toId": "1:47331",
+   "toName": "Time corrections · Inbox"
+  },
+  {
+   "interactionId": "1:49465",
+   "from": "07-working-hours/working-hours-request-clarification",
+   "fromId": "1:48741",
+   "fromName": "Working hours · Request clarification",
+   "element": "Button",
+   "elementId": "1:48778",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:49466",
+   "from": "07-working-hours/working-hours-request-clarification",
+   "fromId": "1:48741",
+   "fromName": "Working hours · Request clarification",
+   "element": "Week",
+   "elementId": "1:48790",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:49467",
+   "from": "07-working-hours/working-hours-request-clarification",
+   "fromId": "1:48741",
+   "fromName": "Working hours · Request clarification",
+   "element": "Month",
+   "elementId": "1:48792",
+   "to": "07-working-hours/working-hours-month",
+   "toId": "1:40979",
+   "toName": "Working hours · Month"
+  },
+  {
+   "interactionId": "1:49468",
+   "from": "07-working-hours/working-hours-request-clarification",
+   "fromId": "1:48741",
+   "fromName": "Working hours · Request clarification",
+   "element": "Approve",
+   "elementId": "1:49404",
+   "to": "07-working-hours/working-hours-approve-dialog",
+   "toId": "1:44266",
+   "toName": "Working hours · Approve dialog"
+  },
+  {
+   "interactionId": "1:49469",
+   "from": "07-working-hours/working-hours-request-clarification",
+   "fromId": "1:48741",
+   "fromName": "Working hours · Request clarification",
+   "element": "Cancel",
+   "elementId": "1:49459",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:49470",
+   "from": "07-working-hours/working-hours-request-clarification",
+   "fromId": "1:48741",
+   "fromName": "Working hours · Request clarification",
+   "element": "Send request",
+   "elementId": "1:49461",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:49792",
+   "from": "08-time-corrections/time-correction-review",
+   "fromId": "1:49550",
+   "fromName": "Time correction · Review",
+   "element": "Time Corrections",
+   "elementId": "1:49571",
+   "to": "08-time-corrections/time-corrections-inbox",
+   "toId": "1:47331",
+   "toName": "Time corrections · Inbox"
+  },
+  {
+   "interactionId": "1:49793",
+   "from": "08-time-corrections/time-correction-review",
+   "fromId": "1:49550",
+   "fromName": "Time correction · Review",
+   "element": "Approve correction",
+   "elementId": "1:49723",
+   "to": "08-time-corrections/time-correction-approve-dialog",
+   "toId": "1:47702",
+   "toName": "Time correction · Approve dialog"
+  },
+  {
+   "interactionId": "1:50018",
+   "from": "09-leave-management/leave-request-sick-leave-certificate",
+   "fromId": "1:49848",
+   "fromName": "Leave request · Sick leave certificate",
+   "element": "Leave Management",
+   "elementId": "1:49869",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:50911",
+   "from": "09-leave-management/leave-request-details",
+   "fromId": "1:50441",
+   "fromName": "Leave request · Details",
+   "element": "Leave Management",
+   "elementId": "1:50462",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:50912",
+   "from": "09-leave-management/leave-request-details",
+   "fromId": "1:50441",
+   "fromName": "Leave request · Details",
+   "element": "Reject",
+   "elementId": "1:50859",
+   "to": "09-leave-management/leave-request-reject-dialog",
+   "toId": "1:48068",
+   "toName": "Leave request · Reject dialog"
+  },
+  {
+   "interactionId": "1:50385",
+   "from": "08-time-corrections/time-correction-approved",
+   "fromId": "1:50117",
+   "fromName": "Time correction · Approved",
+   "element": "Time Corrections",
+   "elementId": "1:50138",
+   "to": "08-time-corrections/time-corrections-inbox",
+   "toId": "1:47331",
+   "toName": "Time corrections · Inbox"
+  },
+  {
+   "interactionId": "1:51321",
+   "from": "09-leave-management/leave-request-certificate-restricted",
+   "fromId": "1:51075",
+   "fromName": "Leave request · Certificate restricted",
+   "element": "Leave Management",
+   "elementId": "1:51159",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:51704",
+   "from": "08-time-corrections/time-correction-reject-dialog",
+   "fromId": "1:51423",
+   "fromName": "Time correction · Reject dialog",
+   "element": "Time Corrections",
+   "elementId": "1:51444",
+   "to": "08-time-corrections/time-corrections-inbox",
+   "toId": "1:47331",
+   "toName": "Time corrections · Inbox"
+  },
+  {
+   "interactionId": "1:51705",
+   "from": "08-time-corrections/time-correction-reject-dialog",
+   "fromId": "1:51423",
+   "fromName": "Time correction · Reject dialog",
+   "element": "Approve correction",
+   "elementId": "1:51596",
+   "to": "08-time-corrections/time-correction-approve-dialog",
+   "toId": "1:47702",
+   "toName": "Time correction · Approve dialog"
+  },
+  {
+   "interactionId": "1:51706",
+   "from": "08-time-corrections/time-correction-reject-dialog",
+   "fromId": "1:51423",
+   "fromName": "Time correction · Reject dialog",
+   "element": "Cancel",
+   "elementId": "1:51700",
+   "to": "08-time-corrections/time-correction-review",
+   "toId": "1:49550",
+   "toName": "Time correction · Review"
+  },
+  {
+   "interactionId": "1:51707",
+   "from": "08-time-corrections/time-correction-reject-dialog",
+   "fromId": "1:51423",
+   "fromName": "Time correction · Reject dialog",
+   "element": "Reject request",
+   "elementId": "1:51702",
+   "to": "08-time-corrections/time-corrections-inbox",
+   "toId": "1:47331",
+   "toName": "Time corrections · Inbox"
+  },
+  {
+   "interactionId": "1:52291",
+   "from": "09-leave-management/leave-request-approve-dialog",
+   "fromId": "1:51785",
+   "fromName": "Leave request · Approve dialog",
+   "element": "Leave Management",
+   "elementId": "1:51806",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:52292",
+   "from": "09-leave-management/leave-request-approve-dialog",
+   "fromId": "1:51785",
+   "fromName": "Leave request · Approve dialog",
+   "element": "Reject",
+   "elementId": "1:52203",
+   "to": "09-leave-management/leave-request-reject-dialog",
+   "toId": "1:48068",
+   "toName": "Leave request · Reject dialog"
+  },
+  {
+   "interactionId": "1:52293",
+   "from": "09-leave-management/leave-request-approve-dialog",
+   "fromId": "1:51785",
+   "fromName": "Leave request · Approve dialog",
+   "element": "Cancel",
+   "elementId": "1:52285",
+   "to": "09-leave-management/leave-request-details",
+   "toId": "1:50441",
+   "toName": "Leave request · Details"
+  },
+  {
+   "interactionId": "1:52294",
+   "from": "09-leave-management/leave-request-approve-dialog",
+   "fromId": "1:51785",
+   "fromName": "Leave request · Approve dialog",
+   "element": "Approve leave",
+   "elementId": "1:52287",
+   "to": "09-leave-management/leave-request-approved",
+   "toId": "1:45514",
+   "toName": "Leave request · Approved"
+  },
+  {
+   "interactionId": "1:53309",
+   "from": "10-leave-calendar/leave-calendar-month",
+   "fromId": "1:52371",
+   "fromName": "Leave calendar · Month",
+   "element": "Open request",
+   "elementId": "1:52436",
+   "to": "09-leave-management/leave-request-details",
+   "toId": "1:50441",
+   "toName": "Leave request · Details"
+  },
+  {
+   "interactionId": "1:54438",
+   "from": "10-leave-calendar/leave-calendar-availability",
+   "fromId": "1:53401",
+   "fromName": "Leave calendar · Availability",
+   "element": "Month",
+   "elementId": "1:53452",
+   "to": "10-leave-calendar/leave-calendar-month",
+   "toId": "1:52371",
+   "toName": "Leave calendar · Month"
+  },
+  {
+   "interactionId": "1:54439",
+   "from": "10-leave-calendar/leave-calendar-availability",
+   "fromId": "1:53401",
+   "fromName": "Leave calendar · Availability",
+   "element": "Open request",
+   "elementId": "1:53466",
+   "to": "09-leave-management/leave-request-details",
+   "toId": "1:50441",
+   "toName": "Leave request · Details"
+  },
+  {
+   "interactionId": "1:54440",
+   "from": "10-leave-calendar/leave-calendar-availability",
+   "fromId": "1:53401",
+   "fromName": "Leave calendar · Availability",
+   "element": "Close",
+   "elementId": "1:54432",
+   "to": "10-leave-calendar/leave-calendar-month",
+   "toId": "1:52371",
+   "toName": "Leave calendar · Month"
+  },
+  {
+   "interactionId": "1:54441",
+   "from": "10-leave-calendar/leave-calendar-availability",
+   "fromId": "1:53401",
+   "fromName": "Leave calendar · Availability",
+   "element": "Open request",
+   "elementId": "1:54434",
+   "to": "09-leave-management/leave-request-details",
+   "toId": "1:50441",
+   "toName": "Leave request · Details"
+  },
+  {
+   "interactionId": "1:54937",
+   "from": "09-leave-management/leave-balances",
+   "fromId": "1:54511",
+   "fromName": "Leave · Balances",
+   "element": "Leave Management",
+   "elementId": "1:54532",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:54938",
+   "from": "09-leave-management/leave-balances",
+   "fromId": "1:54511",
+   "fromName": "Leave · Balances",
+   "element": "Requests",
+   "elementId": "1:54557",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:55256",
+   "from": "10-leave-calendar/leave-calendar-week",
+   "fromId": "1:54992",
+   "fromName": "Leave calendar · Week",
+   "element": "Month",
+   "elementId": "1:55043",
+   "to": "10-leave-calendar/leave-calendar-month",
+   "toId": "1:52371",
+   "toName": "Leave calendar · Month"
+  },
+  {
+   "interactionId": "1:55257",
+   "from": "10-leave-calendar/leave-calendar-week",
+   "fromId": "1:54992",
+   "fromName": "Leave calendar · Week",
+   "element": "Open request",
+   "elementId": "1:55057",
+   "to": "09-leave-management/leave-request-details",
+   "toId": "1:50441",
+   "toName": "Leave request · Details"
+  },
+  {
+   "interactionId": "1:57487",
+   "from": "09-leave-management/leave-adjust-balance",
+   "fromId": "1:56997",
+   "fromName": "Leave · Adjust balance",
+   "element": "Leave Management",
+   "elementId": "1:57018",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:57488",
+   "from": "09-leave-management/leave-adjust-balance",
+   "fromId": "1:56997",
+   "fromName": "Leave · Adjust balance",
+   "element": "Requests",
+   "elementId": "1:57043",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:57489",
+   "from": "09-leave-management/leave-adjust-balance",
+   "fromId": "1:56997",
+   "fromName": "Leave · Adjust balance",
+   "element": "Cancel",
+   "elementId": "1:57483",
+   "to": "09-leave-management/leave-balances",
+   "toId": "1:54511",
+   "toName": "Leave · Balances"
+  },
+  {
+   "interactionId": "1:57490",
+   "from": "09-leave-management/leave-adjust-balance",
+   "fromId": "1:56997",
+   "fromName": "Leave · Adjust balance",
+   "element": "Save adjustment",
+   "elementId": "1:57485",
+   "to": "09-leave-management/leave-balances",
+   "toId": "1:54511",
+   "toName": "Leave · Balances"
+  },
+  {
+   "interactionId": "1:56915",
+   "from": "11-projects-job-sites/project-ftth-leipzig-gohlis",
+   "fromId": "1:56463",
+   "fromName": "Project · FTTH Leipzig-Gohlis",
+   "element": "Projects & Job Sites",
+   "elementId": "1:56481",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:56916",
+   "from": "11-projects-job-sites/project-ftth-leipzig-gohlis",
+   "fromId": "1:56463",
+   "fromName": "Project · FTTH Leipzig-Gohlis",
+   "element": "Attendance",
+   "elementId": "1:56742",
+   "to": "06-attendance/attendance-map",
+   "toId": "1:43320",
+   "toName": "Attendance · Map"
+  },
+  {
+   "interactionId": "1:56917",
+   "from": "11-projects-job-sites/project-ftth-leipzig-gohlis",
+   "fromId": "1:56463",
+   "fromName": "Project · FTTH Leipzig-Gohlis",
+   "element": "Row",
+   "elementId": "1:56855",
+   "to": "05-teams/team-crew-4",
+   "toId": "1:39662",
+   "toName": "Team · Crew 4"
+  },
+  {
+   "interactionId": "1:57699",
+   "from": "11-projects-job-sites/projects-new-project",
+   "fromId": "1:57538",
+   "fromName": "Projects · New project",
+   "element": "Projects & Job Sites",
+   "elementId": "1:57556",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:57700",
+   "from": "11-projects-job-sites/projects-new-project",
+   "fromId": "1:57538",
+   "fromName": "Projects · New project",
+   "element": "Cancel",
+   "elementId": "1:57574",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:58650",
+   "from": "11-projects-job-sites/projects-new-project-job-site",
+   "fromId": "1:58456",
+   "fromName": "Projects · New project · Job site",
+   "element": "Projects & Job Sites",
+   "elementId": "1:58474",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:58651",
+   "from": "11-projects-job-sites/projects-new-project-job-site",
+   "fromId": "1:58456",
+   "fromName": "Projects · New project · Job site",
+   "element": "Cancel",
+   "elementId": "1:58492",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:58652",
+   "from": "11-projects-job-sites/projects-new-project-job-site",
+   "fromId": "1:58456",
+   "fromName": "Projects · New project · Job site",
+   "element": "Back",
+   "elementId": "1:58494",
+   "to": "11-projects-job-sites/projects-new-project",
+   "toId": "1:57538",
+   "toName": "Projects · New project"
+  },
+  {
+   "interactionId": "1:59313",
+   "from": "13-reports-exports/reports-preview",
+   "fromId": "1:59037",
+   "fromName": "Reports · Preview",
+   "element": "Monthly timesheets",
+   "elementId": "1:59058",
+   "to": "13-reports-exports/reports-configure",
+   "toId": "1:58064",
+   "toName": "Reports · Configure"
+  },
+  {
+   "interactionId": "1:59314",
+   "from": "13-reports-exports/reports-preview",
+   "fromId": "1:59037",
+   "fromName": "Reports · Preview",
+   "element": "Change settings",
+   "elementId": "1:59076",
+   "to": "13-reports-exports/reports-configure",
+   "toId": "1:58064",
+   "toName": "Reports · Configure"
+  },
+  {
+   "interactionId": "1:59566",
+   "from": "11-projects-job-sites/projects-new-project-assign-teams",
+   "fromId": "1:59382",
+   "fromName": "Projects · New project · Assign teams",
+   "element": "Projects & Job Sites",
+   "elementId": "1:59400",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:59567",
+   "from": "11-projects-job-sites/projects-new-project-assign-teams",
+   "fromId": "1:59382",
+   "fromName": "Projects · New project · Assign teams",
+   "element": "Cancel",
+   "elementId": "1:59418",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:59568",
+   "from": "11-projects-job-sites/projects-new-project-assign-teams",
+   "fromId": "1:59382",
+   "fromName": "Projects · New project · Assign teams",
+   "element": "Back",
+   "elementId": "1:59420",
+   "to": "11-projects-job-sites/projects-new-project-job-site",
+   "toId": "1:58456",
+   "toName": "Projects · New project · Job site"
+  },
+  {
+   "interactionId": "1:59569",
+   "from": "11-projects-job-sites/projects-new-project-assign-teams",
+   "fromId": "1:59382",
+   "fromName": "Projects · New project · Assign teams",
+   "element": "Create project",
+   "elementId": "1:59424",
+   "to": "11-projects-job-sites/projects-project-created",
+   "toId": "1:55914",
+   "toName": "Projects · Project created"
+  },
+  {
+   "interactionId": "1:59881",
+   "from": "12-notifications/notifications-system-alerts",
+   "fromId": "1:59671",
+   "fromName": "Notifications · System alerts",
+   "element": "New announcement",
+   "elementId": "1:59707",
+   "to": "12-notifications/announcements-new-announcement",
+   "toId": "1:57754",
+   "toName": "Announcements · New announcement"
+  },
+  {
+   "interactionId": "1:59882",
+   "from": "12-notifications/notifications-system-alerts",
+   "fromId": "1:59671",
+   "fromName": "Notifications · System alerts",
+   "element": "Review",
+   "elementId": "1:59753",
+   "to": "09-leave-management/leave-request-details",
+   "toId": "1:50441",
+   "toName": "Leave request · Details"
+  },
+  {
+   "interactionId": "1:59883",
+   "from": "12-notifications/notifications-system-alerts",
+   "fromId": "1:59671",
+   "fromName": "Notifications · System alerts",
+   "element": "Review",
+   "elementId": "1:59765",
+   "to": "08-time-corrections/time-correction-review",
+   "toId": "1:49550",
+   "toName": "Time correction · Review"
+  },
+  {
+   "interactionId": "1:59884",
+   "from": "12-notifications/notifications-system-alerts",
+   "fromId": "1:59671",
+   "fromName": "Notifications · System alerts",
+   "element": "Open",
+   "elementId": "1:59789",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:59885",
+   "from": "12-notifications/notifications-system-alerts",
+   "fromId": "1:59671",
+   "fromName": "Notifications · System alerts",
+   "element": "Open",
+   "elementId": "1:59800",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:59886",
+   "from": "12-notifications/notifications-system-alerts",
+   "fromId": "1:59671",
+   "fromName": "Notifications · System alerts",
+   "element": "Open",
+   "elementId": "1:59811",
+   "to": "06-attendance/attendance-location-and-sync-states",
+   "toId": "1:40158",
+   "toName": "Attendance · Location and sync states"
+  },
+  {
+   "interactionId": "1:61361",
+   "from": "13-reports-exports/reports-catalog",
+   "fromId": "1:61044",
+   "fromName": "Reports · Catalog",
+   "element": "Row",
+   "elementId": "1:61209",
+   "to": "13-reports-exports/reports-configure",
+   "toId": "1:58064",
+   "toName": "Reports · Configure"
+  },
+  {
+   "interactionId": "1:60910",
+   "from": "11-projects-job-sites/project-archive-dialog",
+   "fromId": "1:60492",
+   "fromName": "Project · Archive dialog",
+   "element": "New project",
+   "elementId": "1:60532",
+   "to": "11-projects-job-sites/projects-new-project",
+   "toId": "1:57538",
+   "toName": "Projects · New project"
+  },
+  {
+   "interactionId": "1:60911",
+   "from": "11-projects-job-sites/project-archive-dialog",
+   "fromId": "1:60492",
+   "fromName": "Project · Archive dialog",
+   "element": "Row",
+   "elementId": "1:60605",
+   "to": "11-projects-job-sites/project-ftth-leipzig-gohlis",
+   "toId": "1:56463",
+   "toName": "Project · FTTH Leipzig-Gohlis"
+  },
+  {
+   "interactionId": "1:60912",
+   "from": "11-projects-job-sites/project-archive-dialog",
+   "fromId": "1:60492",
+   "fromName": "Project · Archive dialog",
+   "element": "Cancel",
+   "elementId": "1:60906",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:60913",
+   "from": "11-projects-job-sites/project-archive-dialog",
+   "fromId": "1:60492",
+   "fromName": "Project · Archive dialog",
+   "element": "Archive project",
+   "elementId": "1:60908",
+   "to": "11-projects-job-sites/projects-directory",
+   "toId": "1:55399",
+   "toName": "Projects · Directory"
+  },
+  {
+   "interactionId": "1:60320",
+   "from": "13-reports-exports/reports-exporting",
+   "fromId": "1:60009",
+   "fromName": "Reports · Exporting",
+   "element": "Monthly timesheets",
+   "elementId": "1:60030",
+   "to": "13-reports-exports/reports-configure",
+   "toId": "1:58064",
+   "toName": "Reports · Configure"
+  },
+  {
+   "interactionId": "1:60321",
+   "from": "13-reports-exports/reports-exporting",
+   "fromId": "1:60009",
+   "fromName": "Reports · Exporting",
+   "element": "Change settings",
+   "elementId": "1:60048",
+   "to": "13-reports-exports/reports-configure",
+   "toId": "1:58064",
+   "toName": "Reports · Configure"
+  },
+  {
+   "interactionId": "1:60322",
+   "from": "13-reports-exports/reports-exporting",
+   "fromId": "1:60009",
+   "fromName": "Reports · Exporting",
+   "element": "Cancel export",
+   "elementId": "1:60316",
+   "to": "13-reports-exports/reports-preview",
+   "toId": "1:59037",
+   "toName": "Reports · Preview"
+  },
+  {
+   "interactionId": "1:61689",
+   "from": "12-notifications/announcements-history",
+   "fromId": "1:61443",
+   "fromName": "Announcements · History",
+   "element": "New announcement",
+   "elementId": "1:61479",
+   "to": "12-notifications/announcements-new-announcement",
+   "toId": "1:57754",
+   "toName": "Announcements · New announcement"
+  },
+  {
+   "interactionId": "1:61690",
+   "from": "12-notifications/announcements-history",
+   "fromId": "1:61443",
+   "fromName": "Announcements · History",
+   "element": "System alerts",
+   "elementId": "1:61487",
+   "to": "12-notifications/notifications-system-alerts",
+   "toId": "1:59671",
+   "toName": "Notifications · System alerts"
+  },
+  {
+   "interactionId": "1:62381",
+   "from": "13-reports-exports/reports-export-history",
+   "fromId": "1:62133",
+   "fromName": "Reports · Export history",
+   "element": "New export",
+   "elementId": "1:62169",
+   "to": "13-reports-exports/reports-catalog",
+   "toId": "1:61044",
+   "toName": "Reports · Catalog"
+  },
+  {
+   "interactionId": "1:62382",
+   "from": "13-reports-exports/reports-export-history",
+   "fromId": "1:62133",
+   "fromName": "Reports · Export history",
+   "element": "Reports",
+   "elementId": "1:62174",
+   "to": "13-reports-exports/reports-catalog",
+   "toId": "1:61044",
+   "toName": "Reports · Catalog"
+  },
+  {
+   "interactionId": "1:62752",
+   "from": "15-settings/settings-working-time",
+   "fromId": "1:62483",
+   "fromName": "Settings · Working time",
+   "element": "Company",
+   "elementId": "1:62524",
+   "to": "15-settings/settings-company",
+   "toId": "1:61806",
+   "toName": "Settings · Company"
+  },
+  {
+   "interactionId": "1:63824",
+   "from": "15-settings/settings-role-saved",
+   "fromId": "1:63399",
+   "fromName": "Settings · Role saved",
+   "element": "Company",
+   "elementId": "1:63440",
+   "to": "15-settings/settings-company",
+   "toId": "1:61806",
+   "toName": "Settings · Company"
+  },
+  {
+   "interactionId": "1:63825",
+   "from": "15-settings/settings-role-saved",
+   "fromId": "1:63399",
+   "fromName": "Settings · Role saved",
+   "element": "Working time",
+   "elementId": "1:63444",
+   "to": "15-settings/settings-working-time",
+   "toId": "1:62483",
+   "toName": "Settings · Working time"
+  },
+  {
+   "interactionId": "1:63282",
+   "from": "15-settings/settings-roles-and-permissions",
+   "fromId": "1:62862",
+   "fromName": "Settings · Roles and permissions",
+   "element": "Company",
+   "elementId": "1:62903",
+   "to": "15-settings/settings-company",
+   "toId": "1:61806",
+   "toName": "Settings · Company"
+  },
+  {
+   "interactionId": "1:63283",
+   "from": "15-settings/settings-roles-and-permissions",
+   "fromId": "1:62862",
+   "fromName": "Settings · Roles and permissions",
+   "element": "Working time",
+   "elementId": "1:62907",
+   "to": "15-settings/settings-working-time",
+   "toId": "1:62483",
+   "toName": "Settings · Working time"
+  },
+  {
+   "interactionId": "1:65003",
+   "from": "15-settings/settings-security-and-account",
+   "fromId": "1:64743",
+   "fromName": "Settings · Security and account",
+   "element": "Company",
+   "elementId": "1:64784",
+   "to": "15-settings/settings-company",
+   "toId": "1:61806",
+   "toName": "Settings · Company"
+  },
+  {
+   "interactionId": "1:65004",
+   "from": "15-settings/settings-security-and-account",
+   "fromId": "1:64743",
+   "fromName": "Settings · Security and account",
+   "element": "Working time",
+   "elementId": "1:64788",
+   "to": "15-settings/settings-working-time",
+   "toId": "1:62483",
+   "toName": "Settings · Working time"
+  },
+  {
+   "interactionId": "1:65005",
+   "from": "15-settings/settings-security-and-account",
+   "fromId": "1:64743",
+   "fromName": "Settings · Security and account",
+   "element": "Roles and permissions",
+   "elementId": "1:64803",
+   "to": "15-settings/settings-roles-and-permissions",
+   "toId": "1:62862",
+   "toName": "Settings · Roles and permissions"
+  },
+  {
+   "interactionId": "1:64654",
+   "from": "15-settings/settings-leave",
+   "fromId": "1:64393",
+   "fromName": "Settings · Leave",
+   "element": "Company",
+   "elementId": "1:64434",
+   "to": "15-settings/settings-company",
+   "toId": "1:61806",
+   "toName": "Settings · Company"
+  },
+  {
+   "interactionId": "1:64655",
+   "from": "15-settings/settings-leave",
+   "fromId": "1:64393",
+   "fromName": "Settings · Leave",
+   "element": "Working time",
+   "elementId": "1:64438",
+   "to": "15-settings/settings-working-time",
+   "toId": "1:62483",
+   "toName": "Settings · Working time"
+  },
+  {
+   "interactionId": "1:64656",
+   "from": "15-settings/settings-leave",
+   "fromId": "1:64393",
+   "fromName": "Settings · Leave",
+   "element": "Roles and permissions",
+   "elementId": "1:64453",
+   "to": "15-settings/settings-roles-and-permissions",
+   "toId": "1:62862",
+   "toName": "Settings · Roles and permissions"
+  },
+  {
+   "interactionId": "1:66251",
+   "from": "14-audit-log/audit-log-entry-details",
+   "fromId": "1:65829",
+   "fromName": "Audit log · Entry details",
+   "element": "Open record",
+   "elementId": "1:66247",
+   "to": "07-working-hours/time-entry-details",
+   "toId": "1:46088",
+   "toName": "Time entry · Details"
+  },
+  {
+   "interactionId": "1:65661",
+   "from": "15-settings/settings-edit-role",
+   "fromId": "1:65195",
+   "fromName": "Settings · Edit role",
+   "element": "Company",
+   "elementId": "1:65236",
+   "to": "15-settings/settings-company",
+   "toId": "1:61806",
+   "toName": "Settings · Company"
+  },
+  {
+   "interactionId": "1:65662",
+   "from": "15-settings/settings-edit-role",
+   "fromId": "1:65195",
+   "fromName": "Settings · Edit role",
+   "element": "Working time",
+   "elementId": "1:65240",
+   "to": "15-settings/settings-working-time",
+   "toId": "1:62483",
+   "toName": "Settings · Working time"
+  },
+  {
+   "interactionId": "1:65663",
+   "from": "15-settings/settings-edit-role",
+   "fromId": "1:65195",
+   "fromName": "Settings · Edit role",
+   "element": "Leave",
+   "elementId": "1:65245",
+   "to": "15-settings/settings-leave",
+   "toId": "1:64393",
+   "toName": "Settings · Leave"
+  },
+  {
+   "interactionId": "1:65664",
+   "from": "15-settings/settings-edit-role",
+   "fromId": "1:65195",
+   "fromName": "Settings · Edit role",
+   "element": "Security and account",
+   "elementId": "1:65259",
+   "to": "15-settings/settings-security-and-account",
+   "toId": "1:64743",
+   "toName": "Settings · Security and account"
+  },
+  {
+   "interactionId": "1:65665",
+   "from": "15-settings/settings-edit-role",
+   "fromId": "1:65195",
+   "fromName": "Settings · Edit role",
+   "element": "Cancel",
+   "elementId": "1:65361",
+   "to": "15-settings/settings-roles-and-permissions",
+   "toId": "1:62862",
+   "toName": "Settings · Roles and permissions"
+  },
+  {
+   "interactionId": "1:65666",
+   "from": "15-settings/settings-edit-role",
+   "fromId": "1:65195",
+   "fromName": "Settings · Edit role",
+   "element": "Save role",
+   "elementId": "1:65363",
+   "to": "15-settings/settings-role-saved",
+   "toId": "1:63399",
+   "toName": "Settings · Role saved"
+  },
+  {
+   "interactionId": "1:67214",
+   "from": "15-settings/settings-location",
+   "fromId": "1:67011",
+   "fromName": "Settings · Location",
+   "element": "Company",
+   "elementId": "1:67052",
+   "to": "15-settings/settings-company",
+   "toId": "1:61806",
+   "toName": "Settings · Company"
+  },
+  {
+   "interactionId": "1:67215",
+   "from": "15-settings/settings-location",
+   "fromId": "1:67011",
+   "fromName": "Settings · Location",
+   "element": "Working time",
+   "elementId": "1:67056",
+   "to": "15-settings/settings-working-time",
+   "toId": "1:62483",
+   "toName": "Settings · Working time"
+  },
+  {
+   "interactionId": "1:67216",
+   "from": "15-settings/settings-location",
+   "fromId": "1:67011",
+   "fromName": "Settings · Location",
+   "element": "Leave",
+   "elementId": "1:67061",
+   "to": "15-settings/settings-leave",
+   "toId": "1:64393",
+   "toName": "Settings · Leave"
+  },
+  {
+   "interactionId": "1:67217",
+   "from": "15-settings/settings-location",
+   "fromId": "1:67011",
+   "fromName": "Settings · Location",
+   "element": "Roles and permissions",
+   "elementId": "1:67071",
+   "to": "15-settings/settings-roles-and-permissions",
+   "toId": "1:62862",
+   "toName": "Settings · Roles and permissions"
+  },
+  {
+   "interactionId": "1:67218",
+   "from": "15-settings/settings-location",
+   "fromId": "1:67011",
+   "fromName": "Settings · Location",
+   "element": "Security and account",
+   "elementId": "1:67075",
+   "to": "15-settings/settings-security-and-account",
+   "toId": "1:64743",
+   "toName": "Settings · Security and account"
+  },
+  {
+   "interactionId": "1:68073",
+   "from": "16-system-states/state-data-could-not-be-loaded",
+   "fromId": "1:67961",
+   "fromName": "State · Data could not be loaded",
+   "element": "Button",
+   "elementId": "1:67998",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:68074",
+   "from": "16-system-states/state-data-could-not-be-loaded",
+   "fromId": "1:67961",
+   "fromName": "State · Data could not be loaded",
+   "element": "Week",
+   "elementId": "1:68010",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:68075",
+   "from": "16-system-states/state-data-could-not-be-loaded",
+   "fromId": "1:67961",
+   "fromName": "State · Data could not be loaded",
+   "element": "Month",
+   "elementId": "1:68012",
+   "to": "07-working-hours/working-hours-month",
+   "toId": "1:40979",
+   "toName": "Working hours · Month"
+  },
+  {
+   "interactionId": "1:70694",
+   "from": "05-teams/teams-overview",
+   "fromId": "1:70366",
+   "fromName": "Teams · Overview",
+   "element": "Create team",
+   "elementId": "1:70406",
+   "to": "05-teams/teams-create-team",
+   "toId": "1:43674",
+   "toName": "Teams · Create team"
+  },
+  {
+   "interactionId": "1:70695",
+   "from": "05-teams/teams-overview",
+   "fromId": "1:70366",
+   "fromName": "Teams · Overview",
+   "element": "Row",
+   "elementId": "1:70535",
+   "to": "05-teams/team-crew-4",
+   "toId": "1:39662",
+   "toName": "Team · Crew 4"
+  },
+  {
+   "interactionId": "1:70696",
+   "from": "05-teams/teams-overview",
+   "fromId": "1:70366",
+   "fromName": "Teams · Overview",
+   "element": "Leave calendar",
+   "elementId": "1:70630",
+   "to": "10-leave-calendar/leave-calendar-month",
+   "toId": "1:52371",
+   "toName": "Leave calendar · Month"
+  },
+  {
+   "interactionId": "1:71727",
+   "from": "16-system-states/state-unsynchronised-attendance",
+   "fromId": "1:71414",
+   "fromName": "State · Unsynchronised attendance",
+   "element": "Table",
+   "elementId": "1:71465",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:71728",
+   "from": "16-system-states/state-unsynchronised-attendance",
+   "fromId": "1:71414",
+   "fromName": "State · Unsynchronised attendance",
+   "element": "Map",
+   "elementId": "1:71467",
+   "to": "06-attendance/attendance-map",
+   "toId": "1:43320",
+   "toName": "Attendance · Map"
+  },
+  {
+   "interactionId": "1:71729",
+   "from": "16-system-states/state-unsynchronised-attendance",
+   "fromId": "1:71414",
+   "fromName": "State · Unsynchronised attendance",
+   "element": "Row",
+   "elementId": "1:71610",
+   "to": "06-attendance/attendance-session-drawer",
+   "toId": "1:37820",
+   "toName": "Attendance · Session drawer"
+  },
+  {
+   "interactionId": "1:74270",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Add employee",
+   "elementId": "1:73557",
+   "to": "04-employees/employees-add-employee",
+   "toId": "1:35402",
+   "toName": "Employees · Add employee"
+  },
+  {
+   "interactionId": "1:74271",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Review requests",
+   "elementId": "1:73561",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:74272",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "New project",
+   "elementId": "1:73566",
+   "to": "11-projects-job-sites/projects-new-project",
+   "toId": "1:57538",
+   "toName": "Projects · New project"
+  },
+  {
+   "interactionId": "1:74273",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Send announcement",
+   "elementId": "1:73570",
+   "to": "12-notifications/announcements-new-announcement",
+   "toId": "1:57754",
+   "toName": "Announcements · New announcement"
+  },
+  {
+   "interactionId": "1:74274",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Open attendance",
+   "elementId": "1:73583",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:74275",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Pending leave requests 7 Oldest card",
+   "elementId": "1:73689",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:74276",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Pending time corrections 5 2 card",
+   "elementId": "1:73695",
+   "to": "08-time-corrections/time-corrections-inbox",
+   "toId": "1:47331",
+   "toName": "Time corrections · Inbox"
+  },
+  {
+   "interactionId": "1:74277",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Row",
+   "elementId": "1:73709",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:74278",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Row",
+   "elementId": "1:73719",
+   "to": "08-time-corrections/time-corrections-inbox",
+   "toId": "1:47331",
+   "toName": "Time corrections · Inbox"
+  },
+  {
+   "interactionId": "1:74279",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Row",
+   "elementId": "1:73729",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:74280",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Row",
+   "elementId": "1:73738",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:74281",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Row",
+   "elementId": "1:73748",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:74282",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Row",
+   "elementId": "1:73758",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:74283",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Row",
+   "elementId": "1:73851",
+   "to": "04-employees/employee-overview",
+   "toId": "1:32428",
+   "toName": "Employee · Overview"
+  },
+  {
+   "interactionId": "1:74284",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "View all in Attendance",
+   "elementId": "1:73999",
+   "to": "06-attendance/attendance-today",
+   "toId": "1:40520",
+   "toName": "Attendance · Today"
+  },
+  {
+   "interactionId": "1:74285",
+   "from": "03-dashboard/dashboard",
+   "fromId": "1:73521",
+   "fromName": "Dashboard",
+   "element": "Leave calendar",
+   "elementId": "1:74110",
+   "to": "10-leave-calendar/leave-calendar-month",
+   "toId": "1:52371",
+   "toName": "Leave calendar · Month"
+  },
+  {
+   "interactionId": "1:73378",
+   "from": "16-system-states/state-record-changed-elsewhere",
+   "fromId": "1:72866",
+   "fromName": "State · Record changed elsewhere",
+   "element": "Leave Management",
+   "elementId": "1:72887",
+   "to": "09-leave-management/leave-requests",
+   "toId": "1:45121",
+   "toName": "Leave · Requests"
+  },
+  {
+   "interactionId": "1:73379",
+   "from": "16-system-states/state-record-changed-elsewhere",
+   "fromId": "1:72866",
+   "fromName": "State · Record changed elsewhere",
+   "element": "Approve leave",
+   "elementId": "1:73279",
+   "to": "09-leave-management/leave-request-approve-dialog",
+   "toId": "1:51785",
+   "toName": "Leave request · Approve dialog"
+  },
+  {
+   "interactionId": "1:73380",
+   "from": "16-system-states/state-record-changed-elsewhere",
+   "fromId": "1:72866",
+   "fromName": "State · Record changed elsewhere",
+   "element": "Reject",
+   "elementId": "1:73284",
+   "to": "09-leave-management/leave-request-reject-dialog",
+   "toId": "1:48068",
+   "toName": "Leave request · Reject dialog"
+  },
+  {
+   "interactionId": "1:73381",
+   "from": "16-system-states/state-record-changed-elsewhere",
+   "fromId": "1:72866",
+   "fromName": "State · Record changed elsewhere",
+   "element": "Reload request",
+   "elementId": "1:73374",
+   "to": "09-leave-management/leave-request-approved",
+   "toId": "1:45514",
+   "toName": "Leave request · Approved"
+  },
+  {
+   "interactionId": "1:76898",
+   "from": "19-localization/de-urlaubsverwaltung",
+   "fromId": "1:76443",
+   "fromName": "DE · Urlaubsverwaltung",
+   "element": "Urlaubskonten",
+   "elementId": "1:76603",
+   "to": "09-leave-management/leave-balances",
+   "toId": "1:54511",
+   "toName": "Leave · Balances"
+  },
+  {
+   "interactionId": "1:76899",
+   "from": "19-localization/de-urlaubsverwaltung",
+   "fromId": "1:76443",
+   "fromName": "DE · Urlaubsverwaltung",
+   "element": "Urlaubskalender",
+   "elementId": "1:76608",
+   "to": "10-leave-calendar/leave-calendar-month",
+   "toId": "1:52371",
+   "toName": "Leave calendar · Month"
+  },
+  {
+   "interactionId": "1:76900",
+   "from": "19-localization/de-urlaubsverwaltung",
+   "fromId": "1:76443",
+   "fromName": "DE · Urlaubsverwaltung",
+   "element": "Row",
+   "elementId": "1:76693",
+   "to": "09-leave-management/leave-request-details",
+   "toId": "1:50441",
+   "toName": "Leave request · Details"
+  },
+  {
+   "interactionId": "1:76901",
+   "from": "19-localization/de-urlaubsverwaltung",
+   "fromId": "1:76443",
+   "fromName": "DE · Urlaubsverwaltung",
+   "element": "Row",
+   "elementId": "1:76753",
+   "to": "09-leave-management/leave-request-sick-leave-certificate",
+   "toId": "1:49848",
+   "toName": "Leave request · Sick leave certificate"
+  },
+  {
+   "interactionId": "1:76170",
+   "from": "18-dark-mode/dark-working-hours",
+   "fromId": "1:75521",
+   "fromName": "Dark · Working hours",
+   "element": "Button",
+   "elementId": "1:75558",
+   "to": "07-working-hours/working-hours-review-week-47",
+   "toId": "1:41993",
+   "toName": "Working hours · Review week 47"
+  },
+  {
+   "interactionId": "1:76171",
+   "from": "18-dark-mode/dark-working-hours",
+   "fromId": "1:75521",
+   "fromName": "Dark · Working hours",
+   "element": "Week",
+   "elementId": "1:75570",
+   "to": "07-working-hours/working-hours-week-48",
+   "toId": "1:37027",
+   "toName": "Working hours · Week 48"
+  },
+  {
+   "interactionId": "1:76172",
+   "from": "18-dark-mode/dark-working-hours",
+   "fromId": "1:75521",
+   "fromName": "Dark · Working hours",
+   "element": "Month",
+   "elementId": "1:75572",
+   "to": "07-working-hours/working-hours-month",
+   "toId": "1:40979",
+   "toName": "Working hours · Month"
+  },
+  {
+   "interactionId": "1:76173",
+   "from": "18-dark-mode/dark-working-hours",
+   "fromId": "1:75521",
+   "fromName": "Dark · Working hours",
+   "element": "Row",
+   "elementId": "1:75651",
+   "to": "07-working-hours/time-entry-details",
+   "toId": "1:46088",
+   "toName": "Time entry · Details"
+  }
+ ],
+ "outgoingByScreen": {
+  "Auth · Forgot password": [
+   {
+    "element": "Back to sign in",
+    "to": "Auth · Sign in"
+   }
+  ],
+  "Auth · Signing in": [
+   {
+    "element": "Forgot password?",
+    "to": "Auth · Forgot password"
+   }
+  ],
+  "Auth · Reset link sent": [
+   {
+    "element": "Back to sign in",
+    "to": "Auth · Sign in"
+   }
+  ],
+  "Auth · Two-step verification": [
+   {
+    "element": "Back to sign in",
+    "to": "Auth · Sign in"
+   }
+  ],
+  "Auth · Session expired": [
+   {
+    "element": "Forgot password?",
+    "to": "Auth · Forgot password"
+   }
+  ],
+  "Auth · Access denied": [
+   {
+    "element": "Sign in with another acc",
+    "to": "Auth · Sign in"
+   }
+  ],
+  "Employee · Overview": [
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   }
+  ],
+  "Dashboard · Account menu": [
+   {
+    "element": "Row",
+    "to": "Auth · Sign in"
+   }
+  ],
+  "Employee · Leave": [
+   {
+    "element": "Overview",
+    "to": "Employee · Overview"
+   },
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   }
+  ],
+  "Employee · Attendance": [
+   {
+    "element": "Overview",
+    "to": "Employee · Overview"
+   },
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   }
+  ],
+  "Employees · Filters and bulk selection": [
+   {
+    "element": "Row",
+    "to": "Employee · Overview"
+   }
+  ],
+  "Employees · Add employee": [
+   {
+    "element": "Create and send invitati",
+    "to": "Employees · Invitation sent"
+   }
+  ],
+  "Employee · Corrections": [
+   {
+    "element": "Overview",
+    "to": "Employee · Overview"
+   },
+   {
+    "element": "Attendance",
+    "to": "Employee · Attendance"
+   },
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   },
+   {
+    "element": "Leave",
+    "to": "Employee · Leave"
+   }
+  ],
+  "Employee · Documents": [
+   {
+    "element": "Overview",
+    "to": "Employee · Overview"
+   },
+   {
+    "element": "Attendance",
+    "to": "Employee · Attendance"
+   },
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   },
+   {
+    "element": "Leave",
+    "to": "Employee · Leave"
+   },
+   {
+    "element": "Corrections",
+    "to": "Employee · Corrections"
+   }
+  ],
+  "Employee · Activity": [
+   {
+    "element": "Overview",
+    "to": "Employee · Overview"
+   },
+   {
+    "element": "Attendance",
+    "to": "Employee · Attendance"
+   },
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   },
+   {
+    "element": "Leave",
+    "to": "Employee · Leave"
+   },
+   {
+    "element": "Corrections",
+    "to": "Employee · Corrections"
+   },
+   {
+    "element": "Documents",
+    "to": "Employee · Documents"
+   }
+  ],
+  "Team · Assign employees": [
+   {
+    "element": "Row",
+    "to": "Employee · Overview"
+   }
+  ],
+  "Attendance · Session drawer": [
+   {
+    "element": "Open employee",
+    "to": "Employee · Overview"
+   }
+  ],
+  "Employee · Edit details": [
+   {
+    "element": "Attendance",
+    "to": "Employee · Attendance"
+   },
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   },
+   {
+    "element": "Leave",
+    "to": "Employee · Leave"
+   },
+   {
+    "element": "Corrections",
+    "to": "Employee · Corrections"
+   },
+   {
+    "element": "Documents",
+    "to": "Employee · Documents"
+   },
+   {
+    "element": "Activity",
+    "to": "Employee · Activity"
+   },
+   {
+    "element": "Open timesheet",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "All attendance",
+    "to": "Employee · Attendance"
+   },
+   {
+    "element": "Cancel",
+    "to": "Employee · Overview"
+   },
+   {
+    "element": "Save changes",
+    "to": "Employee · Overview"
+   }
+  ],
+  "Team · Crew 4": [
+   {
+    "element": "Assign employees",
+    "to": "Team · Assign employees"
+   },
+   {
+    "element": "Row",
+    "to": "Employee · Overview"
+   }
+  ],
+  "Attendance · Today": [
+   {
+    "element": "Row",
+    "to": "Attendance · Session drawer"
+   }
+  ],
+  "Working hours · Month": [
+   {
+    "element": "Week",
+    "to": "Working hours · Week 48"
+   }
+  ],
+  "Working hours · Review week 47": [
+   {
+    "element": "Week",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Month",
+    "to": "Working hours · Month"
+   }
+  ],
+  "Employee · Deactivate dialog": [
+   {
+    "element": "Edit",
+    "to": "Employee · Edit details"
+   },
+   {
+    "element": "Attendance",
+    "to": "Employee · Attendance"
+   },
+   {
+    "element": "Working hours",
+    "to": "Employee · Working hours"
+   },
+   {
+    "element": "Leave",
+    "to": "Employee · Leave"
+   },
+   {
+    "element": "Corrections",
+    "to": "Employee · Corrections"
+   },
+   {
+    "element": "Documents",
+    "to": "Employee · Documents"
+   },
+   {
+    "element": "Activity",
+    "to": "Employee · Activity"
+   },
+   {
+    "element": "Open timesheet",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "All attendance",
+    "to": "Employee · Attendance"
+   },
+   {
+    "element": "Button",
+    "to": "Employee · Edit details"
+   },
+   {
+    "element": "Cancel",
+    "to": "Employee · Overview"
+   }
+  ],
+  "Teams · Create team": [
+   {
+    "element": "Row",
+    "to": "Team · Crew 4"
+   },
+   {
+    "element": "Add employees",
+    "to": "Team · Assign employees"
+   }
+  ],
+  "Attendance · Map": [
+   {
+    "element": "Table",
+    "to": "Attendance · Today"
+   }
+  ],
+  "Working hours · Approve dialog": [
+   {
+    "element": "Button",
+    "to": "Working hours · Review week 47"
+   },
+   {
+    "element": "Week",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Month",
+    "to": "Working hours · Month"
+   },
+   {
+    "element": "Cancel",
+    "to": "Working hours · Review week 47"
+   }
+  ],
+  "Time entry · Details": [
+   {
+    "element": "Working Hours",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Arben Krasniqi",
+    "to": "Employee · Working hours"
+   }
+  ],
+  "Leave request · Approved": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   }
+  ],
+  "Working hours · Approved": [
+   {
+    "element": "Button",
+    "to": "Working hours · Review week 47"
+   },
+   {
+    "element": "Week",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Month",
+    "to": "Working hours · Month"
+   }
+  ],
+  "Leave request · Reject dialog": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Reject request",
+    "to": "Leave · Requests"
+   }
+  ],
+  "Time correction · Approve dialog": [
+   {
+    "element": "Time Corrections",
+    "to": "Time corrections · Inbox"
+   }
+  ],
+  "Working hours · Request clarification": [
+   {
+    "element": "Button",
+    "to": "Working hours · Review week 47"
+   },
+   {
+    "element": "Week",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Month",
+    "to": "Working hours · Month"
+   },
+   {
+    "element": "Approve",
+    "to": "Working hours · Approve dialog"
+   },
+   {
+    "element": "Cancel",
+    "to": "Working hours · Review week 47"
+   },
+   {
+    "element": "Send request",
+    "to": "Working hours · Review week 47"
+   }
+  ],
+  "Time correction · Review": [
+   {
+    "element": "Time Corrections",
+    "to": "Time corrections · Inbox"
+   },
+   {
+    "element": "Approve correction",
+    "to": "Time correction · Approve dialog"
+   }
+  ],
+  "Leave request · Sick leave certificate": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   }
+  ],
+  "Leave request · Details": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Reject",
+    "to": "Leave request · Reject dialog"
+   }
+  ],
+  "Time correction · Approved": [
+   {
+    "element": "Time Corrections",
+    "to": "Time corrections · Inbox"
+   }
+  ],
+  "Leave request · Certificate restricted": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   }
+  ],
+  "Time correction · Reject dialog": [
+   {
+    "element": "Time Corrections",
+    "to": "Time corrections · Inbox"
+   },
+   {
+    "element": "Approve correction",
+    "to": "Time correction · Approve dialog"
+   },
+   {
+    "element": "Cancel",
+    "to": "Time correction · Review"
+   },
+   {
+    "element": "Reject request",
+    "to": "Time corrections · Inbox"
+   }
+  ],
+  "Leave request · Approve dialog": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Reject",
+    "to": "Leave request · Reject dialog"
+   },
+   {
+    "element": "Cancel",
+    "to": "Leave request · Details"
+   },
+   {
+    "element": "Approve leave",
+    "to": "Leave request · Approved"
+   }
+  ],
+  "Leave calendar · Month": [
+   {
+    "element": "Open request",
+    "to": "Leave request · Details"
+   }
+  ],
+  "Leave calendar · Availability": [
+   {
+    "element": "Month",
+    "to": "Leave calendar · Month"
+   },
+   {
+    "element": "Open request",
+    "to": "Leave request · Details"
+   },
+   {
+    "element": "Close",
+    "to": "Leave calendar · Month"
+   },
+   {
+    "element": "Open request",
+    "to": "Leave request · Details"
+   }
+  ],
+  "Leave · Balances": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Requests",
+    "to": "Leave · Requests"
+   }
+  ],
+  "Leave calendar · Week": [
+   {
+    "element": "Month",
+    "to": "Leave calendar · Month"
+   },
+   {
+    "element": "Open request",
+    "to": "Leave request · Details"
+   }
+  ],
+  "Leave · Adjust balance": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Requests",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Cancel",
+    "to": "Leave · Balances"
+   },
+   {
+    "element": "Save adjustment",
+    "to": "Leave · Balances"
+   }
+  ],
+  "Project · FTTH Leipzig-Gohlis": [
+   {
+    "element": "Projects & Job Sites",
+    "to": "Projects · Directory"
+   },
+   {
+    "element": "Attendance",
+    "to": "Attendance · Map"
+   },
+   {
+    "element": "Row",
+    "to": "Team · Crew 4"
+   }
+  ],
+  "Projects · New project": [
+   {
+    "element": "Projects & Job Sites",
+    "to": "Projects · Directory"
+   },
+   {
+    "element": "Cancel",
+    "to": "Projects · Directory"
+   }
+  ],
+  "Projects · New project · Job site": [
+   {
+    "element": "Projects & Job Sites",
+    "to": "Projects · Directory"
+   },
+   {
+    "element": "Cancel",
+    "to": "Projects · Directory"
+   },
+   {
+    "element": "Back",
+    "to": "Projects · New project"
+   }
+  ],
+  "Reports · Preview": [
+   {
+    "element": "Monthly timesheets",
+    "to": "Reports · Configure"
+   },
+   {
+    "element": "Change settings",
+    "to": "Reports · Configure"
+   }
+  ],
+  "Projects · New project · Assign teams": [
+   {
+    "element": "Projects & Job Sites",
+    "to": "Projects · Directory"
+   },
+   {
+    "element": "Cancel",
+    "to": "Projects · Directory"
+   },
+   {
+    "element": "Back",
+    "to": "Projects · New project · Job site"
+   },
+   {
+    "element": "Create project",
+    "to": "Projects · Project created"
+   }
+  ],
+  "Notifications · System alerts": [
+   {
+    "element": "New announcement",
+    "to": "Announcements · New announcement"
+   },
+   {
+    "element": "Review",
+    "to": "Leave request · Details"
+   },
+   {
+    "element": "Review",
+    "to": "Time correction · Review"
+   },
+   {
+    "element": "Open",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Open",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Open",
+    "to": "Attendance · Location and sync states"
+   }
+  ],
+  "Reports · Catalog": [
+   {
+    "element": "Row",
+    "to": "Reports · Configure"
+   }
+  ],
+  "Project · Archive dialog": [
+   {
+    "element": "New project",
+    "to": "Projects · New project"
+   },
+   {
+    "element": "Row",
+    "to": "Project · FTTH Leipzig-Gohlis"
+   },
+   {
+    "element": "Cancel",
+    "to": "Projects · Directory"
+   },
+   {
+    "element": "Archive project",
+    "to": "Projects · Directory"
+   }
+  ],
+  "Reports · Exporting": [
+   {
+    "element": "Monthly timesheets",
+    "to": "Reports · Configure"
+   },
+   {
+    "element": "Change settings",
+    "to": "Reports · Configure"
+   },
+   {
+    "element": "Cancel export",
+    "to": "Reports · Preview"
+   }
+  ],
+  "Announcements · History": [
+   {
+    "element": "New announcement",
+    "to": "Announcements · New announcement"
+   },
+   {
+    "element": "System alerts",
+    "to": "Notifications · System alerts"
+   }
+  ],
+  "Reports · Export history": [
+   {
+    "element": "New export",
+    "to": "Reports · Catalog"
+   },
+   {
+    "element": "Reports",
+    "to": "Reports · Catalog"
+   }
+  ],
+  "Settings · Working time": [
+   {
+    "element": "Company",
+    "to": "Settings · Company"
+   }
+  ],
+  "Settings · Role saved": [
+   {
+    "element": "Company",
+    "to": "Settings · Company"
+   },
+   {
+    "element": "Working time",
+    "to": "Settings · Working time"
+   }
+  ],
+  "Settings · Roles and permissions": [
+   {
+    "element": "Company",
+    "to": "Settings · Company"
+   },
+   {
+    "element": "Working time",
+    "to": "Settings · Working time"
+   }
+  ],
+  "Settings · Security and account": [
+   {
+    "element": "Company",
+    "to": "Settings · Company"
+   },
+   {
+    "element": "Working time",
+    "to": "Settings · Working time"
+   },
+   {
+    "element": "Roles and permissions",
+    "to": "Settings · Roles and permissions"
+   }
+  ],
+  "Settings · Leave": [
+   {
+    "element": "Company",
+    "to": "Settings · Company"
+   },
+   {
+    "element": "Working time",
+    "to": "Settings · Working time"
+   },
+   {
+    "element": "Roles and permissions",
+    "to": "Settings · Roles and permissions"
+   }
+  ],
+  "Audit log · Entry details": [
+   {
+    "element": "Open record",
+    "to": "Time entry · Details"
+   }
+  ],
+  "Settings · Edit role": [
+   {
+    "element": "Company",
+    "to": "Settings · Company"
+   },
+   {
+    "element": "Working time",
+    "to": "Settings · Working time"
+   },
+   {
+    "element": "Leave",
+    "to": "Settings · Leave"
+   },
+   {
+    "element": "Security and account",
+    "to": "Settings · Security and account"
+   },
+   {
+    "element": "Cancel",
+    "to": "Settings · Roles and permissions"
+   },
+   {
+    "element": "Save role",
+    "to": "Settings · Role saved"
+   }
+  ],
+  "Settings · Location": [
+   {
+    "element": "Company",
+    "to": "Settings · Company"
+   },
+   {
+    "element": "Working time",
+    "to": "Settings · Working time"
+   },
+   {
+    "element": "Leave",
+    "to": "Settings · Leave"
+   },
+   {
+    "element": "Roles and permissions",
+    "to": "Settings · Roles and permissions"
+   },
+   {
+    "element": "Security and account",
+    "to": "Settings · Security and account"
+   }
+  ],
+  "State · Data could not be loaded": [
+   {
+    "element": "Button",
+    "to": "Working hours · Review week 47"
+   },
+   {
+    "element": "Week",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Month",
+    "to": "Working hours · Month"
+   }
+  ],
+  "Teams · Overview": [
+   {
+    "element": "Create team",
+    "to": "Teams · Create team"
+   },
+   {
+    "element": "Row",
+    "to": "Team · Crew 4"
+   },
+   {
+    "element": "Leave calendar",
+    "to": "Leave calendar · Month"
+   }
+  ],
+  "State · Unsynchronised attendance": [
+   {
+    "element": "Table",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Map",
+    "to": "Attendance · Map"
+   },
+   {
+    "element": "Row",
+    "to": "Attendance · Session drawer"
+   }
+  ],
+  "Dashboard": [
+   {
+    "element": "Add employee",
+    "to": "Employees · Add employee"
+   },
+   {
+    "element": "Review requests",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "New project",
+    "to": "Projects · New project"
+   },
+   {
+    "element": "Send announcement",
+    "to": "Announcements · New announcement"
+   },
+   {
+    "element": "Open attendance",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Pending leave requests 7 Oldest card",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Pending time corrections 5 2 card",
+    "to": "Time corrections · Inbox"
+   },
+   {
+    "element": "Row",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Row",
+    "to": "Time corrections · Inbox"
+   },
+   {
+    "element": "Row",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Row",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Row",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Row",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Row",
+    "to": "Employee · Overview"
+   },
+   {
+    "element": "View all in Attendance",
+    "to": "Attendance · Today"
+   },
+   {
+    "element": "Leave calendar",
+    "to": "Leave calendar · Month"
+   }
+  ],
+  "State · Record changed elsewhere": [
+   {
+    "element": "Leave Management",
+    "to": "Leave · Requests"
+   },
+   {
+    "element": "Approve leave",
+    "to": "Leave request · Approve dialog"
+   },
+   {
+    "element": "Reject",
+    "to": "Leave request · Reject dialog"
+   },
+   {
+    "element": "Reload request",
+    "to": "Leave request · Approved"
+   }
+  ],
+  "DE · Urlaubsverwaltung": [
+   {
+    "element": "Urlaubskonten",
+    "to": "Leave · Balances"
+   },
+   {
+    "element": "Urlaubskalender",
+    "to": "Leave calendar · Month"
+   },
+   {
+    "element": "Row",
+    "to": "Leave request · Details"
+   },
+   {
+    "element": "Row",
+    "to": "Leave request · Sick leave certificate"
+   }
+  ],
+  "Dark · Working hours": [
+   {
+    "element": "Button",
+    "to": "Working hours · Review week 47"
+   },
+   {
+    "element": "Week",
+    "to": "Working hours · Week 48"
+   },
+   {
+    "element": "Month",
+    "to": "Working hours · Month"
+   },
+   {
+    "element": "Row",
+    "to": "Time entry · Details"
+   }
+  ]
+ }
+}

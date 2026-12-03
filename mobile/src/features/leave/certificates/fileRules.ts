@@ -1,3 +1,5 @@
+import { t as translate } from 'i18next';
+
 import type { Language } from '@/i18n';
 
 /** Certificate files the API accepts (`POST /me/documents`): photos or a PDF up to 10 MB. */
@@ -66,4 +68,30 @@ export function safeFileName(name: string, fallbackExtension: string): string {
       .replace(/[^\p{L}\p{N}_-]+/gu, '_')
       .slice(0, 60) || 'certificate';
   return `${base}.${extension}`;
+}
+
+/** Android's photo picker names a photo after its media ID ("66.jpg"); some pickers use a UUID. */
+const MEDIA_ID = /^\d+$/;
+const GENERATED_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function baseName(name: string): string {
+  return name.replace(/\.[^.]*$/, '');
+}
+
+/**
+ * Name shown for a photo and sent with the upload: the library's own name when it means something
+ * ("IMG_2041.jpg"), else "certificate_30-11.jpg" in the app language, as drawn. The extension follows
+ * the file actually handed over, which the picker may have converted (HEIC to JPEG).
+ */
+export function photoFileName(
+  pickerName: string | null | undefined,
+  mimeType: string,
+  now = new Date(),
+): string {
+  const extension = mimeType === 'image/png' ? 'png' : mimeType.includes('hei') ? 'heic' : 'jpg';
+  const base = pickerName ? baseName(pickerName) : '';
+  if (base && !MEDIA_ID.test(base) && !GENERATED_ID.test(base)) return `${base}.${extension}`;
+  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  return `${translate('leave:certificate.photoFileBase')}_${day}-${month}.${extension}`;
 }

@@ -4,6 +4,100 @@
  */
 
 export interface paths {
+    "/api/v1/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my alerts
+         * @description Newest first. Sort: createdAt.
+         */
+        get: operations["listMyAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark all my alerts as read
+         * @description Optionally only one category.
+         */
+        post: operations["markAllMyAlertsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count my unread alerts
+         * @description Resolved alerts are not counted.
+         */
+        get: operations["getMyUnreadAlertCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{alertId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an alert as read */
+        post: operations["markMyAlertRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{alertId}/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an alert as unread again */
+        post: operations["markMyAlertUnread"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/announcements": {
         parameters: {
             query?: never;
@@ -88,6 +182,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attendance/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start and stop locations of a day, for the map
+         * @description Needs attendance.read team/all; sessions of employees in scope whose work day is the date (each employee's own time zone). Coordinates are never logged; each call is audited without them.
+         */
+        get: operations["getAttendanceMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attendance/status": {
         parameters: {
             query?: never;
@@ -128,6 +242,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit-events/{auditEventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one audit entry
+         * @description With actor and subject names and all details.
+         */
+        get: operations["getAuditEvent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -139,7 +273,7 @@ export interface paths {
         put?: never;
         /**
          * Log in with employee number or email
-         * @description Errors: AUTH_INVALID_CREDENTIALS (with remainingAttempts when 3 or fewer remain), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After).
+         * @description Errors: AUTH_INVALID_CREDENTIALS (with remainingAttempts when 3 or fewer remain), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After). clientType WEB with two-step sign-in on: 403 AUTH_MFA_REQUIRED with mfaChallengeToken and mfaChallengeExpiresAt; continue with POST /auth/mfa/verify. The app (MOBILE) never gets it.
          */
         post: operations["login"];
         delete?: never;
@@ -168,6 +302,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My two-step sign-in status */
+        get: operations["getMyMfaStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn my two-step sign-in off
+         * @description Needs a current authenticator code. FORBIDDEN while the company policy requires it for this account.
+         */
+        post: operations["disableMyMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace my recovery codes
+         * @description Needs a current authenticator code.
+         */
+        post: operations["regenerateMyRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start setting up an authenticator
+         * @description Returns a new secret and its otpauth URI. CONFLICT when two-step sign-in is already on (turn it off or have an admin reset it first).
+         */
+        post: operations["startMyMfaSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/setup/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the authenticator with a current code
+         * @description Turns two-step sign-in on and returns the recovery codes once. A wrong code is VALIDATION_FAILED with fieldErrors[code]. Refresh the session afterwards to lift a mfaSetupRequired restriction.
+         */
+        post: operations["confirmMyMfaSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish a dashboard sign-in with the second step
+         * @description Takes the challenge token from AUTH_MFA_REQUIRED and an authenticator code or a recovery code; returns the tokens of the login. Errors: AUTH_MFA_INVALID (remainingAttempts when 3 or fewer remain; 0 means the sign-in has to start again with POST /auth/login), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, VALIDATION_FAILED.
+         */
+        post: operations["verifyMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/password": {
         parameters: {
             query?: never;
@@ -182,6 +433,66 @@ export interface paths {
          * @description Wrong current password: VALIDATION_FAILED with fieldErrors[currentPassword]. Revokes the user's other sessions. Call /auth/refresh afterwards for an access token without the forced change.
          */
         post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email a password-reset link
+         * @description Always 202, whether or not the login exists or has an email, so nothing is revealed. The link opens the dashboard's reset page and works once, for a short time. RATE_LIMITED (Retry-After) when one client asks too often.
+         */
+        post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with an emailed link
+         * @description For password-reset and invitation links alike. Ends every session of the account and lifts a temporary lock; sign in afterwards. Errors: AUTH_RESET_TOKEN_INVALID, VALIDATION_FAILED.
+         */
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/token-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a set-password link before showing the form
+         * @description AUTH_RESET_TOKEN_INVALID when the link is unknown, expired, revoked or used.
+         */
+        post: operations["getPasswordTokenInfo"];
         delete?: never;
         options?: never;
         head?: never;
@@ -320,7 +631,7 @@ export interface paths {
         put?: never;
         /**
          * Create an employee and login account
-         * @description Returns a one-time password once. Publishes EmployeeAccountCreated. Requires employees.manage.
+         * @description onboarding ONE_TIME_PASSWORD (default) returns a one-time password once; INVITATION emails a set-password link instead (email required). Publishes EmployeeAccountCreated. Requires employees.manage.
          */
         post: operations["createEmployee"];
         delete?: never;
@@ -367,6 +678,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees/{employeeId}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An employee's activity feed
+         * @description Audited changes about the employee, newest first. Needs employees.read for the employee; accesses to medical documents only with documents.medical.read for them; details only with audit.read.
+         */
+        get: operations["listEmployeeActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employees/{employeeId}/deactivate": {
         parameters: {
             query?: never;
@@ -387,6 +718,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees/{employeeId}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send or resend the invitation email
+         * @description A new set-password link replaces any earlier one. Only for accounts that have not signed in yet (CONFLICT otherwise) and have an email (VALIDATION_FAILED otherwise). Requires employees.manage.
+         */
+        post: operations["sendEmployeeInvitation"];
+        /**
+         * Revoke the pending invitation
+         * @description Its link stops working. Requires employees.manage.
+         */
+        delete: operations["revokeEmployeeInvitation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employees/{employeeId}/leave-balances/{year}": {
         parameters: {
             query?: never;
@@ -399,6 +754,50 @@ export interface paths {
         /** Set an employee's entitlement and carry-over for a year */
         put: operations["updateEmployeeLeaveBalance"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{employeeId}/leave-balances/{year}/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the adjustments of a year's balance
+         * @description Newest first. Needs leave.read.
+         */
+        get: operations["listEmployeeLeaveBalanceAdjustments"];
+        put?: never;
+        /**
+         * Adjust an employee's leave balance by some days
+         * @description Needs leave.balances.manage. Audited with the reason. Returns the new balance; a negative adjustment may leave remainingDays below 0.
+         */
+        post: operations["adjustEmployeeLeaveBalance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{employeeId}/mfa/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset an employee's two-step sign-in
+         * @description Removes the authenticator and recovery codes and ends the account's dashboard sessions; the next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may reset an administrator. CONFLICT when it is not set up. Requires employees.manage.
+         */
+        post: operations["resetEmployeeMfa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -499,6 +898,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees/{employeeId}/week-reviews/{weekStart}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The review of one employee's week
+         * @description VALIDATION_FAILED unless weekStart is a Monday.
+         */
+        get: operations["getWeekReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{employeeId}/week-reviews/{weekStart}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve an employee's week
+         * @description Weeks that have not started yet cannot be approved (VALIDATION_FAILED). Audited.
+         */
+        post: operations["approveWeek"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{employeeId}/week-reviews/{weekStart}/request-clarification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the employee about their week
+         * @description Notifies the employee in the app with the message. Audited.
+         */
+        post: operations["requestWeekClarification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/job-sites": {
         parameters: {
             query?: never;
@@ -531,6 +990,26 @@ export interface paths {
         get: operations["getJobSite"];
         /** Update a job site */
         put: operations["updateJobSite"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leave-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List leave balances of many employees
+         * @description Needs leave.read team/all; employees in scope who are employed in the year. Sort: lastName, firstName, employeeNumber.
+         */
+        get: operations["listLeaveBalances"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -686,6 +1165,26 @@ export interface paths {
         get: operations["getMyAnnouncement"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attendance/events/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get the current verdict of my synced events
+         * @description For events the app still shows as in review: returns ACCEPTED, REJECTED or NEEDS_REVIEW after any supervisor decision, in request order. Only the caller's own events; unknown IDs are left out. At most 200 IDs.
+         */
+        post: operations["getMyAttendanceEventVerdicts"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1212,6 +1711,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the teams assigned to a project
+         * @description Newest validFrom first.
+         */
+        get: operations["listProjectTeams"];
+        put?: never;
+        /**
+         * Assign a team to a project
+         * @description Creates an employee assignment for every current member (shown in /employee-assignments and used by the app's job-site list); later members are added and leavers removed automatically. CONFLICT when the team already has an overlapping assignment to the project.
+         */
+        post: operations["assignProjectTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/teams/{teamAssignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a team from a project
+         * @description Removes the members' assignments it created.
+         */
+        delete: operations["removeProjectTeam"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public-holidays": {
         parameters: {
             query?: never;
@@ -1271,6 +1814,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/definitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The report catalog
+         * @description Only reports the caller may run.
+         */
+        get: operations["listReportDefinitions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My export history
+         * @description Newest first; files are kept 30 days.
+         */
+        get: operations["listMyReportExports"];
+        put?: never;
+        /**
+         * Start an export (CSV, XLSX or PDF)
+         * @description Checks access and filters now, then generates the file in the background: poll GET /reports/exports/{exportId} until READY or FAILED. Audited (REPORT_EXPORTED).
+         */
+        post: operations["startReportExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/exports/{exportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my exports */
+        get: operations["getMyReportExport"];
+        put?: never;
+        post?: never;
+        /** Delete one of my exports and its file */
+        delete: operations["deleteMyReportExport"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/exports/{exportId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the file of one of my exports
+         * @description READY exports only (CONFLICT while running, NOT_FOUND after expiry). Every download is audited (REPORT_DOWNLOADED).
+         */
+        get: operations["downloadMyReportExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/leave.csv": {
         parameters: {
             query?: never;
@@ -1285,6 +1910,26 @@ export interface paths {
         get: operations["exportLeaveCsv"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview the first rows of a report
+         * @description Same checks and figures as the export. Not audited (nothing leaves the dashboard).
+         */
+        post: operations["previewReport"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1345,6 +1990,62 @@ export interface paths {
          * @description System roles and roles still assigned to users cannot be deleted (CONFLICT).
          */
         delete: operations["deleteRole"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search employees, teams, projects, job sites and requests
+         * @description Each type only where the caller may read it (the same checks as its list). Best matches first: exact number/code, then names starting with the text, then containing it. Requests match their request number or the employee.
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My recent searches */
+        get: operations["listMyRecentSearches"];
+        put?: never;
+        /** Remember a search or an opened result */
+        post: operations["addMyRecentSearch"];
+        /** Clear my recent searches */
+        delete: operations["clearMyRecentSearches"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/recent/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove one recent search */
+        delete: operations["deleteMyRecentSearch"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1532,6 +2233,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/week-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Week reviews of many employees
+         * @description One row per employee in scope employed that week, NOT_REVIEWED included. Sort: lastName, firstName, employeeNumber.
+         */
+        get: operations["listWeekReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/work-schedules": {
         parameters: {
             query?: never;
@@ -1598,6 +2319,8 @@ export interface components {
         };
         /** @description Login account of an employee. */
         AccountInfo: {
+            /** @description The latest invitation email, for accounts created or re-invited by invitation. */
+            invitation?: components["schemas"]["InvitationResponse"];
             /** Format: date-time */
             lastLoginAt?: string;
             /**
@@ -1607,11 +2330,86 @@ export interface components {
             lockedUntil?: string;
             /** @description Login email; employees can also log in with their employee number. */
             loginEmail?: string;
+            /** @description Two-step sign-in (authenticator app) is set up. */
+            mfaEnabled: boolean;
             mustChangePassword: boolean;
             /** @enum {string} */
             status: "ACTIVE" | "DISABLED";
             /** Format: uuid */
             userId: string;
+        };
+        /** @description One entry of an employee's activity: an audited change about them. */
+        ActivityEntryResponse: {
+            /** @example LEAVE_REQUEST_APPROVED */
+            action: string;
+            /**
+             * @description Absent for system actions.
+             * @example Markus Vogel
+             */
+            actorName?: string;
+            /** Format: uuid */
+            actorUserId?: string;
+            /** @description Only for callers with audit.read; IDs and changed values, never secrets or medical content. */
+            details?: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            entityId?: string;
+            /** @example LEAVE_REQUEST */
+            entityType: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        /** @description Either a search text (query) or an opened result (resultType + resultId). Repeating an entry moves it to the top. */
+        AddRecentSearchRequest: {
+            /** @example krasn */
+            query?: string;
+            /** Format: uuid */
+            resultId?: string;
+            /** @enum {string} */
+            resultType?: "EMPLOYEE" | "TEAM" | "PROJECT" | "JOB_SITE" | "LEAVE_REQUEST" | "TIME_CORRECTION";
+        };
+        /** @description A dashboard alert for a reviewer (in-app only, no push). */
+        AlertResponse: {
+            /** @enum {string} */
+            category: "REQUESTS" | "ATTENDANCE" | "SYSTEM";
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The employee it is about. */
+            employee: components["schemas"]["EmployeeRef"];
+            /** Format: uuid */
+            id: string;
+            /** @description Values for the localised text, e.g. {"startDate": "2026-12-21", "count": "2"}. Never medical details; a sick leave request shows as leaveType SICK only to reviewers who may see it. */
+            params: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            readAt?: string;
+            /**
+             * Format: date-time
+             * @description Set when the matter was dealt with (request decided or cancelled, event resolved), by anyone.
+             */
+            resolvedAt?: string;
+            target: components["schemas"]["AlertTarget"];
+            /** @enum {string} */
+            type: "LEAVE_REQUEST_SUBMITTED" | "CORRECTION_SUBMITTED" | "ATTENDANCE_NEEDS_REVIEW" | "SYNC_PROBLEM" | "MISSED_CLOCK_OUT" | "WEEK_REOPENED";
+        };
+        /** @description Where the alert leads in the dashboard. */
+        AlertTarget: {
+            /**
+             * Format: date
+             * @description EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week.
+             */
+            date?: string;
+            /**
+             * Format: uuid
+             * @description Leave request, correction or attendance event ID.
+             */
+            id?: string;
+            /** @enum {string} */
+            type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK";
         };
         /** @description Who published an announcement. */
         AnnouncementAuthor: {
@@ -1657,6 +2455,15 @@ export interface components {
         };
         ApproveTimeCorrectionRequest: {
             response?: string;
+        };
+        ApproveWeekRequest: {
+            /** @description Optional note for the history. */
+            note?: string;
+            /**
+             * Format: int64
+             * @description Version from the last read; CONFLICT when the week changed since.
+             */
+            version?: number;
         };
         AssignRolesRequest: {
             /**
@@ -1757,7 +2564,7 @@ export interface components {
              */
             clockSkewSeconds?: number;
             /** @enum {string} */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
             deviceId: string;
             employee: components["schemas"]["EmployeeRef"];
             /** Format: uuid */
@@ -1776,6 +2583,91 @@ export interface components {
             type: "WORK_START" | "BREAK_START" | "BREAK_END" | "WORK_STOP" | "VOID" | "LIMIT_CONFIRMED";
             /** Format: uuid */
             voidsClientEventId?: string;
+        };
+        AttendanceEventStatusRequest: {
+            /** @description clientEventIds of synced events, e.g. those still shown as "In review". At most 200. */
+            clientEventIds: string[];
+        };
+        /** @description The current verdict on one of the caller's synced events. */
+        AttendanceEventVerdict: {
+            /** Format: uuid */
+            clientEventId: string;
+            /**
+             * @description Why it was rejected or needs review, when known.
+             * @enum {string}
+             */
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            /** @enum {string} */
+            status: "ACCEPTED" | "REJECTED" | "NEEDS_REVIEW";
+        };
+        /** @description One work session of the day with its recorded start and stop locations. */
+        AttendanceMapEntry: {
+            employee: components["schemas"]["EmployeeRef"];
+            jobSite?: components["schemas"]["IdName"];
+            /** @description A start or stop event waits for review. */
+            needsReview: boolean;
+            /** Format: uuid */
+            sessionId: string;
+            start: components["schemas"]["AttendanceMapPoint"];
+            /** @enum {string} */
+            state: "WORKING" | "ON_BREAK" | "ENDED" | "MISSING_CLOCK_OUT";
+            /** @description Absent while the session is open or for a system stop. */
+            stop?: components["schemas"]["AttendanceMapPoint"];
+            team?: components["schemas"]["IdName"];
+            /** Format: date */
+            workDate: string;
+            /**
+             * Format: int32
+             * @description Minutes worked so far (open sessions) or in total.
+             * @example 312
+             */
+            workedMinutes: number;
+        };
+        /** @description A job site to draw on the map: those of the day's sessions. */
+        AttendanceMapJobSite: {
+            /** @example Georg-Schumann-Straße 118, 04155 Leipzig */
+            address?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            name: string;
+            project: components["schemas"]["IdName"];
+        };
+        /** @description A recorded start or stop: when, where (if captured) and how the server took the event. */
+        AttendanceMapPoint: {
+            /** Format: double */
+            accuracyMeters?: number;
+            address?: string;
+            /**
+             * Format: date-time
+             * @description When it happened (occurredAt).
+             */
+            at: string;
+            /**
+             * @description ACCEPTED, NEEDS_REVIEW (e.g. no location, large clock skew) or REJECTED.
+             * @enum {string}
+             */
+            eventStatus: "ACCEPTED" | "REJECTED" | "NEEDS_REVIEW" | "VOIDED";
+            /** Format: double */
+            latitude?: number;
+            /** @enum {string} */
+            locationStatus: "CAPTURED" | "UNAVAILABLE" | "PERMISSION_DENIED";
+            /** Format: double */
+            longitude?: number;
+            /** @description Received by the server noticeably after it happened (offline, synced later). */
+            syncedLate: boolean;
+        };
+        /** @description The day's recorded start/stop locations in the caller's scope. Only what was recorded at WORK_START and WORK_STOP: there is no continuous tracking. */
+        AttendanceMapResponse: {
+            /** Format: date */
+            date: string;
+            /** Format: date-time */
+            generatedAt: string;
+            items: components["schemas"]["AttendanceMapEntry"][];
+            jobSites: components["schemas"]["AttendanceMapJobSite"][];
         };
         /** @description Working-time rules (German ArbZG by default). */
         AttendancePolicySettings: {
@@ -1931,7 +2823,7 @@ export interface components {
              * @description Why it was rejected or needs review, e.g. ATTENDANCE_INVALID_TRANSITION.
              * @enum {string}
              */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
             /**
              * Format: uuid
              * @description Server ID of the stored event.
@@ -1944,7 +2836,10 @@ export interface components {
         AuditEventResponse: {
             /** @example LEAVE_REQUEST_APPROVED */
             action: string;
-            /** @example Arben Krasniqi */
+            /**
+             * @description The actor's employee name, or the account's email for accounts without an employee record. Absent for system actions.
+             * @example Arben Krasniqi
+             */
             actorName?: string;
             /** Format: uuid */
             actorUserId?: string;
@@ -1961,6 +2856,8 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
             requestId?: string;
+            /** @description The employee the record is about, when known. */
+            subject?: components["schemas"]["EmployeeRef"];
             /** Format: uuid */
             subjectEmployeeId?: string;
         };
@@ -2033,6 +2930,7 @@ export interface components {
             /** Format: uuid */
             defaultWorkScheduleId?: string;
             leave: components["schemas"]["LeavePolicySettings"];
+            security: components["schemas"]["SecurityPolicySettings"];
             supportEmail?: string;
             supportPhone?: string;
             /** Format: date-time */
@@ -2107,6 +3005,11 @@ export interface components {
             language?: "en" | "de" | "sq";
             /** @example Krasniqi */
             lastName: string;
+            /**
+             * @description ONE_TIME_PASSWORD (default when absent) returns a one-time password; INVITATION emails a set-password link to `email` (then required) and returns no password.
+             * @enum {string}
+             */
+            onboarding?: "ONE_TIME_PASSWORD" | "INVITATION";
             phone?: string;
             /** @description Role codes; defaults to [EMPLOYEE]. */
             roles?: string[];
@@ -2162,6 +3065,22 @@ export interface components {
              * @enum {string}
              */
             status?: "PLANNED" | "ACTIVE" | "COMPLETED" | "ARCHIVED";
+        };
+        CreateProjectTeamAssignmentRequest: {
+            /**
+             * Format: uuid
+             * @description A job site of the project; omit for all of the project's job sites.
+             */
+            jobSiteId?: string;
+            /** Format: uuid */
+            teamId: string;
+            /** Format: date */
+            validFrom: string;
+            /**
+             * Format: date
+             * @description Inclusive; omit for open-ended.
+             */
+            validTo?: string;
         };
         CreatePublicHolidayRequest: {
             /** Format: date */
@@ -2336,11 +3255,13 @@ export interface components {
         };
         EmployeeCreatedResponse: {
             employee: components["schemas"]["EmployeeResponse"];
+            /** @description onboarding INVITATION only: the invitation email with the set-password link. */
+            invitation?: components["schemas"]["InvitationResponse"];
             /**
-             * @description Shown once. The employee must change it at first login.
+             * @description onboarding ONE_TIME_PASSWORD (the default) only. Shown once. The employee must change it at first login.
              * @example K7m-2pQx-9tRw
              */
-            oneTimePassword: string;
+            oneTimePassword?: string;
         };
         /** @description Reference to an employee. */
         EmployeeRef: {
@@ -2443,12 +3364,49 @@ export interface components {
              */
             field: string;
         };
+        ForgotPasswordRequest: {
+            /**
+             * @description Ignored when the account has a language set; otherwise the email's language.
+             * @example de
+             * @enum {string}
+             */
+            language?: "en" | "de" | "sq";
+            /**
+             * @description Email address or employee number, like at login. The link goes to the account's email.
+             * @example anna.weber@example.com
+             */
+            login: string;
+        };
         /** @description Reference to a named resource. */
         IdName: {
             /** Format: uuid */
             id: string;
             /** @example Fibre Crew Leipzig North */
             name: string;
+        };
+        /** @description The latest invitation email of an employee account. */
+        InvitationResponse: {
+            /** Format: date-time */
+            acceptedAt?: string;
+            /** @description True once the mail server accepted the email. False while it is still being sent, when sending failed, or when mail is not configured on the server (the link exists but no email left); resend once mail works. */
+            delivered: boolean;
+            /**
+             * Format: date-time
+             * @example 2026-12-10T08:00:00Z
+             */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-03T08:00:00Z
+             */
+            sentAt: string;
+            /**
+             * @description Where the invitation went.
+             * @example anna.weber@example.com
+             */
+            sentTo: string;
+            /** @enum {string} */
+            status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED";
         };
         /** @description Reference to a job site. */
         JobSiteRef: {
@@ -2518,8 +3476,57 @@ export interface components {
             /** Format: int32 */
             workedMinutes: number;
         };
+        /** @description Adds or removes full days from one year's balance, with a reason for the audit trail. */
+        LeaveBalanceAdjustmentRequest: {
+            /**
+             * Format: int32
+             * @description Positive adds days, negative removes them; not 0.
+             * @example 2
+             */
+            days: number;
+            /** @example Overtime compensation agreed with the site manager */
+            reason: string;
+            /**
+             * Format: int64
+             * @description Balance version from the last read; CONFLICT when someone changed it since.
+             */
+            version?: number;
+        };
+        /** @description One adjustment of a year's leave balance. */
+        LeaveBalanceAdjustmentResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description Display name of the person who made it, when known.
+             * @example Anna Weber
+             */
+            createdByName?: string;
+            /** Format: uuid */
+            createdByUserId?: string;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            days: number;
+            /** Format: uuid */
+            employeeId: string;
+            /** Format: uuid */
+            id: string;
+            reason: string;
+            /**
+             * Format: int32
+             * @example 2026
+             */
+            year: number;
+        };
         /** @description Annual leave balance for one year, in full days ("6 days of 28"). */
         LeaveBalanceResponse: {
+            /**
+             * Format: int32
+             * @description Sum of HR adjustments for the year (positive or negative), already part of totalDays.
+             * @example 0
+             */
+            adjustmentDays: number;
             /**
              * Format: int32
              * @description Approved leave still ahead ("Planned").
@@ -2558,13 +3565,71 @@ export interface components {
             remainingDays: number;
             /**
              * Format: int32
-             * @description Entitlement plus carry-over that is still valid.
+             * @description Entitlement plus carry-over that is still valid, plus adjustments.
              * @example 28
              */
             totalDays: number;
             /**
              * Format: int32
              * @description Approved leave already taken ("Used").
+             * @example 15
+             */
+            usedDays: number;
+            /**
+             * Format: int64
+             * @description Send back when editing the balance.
+             */
+            version: number;
+            /**
+             * Format: int32
+             * @example 2026
+             */
+            year: number;
+        };
+        /** @description One employee's annual leave balance in the balances list; the same figures as GET /employees/{employeeId}/leave-balances/{year}. */
+        LeaveBalanceRow: {
+            /**
+             * Format: int32
+             * @example 0
+             */
+            adjustmentDays: number;
+            /**
+             * Format: int32
+             * @example 6
+             */
+            approvedUpcomingDays: number;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            carriedOverDays: number;
+            /** Format: date */
+            carryOverExpiresOn?: string;
+            employee: components["schemas"]["EmployeeRef"];
+            /**
+             * Format: int32
+             * @example 26
+             */
+            entitlementDays: number;
+            /**
+             * Format: int32
+             * @example 1
+             */
+            pendingDays: number;
+            /**
+             * Format: int32
+             * @example 6
+             */
+            remainingDays: number;
+            /** @description Absent when the employee is in no team. */
+            team?: components["schemas"]["IdName"];
+            /**
+             * Format: int32
+             * @example 28
+             */
+            totalDays: number;
+            /**
+             * Format: int32
              * @example 15
              */
             usedDays: number;
@@ -2927,6 +3992,75 @@ export interface components {
              */
             timeZone: string;
         };
+        /** @description A current code from the authenticator app. */
+        MfaCodeRequest: {
+            /** @example 492039 */
+            code: string;
+        };
+        /** @description A new authenticator secret, waiting for confirmation. The client draws the QR code from otpauthUri; secret is shown for manual entry. Starting a new setup replaces an unconfirmed one. */
+        MfaSetupResponse: {
+            /**
+             * @description Shown in the authenticator app.
+             * @example anna.weber@example.com
+             */
+            accountName: string;
+            /**
+             * @example SHA1
+             * @enum {string}
+             */
+            algorithm: "SHA1";
+            /**
+             * Format: int32
+             * @example 6
+             */
+            digits: number;
+            /** @example fiberglass-aa */
+            issuer: string;
+            /** @example otpauth://totp/fiberglass-aa:anna.weber%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=fiberglass-aa&algorithm=SHA1&digits=6&period=30 */
+            otpauthUri: string;
+            /**
+             * Format: int32
+             * @example 30
+             */
+            periodSeconds: number;
+            /**
+             * @description Base32, no padding.
+             * @example JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+             */
+            secret: string;
+        };
+        /** @description Two-step sign-in (authenticator app) of the signed-in account. Applies to dashboard sign-ins. */
+        MfaStatusResponse: {
+            /** @description A confirmed authenticator is set up. */
+            enabled: boolean;
+            /**
+             * Format: date-time
+             * @example 2026-12-03T08:15:00Z
+             */
+            enabledAt?: string;
+            /**
+             * Format: int32
+             * @description Unused recovery codes; 0 when two-step sign-in is off.
+             * @example 10
+             */
+            recoveryCodesRemaining: number;
+            /** @description The company policy requires two-step sign-in for this account. */
+            required: boolean;
+        };
+        /** @description Second sign-in step: the challenge token from AUTH_MFA_REQUIRED plus either a code from the authenticator app or one of the recovery codes (exactly one of the two). */
+        MfaVerifyRequest: {
+            challengeToken: string;
+            /**
+             * @description 6-digit code from the authenticator app.
+             * @example 492039
+             */
+            code?: string;
+            /**
+             * @description One of the one-time recovery codes; it is used up.
+             * @example 7KQ4M-X2PRT
+             */
+            recoveryCode?: string;
+        };
         /** @description Which notifications the employee wants (Profile · Notification preferences). */
         NotificationPreferences: {
             /** @description Clock-out reminder when the timer still runs after the daily limit. */
@@ -3021,6 +4155,54 @@ export interface components {
             status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
             /** @enum {string} */
             type: "ANNUAL" | "SICK" | "UNPAID" | "OTHER";
+        };
+        PageResponseActivityEntryResponse: {
+            items: components["schemas"]["ActivityEntryResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
+        PageResponseAlertResponse: {
+            items: components["schemas"]["AlertResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
         };
         PageResponseAssignmentResponse: {
             items: components["schemas"]["AssignmentResponse"][];
@@ -3142,6 +4324,30 @@ export interface components {
              */
             totalPages: number;
         };
+        PageResponseLeaveBalanceRow: {
+            items: components["schemas"]["LeaveBalanceRow"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
         PageResponseLeaveRequestResponse: {
             items: components["schemas"]["LeaveRequestResponse"][];
             /**
@@ -3216,6 +4422,30 @@ export interface components {
         };
         PageResponsePublishedAnnouncementResponse: {
             items: components["schemas"]["PublishedAnnouncementResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
+        PageResponseReportExportResponse: {
+            items: components["schemas"]["ReportExportResponse"][];
             /**
              * Format: int32
              * @description Zero-based page index.
@@ -3334,12 +4564,60 @@ export interface components {
              */
             totalPages: number;
         };
+        PageResponseWeekReviewResponse: {
+            items: components["schemas"]["WeekReviewResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
         PasswordResetResponse: {
             /**
              * @description Shown once. All sessions of the employee are revoked; they must change it at next login.
              * @example K7m-2pQx-9tRw
              */
             oneTimePassword: string;
+        };
+        /** @description What a valid set-password link is for, so the page can greet the person before they choose a password. */
+        PasswordTokenInfoResponse: {
+            /**
+             * @description The account holder's own name.
+             * @example Anna Weber
+             */
+            displayName: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-03T10:00:00Z
+             */
+            expiresAt: string;
+            /**
+             * @description What to sign in with afterwards (email, or the employee number).
+             * @example anna.weber@example.com
+             */
+            login: string;
+            /** @enum {string} */
+            purpose: "PASSWORD_RESET" | "INVITATION";
+        };
+        PasswordTokenRequest: {
+            /** @description The token from the emailed link. */
+            token: string;
         };
         PermissionResponse: {
             /** @example leave.approve.team */
@@ -3369,10 +4647,18 @@ export interface components {
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
             /** @description Developer-facing explanation. Never shown to users. */
             detail?: string;
             fieldErrors: components["schemas"]["FieldError"][];
+            /**
+             * Format: date-time
+             * @description AUTH_MFA_REQUIRED on login only: the challenge token stops working at this time.
+             * @example 2026-12-03T09:05:00Z
+             */
+            mfaChallengeExpiresAt?: string;
+            /** @description AUTH_MFA_REQUIRED on login only: send it with the code to POST /auth/mfa/verify. */
+            mfaChallengeToken?: string;
             /**
              * @description Request ID to quote when reporting the problem.
              * @example 4f1c2a0e9b7d4c35
@@ -3380,7 +4666,7 @@ export interface components {
             reference: string;
             /**
              * Format: int32
-             * @description AUTH_INVALID_CREDENTIALS only: attempts left before a temporary lock, sent when 3 or fewer remain.
+             * @description AUTH_INVALID_CREDENTIALS and AUTH_MFA_INVALID: attempts left before a temporary lock (AUTH_MFA_INVALID: before the sign-in has to start again), sent when 3 or fewer remain.
              * @example 3
              */
             remainingAttempts?: number;
@@ -3418,6 +4704,32 @@ export interface components {
             status: "PLANNED" | "ACTIVE" | "COMPLETED" | "ARCHIVED";
             /** Format: date-time */
             updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        /** @description A team assigned to a project (optionally one job site). Every member of the team is assigned for the same dates; members who join or leave the team later follow automatically. */
+        ProjectTeamAssignmentResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Absent: all of the project's job sites. */
+            jobSite?: components["schemas"]["IdName"];
+            /**
+             * Format: int32
+             * @description Current members of the team.
+             * @example 6
+             */
+            memberCount: number;
+            project: components["schemas"]["IdName"];
+            team: components["schemas"]["IdName"];
+            /** Format: date */
+            validFrom: string;
+            /**
+             * Format: date
+             * @description Inclusive; absent for open-ended.
+             */
+            validTo?: string;
             /** Format: int64 */
             version: number;
         };
@@ -3476,6 +4788,38 @@ export interface components {
             /** @example 20:00 */
             start: string;
         };
+        /** @description One entry of the caller's recent searches. A RESULT the caller may no longer see is left out. */
+        RecentSearchEntry: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "QUERY" | "RESULT";
+            /**
+             * @description QUERY only.
+             * @example krasn
+             */
+            query?: string;
+            /** @description RESULT only, with current title and status. */
+            result?: components["schemas"]["SearchResult"];
+            /** Format: date-time */
+            usedAt: string;
+        };
+        RecentSearchesResponse: {
+            /** @description Newest first, at most 10. */
+            items: components["schemas"]["RecentSearchEntry"][];
+        };
+        /** @description One-time recovery codes, shown once. Each works once instead of an authenticator code; generating new ones invalidates the old ones. */
+        RecoveryCodesResponse: {
+            /** Format: date-time */
+            generatedAt: string;
+            /**
+             * @example [
+             *       "7KQ4M-X2PRT",
+             *       "H8WZN-3CDJF"
+             *     ]
+             */
+            recoveryCodes: string[];
+        };
         RefreshRequest: {
             /**
              * @description Must match the device the token was issued to.
@@ -3508,6 +4852,166 @@ export interface components {
             proposal?: components["schemas"]["TimeValues"];
             response?: string;
         };
+        /** @description A column of a report. The dashboard localises the header from the key; files use the key as header (CSV) or the English label (XLSX, PDF). */
+        ReportColumn: {
+            /** @example workedMinutes */
+            key: string;
+            /** @enum {string} */
+            type: "TEXT" | "NUMBER" | "MINUTES" | "DAYS" | "DATE" | "DATETIME" | "BOOLEAN";
+        };
+        /** @description A report of the catalog that the caller may run. */
+        ReportDefinitionResponse: {
+            /** @enum {string} */
+            category: "HOURS" | "ATTENDANCE" | "LEAVE";
+            columns: components["schemas"]["ReportColumn"][];
+            formats: ("CSV" | "XLSX" | "PDF")[];
+            /** @enum {string} */
+            key: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            /**
+             * Format: int32
+             * @description Longest from–to period in days, for period reports.
+             * @example 92
+             */
+            maxPeriodDays?: number;
+            parameters: components["schemas"]["ReportParameterDefinition"][];
+            /**
+             * Format: int32
+             * @description Rows a preview shows at most.
+             * @example 50
+             */
+            previewRowLimit: number;
+        };
+        ReportExportRequest: {
+            /** @enum {string} */
+            format: "CSV" | "XLSX" | "PDF";
+            parameters: components["schemas"]["ReportParameters"];
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+        };
+        /** @description One export of the caller's export history. */
+        ReportExportResponse: {
+            /** Format: date-time */
+            completedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description READY files are deleted at this time (30 days after creation).
+             */
+            expiresAt: string;
+            /**
+             * @description FAILED only: FORBIDDEN when the caller's access changed, VALIDATION_FAILED, or INTERNAL_ERROR.
+             * @enum {string}
+             */
+            failureCode?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "NOT_IMPLEMENTED";
+            /** @example timesheets_2026-11-01_2026-11-30.xlsx */
+            fileName?: string;
+            /** @enum {string} */
+            format: "CSV" | "XLSX" | "PDF";
+            /** Format: uuid */
+            id: string;
+            parameters: components["schemas"]["ReportParameters"];
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            /** Format: int64 */
+            rowCount?: number;
+            /** Format: int64 */
+            sizeBytes?: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "READY" | "FAILED" | "EXPIRED";
+        };
+        /** @description A filter the report accepts; name is the field of ReportParameters. */
+        ReportParameterDefinition: {
+            /**
+             * @description ENUM only.
+             * @example [
+             *       "PENDING",
+             *       "APPROVED"
+             *     ]
+             */
+            allowedValues?: string[];
+            /** @example from */
+            name: string;
+            required: boolean;
+            /** @enum {string} */
+            type: "DATE" | "YEAR" | "TEAM" | "EMPLOYEE" | "TEXT" | "BOOLEAN" | "ENUM";
+        };
+        /** @description Filters of a report run; which ones apply and which are required is in the report's definition. Others are ignored. */
+        ReportParameters: {
+            /** @description Only active (true) or inactive (false) employees. */
+            active?: boolean;
+            /** Format: uuid */
+            employeeId?: string;
+            /** Format: date */
+            from?: string;
+            /**
+             * @description LEAVE_REQUESTS only.
+             * @enum {string}
+             */
+            leaveStatus?: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+            /**
+             * @description LEAVE_REQUESTS only.
+             * @enum {string}
+             */
+            leaveType?: "ANNUAL" | "SICK" | "UNPAID" | "OTHER";
+            /** @description Matches name, employee number or email. */
+            search?: string;
+            /** Format: uuid */
+            teamId?: string;
+            /**
+             * Format: date
+             * @description Inclusive.
+             */
+            to?: string;
+            /**
+             * Format: int32
+             * @description LEAVE_BALANCES only.
+             * @example 2026
+             */
+            year?: number;
+        };
+        ReportPreviewRequest: {
+            parameters: components["schemas"]["ReportParameters"];
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+        };
+        /** @description The first rows of a report, exactly as the files will hold them. */
+        ReportPreviewResponse: {
+            columns: components["schemas"]["ReportColumn"][];
+            /** @enum {string} */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES";
+            /** @description Rows of cells in column order: strings, numbers, booleans; null for an empty cell. */
+            rows: unknown[][];
+            /**
+             * Format: int64
+             * @description Rows of the whole report, when known without running it in full.
+             * @example 57
+             */
+            totalRows?: number;
+            /** @description True when the report has more rows than shown. */
+            truncated: boolean;
+        };
+        RequestWeekClarificationRequest: {
+            /**
+             * @description The question for the employee; shown to them in the app's notifications.
+             * @example Tuesday has no break. Did you take one?
+             */
+            message: string;
+            /**
+             * Format: int64
+             * @description Version from the last read; CONFLICT when the week changed since.
+             */
+            version?: number;
+        };
+        /** @description Sets a new password with the token from a password-reset or invitation email. */
+        ResetPasswordRequest: {
+            /** Format: password */
+            newPassword: string;
+            /** @description The token from the emailed link. */
+            token: string;
+        };
         ResolveAttendanceEventRequest: {
             /**
              * Format: date-time
@@ -3537,6 +5041,58 @@ export interface components {
             system: boolean;
             /** Format: int64 */
             version: number;
+        };
+        /** @description Hits of one type, best first, at most `limit` of them. */
+        SearchGroup: {
+            items: components["schemas"]["SearchResult"][];
+            /**
+             * Format: int64
+             * @description All matches of this type in the caller's scope (may exceed items).
+             * @example 12
+             */
+            totalItems: number;
+            /** @enum {string} */
+            type: "EMPLOYEE" | "TEAM" | "PROJECT" | "JOB_SITE" | "LEAVE_REQUEST" | "TIME_CORRECTION";
+        };
+        /** @description Global search results grouped by type. Groups without hits are left out; an empty list is "No results". */
+        SearchResponse: {
+            groups: components["schemas"]["SearchGroup"][];
+            /** @example krasn */
+            query: string;
+        };
+        /** @description One search hit. title/subtitle are ready to show; status and dates let the client add chips. */
+        SearchResult: {
+            /**
+             * Format: date
+             * @description Requests: the first day (leave) or the day (correction).
+             */
+            date?: string;
+            /** @description Requests: the employee. */
+            employee?: components["schemas"]["EmployeeRef"];
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Request status (PENDING …), project status (ACTIVE …), or INACTIVE for inactive employees, teams and job sites.
+             * @example PENDING
+             */
+            status?: string;
+            /**
+             * @description EMPLOYEE: employee number and team; PROJECT: code; JOB_SITE: project and city; requests: the employee's name.
+             * @example FG-1042 · Fibre Crew Leipzig North
+             */
+            subtitle?: string;
+            /** @example Arben Krasniqi */
+            title: string;
+            /** @enum {string} */
+            type: "EMPLOYEE" | "TEAM" | "PROJECT" | "JOB_SITE" | "LEAVE_REQUEST" | "TIME_CORRECTION";
+        };
+        /** @description Sign-in security of the dashboard. */
+        SecurityPolicySettings: {
+            /**
+             * @description Who must set up two-step sign-in (authenticator app) for dashboard sign-ins.
+             * @enum {string}
+             */
+            mfaRequirement: "OFF" | "PRIVILEGED" | "ALL_DASHBOARD_USERS";
         };
         /** @description The employee's supervisor (first supervisor of their team). */
         SupervisorRef: {
@@ -3981,6 +5537,8 @@ export interface components {
              * @example 2026-11-29T07:27:00Z
              */
             accessTokenExpiresAt: string;
+            /** @description Dashboard (WEB) sign-ins only: the company requires two-step sign-in for this account and it is not set up yet. Until POST /auth/mfa/setup/confirm succeeds every endpoint outside /auth answers 403 AUTH_MFA_REQUIRED; refresh afterwards for a token without the restriction. Always false for the app. */
+            mfaSetupRequired: boolean;
             /** @description True after an admin reset: every other endpoint answers AUTH_PASSWORD_CHANGE_REQUIRED until POST /auth/password succeeds. */
             mustChangePassword: boolean;
             /** @description Opaque, single-use, 30 days. Store in secure storage. */
@@ -4019,6 +5577,8 @@ export interface components {
             /** Format: uuid */
             defaultWorkScheduleId?: string;
             leave: components["schemas"]["LeavePolicySettings"];
+            /** @description Absent: unchanged. */
+            security?: components["schemas"]["SecurityPolicySettings"];
             /** Format: email */
             supportEmail?: string;
             supportPhone?: string;
@@ -4138,6 +5698,71 @@ export interface components {
              */
             workedMinutes: number;
         };
+        /** @description One step in a week's review history. */
+        WeekReviewHistoryEntry: {
+            /** @enum {string} */
+            action: "APPROVED" | "CLARIFICATION_REQUESTED" | "REOPENED";
+            /** Format: date-time */
+            at: string;
+            /** @example Markus Vogel */
+            byName?: string;
+            /**
+             * Format: uuid
+             * @description Absent for REOPENED (the system).
+             */
+            byUserId?: string;
+            /** @description The clarification question or the approval note. */
+            message?: string;
+            /**
+             * @description REOPENED only.
+             * @enum {string}
+             */
+            reopenReason?: "CORRECTION_APPROVED" | "ATTENDANCE_CHANGED";
+        };
+        /** @description The review of one employee's ISO week (Monday to Sunday). */
+        WeekReviewResponse: {
+            employee: components["schemas"]["EmployeeRef"];
+            /** @description Oldest first. */
+            history: components["schemas"]["WeekReviewHistoryEntry"][];
+            /** @description CLARIFICATION_REQUESTED: the question; APPROVED: the optional note. */
+            message?: string;
+            /**
+             * @description REOPENED only.
+             * @enum {string}
+             */
+            reopenReason?: "CORRECTION_APPROVED" | "ATTENDANCE_CHANGED";
+            /**
+             * Format: date-time
+             * @description REOPENED only.
+             */
+            reopenedAt?: string;
+            /**
+             * Format: date-time
+             * @description The latest approval or clarification request.
+             */
+            reviewedAt?: string;
+            /** @example Markus Vogel */
+            reviewedByName?: string;
+            /** Format: uuid */
+            reviewedByUserId?: string;
+            /** @enum {string} */
+            status: "NOT_REVIEWED" | "APPROVED" | "CLARIFICATION_REQUESTED" | "REOPENED";
+            /**
+             * Format: int64
+             * @description Send back when approving or asking; 0 while NOT_REVIEWED.
+             */
+            version: number;
+            /**
+             * Format: date
+             * @example 2026-11-29
+             */
+            weekEnd: string;
+            /**
+             * Format: date
+             * @example 2026-11-23
+             */
+            weekStart: string;
+        };
         /** @description Current ISO week for the Home week strip. The strip total is workedMinutes + creditedMinutes. */
         WeekSummary: {
             /**
@@ -4233,6 +5858,207 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listMyAlerts: {
+        parameters: {
+            query?: {
+                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | null;
+                unreadOnly?: boolean | null;
+                /** @description false: only alerts whose matter is still open. */
+                includeResolved?: boolean | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseAlertResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    markAllMyAlertsRead: {
+        parameters: {
+            query?: {
+                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyUnreadAlertCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCountResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    markMyAlertRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    markMyAlertUnread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listAnnouncements: {
         parameters: {
             query?: {
@@ -4451,6 +6277,49 @@ export interface operations {
             };
         };
     };
+    getAttendanceMap: {
+        parameters: {
+            query?: {
+                /** @description Default: today in the company time zone. */
+                date?: string | null;
+                teamId?: string | null;
+                jobSiteId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceMapResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listAttendanceStatus: {
         parameters: {
             query?: {
@@ -4526,6 +6395,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponseAuditEventResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getAuditEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auditEventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventResponse"];
                 };
             };
             /** @description Client error (see `code`). */
@@ -4630,6 +6539,248 @@ export interface operations {
             };
         };
     };
+    getMyMfaStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaStatusResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    disableMyMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    regenerateMyRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodesResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    startMyMfaSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSetupResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    confirmMyMfaSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodesResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    verifyMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     changePassword: {
         parameters: {
             query?: never;
@@ -4649,6 +6800,128 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getPasswordTokenInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordTokenInfoResponse"];
+                };
             };
             /** @description Client error (see `code`). */
             "4XX": {
@@ -5262,6 +7535,55 @@ export interface operations {
             };
         };
     };
+    listEmployeeActivity: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseActivityEntryResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     deactivateEmployee: {
         parameters: {
             query?: never;
@@ -5281,6 +7603,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EmployeeResponse"];
                 };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    sendEmployeeInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    revokeEmployeeInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Client error (see `code`). */
             "4XX": {
@@ -5367,6 +7767,130 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LeaveBalanceResponse"];
                 };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listEmployeeLeaveBalanceAdjustments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveBalanceAdjustmentResponse"][];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    adjustEmployeeLeaveBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveBalanceAdjustmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveBalanceResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    resetEmployeeMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Client error (see `code`). */
             "4XX": {
@@ -5597,6 +8121,137 @@ export interface operations {
             };
         };
     };
+    getWeekReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekReviewResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approveWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveWeekRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekReviewResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    requestWeekClarification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestWeekClarificationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekReviewResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listJobSites: {
         parameters: {
             query?: {
@@ -5748,6 +8403,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobSiteResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listLeaveBalances: {
+        parameters: {
+            query: {
+                /** @example 2026 */
+                year: number;
+                teamId?: string | null;
+                /** @description Matches name, employee number or email. */
+                search?: string | null;
+                active?: boolean | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseLeaveBalanceRow"];
                 };
             };
             /** @description Client error (see `code`). */
@@ -6098,6 +8804,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnouncementResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyAttendanceEventVerdicts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceEventStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceEventVerdict"][];
                 };
             };
             /** @description Client error (see `code`). */
@@ -7486,6 +10234,129 @@ export interface operations {
             };
         };
     };
+    listProjectTeams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTeamAssignmentResponse"][];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    assignProjectTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectTeamAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTeamAssignmentResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    removeProjectTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                teamAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listPublicHolidays: {
         parameters: {
             query?: {
@@ -7704,6 +10575,251 @@ export interface operations {
             };
         };
     };
+    listReportDefinitions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDefinitionResponse"][];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMyReportExports: {
+        parameters: {
+            query?: {
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseReportExportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    startReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteMyReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    downloadMyReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "text/csv": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     exportLeaveCsv: {
         parameters: {
             query?: {
@@ -7729,6 +10845,48 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    previewReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportPreviewResponse"];
                 };
             };
             /** @description Client error (see `code`). */
@@ -7926,6 +11084,208 @@ export interface operations {
             header?: never;
             path: {
                 roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                /**
+                 * @description At least 2 characters.
+                 * @example krasn
+                 */
+                q: string;
+                /** @description Only these types; default all. */
+                types?: ("EMPLOYEE" | "TEAM" | "PROJECT" | "JOB_SITE" | "LEAVE_REQUEST" | "TIME_CORRECTION")[] | null;
+                /** @description Hits per type, 1–20 (default 5). */
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMyRecentSearches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentSearchesResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    addMyRecentSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddRecentSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentSearchEntry"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    clearMyRecentSearches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteMyRecentSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
             };
             cookie?: never;
         };
@@ -8541,6 +11901,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponseTimesheetSummaryRow"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listWeekReviews: {
+        parameters: {
+            query: {
+                /**
+                 * @description A Monday.
+                 * @example 2026-11-23
+                 */
+                weekStart: string;
+                teamId?: string | null;
+                status?: "NOT_REVIEWED" | "APPROVED" | "CLARIFICATION_REQUESTED" | "REOPENED" | null;
+                search?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseWeekReviewResponse"];
                 };
             };
             /** @description Client error (see `code`). */

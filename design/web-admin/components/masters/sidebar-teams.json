@@ -1,0 +1,65 @@
+{
+ "documentId": "cmx0m3d9100c8rerm6puy7xqz",
+ "nodeId": "1:24447",
+ "name": "Sidebar / Teams",
+ "kind": "component master",
+ "board": "Components · Shell",
+ "boardNodeId": "1:24175",
+ "documentRevision": 420,
+ "theme": "light",
+ "locale": "en",
+ "note": "box = [x, y, width, height] relative to the parent; children are in layer order (flow order in auto layout, later siblings paint above). Lindi reports no variable bindings: token = colour matched by value against tokens.json for this theme, preferred by layer kind; 'or' lists other tokens with the same value; a fill with only 'hex' matched no token. Stroke widths are not reported. Icon frames are collapsed to 'icon'. Texts are drawn with fallback fonts in the image (JPG): take typography from 'font' and 'textStyle' (exact FG/FGA match) or 'textStyleApprox' (same family, weight, size, line height; letter spacing differs).",
+ "tree":
+ {"id":"1:24447","name":"Sidebar / Teams","type":"COMPONENT","box":[0,0,256,650],"sizing":["FIXED","FIXED"],"fill":{"hex":"#0B1426","token":"Admin/Action/Primary","or":["Admin/Inverse/Surface","Admin/Brand/Navy","Admin/Chart/Series"]},"children":[
+  {"id":"1:24448","name":"Row","type":"FRAME","box":[12,0,232,56],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,8,0,8],"align":"CENTER"},"children":[
+   {"id":"1:24449","name":"Icon","type":"FRAME","box":[8,14,28,28],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#FFFFFF","token":"Admin/Surface/Default","or":["Admin/Inverse/Text","Admin/Action/On Primary","Surface/Default"]}}},
+   {"id":"1:24458","type":"TEXT","box":[46,16,117,24],"sizing":["HUG","HUG"],"fill":{"hex":"#FFFFFF","token":"Admin/Inverse/Text","or":["Admin/Action/On Primary","Admin/Surface/Default","Surface/Default"]},"text":"fiberglass-aa","font":{"family":"Manrope","weight":800,"size":17,"lineHeight":24,"letterSpacing":-0.4}}]},
+  {"id":"1:24459","type":"TEXT","box":[22,72,54,16],"sizing":["HUG","HUG"],"fill":{"hex":"#7E8CA5","token":"Admin/Sidebar/Group Label"},"text":"Overview","font":{"family":"Inter","weight":600,"size":11,"lineHeight":16,"letterSpacing":0.66,"case":"UPPER"},"textStyle":"FGA/Overline"},
+  {"id":"1:24460","name":"Row","type":"FRAME","box":[12,94,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24461","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24466","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Dashboard","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24467","name":"Row","type":"FRAME","box":[12,128,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24468","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24471","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Attendance","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24472","type":"TEXT","box":[22,178,60,16],"sizing":["HUG","HUG"],"fill":{"hex":"#7E8CA5","token":"Admin/Sidebar/Group Label"},"text":"Workforce","font":{"family":"Inter","weight":600,"size":11,"lineHeight":16,"letterSpacing":0.66,"case":"UPPER"},"textStyle":"FGA/Overline"},
+  {"id":"1:24473","name":"Row","type":"FRAME","box":[12,200,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24474","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24477","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Employees","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24478","name":"Teams card","type":"FRAME","box":[12,234,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"fill":{"hex":"#16233B","token":"Admin/Sidebar/Item Active"},"radius":6,"children":[
+   {"id":"1:24479","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#00C2E8","token":"Admin/Brand/Cyan","or":["Brand/Fiber Cyan","Navigation/Active Icon"]}}},
+   {"id":"1:24485","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#FFFFFF","token":"Admin/Inverse/Text","or":["Admin/Action/On Primary","Admin/Surface/Default","Surface/Default"]},"text":"Teams","font":{"family":"Inter","weight":600,"size":13,"lineHeight":20,"fixedBox":true},"textStyle":"FGA/Body/Strong"},
+   {"id":"1:24486","type":"FRAME","box":[-12,7,3,20],"sizing":["FIXED","FIXED"],"absolute":true,"fill":{"hex":"#00C2E8","token":"Admin/Brand/Cyan","or":["Brand/Fiber Cyan","Navigation/Active Icon"]},"radius":1.5}]},
+  {"id":"1:24487","name":"Row","type":"FRAME","box":[12,268,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24488","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24491","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Working Hours","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24492","name":"Row","type":"FRAME","box":[12,302,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24493","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24496","type":"TEXT","box":[38,7,154,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Time Corrections","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}},
+   {"id":"1:24497","name":"5","type":"FRAME","box":[202,8,20,18],"sizing":["FIXED","FIXED"],"fill":{"hex":"#FF8A00","token":"Admin/Status/Warning","or":["Brand/Safety Orange","Status/Warning"]},"radius":9,"children":[
+    {"id":"1:24498","type":"TEXT","box":[4.62,0,10.75,18],"sizing":["FIXED","FIXED"],"absolute":true,"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"5","font":{"family":"Inter","weight":600,"size":11,"lineHeight":18,"align":"CENTER","fixedBox":true}}]}]},
+  {"id":"1:24499","name":"Row","type":"FRAME","box":[12,336,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24500","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24503","type":"TEXT","box":[38,7,154,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Leave Management","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}},
+   {"id":"1:24504","name":"7","type":"FRAME","box":[202,8,20,18],"sizing":["FIXED","FIXED"],"fill":{"hex":"#FF8A00","token":"Admin/Status/Warning","or":["Brand/Safety Orange","Status/Warning"]},"radius":9,"children":[
+    {"id":"1:24505","type":"TEXT","box":[4.83,0,10.34,18],"sizing":["FIXED","FIXED"],"absolute":true,"fill":{"hex":"#0B1426","token":"Admin/Text/Primary","or":["Admin/Brand/Navy","Admin/Chart/Series","Admin/Inverse/Surface"]},"text":"7","font":{"family":"Inter","weight":600,"size":11,"lineHeight":18,"align":"CENTER","fixedBox":true}}]}]},
+  {"id":"1:24506","name":"Row","type":"FRAME","box":[12,370,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24507","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24510","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Leave Calendar","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24511","type":"TEXT","box":[22,420,67,16],"sizing":["HUG","HUG"],"fill":{"hex":"#7E8CA5","token":"Admin/Sidebar/Group Label"},"text":"Operations","font":{"family":"Inter","weight":600,"size":11,"lineHeight":16,"letterSpacing":0.66,"case":"UPPER"},"textStyle":"FGA/Overline"},
+  {"id":"1:24512","name":"Row","type":"FRAME","box":[12,442,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24513","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24515","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Projects & Job Sites","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24516","name":"Row","type":"FRAME","box":[12,476,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24517","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24520","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Notifications","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24521","type":"TEXT","box":[22,526,94,16],"sizing":["HUG","HUG"],"fill":{"hex":"#7E8CA5","token":"Admin/Sidebar/Group Label"},"text":"Administration","font":{"family":"Inter","weight":600,"size":11,"lineHeight":16,"letterSpacing":0.66,"case":"UPPER"},"textStyle":"FGA/Overline"},
+  {"id":"1:24522","name":"Row","type":"FRAME","box":[12,548,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24523","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24525","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Reports & Exports","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24526","name":"Row","type":"FRAME","box":[12,582,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24527","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24530","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Audit Log","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]},
+  {"id":"1:24531","name":"Row","type":"FRAME","box":[12,616,232,34],"sizing":["FIXED","FIXED"],"layout":{"dir":"row","gap":10,"pad":[0,10,0,10],"align":"CENTER"},"radius":6,"children":[
+   {"id":"1:24532","name":"Icon","type":"FRAME","box":[10,8,18,18],"sizing":["FIXED","FIXED"],"icon":{"color":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"}}},
+   {"id":"1:24536","type":"TEXT","box":[38,7,184,20],"sizing":["FILL","FIXED"],"fill":{"hex":"#A9B6CA","token":"Admin/Sidebar/Text"},"text":"Settings","font":{"family":"Inter","weight":500,"size":13,"lineHeight":20,"fixedBox":true}}]}]}
+}
