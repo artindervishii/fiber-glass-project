@@ -71,12 +71,6 @@
     "sendAnnouncementHint": "To all employees, teams or individuals",
     "exportTimesheetsHint": "{month} · Excel, CSV or PDF"
   },
-  "alerts": {
-    "label": "Notifications",
-    "title": "Notifications",
-    "emptyTitle": "You're all caught up",
-    "emptyBody": "Requests that wait for you, attendance problems and finished exports show up here."
-  },
   "account": {
     "label": "Account menu",
     "language": "Language",

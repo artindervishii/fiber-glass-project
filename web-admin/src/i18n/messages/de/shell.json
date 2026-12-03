@@ -71,12 +71,6 @@
     "sendAnnouncementHint": "An alle Mitarbeitenden, Teams oder einzelne Personen",
     "exportTimesheetsHint": "{month} · Excel, CSV oder PDF"
   },
-  "alerts": {
-    "label": "Benachrichtigungen",
-    "title": "Benachrichtigungen",
-    "emptyTitle": "Alles erledigt",
-    "emptyBody": "Anträge, die auf Sie warten, Anwesenheitsprobleme und fertige Exporte erscheinen hier."
-  },
   "account": {
     "label": "Kontomenü",
     "language": "Sprache",

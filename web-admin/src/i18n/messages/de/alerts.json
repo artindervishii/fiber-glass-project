@@ -1,0 +1,80 @@
+{
+  "label": "Benachrichtigungen",
+  "labelUnread": "Benachrichtigungen, {count} ungelesen",
+  "title": {
+    "LEAVE_REQUEST_SUBMITTED": "Urlaubsantrag von {name}",
+    "CORRECTION_SUBMITTED": "Korrekturantrag von {name}",
+    "ATTENDANCE_NEEDS_REVIEW": "Anwesenheit prüfen: {name}",
+    "SYNC_PROBLEM": "Einträge nicht angenommen: {name}",
+    "MISSED_CLOCK_OUT": "Fehlendes Ausstempeln: {name}",
+    "WEEK_REOPENED": "Woche wieder geöffnet: {name}",
+    "REPORT_EXPORT_READY": "Export fertig",
+    "REPORT_EXPORT_FAILED": "Export fehlgeschlagen"
+  },
+  "detail": {
+    "leave": "{type} · {range} · {days, plural, one {# Arbeitstag} other {# Arbeitstage}}",
+    "correction": "{date} · {reason}",
+    "needsReview": "Erfasste Einträge warten auf eine Prüfung",
+    "sync": "{count, plural, one {# Eintrag aus der mobilen App wurde abgelehnt} other {# Einträge aus der mobilen App wurden abgelehnt}}",
+    "missedClockOut": "{date} · kein Ausstempeln erfasst",
+    "weekReopened": "Woche ab {date} · {reason}",
+    "exportReady": "{report} · im Exportverlauf bereit",
+    "exportFailed": "{report} · unter Berichte erneut starten"
+  },
+  "leaveType": {
+    "ANNUAL": "Jahresurlaub",
+    "SICK": "Krankmeldung",
+    "UNPAID": "Unbezahlter Urlaub",
+    "OTHER": "Abwesenheit"
+  },
+  "correctionReason": {
+    "FORGOT_TO_START": "Einstempeln vergessen",
+    "FORGOT_TO_STOP": "Ausstempeln vergessen",
+    "FORGOT_BREAK": "Pause vergessen",
+    "BATTERY_EMPTY": "Akku leer",
+    "NO_SIGNAL": "kein Empfang",
+    "OTHER": "anderer Grund"
+  },
+  "reopenReason": {
+    "CORRECTION_APPROVED": "eine Korrektur wurde genehmigt",
+    "ATTENDANCE_CHANGED": "Anwesenheit geändert",
+    "OTHER": "Einträge geändert"
+  },
+  "report": {
+    "TIMESHEET_SUMMARY": "Stundenübersicht",
+    "ATTENDANCE_SESSIONS": "Anwesenheit der Mitarbeitenden",
+    "LEAVE_REQUESTS": "Urlaubsanträge",
+    "LEAVE_BALANCES": "Urlaubskonten",
+    "WORKING_HOURS": "Arbeitszeiten",
+    "OVERTIME": "Überstunden",
+    "BREAK_DURATIONS": "Pausenzeiten",
+    "MONTHLY_TIMESHEETS": "Monatliche Stundenzettel",
+    "ABSENCES": "Abwesenheiten",
+    "TEAM_HOURS": "Stunden pro Team",
+    "PROJECT_HOURS": "Stunden pro Projekt",
+    "PAYROLL_PREPARATION": "Lohnvorbereitung",
+    "OTHER": "Bericht"
+  },
+  "today": "Heute, {time}",
+  "yesterday": "Gestern, {time}",
+  "dealtWith": "Erledigt",
+  "unread": "Ungelesen",
+  "center": {
+    "title": "Benachrichtigungen",
+    "markAllRead": "Alle als gelesen markieren",
+    "viewAll": "Alle Benachrichtigungen anzeigen",
+    "tabsLabel": "Kategorien der Benachrichtigungen",
+    "tabs": {
+      "ALL": "Alle",
+      "REQUESTS": "Anträge",
+      "ATTENDANCE": "Anwesenheit",
+      "SYSTEM": "System"
+    },
+    "emptyTitle": "Alles erledigt",
+    "emptyBody": "Anträge, die auf Sie warten, Anwesenheitsprobleme und fertige Exporte erscheinen hier.",
+    "emptyCategoryTitle": "Nichts vorhanden",
+    "emptyCategoryBody": "Keine Benachrichtigungen in dieser Kategorie.",
+    "loadFailed": "Benachrichtigungen konnten nicht geladen werden",
+    "markFailed": "Die Benachrichtigungen konnten nicht als gelesen markiert werden."
+  }
+}

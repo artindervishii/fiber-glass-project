@@ -1,0 +1,80 @@
+{
+  "label": "Njoftimet",
+  "labelUnread": "Njoftimet, {count} të palexuara",
+  "title": {
+    "LEAVE_REQUEST_SUBMITTED": "Kërkesë për pushim nga {name}",
+    "CORRECTION_SUBMITTED": "Kërkesë për korrigjim nga {name}",
+    "ATTENDANCE_NEEDS_REVIEW": "Prani për t'u kontrolluar: {name}",
+    "SYNC_PROBLEM": "Regjistrime të papranuara: {name}",
+    "MISSED_CLOCK_OUT": "Mungon dalja: {name}",
+    "WEEK_REOPENED": "Java u rihap: {name}",
+    "REPORT_EXPORT_READY": "Eksporti përfundoi",
+    "REPORT_EXPORT_FAILED": "Eksporti dështoi"
+  },
+  "detail": {
+    "leave": "{type} · {range} · {days, plural, one {# ditë pune} other {# ditë pune}}",
+    "correction": "{date} · {reason}",
+    "needsReview": "Regjistrimet presin një kontroll",
+    "sync": "{count, plural, one {# regjistrim nga aplikacioni celular u refuzua} other {# regjistrime nga aplikacioni celular u refuzuan}}",
+    "missedClockOut": "{date} · nuk u regjistrua dalja",
+    "weekReopened": "Java nga {date} · {reason}",
+    "exportReady": "{report} · gati në historikun e eksporteve",
+    "exportFailed": "{report} · nisni përsëri nga Raportet"
+  },
+  "leaveType": {
+    "ANNUAL": "Pushim vjetor",
+    "SICK": "Pushim mjekësor",
+    "UNPAID": "Pushim pa pagesë",
+    "OTHER": "Pushim"
+  },
+  "correctionReason": {
+    "FORGOT_TO_START": "harroi hyrjen",
+    "FORGOT_TO_STOP": "harroi daljen",
+    "FORGOT_BREAK": "harroi pushimin",
+    "BATTERY_EMPTY": "bateria bosh",
+    "NO_SIGNAL": "pa sinjal",
+    "OTHER": "arsye tjetër"
+  },
+  "reopenReason": {
+    "CORRECTION_APPROVED": "u miratua një korrigjim",
+    "ATTENDANCE_CHANGED": "prania ndryshoi",
+    "OTHER": "regjistrimet ndryshuan"
+  },
+  "report": {
+    "TIMESHEET_SUMMARY": "Përmbledhja e orëve",
+    "ATTENDANCE_SESSIONS": "Prania e punonjësve",
+    "LEAVE_REQUESTS": "Kërkesat për pushim",
+    "LEAVE_BALANCES": "Bilancet e pushimeve",
+    "WORKING_HOURS": "Orët e punës",
+    "OVERTIME": "Orët shtesë",
+    "BREAK_DURATIONS": "Kohëzgjatja e pushimeve",
+    "MONTHLY_TIMESHEETS": "Fletët mujore të orëve",
+    "ABSENCES": "Mungesat",
+    "TEAM_HOURS": "Orët sipas ekipit",
+    "PROJECT_HOURS": "Orët sipas projektit",
+    "PAYROLL_PREPARATION": "Përgatitja e pagave",
+    "OTHER": "Raport"
+  },
+  "today": "Sot, {time}",
+  "yesterday": "Dje, {time}",
+  "dealtWith": "Trajtuar",
+  "unread": "E palexuar",
+  "center": {
+    "title": "Njoftimet",
+    "markAllRead": "Shëno të gjitha si të lexuara",
+    "viewAll": "Shiko të gjitha njoftimet",
+    "tabsLabel": "Kategoritë e njoftimeve",
+    "tabs": {
+      "ALL": "Të gjitha",
+      "REQUESTS": "Kërkesat",
+      "ATTENDANCE": "Prania",
+      "SYSTEM": "Sistemi"
+    },
+    "emptyTitle": "Nuk ka asgjë të re",
+    "emptyBody": "Këtu shfaqen kërkesat që ju presin, problemet me praninë dhe eksportet e përfunduara.",
+    "emptyCategoryTitle": "Asgjë këtu",
+    "emptyCategoryBody": "Nuk ka njoftime në këtë kategori.",
+    "loadFailed": "Njoftimet nuk mund të ngarkoheshin",
+    "markFailed": "Njoftimet nuk mund të shënoheshin si të lexuara."
+  }
+}

@@ -8,6 +8,7 @@ export const NAMESPACES = [
   'errors',
   'auth',
   'shell',
+  'alerts',
   'dashboard',
   'employees',
   'teams',

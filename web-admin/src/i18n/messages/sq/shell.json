@@ -71,12 +71,6 @@
     "sendAnnouncementHint": "Për të gjithë punonjësit, ekipet ose individë",
     "exportTimesheetsHint": "{month} · Excel, CSV ose PDF"
   },
-  "alerts": {
-    "label": "Njoftimet",
-    "title": "Njoftimet",
-    "emptyTitle": "Je në rregull me gjithçka",
-    "emptyBody": "Kërkesat që presin për ty, problemet e prezencës dhe eksportet e përfunduara shfaqen këtu."
-  },
   "account": {
     "label": "Menyja e llogarisë",
     "language": "Gjuha",

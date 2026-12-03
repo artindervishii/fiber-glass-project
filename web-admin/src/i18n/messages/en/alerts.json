@@ -1,0 +1,80 @@
+{
+  "label": "Notifications",
+  "labelUnread": "Notifications, {count} unread",
+  "title": {
+    "LEAVE_REQUEST_SUBMITTED": "Leave request from {name}",
+    "CORRECTION_SUBMITTED": "Correction request from {name}",
+    "ATTENDANCE_NEEDS_REVIEW": "Attendance to check: {name}",
+    "SYNC_PROBLEM": "Entries not accepted: {name}",
+    "MISSED_CLOCK_OUT": "Missing clock-out: {name}",
+    "WEEK_REOPENED": "Week reopened: {name}",
+    "REPORT_EXPORT_READY": "Export finished",
+    "REPORT_EXPORT_FAILED": "Export failed"
+  },
+  "detail": {
+    "leave": "{type} · {range} · {days, plural, one {# working day} other {# working days}}",
+    "correction": "{date} · {reason}",
+    "needsReview": "Recorded entries wait for a check",
+    "sync": "{count, plural, one {# entry from the mobile app was rejected} other {# entries from the mobile app were rejected}}",
+    "missedClockOut": "{date} · no clock-out recorded",
+    "weekReopened": "Week of {date} · {reason}",
+    "exportReady": "{report} · ready in the export history",
+    "exportFailed": "{report} · start it again from Reports"
+  },
+  "leaveType": {
+    "ANNUAL": "Annual leave",
+    "SICK": "Sick leave",
+    "UNPAID": "Unpaid leave",
+    "OTHER": "Leave"
+  },
+  "correctionReason": {
+    "FORGOT_TO_START": "forgot to clock in",
+    "FORGOT_TO_STOP": "forgot to clock out",
+    "FORGOT_BREAK": "forgot a break",
+    "BATTERY_EMPTY": "battery empty",
+    "NO_SIGNAL": "no signal",
+    "OTHER": "other reason"
+  },
+  "reopenReason": {
+    "CORRECTION_APPROVED": "a correction was approved",
+    "ATTENDANCE_CHANGED": "attendance changed",
+    "OTHER": "records changed"
+  },
+  "report": {
+    "TIMESHEET_SUMMARY": "Timesheet summary",
+    "ATTENDANCE_SESSIONS": "Employee attendance",
+    "LEAVE_REQUESTS": "Leave requests",
+    "LEAVE_BALANCES": "Leave balances",
+    "WORKING_HOURS": "Working hours",
+    "OVERTIME": "Overtime",
+    "BREAK_DURATIONS": "Break durations",
+    "MONTHLY_TIMESHEETS": "Monthly timesheets",
+    "ABSENCES": "Absences",
+    "TEAM_HOURS": "Hours per team",
+    "PROJECT_HOURS": "Hours per project",
+    "PAYROLL_PREPARATION": "Payroll preparation",
+    "OTHER": "Report"
+  },
+  "today": "Today, {time}",
+  "yesterday": "Yesterday, {time}",
+  "dealtWith": "Dealt with",
+  "unread": "Unread",
+  "center": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications",
+    "tabsLabel": "Notification categories",
+    "tabs": {
+      "ALL": "All",
+      "REQUESTS": "Requests",
+      "ATTENDANCE": "Attendance",
+      "SYSTEM": "System"
+    },
+    "emptyTitle": "You're all caught up",
+    "emptyBody": "Requests that wait for you, attendance problems and finished exports show up here.",
+    "emptyCategoryTitle": "Nothing here",
+    "emptyCategoryBody": "No notifications in this category.",
+    "loadFailed": "Notifications could not be loaded",
+    "markFailed": "The notifications could not be marked as read."
+  }
+}
