@@ -80,7 +80,7 @@ class NotificationCenter {
             Map<String, String> data = new LinkedHashMap<>();
             data.put("notificationId", notification.getId().toString());
             data.putAll(targetData(draft.target()));
-            pushable.enqueue(draft.employeeId(), draft.push(), notification.getId(), data, now);
+            pushable.enqueue(draft, notification.getId(), data, now);
         }
         return created;
     }
@@ -105,14 +105,18 @@ class NotificationCenter {
             this.withDevice = withDevice;
         }
 
-        void enqueue(UUID employeeId, PushKind kind, UUID notificationId, Map<String, String> data, Instant now) {
+        void enqueue(Draft draft, UUID notificationId, Map<String, String> data, Instant now) {
+            UUID employeeId = draft.employeeId();
+            PushKind kind = draft.push();
             EmployeePreferences prefs = preferencesByEmployee.get(employeeId);
             if (!withDevice.contains(employeeId) || prefs == null || !prefs.notifications().wants(kind.category())
                     || (!kind.ignoresQuietHours() && prefs.inQuietHours(now))) {
                 return;
             }
             PushKind.Text text = kind.text(prefs.language());
-            outbox.save(new PushOutboxItem(employeeId, notificationId, text.title(), text.body(),
+            String title = draft.title();
+            String body = kind.showsTitle() && title != null && !title.isBlank() ? title.strip() : text.body();
+            outbox.save(new PushOutboxItem(employeeId, notificationId, text.title(), body,
                     json.writeValueAsString(data), now));
         }
     }

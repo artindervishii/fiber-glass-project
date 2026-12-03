@@ -33,7 +33,9 @@ public class AnnouncementController {
 
     @PostMapping("/announcements")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Publish an announcement", description = "Creates a notification for every recipient and sends a generic push.")
+    @Operation(summary = "Publish an announcement", description = "Creates a notification for every recipient and "
+            + "sends a push with a generic heading and the title, which can appear on lock screens. The body is shown "
+            + "only inside the app.")
     public AnnouncementResponse publishAnnouncement(@Valid @RequestBody CreateAnnouncementRequest request) {
         return announcements.publish(request);
     }

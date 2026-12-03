@@ -5,7 +5,9 @@ import java.util.Map;
 
 /**
  * What a push is about, with its preference category and its generic, localised text. Push texts never
- * contain names, dates, leave types or anything medical: details are shown inside the app only.
+ * contain names, dates, leave types or anything medical: details are shown inside the app only. The one
+ * exception is an announcement, whose push names the title the publisher wrote for all its recipients
+ * (never the body).
  */
 enum PushKind {
     LEAVE_UPDATE(NotificationCategory.LEAVE_UPDATES,
@@ -47,6 +49,11 @@ enum PushKind {
 
     NotificationCategory category() {
         return category;
+    }
+
+    /** Announcement pushes show the announcement's title below the generic heading. */
+    boolean showsTitle() {
+        return this == ANNOUNCEMENT || this == TEAM_UPDATE;
     }
 
     /** Timer reminders still come through during quiet hours. */
