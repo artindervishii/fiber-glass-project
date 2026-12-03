@@ -1,7 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
+import * as ReactNative from 'react-native';
 
 import { renderWithProviders } from '@/components/__tests__/renderWithProviders';
+
+// The first screen test of a file used to load these on first use, inside its own 5 s budget: the theme's
+// colour scheme and Appearance module, Pressable, AppState (refetch on foreground), the window size and
+// Expo's URL polyfill (the fetch stand-in parses every request URL). Cheap when warm, but seconds with a
+// cold transform cache under load, so a full run could time out the first test while the same file passed
+// alone. jest.setup.ts preloads the lazy components the same way; these are the ones screens need on top.
+const LAZY_SCREEN_MODULES = ['Pressable', 'useColorScheme', 'AppState', 'useWindowDimensions'] as const;
+LAZY_SCREEN_MODULES.forEach((name) => void ReactNative[name]);
+ReactNative.Appearance.getColorScheme();
+void globalThis.URL;
 
 const clients: QueryClient[] = [];
 
