@@ -18,8 +18,8 @@ public record SecurityPolicySettings(
         @Nullable @Min(3) @Max(20) Integer lockoutAttempts,
         @Schema(description = "How long the lock lasts; it ends by itself.", example = "15")
         @Nullable @Min(1) @Max(1440) Integer lockoutMinutes,
-        @Schema(description = "Dashboard sessions only: without a request for this long the next refresh fails "
-                + "(AUTH_REFRESH_INVALID) and the user signs in again. The session ends at the latest one access-token "
-                + "lifetime (15 min) later.", example = "30")
-        @Nullable @Min(5) @Max(720) Integer webIdleTimeoutMinutes) {
+        @Schema(description = "Dashboard sessions only: each refresh is valid this long, so a session idle for longer "
+                + "cannot be refreshed (AUTH_REFRESH_INVALID) and the user signs in again. At least one access-token "
+                + "lifetime (15 min). Default 720 (12 h).", example = "720")
+        @Nullable @Min(15) @Max(720) Integer webIdleTimeoutMinutes) {
 }

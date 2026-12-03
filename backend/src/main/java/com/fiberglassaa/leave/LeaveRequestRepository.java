@@ -111,6 +111,10 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
     @Query("select count(r) > 0 from LeaveRequest r join r.documents d where d.documentId in :documentIds")
     boolean anyAttached(@Param("documentIds") Collection<UUID> documentIds);
 
+    /** [document ID, leave request] for each of the documents attached to a request. */
+    @Query("select d.documentId, r from LeaveRequest r join r.documents d where d.documentId in :documentIds")
+    List<Object[]> findByAttachedDocuments(@Param("documentIds") Collection<UUID> documentIds);
+
     /**
      * Global search: request number contains the term (lower case, no wildcards) or the request belongs to one of
      * {@code employeeIds}; exact number, then number prefix, then the rest, newest first.

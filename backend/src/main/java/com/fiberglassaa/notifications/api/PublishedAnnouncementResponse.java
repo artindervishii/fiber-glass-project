@@ -23,5 +23,13 @@ public record PublishedAnnouncementResponse(
         @Schema(description = "Audience size when it was published (the author is not part of it).", example = "42")
         int recipientCount,
         @Schema(description = "Recipients who have opened or marked the notification as read.", example = "31")
-        int readCount) {
+        int readCount,
+        @Schema(description = "Recipients are asked to confirm that they have read it.")
+        boolean confirmationRequested,
+        @Schema(description = "Recipients whose app has been in contact since it was published, or who read it.",
+                example = "41")
+        int deliveredCount,
+        @Schema(description = "Recipients who confirmed that they have read it.", example = "12")
+        int confirmedCount,
+        @Schema(description = "When the last reminder went out.") @Nullable Instant lastRemindedAt) {
 }

@@ -108,7 +108,8 @@ public class EmployeeService {
 
     @Transactional(readOnly = true)
     public PageResponse<EmployeeSummaryResponse> list(@Nullable String search, @Nullable UUID teamId,
-                                                      @Nullable Boolean active, Pageable pageable) {
+                                                      @Nullable Boolean active, @Nullable String role,
+                                                      Pageable pageable) {
         EmployeeFilter filter = accessScope.filterFor(ScopedPermission.EMPLOYEES_READ);
         Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
         if (filter.isEmpty()) {
@@ -116,7 +117,8 @@ public class EmployeeService {
         }
         Set<UUID> teamMembers = teamId == null ? Set.of(NO_ID) : withPlaceholder(teamDirectory.membersOf(List.of(teamId)));
         Page<Employee> result = employees.search(filter.all(), withPlaceholder(filter.employeeIds()), teamId != null,
-                teamMembers, active, Search.containsPattern(search), page);
+                teamMembers, active, role == null || role.isBlank() ? null : role.strip(),
+                Search.containsPattern(search), page);
         Map<UUID, IdName> teams = teamDirectory.teamsOf(result.map(Employee::getId).getContent());
         return PageResponse.of(result, employee -> IdentityMapper.summary(employee, teams.get(employee.getId())));
     }
@@ -154,8 +156,9 @@ public class EmployeeService {
         }
 
         // Invited employees choose their password through the emailed link; until then nobody knows this one.
-        String oneTimePassword = invite ? null : OneTimePasswords.generate();
-        String initialPassword = invite ? OneTimePasswords.generate() + OneTimePasswords.generate() : oneTimePassword;
+        int minLength = companySettings.securityPolicy().passwordMinLength();
+        String oneTimePassword = invite ? null : OneTimePasswords.generate(minLength);
+        String initialPassword = invite ? OneTimePasswords.generate(Math.max(minLength, 29)) : oneTimePassword;
         User user = users.save(new User(email, passwordEncoder.encode(initialPassword), !invite, now));
         user.replaceRoles(resolvedRoles, now);
         Employee employee = new Employee(request.employeeNumber().strip(), request.firstName().strip(),
@@ -287,7 +290,7 @@ public class EmployeeService {
         accessScope.require(GlobalPermission.EMPLOYEES_MANAGE);
         User user = userOf(load(employeeId));
         requireMayManageAccount(user);
-        String oneTimePassword = OneTimePasswords.generate();
+        String oneTimePassword = OneTimePasswords.generate(companySettings.securityPolicy().passwordMinLength());
         user.changePassword(passwordEncoder.encode(oneTimePassword), true, clock.instant());
         passwordTokens.revokeAll(user.getId());
         events.publishEvent(new UserSessionsRevoked(user.getId(), SessionRevocationReason.PASSWORD_RESET));

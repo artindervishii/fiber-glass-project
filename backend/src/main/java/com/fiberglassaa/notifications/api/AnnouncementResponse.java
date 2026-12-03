@@ -21,5 +21,9 @@ public record AnnouncementResponse(
         @Nullable Instant eventEndsAt,
         @Nullable String locationName,
         @Nullable String locationAddress,
-        @Schema(description = "Management responses only.") @Nullable Integer recipientCount) {
+        @Schema(description = "Management responses only.") @Nullable Integer recipientCount,
+        @Schema(description = "Recipients are asked to confirm that they have read it "
+                + "(POST /me/announcements/{id}/confirm).")
+        boolean confirmationRequested,
+        @Schema(description = "When I confirmed it; in my own copy only.") @Nullable Instant confirmedAt) {
 }

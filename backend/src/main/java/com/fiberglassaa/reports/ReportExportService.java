@@ -13,6 +13,7 @@ import com.fiberglassaa.reports.api.ReportKey;
 import com.fiberglassaa.reports.api.ReportParameters;
 import com.fiberglassaa.reports.api.ReportPreviewRequest;
 import com.fiberglassaa.reports.api.ReportPreviewResponse;
+import com.fiberglassaa.reports.api.ReportSummary;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -95,38 +96,52 @@ class ReportExportService {
     }
 
     /**
-     * The first rows, exactly as the files hold them (chosen columns included; totals rows are added to files only).
-     * Not audited: nothing leaves the dashboard.
+     * The first rows, exactly as the files hold them (chosen columns included; totals rows are added to files only),
+     * and the summary of the whole report for the preview's tiles, so the report runs in full. Not audited: nothing
+     * leaves the dashboard.
      */
     ReportPreviewResponse preview(ReportPreviewRequest request) {
         List<String> columns = ReportLayout.validColumns(request.report(), request.columns());
-        PreparedReport report = ReportLayout.apply(runner.prepare(request.report(), request.parameters()), columns,
-                false);
+        PreparedReport full = runner.prepare(request.report(), request.parameters());
+        ReportSummaryAccumulator summary = new ReportSummaryAccumulator(full.columns());
+        PreparedReport counted = new PreparedReport(full.key(), full.baseName(), full.columns(), full.totalRows(),
+                sink -> full.body().writeTo(new ReportRowSink() {
+                    @Override
+                    public void row(List<?> cells) throws IOException {
+                        summary.accept(cells);
+                        sink.row(cells);
+                    }
+
+                    @Override
+                    public void group(String label) throws IOException {
+                        sink.group(label);
+                    }
+
+                    @Override
+                    public void endGroups() throws IOException {
+                        sink.endGroups();
+                    }
+
+                    @Override
+                    public void flush() throws IOException {
+                        sink.flush();
+                    }
+                }));
+        PreparedReport report = ReportLayout.apply(counted, columns, false);
         int limit = ReportCatalog.PREVIEW_ROW_LIMIT;
         List<List<@Nullable Object>> rows = new ArrayList<>();
-        boolean[] more = {false};
         try {
-            report.body().writeTo(new ReportRowSink() {
-                @Override
-                public void row(List<?> cells) {
-                    if (rows.size() < limit) {
-                        rows.add(new ArrayList<>(cells));
-                    } else {
-                        more[0] = true;
-                    }
-                }
-
-                @Override
-                public boolean wantsMore() {
-                    return !more[0];
+            report.body().writeTo(cells -> {
+                if (rows.size() < limit) {
+                    rows.add(new ArrayList<>(cells));
                 }
             });
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
-        Long total = report.totalRows();
-        boolean truncated = more[0] || (total != null && total > rows.size());
-        return new ReportPreviewResponse(report.key(), report.columns(), rows, truncated, total);
+        ReportSummary totals = summary.result();
+        return new ReportPreviewResponse(report.key(), report.columns(), rows, totals.rows() > rows.size(),
+                totals.rows(), totals);
     }
 
     @Transactional

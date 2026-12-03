@@ -4,6 +4,8 @@ import com.fiberglassaa.leave.api.LeaveRequestStatus;
 import com.fiberglassaa.leave.api.LeaveType;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -39,8 +41,23 @@ public class LeaveDirectory {
     }
 
     public Optional<LeaveRequestInfo> find(UUID leaveRequestId) {
-        return requests.findById(leaveRequestId).map(request -> new LeaveRequestInfo(request.getId(),
-                request.getEmployeeId(), request.getType(), request.getStartDate(), request.getEndDate(),
-                request.getWorkingDays(), request.getStatus(), request.getDecidedByEmployeeId()));
+        return requests.findById(leaveRequestId).map(LeaveDirectory::info);
+    }
+
+    /** The leave request each of the given documents is attached to (a certificate to its sick leave). */
+    public Map<UUID, LeaveRequestInfo> byAttachedDocuments(Collection<UUID> documentIds) {
+        Map<UUID, LeaveRequestInfo> result = new HashMap<>();
+        if (!documentIds.isEmpty()) {
+            for (Object[] row : requests.findByAttachedDocuments(Set.copyOf(documentIds))) {
+                result.put((UUID) row[0], info((LeaveRequest) row[1]));
+            }
+        }
+        return result;
+    }
+
+    private static LeaveRequestInfo info(LeaveRequest request) {
+        return new LeaveRequestInfo(request.getId(), request.getEmployeeId(), request.getType(),
+                request.getStartDate(), request.getEndDate(), request.getWorkingDays(), request.getStatus(),
+                request.getDecidedByEmployeeId());
     }
 }

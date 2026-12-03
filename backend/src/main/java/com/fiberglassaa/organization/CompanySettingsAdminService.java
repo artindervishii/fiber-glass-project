@@ -25,13 +25,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class CompanySettingsAdminService {
 
     private final CompanySettingsService settings;
+    private final CompanyLogoService logos;
     private final AccessScope accessScope;
     private final AuditService audit;
     private final Clock clock;
 
-    public CompanySettingsAdminService(CompanySettingsService settings, AccessScope accessScope, AuditService audit,
-                                       Clock clock) {
+    public CompanySettingsAdminService(CompanySettingsService settings, CompanyLogoService logos,
+                                       AccessScope accessScope, AuditService audit, Clock clock) {
         this.settings = settings;
+        this.logos = logos;
         this.accessScope = accessScope;
         this.audit = audit;
         this.clock = clock;
@@ -40,7 +42,7 @@ public class CompanySettingsAdminService {
     @Transactional(readOnly = true)
     public CompanySettingsResponse get() {
         accessScope.require(GlobalPermission.SETTINGS_MANAGE);
-        return OrganizationMapper.settings(settings.load());
+        return OrganizationMapper.settings(settings.load(), logos.details().orElse(null));
     }
 
     @Transactional
@@ -63,6 +65,11 @@ public class CompanySettingsAdminService {
         current.updateCompany(request.companyName().strip(), request.companyCity(), request.supportPhone(),
                 request.supportEmail(), TimeZones.requireValid(request.defaultTimeZone(), "defaultTimeZone"),
                 request.defaultHolidayRegion(), request.defaultLanguage(), request.defaultWorkScheduleId(), now);
+        CompanyProfile profile = current.profile();
+        current.updateRegistration(keep(request.commercialRegister(), profile.commercialRegister()),
+                keep(request.addressStreet(), profile.addressStreet()),
+                keep(request.addressPostcode(), profile.addressPostcode()),
+                keep(request.addressCountry(), profile.addressCountry()), now);
         current.updateAttendancePolicy(new AttendancePolicy(attendance.breakAfterMinutes(),
                 attendance.breakRequiredMinutes(), attendance.extendedBreakAfterMinutes(),
                 attendance.extendedBreakRequiredMinutes(), attendance.minBreakSeconds(),
@@ -86,10 +93,18 @@ public class CompanySettingsAdminService {
             details.put("security", request.security());
         }
         audit.record("COMPANY_SETTINGS_UPDATED", "COMPANY_SETTINGS", null, null, details);
-        return OrganizationMapper.settings(settings.flush(current));
+        return OrganizationMapper.settings(settings.flush(current), logos.details().orElse(null));
     }
 
     private static int orElse(@Nullable Integer value, int current) {
         return value == null ? current : value;
+    }
+
+    /** Absent keeps the current value; blank clears it. */
+    private static @Nullable String keep(@Nullable String sent, @Nullable String current) {
+        if (sent == null) {
+            return current;
+        }
+        return sent.isBlank() ? null : sent.strip();
     }
 }

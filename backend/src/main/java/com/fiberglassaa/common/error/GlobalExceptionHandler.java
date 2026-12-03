@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiProblem> handleApi(ApiException ex, HttpServletRequest request) {
-        if (ex.code().status().is5xxServerError() && ex.code() != ErrorCode.NOT_IMPLEMENTED) {
+        if (ex.code().status().is5xxServerError()) {
             log.error("API error {}", ex.code());
         } else {
             log.debug("API error {}", ex.code());

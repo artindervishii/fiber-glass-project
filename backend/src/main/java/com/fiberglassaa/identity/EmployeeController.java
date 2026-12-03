@@ -42,13 +42,17 @@ public class EmployeeController {
     }
 
     @GetMapping
-    @Operation(summary = "List employees", description = "Scoped: supervisors see their teams, HR/admin everyone. Sort: lastName, firstName, employeeNumber.")
+    @Operation(summary = "List employees", description = "Scoped: supervisors see their teams, HR/admin everyone. "
+            + "Sort: lastName, firstName, employeeNumber.")
     public PageResponse<EmployeeSummaryResponse> listEmployees(
             @Parameter(description = "Matches name, employee number or email.") @RequestParam(required = false) @Nullable String search,
             @RequestParam(required = false) @Nullable UUID teamId,
             @RequestParam(required = false) @Nullable Boolean active,
+            @Parameter(description = "Role code, e.g. SUPERVISOR: only employees whose account holds that role "
+                    + "(Settings > Roles: totalItems is the role's number of users).")
+            @RequestParam(required = false) @Nullable String role,
             @ParameterObject Pageable pageable) {
-        return employees.list(search, teamId, active, pageable);
+        return employees.list(search, teamId, active, role, pageable);
     }
 
     @PostMapping

@@ -93,12 +93,12 @@ app:
     login-requests-per-minute: 20
     # A phone can die between the server rotating the refresh token and the app saving the new one, and be
     # reopened hours later: the old token keeps working from the same device while its successor is unused.
-    # It never outlives the successor's own lifetime, so WEB sessions stay within their 12 h.
+    # It never outlives the successor's own lifetime, so WEB sessions stay within their inactivity window.
     refresh-reuse-grace: 7d
     # Browser sessions (login with clientType WEB, via the dashboard server). Mobile keeps app.security.jwt.
+    # Their refresh tokens last the company setting security.webIdleTimeoutMinutes (default 12 h).
     web:
       access-token-ttl: 15m
-      refresh-token-ttl: 12h
   # Two-step sign-in (authenticator app) for dashboard sign-ins; who needs it is a company setting.
   mfa:
     issuer: fiberglass-aa

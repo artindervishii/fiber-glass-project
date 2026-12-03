@@ -24,18 +24,31 @@ public class TestTokens {
         this.properties = properties;
     }
 
+    /** A dashboard (WEB) session's token: it reaches every endpoint the roles allow. */
     public String accessToken(UUID userId, UUID employeeId, String... roles) {
         Instant now = Instant.now();
         return token(userId, employeeId, now, now.plus(properties.jwt().accessTokenTtl()), roles);
     }
 
+    /** The employee app's token: it reaches only /auth, /me and document content. */
+    public String appAccessToken(UUID userId, UUID employeeId, String... roles) {
+        Instant now = Instant.now();
+        return token("MOBILE", userId, employeeId, now, now.plus(properties.jwt().accessTokenTtl()), roles);
+    }
+
     public String token(UUID userId, UUID employeeId, Instant issuedAt, Instant expiresAt, String... roles) {
+        return token(JwtClaims.CLIENT_TYPE_WEB, userId, employeeId, issuedAt, expiresAt, roles);
+    }
+
+    private String token(String clientType, UUID userId, UUID employeeId, Instant issuedAt, Instant expiresAt,
+                         String... roles) {
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer(properties.jwt().issuer())
                 .subject(userId.toString())
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
-                .claim(JwtClaims.ROLES, List.of(roles));
+                .claim(JwtClaims.ROLES, List.of(roles))
+                .claim(JwtClaims.CLIENT_TYPE, clientType);
         if (employeeId != null) {
             claims.claim(JwtClaims.EMPLOYEE_ID, employeeId.toString());
         }

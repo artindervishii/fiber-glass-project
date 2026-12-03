@@ -2,6 +2,7 @@ package com.fiberglassaa.organization;
 
 import com.fiberglassaa.common.api.EmployeeRef;
 import com.fiberglassaa.common.api.IdName;
+import com.fiberglassaa.organization.api.CompanyLogoResponse;
 import com.fiberglassaa.organization.api.AssignedJobSiteResponse;
 import com.fiberglassaa.organization.api.AssignmentResponse;
 import com.fiberglassaa.organization.api.AttendancePolicySettings;
@@ -71,12 +72,13 @@ final class OrganizationMapper {
                 policy.lockoutAttempts(), policy.lockoutMinutes(), policy.webIdleTimeoutMinutes());
     }
 
-    static CompanySettingsResponse settings(CompanySettings settings) {
+    static CompanySettingsResponse settings(CompanySettings settings, @Nullable CompanyLogoResponse logo) {
         CompanyProfile profile = settings.profile();
         AttendancePolicy attendance = settings.attendancePolicy();
         LeavePolicy leave = settings.leavePolicy();
         return new CompanySettingsResponse(profile.companyName(), profile.companyCity(), profile.supportPhone(),
-                profile.supportEmail(), profile.defaultTimeZone(), profile.defaultHolidayRegion(),
+                profile.supportEmail(), profile.commercialRegister(), profile.addressStreet(),
+                profile.addressPostcode(), profile.addressCountry(), profile.defaultTimeZone(), profile.defaultHolidayRegion(),
                 profile.defaultLanguage(), profile.defaultWorkScheduleId(),
                 new AttendancePolicySettings(attendance.breakAfterMinutes(), attendance.breakRequiredMinutes(),
                         attendance.extendedBreakAfterMinutes(), attendance.extendedBreakRequiredMinutes(),
@@ -86,7 +88,7 @@ final class OrganizationMapper {
                 new LeavePolicySettings(leave.annualLeaveDays(), leave.carryOverExpiryMonth(),
                         leave.carryOverExpiryDay(), leave.halfDaysAllowed(), leave.sickCertificateRequiredFromDay(),
                         leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays()),
-                security(settings.securityPolicy()),
+                security(settings.securityPolicy()), logo,
                 settings.getUpdatedAt(), settings.getVersion());
     }
 }
