@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-fiberglass}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
@@ -21,9 +21,10 @@ services:
   # Read it at http://localhost:8025. Nothing leaves the machine.
   mail:
     image: axllent/mailpit:v1.27
+    # Localhost only: the inbox holds invitation and reset links. The backend container reaches it as `mail`.
     ports:
-      - "${MAIL_PORT:-1025}:1025"
-      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAIL_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
   # Optional: run the backend in a container too (`docker compose --profile app up`).
   # For day-to-day development run it with Gradle instead (see README).
