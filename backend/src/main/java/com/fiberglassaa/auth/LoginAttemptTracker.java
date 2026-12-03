@@ -1,10 +1,13 @@
 package com.fiberglassaa.auth;
 
+import com.fiberglassaa.organization.CompanySettingsService;
+import com.fiberglassaa.organization.SecurityPolicy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -19,20 +22,35 @@ public class LoginAttemptTracker {
     private static final int CLEANUP_THRESHOLD = 10_000;
 
     private final Map<String, Attempts> attempts = new ConcurrentHashMap<>();
-    private final int maxFailures;
     private final Duration window;
-    private final Duration lockDuration;
+    private final Supplier<Limits> limits;
 
+    /** Sign-in failures: the number of attempts and the lock come from the company's security settings. */
     @Autowired
+    public LoginAttemptTracker(AuthProperties properties, CompanySettingsService settings) {
+        this(properties.failureWindow(), () -> {
+            SecurityPolicy policy = settings.securityPolicy();
+            return new Limits(policy.lockoutAttempts(), Duration.ofMinutes(policy.lockoutMinutes()));
+        });
+    }
+
+    /** Fixed limits from the configuration. */
     public LoginAttemptTracker(AuthProperties properties) {
         this(properties.maxFailedAttempts(), properties.failureWindow(), properties.lockDuration());
     }
 
     /** A tracker with its own limit, e.g. for wrong second-step codes. */
     LoginAttemptTracker(int maxFailures, Duration window, Duration lockDuration) {
-        this.maxFailures = maxFailures;
+        this(window, () -> new Limits(maxFailures, lockDuration));
+    }
+
+    private LoginAttemptTracker(Duration window, Supplier<Limits> limits) {
         this.window = window;
-        this.lockDuration = lockDuration;
+        this.limits = limits;
+    }
+
+    /** Failures that lock a login, and for how long. */
+    record Limits(int maxFailures, Duration lockDuration) {
     }
 
     /** Result of a failed attempt: {@code lockedUntil} is set when this failure triggered or hit a lock. */
@@ -55,6 +73,8 @@ public class LoginAttemptTracker {
         if (attempts.size() > CLEANUP_THRESHOLD) {
             attempts.values().removeIf(entry -> entry.isStale(now, window));
         }
+        Limits limit = limits.get();
+        int maxFailures = limit.maxFailures();
         Attempts updated = attempts.compute(login, (key, current) -> {
             Attempts next = current == null || current.isStale(now, window) ? new Attempts(now) : current.copy();
             if (next.lockedUntil != null && next.lockedUntil.isAfter(now)) {
@@ -62,7 +82,7 @@ public class LoginAttemptTracker {
             }
             next.failures++;
             if (next.failures >= maxFailures) {
-                next.lockedUntil = now.plus(lockDuration);
+                next.lockedUntil = now.plus(limit.lockDuration());
                 next.windowStart = now;
             }
             return next;

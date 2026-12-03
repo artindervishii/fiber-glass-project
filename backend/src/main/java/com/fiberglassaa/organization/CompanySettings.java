@@ -106,6 +106,18 @@ public class CompanySettings {
     @Column(name = "mfa_requirement", nullable = false, length = 30)
     private MfaRequirement mfaRequirement;
 
+    @Column(name = "password_min_length", nullable = false)
+    private int passwordMinLength;
+
+    @Column(name = "lockout_attempts", nullable = false)
+    private int lockoutAttempts;
+
+    @Column(name = "lockout_minutes", nullable = false)
+    private int lockoutMinutes;
+
+    @Column(name = "web_idle_timeout_minutes", nullable = false)
+    private int webIdleTimeoutMinutes;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -157,11 +169,16 @@ public class CompanySettings {
 
     public void updateSecurityPolicy(SecurityPolicy policy, Instant now) {
         this.mfaRequirement = policy.mfaRequirement();
+        this.passwordMinLength = policy.passwordMinLength();
+        this.lockoutAttempts = policy.lockoutAttempts();
+        this.lockoutMinutes = policy.lockoutMinutes();
+        this.webIdleTimeoutMinutes = policy.webIdleTimeoutMinutes();
         this.updatedAt = now;
     }
 
     public SecurityPolicy securityPolicy() {
-        return new SecurityPolicy(mfaRequirement);
+        return new SecurityPolicy(mfaRequirement, passwordMinLength, lockoutAttempts, lockoutMinutes,
+                webIdleTimeoutMinutes);
     }
 
     public AttendancePolicy attendancePolicy() {

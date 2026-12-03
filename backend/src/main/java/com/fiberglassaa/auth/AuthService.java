@@ -231,7 +231,7 @@ public class AuthService {
             current = unusedSuccessorOrRevoke(token, now);
             predecessor = token;
         }
-        if (!current.getExpiresAt().isAfter(now)) {
+        if (!current.getExpiresAt().isAfter(now) || refreshTokens.idle(current, now)) {
             throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
         }
         LoginAccount account = accounts.getAccount(current.getUserId());
@@ -330,6 +330,7 @@ public class AuthService {
         if (request.newPassword().equals(request.currentPassword())) {
             throw ApiException.invalidField("newPassword", FieldErrorCode.NOT_ALLOWED);
         }
+        accounts.requireAllowedPassword("newPassword", request.newPassword());
         accounts.changePassword(user.userId(), passwordEncoder.encode(request.newPassword()));
         refreshTokens.revokeAllOfUser(user.userId(), currentSessionFamily(), RevocationReason.PASSWORD_CHANGED);
         log.info("Password changed for user {}", user.userId());

@@ -117,6 +117,7 @@ public class AssignmentService {
         requireSiteOfProject(request.jobSiteId(), assignment.getProjectId());
         requireDates(request.validFrom(), request.validTo());
         assignment.update(request.jobSiteId(), request.validFrom(), request.validTo(), clock.instant());
+        assignments.saveAndFlush(assignment);
         audit.record("ASSIGNMENT_UPDATED", "EMPLOYEE_ASSIGNMENT", assignmentId, assignment.getEmployeeId(), Map.of());
         return toResponse(assignment);
     }

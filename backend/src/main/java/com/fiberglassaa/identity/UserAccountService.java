@@ -1,6 +1,7 @@
 package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.organization.CompanySettingsService;
 import java.time.Clock;
 import java.time.Instant;
@@ -85,6 +86,13 @@ public class UserAccountService {
 
     /** Sets a password chosen by the user; clears the forced change. */
     @Transactional
+    /** VALIDATION_FAILED (fieldErrors[field] TOO_SHORT) below the company's minimum password length. */
+    public void requireAllowedPassword(String field, String newPassword) {
+        if (newPassword.length() < companySettings.securityPolicy().passwordMinLength()) {
+            throw ApiException.invalidField(field, FieldErrorCode.TOO_SHORT);
+        }
+    }
+
     public void changePassword(UUID userId, String newPasswordHash) {
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User not found."));
         user.changePassword(newPasswordHash, false, clock.instant());
