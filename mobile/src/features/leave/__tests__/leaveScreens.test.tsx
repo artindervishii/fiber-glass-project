@@ -6,6 +6,7 @@ import { useSessionStore } from '@/features/auth';
 import { clearTestClients, freezeToday, renderScreen } from '@/features/hours/__tests__/renderScreen';
 
 import { resetQueueMemoryForTests } from '../certificates/certificateQueue';
+import { takePhoto } from '../certificates/pickers';
 import { LeaveDetailsScreen } from '../LeaveDetailsScreen';
 import { LeaveOverviewScreen } from '../LeaveOverviewScreen';
 import { NewLeaveRequestScreen } from '../NewLeaveRequestScreen';
@@ -369,5 +370,57 @@ describe('leave details', () => {
     expect(await screen.findByText('Certificate still needed')).toBeTruthy();
     expect(screen.getByText('Hand it in by Thu, 3 Dec so these days count as sick leave.')).toBeTruthy();
     expect(screen.getByText('No signal? Photos are kept on this device and sent later.')).toBeTruthy();
+  });
+
+  it('confirms a received photo with who it went to, Retake and Add page (field/certificate-added)', async () => {
+    const sick = leave({
+      type: 'SICK',
+      startDate: '2026-11-30',
+      endDate: '2026-12-02',
+      workingDays: 3,
+      certificateRequired: true,
+      cancellable: false,
+      documents: [
+        {
+          id: '0d0c0000-0000-4000-8000-000000000001',
+          category: 'MEDICAL_CERTIFICATE',
+          contentType: 'image/jpeg',
+          fileName: 'certificate_30-11.jpg',
+          sizeBytes: 1887437,
+          uploadedAt: '2026-11-30T10:41:00Z',
+        },
+      ],
+    });
+    installFetch({ [path(sick.id)]: () => jsonResponse(200, sick) });
+    await renderScreen(<LeaveDetailsScreen id={sick.id} />);
+    expect(await screen.findByText('Certificate received')).toBeTruthy();
+    expect(screen.getByText('Sent to Markus Vogel today at 11:41.')).toBeTruthy();
+    expect(screen.getByText('Photo · 1.8 MB')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('certificate-retake'));
+    expect(jest.mocked(takePhoto)).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('certificate-add-page')).toBeTruthy();
+  });
+
+  it('offers no Retake when the certificate handed in is a PDF', async () => {
+    const sick = leave({
+      type: 'SICK',
+      certificateRequired: true,
+      cancellable: false,
+      documents: [
+        {
+          id: '0d0c0000-0000-4000-8000-000000000002',
+          category: 'MEDICAL_CERTIFICATE',
+          contentType: 'application/pdf',
+          fileName: 'attest.pdf',
+          sizeBytes: 248311,
+          uploadedAt: '2026-11-30T10:41:00Z',
+        },
+      ],
+    });
+    installFetch({ [path(sick.id)]: () => jsonResponse(200, sick) });
+    await renderScreen(<LeaveDetailsScreen id={sick.id} />);
+    expect(await screen.findByText('Certificate received')).toBeTruthy();
+    expect(screen.queryByTestId('certificate-retake')).toBeNull();
+    expect(screen.getByTestId('certificate-add-page')).toBeTruthy();
   });
 });
