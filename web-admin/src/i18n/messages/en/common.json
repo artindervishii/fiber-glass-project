@@ -145,5 +145,11 @@
     "uploading": "Uploading {percent} %",
     "remove": "Remove {name}",
     "retry": "Try again"
+  },
+  "recordChanged": {
+    "title": "This record was changed elsewhere",
+    "subtitle": "The page you see is out of date",
+    "body": "Someone saved a change after you opened this page. Your changes were not saved, so nothing was overwritten. Reload to see the current state.",
+    "reload": "Reload"
   }
 }

@@ -7,7 +7,7 @@ import type { Crumb } from '@/components/navigation/Breadcrumbs';
 import type { Access, Me } from '@/lib/auth/access';
 import { AccessProvider } from '@/lib/auth/AccessProvider';
 import type { SidebarPreference } from '@/lib/preferences/sidebar';
-import { activeNavItem, visibleNavigation } from './navigation';
+import { activeNavItem, NAV_GROUPS, visibleNavigation } from './navigation';
 import { NavDrawer } from './NavDrawer';
 import { PageMetaProvider, usePageMeta } from './PageMeta';
 import { SearchDialog } from './SearchDialog';
@@ -60,7 +60,9 @@ function ShellFrame({
   }
 
   const groups = useMemo(() => visibleNavigation(access), [access]);
-  const active = activeNavItem(pathname, groups);
+  // Looked up in the whole navigation, so a page the role may not open still names its section (as drawn for
+  // the permission-denied state); the sidebar only lists the visible ones.
+  const active = activeNavItem(pathname, NAV_GROUPS);
 
   const crumbs = useMemo<Crumb[]>(() => {
     const pageCrumbs = meta?.crumbs ?? [];

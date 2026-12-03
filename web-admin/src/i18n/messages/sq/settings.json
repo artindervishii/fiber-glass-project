@@ -1,1 +1,373 @@
-{}
+{
+  "title": "Cilësimet",
+  "description": "Rregullat e kompanisë për orarin e punës, pushimet, vendndodhjen dhe qasjen",
+  "sectionsLabel": "Seksionet e cilësimeve",
+  "sections": {
+    "company": {
+      "nav": "Kompania",
+      "title": "Kompania"
+    },
+    "working-time": {
+      "nav": "Orari i punës",
+      "title": "Orari i punës"
+    },
+    "leave": {
+      "nav": "Pushimet",
+      "title": "Pushimet"
+    },
+    "location": {
+      "nav": "Vendndodhja",
+      "title": "Vendndodhja"
+    },
+    "roles": {
+      "nav": "Rolet dhe lejet",
+      "title": "Rolet dhe lejet"
+    },
+    "security": {
+      "nav": "Siguria dhe llogaria",
+      "title": "Siguria dhe llogaria"
+    }
+  },
+  "status": {
+    "saved": "Të gjitha ndryshimet u ruajtën",
+    "unsaved": "Ndryshime të paruajtura",
+    "saving": "Duke ruajtur…",
+    "unsavedHint": "Në këtë faqe ka ndryshime të paruajtura."
+  },
+  "save": "Ruaj ndryshimet",
+  "discard": "Hidh poshtë",
+  "savedToast": "Cilësimet u ruajtën",
+  "saveFailed": "Cilësimet nuk mund të ruheshin. {reason}",
+  "loadFailed": "Cilësimet nuk mund të ngarkoheshin",
+  "validation": {
+    "required": "Shkruani një vlerë.",
+    "tooLong": "Përdorni më së shumti {max} karaktere.",
+    "email": "Shkruani një adresë email-i si zyra@shembull.com.",
+    "number": "Shkruani një numër të plotë nga {min} deri në {max}.",
+    "duration": "Shkruani një kohë nga {min} deri në {max}, në formatin h:mm.",
+    "extendedBreakAfter": "Pushimi më i gjatë nuk mund të jetë para pushimit të parë.",
+    "extendedBreakRequired": "Pushimi më i gjatë nuk mund të jetë më i shkurtër se pushimi i parë.",
+    "nearLimit": "Njoftimi duhet të vijë para kufirit ditor."
+  },
+  "units": {
+    "hours": "orë",
+    "minutes": "min",
+    "seconds": "sek",
+    "days": "ditë",
+    "characters": "karaktere",
+    "attempts": "tentativa"
+  },
+  "company": {
+    "title": "Kompania",
+    "description": "Emri, kontaktet, gjuha dhe rajoni",
+    "companyCard": "Kompania",
+    "name": "Emri i kompanisë",
+    "email": "Email-i i kontaktit",
+    "phone": "Telefoni",
+    "town": "Qyteti",
+    "languageCard": "Gjuha dhe rajoni",
+    "defaultLanguage": "Gjuha e paracaktuar",
+    "defaultLanguageHint": "Për punonjësit e rinj dhe për eksportet. Secili mund ta ndryshojë në profilin e vet.",
+    "timeZone": "Zona kohore",
+    "timeZoneHint": "E paracaktuara e kompanisë; çdo punonjës ka zonën e vet kohore."
+  },
+  "workingTime": {
+    "title": "Orari i punës",
+    "description": "Oraret, pushimet, orët shtesë dhe kufiri ditor. Të gjitha vlerat janë rregulla të kompanisë dhe mund të ndryshohen.",
+    "schedules": {
+      "title": "Oraret standarde të punës",
+      "add": "Shto orar",
+      "empty": "Ende nuk ka orare pune",
+      "emptyBody": "Shtoni orarin e parë për t'u caktuar punonjësve orët e kontratës.",
+      "columns": {
+        "name": "Orari",
+        "days": "Ditët",
+        "daily": "Synimi ditor",
+        "weekly": "Në javë"
+      },
+      "default": "I paracaktuar",
+      "inactive": "Joaktiv",
+      "noDays": "Pa ditë pune",
+      "varies": "Ndryshon",
+      "dayRange": "{from} – {to}",
+      "edit": "Ndrysho orarin",
+      "makeDefault": "Bëje të paracaktuar për punonjësit e rinj",
+      "defaultSaved": "{name} tani është orari i paracaktuar",
+      "dialog": {
+        "newTitle": "Orar i ri pune",
+        "editTitle": "Ndrysho orarin e punës",
+        "subtitle": "Koha e kontratës për çdo ditë të javës. Ditët me 0:00 nuk janë ditë pune.",
+        "name": "Emri",
+        "description": "Përshkrimi",
+        "days": "Synimi për ditë",
+        "active": "Aktiv",
+        "activeHint": "Oraret joaktive nuk mund t'u caktohen punonjësve.",
+        "create": "Shto orarin",
+        "save": "Ruaj orarin",
+        "created": "Orari u shtua",
+        "saved": "Orari u ruajt",
+        "failed": "Orari nuk mund të ruhej. {reason}"
+      }
+    },
+    "breaks": {
+      "title": "Pushimet gjatë punës",
+      "first": "Pushim pas",
+      "firstHint": "Pushimi që aplikacioni kujton pasi është punuar kaq kohë.",
+      "extended": "Pushim më i gjatë pas",
+      "extendedHint": "Pushimi që pritet në ditët e gjata.",
+      "after": "pas",
+      "atLeast": "të paktën",
+      "minBreak": "Pushimi më i shkurtër që llogaritet",
+      "minBreakHint": "Pushimet më të shkurtra hidhen poshtë."
+    },
+    "overtime": {
+      "title": "Orët shtesë dhe kufiri ditor",
+      "rule": "Orët shtesë fillojnë",
+      "ruleHint": "Orët mbi këtë vlerë llogariten si orë shtesë.",
+      "AFTER_WEEKLY_TARGET": "Mbi orët javore të kontratës",
+      "AFTER_DAILY_TARGET": "Mbi orët ditore të kontratës",
+      "nearLimit": "Njoftim për ditë të gjatë në aplikacion",
+      "nearLimitHint": "Punonjësit shohin një njoftim kur arrijnë këtë kohë pune.",
+      "dailyLimit": "Kufiri ditor · pyetja „Ende në punë?“",
+      "dailyLimitHint": "Aplikacioni pyet nëse punonjësi është ende në punë."
+    }
+  },
+  "leave": {
+    "title": "Pushimet",
+    "description": "E drejta, bartja, festat zyrtare dhe raportet mjekësore",
+    "entitlement": {
+      "title": "E drejta dhe bartja",
+      "annual": "E drejta vjetore për pushim",
+      "annualHint": "E paracaktuar për punonjësit e rinj. Mund të ndryshohet për secilin.",
+      "expiry": "Ditët e bartura skadojnë më",
+      "expiryHint": "Bartja e papërdorur fshihet pas kësaj date të vitit pasues.",
+      "month": "Muaji"
+    },
+    "holidays": {
+      "title": "Festat zyrtare",
+      "count": "{count, plural, =0 {Asnjë ditë në {year}} one {# ditë në {year}} other {# ditë në {year}}}",
+      "region": "Kalendari i festave",
+      "regionHint": "I paracaktuar për punonjësit e rinj. Festat nuk llogariten si ditë pushimi.",
+      "regionName": "{country} · {region}",
+      "previousYear": "Viti i kaluar",
+      "nextYear": "Viti i ardhshëm",
+      "add": "Shto festë",
+      "empty": "Asnjë festë zyrtare në {year}",
+      "emptyBody": "Shtoni festat e këtij kalendari që të mos llogariten si ditë pune.",
+      "loadFailed": "Festat zyrtare nuk mund të ngarkoheshin",
+      "edit": "Ndrysho festën",
+      "delete": "Fshi festën",
+      "actionsFor": "Veprimet për {name}",
+      "deleteTitle": "Të fshihet {name}?",
+      "deleteBody": "{date} bëhet sërish ditë pune në këtë kalendar. Sistemi i rillogarit oraret dhe bilancet e pushimeve.",
+      "deleted": "Festa u fshi",
+      "deleteFailed": "Festa nuk mund të fshihej. {reason}",
+      "dialog": {
+        "newTitle": "Festë e re zyrtare",
+        "editTitle": "Ndrysho festën zyrtare",
+        "date": "Data",
+        "name": "Emri",
+        "create": "Shto festën",
+        "save": "Ruaj festën",
+        "created": "Festa u shtua",
+        "saved": "Festa u ruajt",
+        "duplicate": "Në këtë kalendar ka tashmë një festë në këtë datë.",
+        "failed": "Festa nuk mund të ruhej. {reason}"
+      }
+    },
+    "sick": {
+      "title": "Pushimi mjekësor",
+      "requiredFrom": "Raporti i mjekut pritet",
+      "requiredFromHint": "Punonjësit mund ta shtojnë raportin më vonë në aplikacion.",
+      "fromDay": "{day, plural, =1 {Nga dita e parë} other {Nga dita #}}",
+      "dueDays": "Afati i raportit",
+      "dueDaysHint": "Ditë pune pas mbarimit të pushimit mjekësor.",
+      "dueValue": "{days, plural, =0 {Në ditën e fundit të sëmundjes} one {# ditë pune më pas} other {# ditë pune më pas}}"
+    },
+    "regions": {
+      "DE": "Gjermania (vetëm festat kombëtare)",
+      "DE-BW": "Baden-Vyrtemberg",
+      "DE-BY": "Bavaria",
+      "DE-BE": "Berlini",
+      "DE-BB": "Brandenburgu",
+      "DE-HB": "Bremeni",
+      "DE-HH": "Hamburgu",
+      "DE-HE": "Hesen",
+      "DE-MV": "Meklenburg-Pomerania Perëndimore",
+      "DE-NI": "Saksonia e Poshtme",
+      "DE-NW": "Renania e Veriut-Vestfalia",
+      "DE-RP": "Renania-Palatinati",
+      "DE-SL": "Saarlandi",
+      "DE-SN": "Saksonia",
+      "DE-ST": "Saksoni-Anhalti",
+      "DE-SH": "Shlezvig-Holshtajni",
+      "DE-TH": "Tyringia"
+    }
+  },
+  "location": {
+    "title": "Vendndodhja",
+    "description": "Kur regjistrohet vendndodhja dhe çfarë ndodh pa të",
+    "noticeTitle": "Vendndodhja regjistrohet vetëm në fillim dhe në mbarim të punës",
+    "noticeBody": "Aplikacioni nuk i ndjek kurrë punonjësit ndërmjet këtyre dy momenteve. Kjo nuk mund të aktivizohet.",
+    "gpsTitle": "GPS në fillim dhe në mbarim të punës",
+    "required": "Vendndodhja nevojitet për të filluar punën",
+    "requiredHint": "Pa lejen e vendndodhjes aplikacioni nuk e nis seancën. Pa sinjal GPS punonjësi mund të fillojë gjithsesi; regjistrimi shënohet për shqyrtim. Ndalimi nuk bllokohet kurrë.",
+    "clockOutTitle": "Mbarim i harruar i punës",
+    "autoStop": "Mbyll seancat e pakonfirmuara në mesnatë",
+    "autoStopHint": "Kur askush nuk i përgjigjet pyetjes „Ende në punë?“, seanca mbyllet në mesnatë të ditës kur filloi dhe shënohet për shqyrtim. Punonjësi mund të kërkojë korrigjim."
+  },
+  "roles": {
+    "title": "Rolet dhe lejet",
+    "description": "Kush mund të shohë, krijojë, ndryshojë dhe miratojë. Çdo leje vlen për regjistrimet e veta, ekipet ose gjithë kompaninë.",
+    "list": "Rolet",
+    "new": "Rol i ri",
+    "system": "I paracaktuar",
+    "loadFailed": "Rolet nuk mund të ngarkoheshin",
+    "permissionCount": "{count, plural, =0 {Asnjë leje} one {# leje} other {# leje}}",
+    "editPermissions": "Ndrysho lejet",
+    "editing": "{name} · në ndryshim",
+    "saveRole": "Ruaj rolin",
+    "saved": "{name} u ruajt",
+    "saveFailed": "Roli nuk mund të ruhej. {reason}",
+    "unsaved": "{count, plural, one {# ndryshim i paruajtur} other {# ndryshime të paruajtura}}",
+    "unsavedBody": "Pas ruajtjes ndryshimet vlejnë për të gjithë me këtë rol.",
+    "superAdmin": "Super-administratori ka gjithmonë të gjitha lejet. Kjo nuk mund të ndryshohet.",
+    "ownAccount": "Ju e keni këtë rol. Nëse hiqni leje, mund ta humbni qasjen në faqe, përfshirë këtë.",
+    "delete": "Fshi rolin",
+    "deleteTitle": "Të fshihet {name}?",
+    "deleteBody": "Roli hiqet. Kjo nuk mund të zhbëhet.",
+    "deleted": "{name} u fshi",
+    "deleteInUse": "Roli u është caktuar ende punonjësve. Caktojuni fillimisht një rol tjetër.",
+    "deleteFailed": "Roli nuk mund të fshihej. {reason}",
+    "columns": {
+      "area": "Fusha",
+      "view": "Shiko",
+      "create": "Krijo",
+      "edit": "Ndrysho",
+      "approve": "Mirato"
+    },
+    "scopes": {
+      "NONE": "—",
+      "SELF": "Të vetat",
+      "TEAM": "Ekipi",
+      "ALL": "Të gjitha"
+    },
+    "scopeOptions": {
+      "NONE": "Pa qasje",
+      "SELF": "Regjistrimet e veta",
+      "TEAM": "Ekipet e caktuara",
+      "ALL": "Gjithë kompania"
+    },
+    "legend": {
+      "SELF": "Vetëm regjistrimet e veta",
+      "TEAM": "Ekipet e caktuara",
+      "ALL": "Gjithë kompania"
+    },
+    "cellLabel": "{area} · {action}",
+    "areas": {
+      "employees": "Punonjësit",
+      "teams": "Ekipet",
+      "attendance": "Prania",
+      "timesheets": "Orët e punës",
+      "corrections": "Korrigjimet e kohës",
+      "leave": "Kërkesat për pushim",
+      "leaveBalances": "Bilancet e pushimeve",
+      "documents": "Dokumentet mjekësore",
+      "projects": "Projektet dhe kantieret",
+      "schedules": "Oraret e punës dhe festat",
+      "announcements": "Njoftimet",
+      "audit": "Regjistri i auditimit",
+      "roles": "Rolet dhe lejet",
+      "settings": "Cilësimet",
+      "other": "Të tjera"
+    },
+    "sensitive": "Të dhëna të ndjeshme",
+    "dialog": {
+      "title": "Rol i ri",
+      "subtitle": "Fillon pa leje; zgjidhini ato pasi ta krijoni.",
+      "name": "Emri",
+      "code": "Kodi",
+      "codeHint": "Shkronja të mëdha, shifra dhe _, duke filluar me shkronjë. Nuk mund të ndryshohet më vonë.",
+      "codeInvalid": "Përdorni shkronja të mëdha, shifra dhe _, duke filluar me shkronjë.",
+      "codeTaken": "Ekziston tashmë një rol me këtë kod.",
+      "description": "Përshkrimi",
+      "create": "Krijo rolin",
+      "created": "{name} u krijua",
+      "failed": "Roli nuk mund të krijohej. {reason}"
+    }
+  },
+  "security": {
+    "title": "Siguria dhe llogaria",
+    "description": "Rregullat e identifikimit dhe verifikimi me dy hapa",
+    "signIn": {
+      "title": "Identifikimi dhe fjalëkalimet",
+      "passwordMinLength": "Gjatësia minimale e fjalëkalimit",
+      "passwordMinLengthHint": "Për të gjitha llogaritë e kësaj platforme dhe të aplikacionit. Vlen për fjalëkalimet e reja.",
+      "idleTimeout": "Dil pas mosaktivitetit",
+      "idleTimeoutHint": "Vetëm platforma e administrimit.",
+      "lockout": "Blloko llogarinë pas tentativave të dështuara",
+      "lockoutHint": "Bllokimi mbaron vetë pas kohës së caktuar këtu.",
+      "lockFor": "për"
+    },
+    "twoStep": {
+      "title": "Verifikimi me dy hapa",
+      "requirement": "I detyrueshëm për",
+      "requirementHint": "Llogaritë që duhet të konfigurojnë një aplikacion autentifikues para se të përdorin këtë platformë.",
+      "OFF": "Askënd (opsional)",
+      "PRIVILEGED": "Administratorët dhe burimet njerëzore",
+      "ALL_DASHBOARD_USERS": "Të gjithë në këtë platformë",
+      "method": "Metoda",
+      "methodHint": "Aplikacion autentifikues me kode rikuperimi.",
+      "methodValue": "Aplikacion autentifikues",
+      "own": "Llogaria juaj",
+      "ownOn": "Aktiv që nga {date} · {count, plural, one {# kod rikuperimi i mbetur} other {# kode rikuperimi të mbetura}}",
+      "ownOff": "Joaktiv",
+      "ownOffRequired": "Joaktiv · i detyrueshëm për llogarinë tuaj",
+      "ownLoadFailed": "Statusi juaj nuk mund të ngarkohej.",
+      "manage": "Menaxho",
+      "setUp": "Konfiguro",
+      "reset": "Rivendos për një punonjës",
+      "resetHint": "Kur dikush ka humbur telefonin, e konfiguron verifikimin sërish në identifikimin e ardhshëm.",
+      "resetButton": "Rivendos…"
+    },
+    "manage": {
+      "title": "Verifikimi me dy hapa",
+      "subtitle": "Aplikacioni juaj autentifikues dhe kodet e rikuperimit",
+      "status": "Aktiv që nga {date}",
+      "codesLeft": "{count, plural, one {# kod rikuperimi i mbetur} other {# kode rikuperimi të mbetura}}",
+      "codeLabel": "Kodi nga aplikacioni juaj autentifikues",
+      "codeHint": "Nevojitet për të ndryshuar verifikimin me dy hapa.",
+      "codeRequired": "Shkruani kodin me 6 shifra.",
+      "codeInvalid": "Ky kod nuk është i vlefshëm. Shkruani kodin aktual nga aplikacioni.",
+      "newCodes": "Zëvendëso kodet e rikuperimit",
+      "newCodesBody": "Kodet e vjetra të rikuperimit nuk do të funksionojnë më.",
+      "turnOff": "Çaktivizo",
+      "turnOffRequired": "Verifikimi me dy hapa është i detyrueshëm për llogarinë tuaj, prandaj nuk mund të çaktivizohet.",
+      "turnedOff": "Verifikimi me dy hapa u çaktivizua",
+      "failed": "Kjo nuk funksionoi. {reason}",
+      "newCodesTitle": "Kode të reja rikuperimi",
+      "setupTitle": "Konfiguroni verifikimin me dy hapa",
+      "setupFailed": "Konfigurimi nuk mund të nisej. {reason}",
+      "setupDone": "Verifikimi me dy hapa është aktiv",
+      "preparing": "Po përgatitet çelësi juaj i konfigurimit…",
+      "retry": "Provo përsëri"
+    },
+    "resetDialog": {
+      "title": "Rivendos verifikimin me dy hapa",
+      "subtitle": "Punonjësi e konfiguron sërish në identifikimin e ardhshëm.",
+      "employee": "Punonjësi",
+      "search": "Kërko sipas emrit ose numrit të punonjësit",
+      "searching": "Duke kërkuar…",
+      "noMatches": "Asnjë punonjës nuk përputhet.",
+      "searchFailed": "Kërkimi dështoi. {reason}",
+      "statusOn": "Verifikimi me dy hapa është aktiv",
+      "statusOff": "Verifikimi me dy hapa nuk është konfiguruar; nuk ka çfarë të rivendoset.",
+      "noAccount": "Ky punonjës nuk ka llogari identifikimi.",
+      "loadFailed": "Llogaria e punonjësit nuk mund të ngarkohej.",
+      "confirm": "Rivendos",
+      "done": "Verifikimi me dy hapa u rivendos për {name}",
+      "failed": "Verifikimi me dy hapa nuk mund të rivendosej. {reason}",
+      "forbidden": "Vetëm një super-administrator mund ta rivendosë verifikimin e një administratori."
+    }
+  }
+}

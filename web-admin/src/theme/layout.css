@@ -17,4 +17,10 @@
   --container-auth-panel: 560px; /* Navy brand panel on the sign-in pages */
   --container-state: 480px; /* Text column of empty, error and permission states */
   --container-qr: 168px; /* QR code on the two-step setup step (not drawn) */
+  --container-state-card: 560px; /* Card of the permission-denied state */
+  --container-settings-nav: 208px; /* Section list on the Settings pages */
+  --container-setting-control: 220px; /* Select on the right of a settings row */
+  --container-setting-number: 104px; /* Number or duration field with its unit on a settings row */
+  --container-setting-number-wide: 140px; /* Number field with a long unit (characters, attempts) */
+  --container-roles-list: 248px; /* Roles list beside the permission matrix */
 }

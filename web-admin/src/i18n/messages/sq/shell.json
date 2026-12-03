@@ -133,5 +133,10 @@
   "unavailable": {
     "title": "Serveri nuk arrihet",
     "body": "Paneli nuk mundi ta ngarkojë llogarinë tënde. Të dhënat e tua janë të sigurta; provo përsëri pas pak."
+  },
+  "permissionDenied": {
+    "title": "Nuk keni qasje te {area}",
+    "signedInAs": "I identifikuar si {name}",
+    "backToDashboard": "Kthehu te paneli"
   }
 }

@@ -47,6 +47,11 @@ export class ApiError extends Error {
     return this.status === 401;
   }
 
+  /** Someone else saved the record first (409 CONFLICT): show the "record changed elsewhere" reload dialog. */
+  get isConflict(): boolean {
+    return this.code === 'CONFLICT';
+  }
+
   get isConnectivity(): boolean {
     return this.kind === 'network' || this.kind === 'timeout';
   }

@@ -145,5 +145,11 @@
     "uploading": "Duke ngarkuar {percent} %",
     "remove": "Hiq {name}",
     "retry": "Provo përsëri"
+  },
+  "recordChanged": {
+    "title": "Ky regjistrim u ndryshua diku tjetër",
+    "subtitle": "Faqja që shihni nuk është më e përditësuar",
+    "body": "Dikush ruajti një ndryshim pasi e hapët këtë faqe. Ndryshimet tuaja nuk u ruajtën, kështu që asgjë nuk u mbishkrua. Ringarkoni për të parë gjendjen aktuale.",
+    "reload": "Ringarko"
   }
 }

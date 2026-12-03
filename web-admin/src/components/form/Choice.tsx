@@ -8,6 +8,7 @@ import {
 } from 'radix-ui';
 import { type ReactNode, useId } from 'react';
 import { cn } from '@/lib/cn';
+import { useFieldControl } from './Field';
 
 /*
  * Selection controls from the Buttons and forms board. Toggles save at once; checkboxes and radios need a
@@ -152,10 +153,12 @@ export interface SwitchProps {
 /** Toggle: saves at once. Green when on, 32×18 track with a 14 px thumb. */
 export function Switch({ checked, onCheckedChange, label, disabled, id, className, ...aria }: SwitchProps) {
   const generated = useId();
-  const controlId = id ?? generated;
+  const field = useFieldControl();
+  const controlId = id ?? field.id ?? generated;
   const control = (
     <SwitchPrimitive.Root
       id={controlId}
+      aria-describedby={field.describedBy}
       checked={checked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}

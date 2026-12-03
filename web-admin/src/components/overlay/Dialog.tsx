@@ -64,6 +64,8 @@ export function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay-scrim motion-safe:animate-fade-in" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          // React events bubble through portals: a form inside the dialog must not submit a form on the page.
+          onSubmit={(event) => event.stopPropagation()}
           className={cn(
             'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-var(--spacing-48))] w-[calc(100vw-var(--spacing-32))] -translate-x-1/2 -translate-y-1/2 flex-col',
             'overflow-hidden rounded-dialog border border-admin-border-default bg-surface-default shadow-overlay outline-none motion-safe:animate-scale-in',

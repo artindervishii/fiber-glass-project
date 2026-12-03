@@ -133,5 +133,10 @@
   "unavailable": {
     "title": "The server can't be reached",
     "body": "The dashboard could not load your account. Your data is safe; try again in a moment."
+  },
+  "permissionDenied": {
+    "title": "You do not have access to {area}",
+    "signedInAs": "Signed in as {name}",
+    "backToDashboard": "Back to Dashboard"
   }
 }

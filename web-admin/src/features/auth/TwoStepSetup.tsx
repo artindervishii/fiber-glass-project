@@ -100,7 +100,13 @@ export function TwoStepSetup({ next }: { next?: string }) {
   );
 }
 
-function SetupSteps({ setup, onConfirmed }: { setup: MfaSetup; onConfirmed: (codes: string[]) => void }) {
+export function SetupSteps({
+  setup,
+  onConfirmed,
+}: {
+  setup: MfaSetup;
+  onConfirmed: (codes: string[]) => void;
+}) {
   const t = useTranslations('auth.twoStepSetup');
   const errorMessage = useErrorMessage();
   const fieldMessage = useFieldErrorMessage();
@@ -207,7 +213,7 @@ function SetupSteps({ setup, onConfirmed }: { setup: MfaSetup; onConfirmed: (cod
   );
 }
 
-function RecoveryCodes({
+export function RecoveryCodes({
   codes,
   onContinue,
   continuing,

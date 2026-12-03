@@ -1,1 +1,373 @@
-{}
+{
+  "title": "Einstellungen",
+  "description": "Unternehmensrichtlinien für Arbeitszeit, Urlaub, Standort und Zugriff",
+  "sectionsLabel": "Bereiche der Einstellungen",
+  "sections": {
+    "company": {
+      "nav": "Unternehmen",
+      "title": "Unternehmen"
+    },
+    "working-time": {
+      "nav": "Arbeitszeit",
+      "title": "Arbeitszeit"
+    },
+    "leave": {
+      "nav": "Urlaub",
+      "title": "Urlaub"
+    },
+    "location": {
+      "nav": "Standort",
+      "title": "Standort"
+    },
+    "roles": {
+      "nav": "Rollen und Berechtigungen",
+      "title": "Rollen und Berechtigungen"
+    },
+    "security": {
+      "nav": "Sicherheit und Konto",
+      "title": "Sicherheit und Konto"
+    }
+  },
+  "status": {
+    "saved": "Alle Änderungen gespeichert",
+    "unsaved": "Ungespeicherte Änderungen",
+    "saving": "Wird gespeichert…",
+    "unsavedHint": "Auf dieser Seite gibt es ungespeicherte Änderungen."
+  },
+  "save": "Änderungen speichern",
+  "discard": "Verwerfen",
+  "savedToast": "Einstellungen gespeichert",
+  "saveFailed": "Die Einstellungen konnten nicht gespeichert werden. {reason}",
+  "loadFailed": "Die Einstellungen konnten nicht geladen werden",
+  "validation": {
+    "required": "Geben Sie einen Wert ein.",
+    "tooLong": "Verwenden Sie höchstens {max} Zeichen.",
+    "email": "Geben Sie eine E-Mail-Adresse wie buero@beispiel.de ein.",
+    "number": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
+    "duration": "Geben Sie eine Zeit von {min} bis {max} im Format h:mm ein.",
+    "extendedBreakAfter": "Die längere Pause kann nicht vor der ersten Pause fällig sein.",
+    "extendedBreakRequired": "Die längere Pause kann nicht kürzer als die erste Pause sein.",
+    "nearLimit": "Der Hinweis muss vor der Tageshöchstgrenze kommen."
+  },
+  "units": {
+    "hours": "Std.",
+    "minutes": "Min.",
+    "seconds": "Sek.",
+    "days": "Tage",
+    "characters": "Zeichen",
+    "attempts": "Versuche"
+  },
+  "company": {
+    "title": "Unternehmen",
+    "description": "Name, Kontaktdaten, Sprache und Region",
+    "companyCard": "Unternehmen",
+    "name": "Firmenname",
+    "email": "Kontakt-E-Mail",
+    "phone": "Telefon",
+    "town": "Ort",
+    "languageCard": "Sprache und Region",
+    "defaultLanguage": "Standardsprache",
+    "defaultLanguageHint": "Für neue Mitarbeitende und für Exporte. Alle können die Sprache im eigenen Profil wechseln.",
+    "timeZone": "Zeitzone",
+    "timeZoneHint": "Standard des Unternehmens; jede Person hat ihre eigene Zeitzone."
+  },
+  "workingTime": {
+    "title": "Arbeitszeit",
+    "description": "Arbeitszeitmodelle, Pausen, Überstunden und die Tageshöchstgrenze. Alle Werte sind Unternehmensrichtlinien und können geändert werden.",
+    "schedules": {
+      "title": "Standard-Arbeitszeitmodelle",
+      "add": "Modell hinzufügen",
+      "empty": "Noch keine Arbeitszeitmodelle",
+      "emptyBody": "Fügen Sie das erste Modell hinzu, um Mitarbeitenden ihre Vertragsstunden zuzuweisen.",
+      "columns": {
+        "name": "Modell",
+        "days": "Tage",
+        "daily": "Soll pro Tag",
+        "weekly": "Pro Woche"
+      },
+      "default": "Standard",
+      "inactive": "Inaktiv",
+      "noDays": "Keine Arbeitstage",
+      "varies": "Unterschiedlich",
+      "dayRange": "{from} – {to}",
+      "edit": "Modell bearbeiten",
+      "makeDefault": "Als Standard für neue Mitarbeitende festlegen",
+      "defaultSaved": "{name} ist jetzt das Standardmodell",
+      "dialog": {
+        "newTitle": "Neues Arbeitszeitmodell",
+        "editTitle": "Arbeitszeitmodell bearbeiten",
+        "subtitle": "Vertragliche Arbeitszeit pro Wochentag. Tage mit 0:00 sind keine Arbeitstage.",
+        "name": "Name",
+        "description": "Beschreibung",
+        "days": "Soll pro Tag",
+        "active": "Aktiv",
+        "activeHint": "Inaktive Modelle können keinen Mitarbeitenden zugewiesen werden.",
+        "create": "Modell hinzufügen",
+        "save": "Modell speichern",
+        "created": "Modell hinzugefügt",
+        "saved": "Modell gespeichert",
+        "failed": "Das Modell konnte nicht gespeichert werden. {reason}"
+      }
+    },
+    "breaks": {
+      "title": "Pausen",
+      "first": "Pause nach",
+      "firstHint": "Pause, an die die App erinnert, sobald so lange gearbeitet wurde.",
+      "extended": "Längere Pause nach",
+      "extendedHint": "Pause, die an langen Tagen erwartet wird.",
+      "after": "nach",
+      "atLeast": "mindestens",
+      "minBreak": "Kürzeste gezählte Pause",
+      "minBreakHint": "Kürzere Pausen werden verworfen."
+    },
+    "overtime": {
+      "title": "Überstunden und Tageshöchstgrenze",
+      "rule": "Überstunden beginnen",
+      "ruleHint": "Stunden über diesem Wert zählen als Überstunden.",
+      "AFTER_WEEKLY_TARGET": "Über der vertraglichen Wochenarbeitszeit",
+      "AFTER_DAILY_TARGET": "Über der vertraglichen Tagesarbeitszeit",
+      "nearLimit": "Hinweis auf langen Tag in der App",
+      "nearLimitHint": "Mitarbeitende sehen einen Hinweis, wenn sie diese Arbeitszeit erreichen.",
+      "dailyLimit": "Tageshöchstgrenze · Abfrage „Arbeiten Sie noch?“",
+      "dailyLimitHint": "Die App fragt, ob die Person noch arbeitet."
+    }
+  },
+  "leave": {
+    "title": "Urlaub",
+    "description": "Anspruch, Übertrag, Feiertage und Krankmeldungen",
+    "entitlement": {
+      "title": "Anspruch und Übertrag",
+      "annual": "Jährlicher Urlaubsanspruch",
+      "annualHint": "Standard für neue Mitarbeitende. Kann pro Person geändert werden.",
+      "expiry": "Übertragene Tage verfallen am",
+      "expiryHint": "Nicht genommener Übertrag wird nach diesem Datum des Folgejahres gelöscht.",
+      "month": "Monat"
+    },
+    "holidays": {
+      "title": "Feiertage",
+      "count": "{count, plural, =0 {Keine Tage in {year}} one {# Tag in {year}} other {# Tage in {year}}}",
+      "region": "Feiertagskalender",
+      "regionHint": "Standard für neue Mitarbeitende. Feiertage zählen nicht als Urlaubstage.",
+      "regionName": "{country} · {region}",
+      "previousYear": "Vorheriges Jahr",
+      "nextYear": "Nächstes Jahr",
+      "add": "Feiertag hinzufügen",
+      "empty": "Keine Feiertage in {year}",
+      "emptyBody": "Fügen Sie die Feiertage dieses Kalenders hinzu, damit sie nicht als Arbeitstage zählen.",
+      "loadFailed": "Die Feiertage konnten nicht geladen werden",
+      "edit": "Feiertag bearbeiten",
+      "delete": "Feiertag löschen",
+      "actionsFor": "Aktionen für {name}",
+      "deleteTitle": "{name} löschen?",
+      "deleteBody": "Der {date} wird in diesem Kalender wieder ein Arbeitstag. Stundenzettel und Urlaubskonten berechnet das System neu.",
+      "deleted": "Feiertag gelöscht",
+      "deleteFailed": "Der Feiertag konnte nicht gelöscht werden. {reason}",
+      "dialog": {
+        "newTitle": "Neuer Feiertag",
+        "editTitle": "Feiertag bearbeiten",
+        "date": "Datum",
+        "name": "Name",
+        "create": "Feiertag hinzufügen",
+        "save": "Feiertag speichern",
+        "created": "Feiertag hinzugefügt",
+        "saved": "Feiertag gespeichert",
+        "duplicate": "In diesem Kalender gibt es an diesem Datum bereits einen Feiertag.",
+        "failed": "Der Feiertag konnte nicht gespeichert werden. {reason}"
+      }
+    },
+    "sick": {
+      "title": "Krankmeldung",
+      "requiredFrom": "Ärztliche Bescheinigung erwartet",
+      "requiredFromHint": "Mitarbeitende können die Bescheinigung später in der App nachreichen.",
+      "fromDay": "{day, plural, =1 {Ab dem ersten Tag} other {Ab Tag #}}",
+      "dueDays": "Bescheinigung fällig",
+      "dueDaysHint": "Arbeitstage nach dem Ende der Krankmeldung.",
+      "dueValue": "{days, plural, =0 {Am letzten Krankheitstag} one {# Arbeitstag danach} other {# Arbeitstage danach}}"
+    },
+    "regions": {
+      "DE": "Deutschland (nur bundesweite Feiertage)",
+      "DE-BW": "Baden-Württemberg",
+      "DE-BY": "Bayern",
+      "DE-BE": "Berlin",
+      "DE-BB": "Brandenburg",
+      "DE-HB": "Bremen",
+      "DE-HH": "Hamburg",
+      "DE-HE": "Hessen",
+      "DE-MV": "Mecklenburg-Vorpommern",
+      "DE-NI": "Niedersachsen",
+      "DE-NW": "Nordrhein-Westfalen",
+      "DE-RP": "Rheinland-Pfalz",
+      "DE-SL": "Saarland",
+      "DE-SN": "Sachsen",
+      "DE-ST": "Sachsen-Anhalt",
+      "DE-SH": "Schleswig-Holstein",
+      "DE-TH": "Thüringen"
+    }
+  },
+  "location": {
+    "title": "Standort",
+    "description": "Wann der Standort erfasst wird und was ohne Standort passiert",
+    "noticeTitle": "Der Standort wird nur beim Ein- und Ausstempeln erfasst",
+    "noticeBody": "Die mobile App verfolgt Mitarbeitende zwischen diesen beiden Zeitpunkten nie. Das lässt sich nicht einschalten.",
+    "gpsTitle": "GPS beim Ein- und Ausstempeln",
+    "required": "Standort zum Arbeitsbeginn nötig",
+    "requiredHint": "Ohne Standortfreigabe startet die App keine Sitzung. Ohne GPS-Signal kann die Person trotzdem beginnen; der Eintrag wird zur Prüfung markiert. Das Beenden wird nie blockiert.",
+    "clockOutTitle": "Vergessenes Ausstempeln",
+    "autoStop": "Unbestätigte Sitzungen um Mitternacht beenden",
+    "autoStopHint": "Wenn niemand auf die Abfrage „Arbeiten Sie noch?“ antwortet, endet die Sitzung um Mitternacht ihres Starttags und wird zur Prüfung markiert. Die Person kann eine Korrektur beantragen."
+  },
+  "roles": {
+    "title": "Rollen und Berechtigungen",
+    "description": "Wer sehen, anlegen, bearbeiten und genehmigen darf. Jede Berechtigung gilt für eigene Einträge, die eigenen Teams oder das ganze Unternehmen.",
+    "list": "Rollen",
+    "new": "Neue Rolle",
+    "system": "Vorgegeben",
+    "loadFailed": "Die Rollen konnten nicht geladen werden",
+    "permissionCount": "{count, plural, =0 {Keine Berechtigungen} one {# Berechtigung} other {# Berechtigungen}}",
+    "editPermissions": "Berechtigungen bearbeiten",
+    "editing": "{name} · in Bearbeitung",
+    "saveRole": "Rolle speichern",
+    "saved": "{name} gespeichert",
+    "saveFailed": "Die Rolle konnte nicht gespeichert werden. {reason}",
+    "unsaved": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}",
+    "unsavedBody": "Die Änderungen gelten nach dem Speichern für alle mit dieser Rolle.",
+    "superAdmin": "Der Super-Administrator hat immer alle Berechtigungen. Das lässt sich nicht ändern.",
+    "ownAccount": "Sie haben diese Rolle. Wenn Sie Berechtigungen entfernen, können Sie sich von Seiten aussperren, auch von dieser.",
+    "delete": "Rolle löschen",
+    "deleteTitle": "{name} löschen?",
+    "deleteBody": "Die Rolle wird entfernt. Das kann nicht rückgängig gemacht werden.",
+    "deleted": "{name} gelöscht",
+    "deleteInUse": "Die Rolle ist noch Mitarbeitenden zugewiesen. Weisen Sie ihnen zuerst eine andere Rolle zu.",
+    "deleteFailed": "Die Rolle konnte nicht gelöscht werden. {reason}",
+    "columns": {
+      "area": "Bereich",
+      "view": "Ansehen",
+      "create": "Anlegen",
+      "edit": "Bearbeiten",
+      "approve": "Genehmigen"
+    },
+    "scopes": {
+      "NONE": "—",
+      "SELF": "Eigene",
+      "TEAM": "Team",
+      "ALL": "Alle"
+    },
+    "scopeOptions": {
+      "NONE": "Kein Zugriff",
+      "SELF": "Eigene Einträge",
+      "TEAM": "Zugewiesene Teams",
+      "ALL": "Ganzes Unternehmen"
+    },
+    "legend": {
+      "SELF": "Nur eigene Einträge",
+      "TEAM": "Zugewiesene Teams",
+      "ALL": "Ganzes Unternehmen"
+    },
+    "cellLabel": "{area} · {action}",
+    "areas": {
+      "employees": "Mitarbeitende",
+      "teams": "Teams",
+      "attendance": "Anwesenheit",
+      "timesheets": "Arbeitszeiten",
+      "corrections": "Zeitkorrekturen",
+      "leave": "Urlaubsanträge",
+      "leaveBalances": "Urlaubskonten",
+      "documents": "Medizinische Dokumente",
+      "projects": "Projekte und Baustellen",
+      "schedules": "Arbeitszeitmodelle und Feiertage",
+      "announcements": "Mitteilungen",
+      "audit": "Audit-Log",
+      "roles": "Rollen und Berechtigungen",
+      "settings": "Einstellungen",
+      "other": "Weitere"
+    },
+    "sensitive": "Sensible Daten",
+    "dialog": {
+      "title": "Neue Rolle",
+      "subtitle": "Beginnt ohne Berechtigungen; wählen Sie diese nach dem Anlegen.",
+      "name": "Name",
+      "code": "Kürzel",
+      "codeHint": "Großbuchstaben, Ziffern und _, beginnend mit einem Buchstaben. Kann später nicht geändert werden.",
+      "codeInvalid": "Verwenden Sie Großbuchstaben, Ziffern und _, beginnend mit einem Buchstaben.",
+      "codeTaken": "Es gibt bereits eine Rolle mit diesem Kürzel.",
+      "description": "Beschreibung",
+      "create": "Rolle anlegen",
+      "created": "{name} angelegt",
+      "failed": "Die Rolle konnte nicht angelegt werden. {reason}"
+    }
+  },
+  "security": {
+    "title": "Sicherheit und Konto",
+    "description": "Anmelderegeln und Bestätigung in zwei Schritten",
+    "signIn": {
+      "title": "Anmeldung und Passwörter",
+      "passwordMinLength": "Mindestlänge des Passworts",
+      "passwordMinLengthHint": "Für alle Konten dieser Plattform und der mobilen App. Gilt für neue Passwörter.",
+      "idleTimeout": "Abmelden nach Inaktivität",
+      "idleTimeoutHint": "Nur Verwaltungsplattform.",
+      "lockout": "Konto nach Fehlversuchen sperren",
+      "lockoutHint": "Die Sperre endet nach der hier eingestellten Zeit von selbst.",
+      "lockFor": "für"
+    },
+    "twoStep": {
+      "title": "Bestätigung in zwei Schritten",
+      "requirement": "Erforderlich für",
+      "requirementHint": "Konten, die eine Authenticator-App einrichten müssen, bevor sie diese Plattform nutzen können.",
+      "OFF": "Niemanden (freiwillig)",
+      "PRIVILEGED": "Administration und Personalabteilung",
+      "ALL_DASHBOARD_USERS": "Alle auf dieser Plattform",
+      "method": "Verfahren",
+      "methodHint": "Authenticator-App mit Wiederherstellungscodes.",
+      "methodValue": "Authenticator-App",
+      "own": "Ihr eigenes Konto",
+      "ownOn": "Aktiv seit {date} · {count, plural, one {# Wiederherstellungscode übrig} other {# Wiederherstellungscodes übrig}}",
+      "ownOff": "Aus",
+      "ownOffRequired": "Aus · für Ihr Konto erforderlich",
+      "ownLoadFailed": "Ihr Status konnte nicht geladen werden.",
+      "manage": "Verwalten",
+      "setUp": "Einrichten",
+      "reset": "Für eine Person zurücksetzen",
+      "resetHint": "Wenn jemand das Telefon verloren hat, richtet die Person die Bestätigung bei der nächsten Anmeldung neu ein.",
+      "resetButton": "Zurücksetzen…"
+    },
+    "manage": {
+      "title": "Bestätigung in zwei Schritten",
+      "subtitle": "Ihre Authenticator-App und Wiederherstellungscodes",
+      "status": "Aktiv seit {date}",
+      "codesLeft": "{count, plural, one {# Wiederherstellungscode übrig} other {# Wiederherstellungscodes übrig}}",
+      "codeLabel": "Code aus Ihrer Authenticator-App",
+      "codeHint": "Nötig, um die Bestätigung in zwei Schritten zu ändern.",
+      "codeRequired": "Geben Sie den 6-stelligen Code ein.",
+      "codeInvalid": "Dieser Code ist ungültig. Geben Sie den aktuellen Code aus Ihrer App ein.",
+      "newCodes": "Wiederherstellungscodes ersetzen",
+      "newCodesBody": "Ihre alten Wiederherstellungscodes funktionieren dann nicht mehr.",
+      "turnOff": "Ausschalten",
+      "turnOffRequired": "Die Bestätigung in zwei Schritten ist für Ihr Konto erforderlich und kann nicht ausgeschaltet werden.",
+      "turnedOff": "Bestätigung in zwei Schritten ausgeschaltet",
+      "failed": "Das hat nicht geklappt. {reason}",
+      "newCodesTitle": "Neue Wiederherstellungscodes",
+      "setupTitle": "Bestätigung in zwei Schritten einrichten",
+      "setupFailed": "Die Einrichtung konnte nicht gestartet werden. {reason}",
+      "setupDone": "Bestätigung in zwei Schritten ist aktiv",
+      "preparing": "Ihr Einrichtungsschlüssel wird vorbereitet…",
+      "retry": "Erneut versuchen"
+    },
+    "resetDialog": {
+      "title": "Bestätigung in zwei Schritten zurücksetzen",
+      "subtitle": "Die Person richtet sie bei der nächsten Anmeldung neu ein.",
+      "employee": "Mitarbeiter/in",
+      "search": "Nach Name oder Personalnummer suchen",
+      "searching": "Wird gesucht…",
+      "noMatches": "Keine passenden Mitarbeitenden.",
+      "searchFailed": "Die Suche ist fehlgeschlagen. {reason}",
+      "statusOn": "Bestätigung in zwei Schritten ist aktiv",
+      "statusOff": "Bestätigung in zwei Schritten ist nicht eingerichtet; es gibt nichts zurückzusetzen.",
+      "noAccount": "Diese Person hat kein Anmeldekonto.",
+      "loadFailed": "Das Konto der Person konnte nicht geladen werden.",
+      "confirm": "Zurücksetzen",
+      "done": "Bestätigung in zwei Schritten für {name} zurückgesetzt",
+      "failed": "Die Bestätigung in zwei Schritten konnte nicht zurückgesetzt werden. {reason}",
+      "forbidden": "Nur ein Super-Administrator kann die Bestätigung eines Administrators zurücksetzen."
+    }
+  }
+}
