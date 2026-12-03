@@ -10,5 +10,7 @@ public enum ReportExportStatus {
     /** Generation failed; see failureCode. */
     FAILED,
     /** The file was deleted after the retention period. */
-    EXPIRED
+    EXPIRED,
+    /** Its owner cancelled it while queued or running; there is no file. */
+    CANCELLED
 }

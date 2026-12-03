@@ -31,6 +31,22 @@ interface TimeCorrectionRepository extends JpaRepository<TimeCorrection, UUID> {
     boolean existsByEmployeeIdAndWorkDateAndSessionIdIsNullAndStatus(UUID employeeId, LocalDate workDate,
                                                                     CorrectionStatus status);
 
+    /**
+     * Global search: corrections of {@code employeeIds} the caller may read ({@code allowAll} or
+     * {@code restrictToIds}), pending first, then newest.
+     */
+    @Query(value = """
+            select c from TimeCorrection c
+            where (:allowAll = true or c.employeeId in :restrictToIds) and c.employeeId in :employeeIds
+            order by case when c.status = com.fiberglassaa.corrections.api.CorrectionStatus.PENDING then 0 else 1 end,
+                     c.submittedAt desc, c.id""",
+            countQuery = """
+            select count(c) from TimeCorrection c
+            where (:allowAll = true or c.employeeId in :restrictToIds) and c.employeeId in :employeeIds""")
+    Page<TimeCorrection> rankedSearch(@Param("allowAll") boolean allowAll,
+                                      @Param("restrictToIds") Collection<UUID> restrictToIds,
+                                      @Param("employeeIds") Collection<UUID> employeeIds, Pageable pageable);
+
     /** Review queue. {@code allowAll} ignores {@code employeeIds}; {@code excludedEmployeeId} is never listed. */
     @Query("""
             select c from TimeCorrection c

@@ -66,6 +66,11 @@ final class OrganizationMapper {
                 assignment.getValidTo(), assignment.getCreatedAt(), assignment.getVersion());
     }
 
+    static SecurityPolicySettings security(SecurityPolicy policy) {
+        return new SecurityPolicySettings(policy.mfaRequirement(), policy.passwordMinLength(),
+                policy.lockoutAttempts(), policy.lockoutMinutes(), policy.webIdleTimeoutMinutes());
+    }
+
     static CompanySettingsResponse settings(CompanySettings settings) {
         CompanyProfile profile = settings.profile();
         AttendancePolicy attendance = settings.attendancePolicy();
@@ -81,7 +86,7 @@ final class OrganizationMapper {
                 new LeavePolicySettings(leave.annualLeaveDays(), leave.carryOverExpiryMonth(),
                         leave.carryOverExpiryDay(), leave.halfDaysAllowed(), leave.sickCertificateRequiredFromDay(),
                         leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays()),
-                new SecurityPolicySettings(settings.securityPolicy().mfaRequirement()),
+                security(settings.securityPolicy()),
                 settings.getUpdatedAt(), settings.getVersion());
     }
 }

@@ -99,6 +99,7 @@ public class ProjectService {
         requireDates(request.startsOn(), request.endsOn());
         project.update(request.name().strip(), request.description(), request.clientName(), request.status(),
                 request.startsOn(), request.endsOn(), clock.instant());
+        projects.saveAndFlush(project);
         audit.record("PROJECT_UPDATED", "PROJECT", projectId, null, Map.of("status", request.status()));
         return OrganizationMapper.project(project, (int) jobSites.countByProjectId(projectId));
     }

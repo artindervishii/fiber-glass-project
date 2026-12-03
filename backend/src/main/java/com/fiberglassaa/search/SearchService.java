@@ -32,7 +32,8 @@ class SearchService {
     }
 
     @Transactional(readOnly = true)
-    public SearchResponse search(String q, @Nullable List<SearchResultType> types, @Nullable Integer limit) {
+    public SearchResponse search(String q, @Nullable List<SearchResultType> types, @Nullable Integer limit,
+                                 boolean includeArchived) {
         String query = q.strip();
         String term = cleaned(query);
         if (term.length() < MIN_LENGTH) {
@@ -52,7 +53,7 @@ class SearchService {
                 : EnumSet.copyOf(types);
         List<SearchGroup> groups = new ArrayList<>();
         for (SearchResultType type : wanted) {
-            SearchResults.Group group = results.search(type, term, perType);
+            SearchResults.Group group = results.search(type, term, perType, includeArchived);
             if (group.total() > 0) {
                 groups.add(new SearchGroup(type, group.total(), group.items()));
             }

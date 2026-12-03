@@ -10,7 +10,9 @@ import com.fiberglassaa.common.error.ApiFieldError;
 import com.fiberglassaa.common.error.ErrorCode;
 import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.events.Decision;
+import com.fiberglassaa.common.events.TimeCorrectionCancelled;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
+import com.fiberglassaa.common.events.TimeCorrectionSubmitted;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.CurrentUserProvider;
 import com.fiberglassaa.common.security.EmployeeFilter;
@@ -123,6 +125,8 @@ public class TimeCorrectionService {
         details.put("date", request.date().toString());
         details.put("requested", values(requested));
         audit.record("TIME_CORRECTION_REQUESTED", "TIME_CORRECTION", correction.getId(), me, details);
+        publisher.publishEvent(new TimeCorrectionSubmitted(correction.getId(), me, request.date(),
+                request.type().name(), request.reasonCode().name()));
         return toResponse(correction);
     }
 
@@ -135,6 +139,7 @@ public class TimeCorrectionService {
         correction.cancel(clock.instant());
         corrections.flush();
         audit.record("TIME_CORRECTION_CANCELLED", "TIME_CORRECTION", correction.getId(), me, Map.of());
+        publisher.publishEvent(new TimeCorrectionCancelled(correction.getId(), me));
         return toResponse(correction);
     }
 

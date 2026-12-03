@@ -83,6 +83,89 @@ class ReportFilesTest {
         }
     }
 
+    @Test
+    void monthlyTimesheetsGetASheetPerEmployeeAndTheCompanyTotalOneOfItsOwn() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        long rows = ReportFiles.write(ReportLayout.apply(timesheets(), null, true), ReportFormat.XLSX, out, "2026-11");
+
+        Path file = temp.resolve("timesheets.xlsx");
+        Files.write(file, out.toByteArray());
+        try (ZipFile workbook = new ZipFile(file.toFile())) {
+            // Two employees with three days and a total each, then the company total.
+            assertThat(rows).isEqualTo(9);
+            assertThat(part(workbook, "xl/workbook.xml")).contains("name=\"E-1 Anna Berg\"")
+                    .contains("name=\"E-2 Ben Kurz  Lang\"").contains("name=\"Total\"");
+            assertThat(part(workbook, "xl/worksheets/sheet1.xml")).contains("r=\"A5\"").doesNotContain("r=\"A6\"");
+            assertThat(part(workbook, "xl/worksheets/sheet3.xml")).contains("r=\"A2\"")
+                    .doesNotContain("r=\"A3\"");
+            assertThat(part(workbook, "xl/sharedStrings.xml")).contains("Company total");
+        }
+    }
+
+    @Test
+    void monthlyTimesheetPdfsArePortraitPagesPerEmployeeWithSignatureLines() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        ReportFiles.write(ReportLayout.apply(timesheets(), null, true), ReportFormat.PDF, out, "1 – 30 Nov 2026");
+
+        try (PDDocument document = Loader.loadPDF(out.toByteArray())) {
+            assertThat(document.getNumberOfPages()).isEqualTo(3);
+            assertThat(document.getPage(0).getMediaBox().getWidth())
+                    .isLessThan(document.getPage(0).getMediaBox().getHeight());
+            PDFTextStripper stripper = new PDFTextStripper();
+            for (int page = 1; page <= 2; page++) {
+                stripper.setStartPage(page);
+                stripper.setEndPage(page);
+                String text = stripper.getText(document);
+                assertThat(text).contains("Monthly timesheets").contains(page == 1 ? "E-1 Anna Berg" : "E-2 Ben")
+                        .contains("Date, signature of the employee").contains("Date, signature of the supervisor")
+                        .contains("Total").doesNotContain("Employee number");
+            }
+            stripper.setStartPage(3);
+            stripper.setEndPage(3);
+            assertThat(stripper.getText(document)).contains("Company total").contains("2880")
+                    .doesNotContain("signature");
+        }
+    }
+
+    @Test
+    void fileNamesWriteThePeriodAsShortAsItIs() {
+        assertThat(ReportCatalog.baseName(ReportKey.MONTHLY_TIMESHEETS, null, LocalDate.parse("2026-11-01"),
+                LocalDate.parse("2026-11-30"), null)).isEqualTo("monthly-timesheets_2026-11");
+        assertThat(ReportCatalog.baseName(ReportKey.OVERTIME, null, LocalDate.parse("2026-11-16"),
+                LocalDate.parse("2026-11-22"), null)).isEqualTo("overtime_2026-W47");
+        assertThat(ReportCatalog.baseName(ReportKey.OVERTIME, null, LocalDate.parse("2026-12-28"),
+                LocalDate.parse("2027-01-03"), null)).isEqualTo("overtime_2026-W53");
+        assertThat(ReportCatalog.baseName(ReportKey.ATTENDANCE_SESSIONS, null, LocalDate.parse("2026-11-27"),
+                LocalDate.parse("2026-11-27"), null)).isEqualTo("attendance_2026-11-27");
+        assertThat(ReportCatalog.baseName(ReportKey.WORKING_HOURS, null, LocalDate.parse("2026-01-01"),
+                LocalDate.parse("2026-12-31"), null)).isEqualTo("working-hours_2026");
+        assertThat(ReportCatalog.baseName(ReportKey.PROJECT_HOURS, "FG-P/2026 014", LocalDate.parse("2026-03-02"),
+                LocalDate.parse("2026-11-20"), null)).isEqualTo("project-hours_FG-P-2026-014_2026-03-02_2026-11-20");
+        assertThat(ReportCatalog.baseName(ReportKey.LEAVE_BALANCES, null, null, null, 2026))
+                .isEqualTo("leave-balances_2026");
+        assertThat(ReportCatalog.baseName(ReportKey.LEAVE_REQUESTS, null, null, null, null))
+                .isEqualTo("leave-requests");
+    }
+
+    /** Two employees' first three November days, as monthly timesheets group them. */
+    private static PreparedReport timesheets() {
+        return new PreparedReport(ReportKey.MONTHLY_TIMESHEETS, "monthly-timesheets_2026-11",
+                ReportCatalog.MONTHLY_TIMESHEET_COLUMNS, null, sink -> {
+                    for (String employee : new String[] {"E-1 Anna Berg", "E-2 Ben/Kurz: Lang"}) {
+                        sink.group(employee);
+                        String number = employee.substring(0, 3);
+                        for (int day = 2; day <= 4; day++) {
+                            sink.row(Arrays.asList(number, employee.substring(4), "Crew A", LocalDate.of(2026, 11, day),
+                                    "WORKDAY", "Europe/Berlin", "2026-11-0" + day + " 07:00",
+                                    "2026-11-0" + day + " 15:30", 30, 480, 480, 0, 0, "P-1 Leipzig", null,
+                                    "APPROVED"));
+                        }
+                    }
+                });
+    }
+
     private static PreparedReport balances() {
         return new PreparedReport(ReportKey.LEAVE_BALANCES, "leave-balances_2026", ReportCatalog.LEAVE_BALANCE_COLUMNS,
                 (long) ROWS, sink -> {

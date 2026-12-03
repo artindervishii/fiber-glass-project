@@ -11,6 +11,17 @@ interface ReportRowSink {
 
     void row(List<?> cells) throws IOException;
 
+    /**
+     * The rows that follow belong to a new group (one employee's days), named by {@code label}. Files may start a
+     * sheet or page per group; most sinks ignore it.
+     */
+    default void group(String label) throws IOException {
+    }
+
+    /** The rows that follow (the company total) belong to no group. */
+    default void endGroups() throws IOException {
+    }
+
     /** Called after each page of rows. */
     default void flush() throws IOException {
     }

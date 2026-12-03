@@ -72,9 +72,6 @@ class AlertService {
                                             @Nullable Boolean includeResolved, Pageable pageable) {
         Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
         AlertAudience audience = audience();
-        if (audience.seesNothing()) {
-            return PageResponse.of(Page.<AlertResponse>empty(page));
-        }
         Page<AdminAlert> result = alerts.search(audience.allPermissions(), audience.teamPermissions(),
                 audience.supervised(), audience.selfEmployeeId(), audience.userId(), category,
                 !Boolean.FALSE.equals(includeResolved), Boolean.TRUE.equals(unreadOnly), page);
@@ -85,9 +82,6 @@ class AlertService {
     @Transactional(readOnly = true)
     public UnreadCountResponse unreadCount() {
         AlertAudience audience = audience();
-        if (audience.seesNothing()) {
-            return new UnreadCountResponse(0);
-        }
         return new UnreadCountResponse(alerts.countUnread(audience.allPermissions(), audience.teamPermissions(),
                 audience.supervised(), audience.selfEmployeeId(), audience.userId()));
     }
@@ -109,9 +103,6 @@ class AlertService {
     @Transactional
     public void markAllRead(@Nullable AlertCategory category) {
         AlertAudience audience = audience();
-        if (audience.seesNothing()) {
-            return;
-        }
         List<UUID> unread = alerts.findUnreadIds(audience.allPermissions(), audience.teamPermissions(),
                 audience.supervised(), audience.selfEmployeeId(), audience.userId(), category);
         Instant now = clock.instant();
@@ -121,9 +112,6 @@ class AlertService {
     }
 
     private AdminAlert loadVisible(UUID alertId, AlertAudience audience) {
-        if (audience.seesNothing()) {
-            throw ApiException.notFound("Alert not found.");
-        }
         return alerts.findVisible(alertId, audience.allPermissions(), audience.teamPermissions(),
                         audience.supervised(), audience.selfEmployeeId(), audience.userId())
                 .orElseThrow(() -> ApiException.notFound("Alert not found."));
@@ -145,9 +133,8 @@ class AlertService {
                 }
             }
         }
-        boolean nothing = all.isEmpty() && (team.isEmpty() || supervised.isEmpty());
         return new AlertAudience(placeholder(all), placeholder(team), supervised.isEmpty() ? Set.of(NO_ID) : supervised,
-                user.employeeId() == null ? NO_ID : user.employeeId(), user.userId(), nothing);
+                user.employeeId() == null ? NO_ID : user.employeeId(), user.userId());
     }
 
     /** An IN list needs a value: no alert is raised under employees.read, so it matches nothing. */
@@ -163,9 +150,10 @@ class AlertService {
         Map<UUID, Instant> readAt = alerts.findReads(userId, ids).stream()
                 .collect(Collectors.toMap(AdminAlertRead::getAlertId, AdminAlertRead::getReadAt));
         Map<UUID, EmployeeRef> refs = employees.refs(page.stream().map(AdminAlert::getEmployeeId)
-                .collect(Collectors.toSet()));
+                .filter(Objects::nonNull).collect(Collectors.toSet()));
         return page.stream().map(alert -> new AlertResponse(alert.getId(), alert.getType(), alert.getCategory(),
-                Objects.requireNonNull(refs.get(alert.getEmployeeId()), "employee of alert"),
+                alert.getEmployeeId() == null ? null
+                        : Objects.requireNonNull(refs.get(alert.getEmployeeId()), "employee of alert"),
                 params(alert.getParams()),
                 new AlertTarget(alert.getTargetType(), alert.getTargetId(), alert.getTargetDate()),
                 alert.getCreatedAt(), readAt.get(alert.getId()), alert.getResolvedAt())).toList();

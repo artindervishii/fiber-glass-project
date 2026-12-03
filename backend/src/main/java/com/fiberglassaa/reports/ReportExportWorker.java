@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -43,7 +44,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Generates export files in the background. Each run acts as the export's owner with the roles they hold now, so an
- * export whose owner lost access, or was disabled, fails with FORBIDDEN. Exports left queued (e.g. by a restart) are
+ * export whose owner lost access, or was disabled, fails with FORBIDDEN. Progress is stored after every page of rows;
+ * a cancelled export stops there and its partial file is deleted. Exports left queued (e.g. by a restart) are
  * picked up again; exports stuck running fail; READY files are deleted when they expire.
  */
 @Component
@@ -62,14 +64,15 @@ class ReportExportWorker {
     private final RolePermissionLookup rolePermissions;
     private final CompanySettingsService settings;
     private final TransactionTemplate transactions;
+    private final ScheduledExportNotices notices;
     private final JsonMapper json;
     private final Clock clock;
     private final ExecutorService executor;
 
     ReportExportWorker(ReportExportRepository exports, ReportRunner runner, ReportStorage storage,
                        ReportProperties properties, UserAccountService accounts, RolePermissionLookup rolePermissions,
-                       CompanySettingsService settings, TransactionTemplate transactions, JsonMapper json,
-                       Clock clock) {
+                       CompanySettingsService settings, TransactionTemplate transactions,
+                       ScheduledExportNotices notices, JsonMapper json, Clock clock) {
         this.exports = exports;
         this.runner = runner;
         this.storage = storage;
@@ -78,6 +81,7 @@ class ReportExportWorker {
         this.rolePermissions = rolePermissions;
         this.settings = settings;
         this.transactions = transactions;
+        this.notices = notices;
         this.json = json;
         this.clock = clock;
         this.executor = Executors.newFixedThreadPool(Math.max(1, properties.workers()),
@@ -121,7 +125,10 @@ class ReportExportWorker {
             }
             actAs(account);
             ReportParameters parameters = json.readValue(export.getParameters(), ReportParameters.class);
-            PreparedReport report = runner.prepare(export.getReport(), parameters);
+            List<String> columns = export.getColumns() == null ? null
+                    : json.readValue(export.getColumns(), ReportExportService.COLUMN_LIST);
+            PreparedReport report = tracked(export.getId(), ReportLayout.apply(
+                    runner.prepare(export.getReport(), parameters), columns, export.isIncludeTotals()));
             Path part = storage.temporary(export.getId(), export.getFormat());
             long rows;
             try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(part))) {
@@ -129,12 +136,21 @@ class ReportExportWorker {
             }
             long size = Files.size(part);
             storage.publish(part, export.getId(), export.getFormat());
-            String fileName = report.baseName() + "." + ReportCatalog.extension(export.getFormat());
-            Integer completed = transactions.execute(status -> exports.complete(export.getId(), fileName, size, rows,
-                    clock.instant()));
+            String fileName = properties.filePrefix() + "_" + report.baseName() + "."
+                    + ReportCatalog.extension(export.getFormat());
+            Integer completed = transactions.execute(status -> {
+                int updated = exports.complete(export.getId(), fileName, size, rows, clock.instant());
+                if (updated == 1) {
+                    notices.finished(export, true);
+                }
+                return updated;
+            });
             if (completed == null || completed == 0) {
                 storage.delete(export.getId(), export.getFormat());
             }
+        } catch (ExportCancelled ex) {
+            log.info("Report export {} was cancelled", export.getId());
+            deleteFile(export);
         } catch (ApiException ex) {
             ErrorCode code = ex.code() == ErrorCode.FORBIDDEN || ex.code() == ErrorCode.VALIDATION_FAILED
                     ? ex.code() : ErrorCode.INTERNAL_ERROR;
@@ -156,7 +172,11 @@ class ReportExportWorker {
         missed.forEach(this::submit);
         for (UUID lost : exports.findRunningSince(now.minus(properties.staleAfter()))) {
             log.warn("Report export {} did not finish in time", lost);
-            transactions.executeWithoutResult(status -> exports.fail(lost, ErrorCode.INTERNAL_ERROR, now));
+            transactions.executeWithoutResult(status -> {
+                if (exports.fail(lost, ErrorCode.INTERNAL_ERROR, now) == 1) {
+                    exports.findById(lost).ifPresent(export -> notices.finished(export, false));
+                }
+            });
         }
         deleteExpired(now);
     }
@@ -179,11 +199,73 @@ class ReportExportWorker {
     }
 
     private void fail(ReportExport export, ErrorCode code) {
-        transactions.executeWithoutResult(status -> exports.fail(export.getId(), code, clock.instant()));
+        transactions.executeWithoutResult(status -> {
+            if (exports.fail(export.getId(), code, clock.instant()) == 1) {
+                notices.finished(export, false);
+            }
+        });
+        deleteFile(export);
+    }
+
+    private void deleteFile(ReportExport export) {
         try {
             storage.delete(export.getId(), export.getFormat());
         } catch (IOException ex) {
             log.error("Could not delete the partial file of report export {}", export.getId(), ex);
+        }
+    }
+
+    /**
+     * The report with its progress recorded after every page of rows; stops with {@link ExportCancelled} once the
+     * export is no longer RUNNING (cancelled or deleted by its owner).
+     */
+    private PreparedReport tracked(UUID exportId, PreparedReport report) {
+        Long expected = report.totalRows();
+        recordProgress(exportId, 0, expected);
+        return new PreparedReport(report.key(), report.baseName(), report.columns(), expected, sink ->
+                report.body().writeTo(new ReportRowSink() {
+                    private long rows;
+
+                    @Override
+                    public void row(List<?> cells) throws IOException {
+                        sink.row(cells);
+                        rows++;
+                    }
+
+                    @Override
+                    public void group(String label) throws IOException {
+                        sink.group(label);
+                    }
+
+                    @Override
+                    public void endGroups() throws IOException {
+                        sink.endGroups();
+                    }
+
+                    @Override
+                    public void flush() throws IOException {
+                        sink.flush();
+                        recordProgress(exportId, rows, expected);
+                    }
+
+                    @Override
+                    public boolean wantsMore() {
+                        return sink.wantsMore();
+                    }
+                }));
+    }
+
+    private void recordProgress(UUID exportId, long rows, @Nullable Long expected) {
+        Integer updated = transactions.execute(status -> exports.progress(exportId, rows, expected));
+        if (updated == null || updated == 0) {
+            throw new ExportCancelled();
+        }
+    }
+
+    /** The export stopped being RUNNING while it was written. */
+    private static final class ExportCancelled extends RuntimeException {
+        ExportCancelled() {
+            super(null, null, false, false);
         }
     }
 

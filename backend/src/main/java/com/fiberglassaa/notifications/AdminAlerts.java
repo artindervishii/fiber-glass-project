@@ -1,20 +1,28 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.common.events.AttendanceEventResolved;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
 import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.LeaveRequestCancelled;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.ScheduledExportFinished;
+import com.fiberglassaa.common.events.TimeCorrectionCancelled;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
+import com.fiberglassaa.common.events.TimeCorrectionSubmitted;
+import com.fiberglassaa.common.events.WeekReviewApproved;
+import com.fiberglassaa.common.events.WeekReviewReopened;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.notifications.api.AlertCategory;
 import com.fiberglassaa.notifications.api.AlertTargetType;
 import com.fiberglassaa.notifications.api.AlertType;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -72,6 +80,40 @@ class AdminAlerts {
         alerts.resolveTarget(AlertTargetType.LEAVE_REQUEST, event.leaveRequestId(), clock.instant());
     }
 
+    /** A submitted correction waits for its reviewers (corrections.approve in scope). */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void correctionSubmitted(TimeCorrectionSubmitted event) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("date", event.date().toString());
+        params.put("type", event.type());
+        params.put("reason", event.reason());
+        raise(AlertType.CORRECTION_SUBMITTED, AlertCategory.REQUESTS, ScopedPermission.CORRECTIONS_APPROVE,
+                event.employeeId(), params, AlertTargetType.TIME_CORRECTION, event.correctionId(), null,
+                "TIME_CORRECTION:" + event.correctionId());
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void correctionCancelled(TimeCorrectionCancelled event) {
+        alerts.resolveTarget(AlertTargetType.TIME_CORRECTION, event.correctionId(), clock.instant());
+    }
+
+    /**
+     * Once none of the employee's events wait for review, their sync-problem and needs-review alerts close. A sync
+     * alert counts every event of a batch, so resolving the one it points at does not close it while others wait.
+     * An accepted stop closes that day's missed clock-out.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void attendanceEventResolved(AttendanceEventResolved event) {
+        Instant now = clock.instant();
+        if (event.stillNeedsReview() == 0) {
+            alerts.resolveOfEmployee(List.of(AlertType.SYNC_PROBLEM, AlertType.ATTENDANCE_NEEDS_REVIEW),
+                    event.employeeId(), now);
+        }
+        if (event.stopAccepted() && event.workDate() != null) {
+            alerts.resolveDay(AlertType.MISSED_CLOCK_OUT, event.employeeId(), event.workDate(), now);
+        }
+    }
+
     /** A decided correction closes its own alert; an approved one also fixes the missed clock-out of that day. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void correctionDecided(TimeCorrectionDecided event) {
@@ -98,6 +140,35 @@ class AdminAlerts {
         raise(AlertType.SYNC_PROBLEM, AlertCategory.SYSTEM, ScopedPermission.ATTENDANCE_RESOLVE, event.employeeId(),
                 Map.of("count", String.valueOf(event.eventIds().size())), AlertTargetType.ATTENDANCE_EVENT, first,
                 null, "SYNC:" + first);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void weekReopened(WeekReviewReopened event) {
+        raise(AlertType.WEEK_REOPENED, AlertCategory.ATTENDANCE, ScopedPermission.TIMESHEETS_APPROVE, event.employeeId(),
+                Map.of("weekStart", event.weekStart().toString(), "reason", event.reason()),
+                AlertTargetType.EMPLOYEE_WEEK, null, event.weekStart(),
+                "WEEK:" + event.employeeId() + ":" + event.weekStart());
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void weekApproved(WeekReviewApproved event) {
+        alerts.resolveDay(AlertType.WEEK_REOPENED, event.employeeId(), event.weekStart(), clock.instant());
+    }
+
+    /**
+     * The owner's personal alert that their scheduled export is in the export history, or failed. Only they see
+     * it; params carry the report key only.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void scheduledExportFinished(ScheduledExportFinished event) {
+        AlertType type = event.ready() ? AlertType.REPORT_EXPORT_READY : AlertType.REPORT_EXPORT_FAILED;
+        String sourceKey = "REPORT_EXPORT:" + event.exportId();
+        int added = alerts.insertIfAbsent(type.name(), AlertCategory.SYSTEM.name(), null, null, event.ownerUserId(),
+                json.writeValueAsString(Map.of("report", event.report())), AlertTargetType.REPORT_EXPORT.name(),
+                event.exportId(), null, sourceKey, clock.instant());
+        if (added == 0) {
+            log.debug("Alert {} for {} already open", type, sourceKey);
+        }
     }
 
     /** Alerts are a feed, not the queue itself: they are dropped after the retention period, open or not. */

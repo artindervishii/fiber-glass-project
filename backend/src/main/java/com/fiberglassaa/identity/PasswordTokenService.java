@@ -2,6 +2,7 @@ package com.fiberglassaa.identity;
 
 import com.fiberglassaa.audit.AuditService;
 import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.error.ErrorCode;
 import com.fiberglassaa.common.events.MailDeliveryReported;
 import com.fiberglassaa.common.events.SessionRevocationReason;
@@ -130,7 +131,7 @@ public class PasswordTokenService {
             throw invalid();
         }
         return new PasswordTokenInfoResponse(link.getPurpose(), link.getExpiresAt(), displayName(user, employee),
-                loginOf(user, employee));
+                loginOf(user, employee), companySettings.securityPolicy().passwordMinLength());
     }
 
     /**
@@ -146,6 +147,9 @@ public class PasswordTokenService {
         Optional<Employee> employee = employees.findByUserId(user.getId());
         if (!active(user, employee)) {
             throw invalid();
+        }
+        if (newPassword.length() < companySettings.securityPolicy().passwordMinLength()) {
+            throw ApiException.invalidField("newPassword", FieldErrorCode.TOO_SHORT);
         }
         link.use(now);
         user.changePassword(passwordEncoder.encode(newPassword), false, now);

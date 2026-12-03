@@ -7,6 +7,7 @@ import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.UserSessionsRevoked;
+import com.fiberglassaa.common.events.WeekClarificationRequested;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -51,6 +52,11 @@ class NotificationEventListener {
     @TransactionalEventListener
     void on(AnnouncementPublished event) {
         safely("AnnouncementPublished", () -> events.announcementPublished(event));
+    }
+
+    @TransactionalEventListener
+    void on(WeekClarificationRequested event) {
+        safely("WeekClarificationRequested", () -> events.weekClarificationRequested(event));
     }
 
     @TransactionalEventListener

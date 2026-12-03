@@ -2,6 +2,7 @@ package com.fiberglassaa.attendance;
 
 import com.fiberglassaa.attendance.api.AttendanceEventResponse;
 import com.fiberglassaa.attendance.api.AttendanceEventStatus;
+import com.fiberglassaa.attendance.api.AttendanceEventType;
 import com.fiberglassaa.attendance.api.ResolutionDecision;
 import com.fiberglassaa.attendance.api.ResolveAttendanceEventRequest;
 import com.fiberglassaa.audit.AuditService;
@@ -9,6 +10,8 @@ import com.fiberglassaa.common.api.EmployeeRef;
 import com.fiberglassaa.common.api.JobSiteRef;
 import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.common.api.Pagination;
+import com.fiberglassaa.common.events.AttendanceDaysChanged;
+import com.fiberglassaa.common.events.AttendanceEventResolved;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.ErrorCode;
 import com.fiberglassaa.common.error.FieldErrorCode;
@@ -22,6 +25,7 @@ import com.fiberglassaa.organization.AssignmentDirectory;
 import com.fiberglassaa.organization.CompanySettingsService;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,6 +34,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -54,12 +59,13 @@ public class AttendanceEventService {
     private final AttendanceLocks locks;
     private final AttendanceProjection projection;
     private final AuditService audit;
+    private final ApplicationEventPublisher publisher;
     private final Clock clock;
 
     AttendanceEventService(AccessScope accessScope, CurrentUserProvider currentUser, EmployeeDirectory employees,
                            CompanySettingsService settings, AssignmentDirectory assignments,
                            AttendanceEventRepository events, AttendanceLocks locks, AttendanceProjection projection,
-                           AuditService audit, Clock clock) {
+                           AuditService audit, ApplicationEventPublisher publisher, Clock clock) {
         this.accessScope = accessScope;
         this.currentUser = currentUser;
         this.employees = employees;
@@ -69,6 +75,7 @@ public class AttendanceEventService {
         this.locks = locks;
         this.projection = projection;
         this.audit = audit;
+        this.publisher = publisher;
         this.clock = clock;
     }
 
@@ -132,9 +139,20 @@ public class AttendanceEventService {
             throw ApiException.invalidField("correctedOccurredAt", FieldErrorCode.TOO_LARGE);
         }
         Instant before = event.getEffectiveAt();
+        LocalDate dayBefore = event.getWorkDate();
         event.resolve(request.decision(), correctedAt, request.note(), accessScope.currentUserId(), now);
         projection.recompute(employee.id(), employee.timeZone(), settings.attendancePolicy(),
                 Objects.requireNonNull(AttendanceProjection.earliest(before, correctedAt)));
+        Set<LocalDate> changedDays = new HashSet<>();
+        if (dayBefore != null) {
+            changedDays.add(dayBefore);
+        }
+        if (event.getWorkDate() != null) {
+            changedDays.add(event.getWorkDate());
+        }
+        if (!changedDays.isEmpty()) {
+            publisher.publishEvent(new AttendanceDaysChanged(employee.id(), changedDays));
+        }
 
         Map<String, Object> details = new LinkedHashMap<>();
         details.put("decision", request.decision().name());
@@ -145,6 +163,9 @@ public class AttendanceEventService {
         }
         details.put("statusAfter", event.getStatus().name());
         audit.record("ATTENDANCE_EVENT_RESOLVED", "ATTENDANCE_EVENT", event.getId(), employee.id(), details);
+        publisher.publishEvent(new AttendanceEventResolved(event.getId(), employee.id(), event.getWorkDate(),
+                event.getType() == AttendanceEventType.WORK_STOP && request.decision() == ResolutionDecision.ACCEPT,
+                events.countByStatusAndEmployeeIdIn(AttendanceEventStatus.NEEDS_REVIEW, List.of(employee.id()))));
         return toResponses(List.of(event)).getFirst();
     }
 

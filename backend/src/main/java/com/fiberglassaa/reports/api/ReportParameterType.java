@@ -10,5 +10,7 @@ public enum ReportParameterType {
     TEXT,
     BOOLEAN,
     /** One of allowedValues. */
-    ENUM
+    ENUM,
+    /** A project ID (pick from GET /projects). */
+    PROJECT
 }

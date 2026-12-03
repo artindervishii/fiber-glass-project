@@ -68,13 +68,13 @@ public class OrganizationSearch {
     }
 
     @Transactional(readOnly = true)
-    public Hits<TeamHit> teams(String term, int limit) {
+    public Hits<TeamHit> teams(String term, int limit, boolean includeInactive) {
         boolean all = readsAllTeams();
         Set<UUID> visible = all ? Set.of(NO_ID) : supervisedTeamIds();
         if (visible.isEmpty()) {
             return Hits.none();
         }
-        Page<Team> page = teams.rankedSearch(all, visible, term, PageRequest.of(0, limit));
+        Page<Team> page = teams.rankedSearch(all, visible, term, includeInactive, PageRequest.of(0, limit));
         return new Hits<>(page.getTotalElements(), teamHits(page.getContent()));
     }
 
@@ -91,11 +91,11 @@ public class OrganizationSearch {
     }
 
     @Transactional(readOnly = true)
-    public Hits<ProjectHit> projects(String term, int limit) {
+    public Hits<ProjectHit> projects(String term, int limit, boolean includeArchived) {
         if (!access.mayRead()) {
             return Hits.none();
         }
-        Page<Project> page = projects.rankedSearch(term, PageRequest.of(0, limit));
+        Page<Project> page = projects.rankedSearch(term, includeArchived, PageRequest.of(0, limit));
         return new Hits<>(page.getTotalElements(), page.map(OrganizationSearch::projectHit).getContent());
     }
 
@@ -108,11 +108,11 @@ public class OrganizationSearch {
     }
 
     @Transactional(readOnly = true)
-    public Hits<JobSiteHit> jobSites(String term, int limit) {
+    public Hits<JobSiteHit> jobSites(String term, int limit, boolean includeInactive) {
         if (!access.mayRead()) {
             return Hits.none();
         }
-        Page<JobSite> page = jobSites.rankedSearch(term, PageRequest.of(0, limit));
+        Page<JobSite> page = jobSites.rankedSearch(term, includeInactive, PageRequest.of(0, limit));
         return new Hits<>(page.getTotalElements(), jobSiteHits(page.getContent()));
     }
 

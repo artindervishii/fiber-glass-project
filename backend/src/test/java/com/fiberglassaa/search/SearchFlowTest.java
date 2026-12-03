@@ -139,14 +139,51 @@ class SearchFlowTest {
         search(hr, Map.of("q", beta.employeeNumber().toLowerCase(), "types", "EMPLOYEE"))
                 .andExpect(jsonPath("$.groups[0].items[0].id").value(beta.employeeId().toString()));
 
-        jdbc.update("update employees set active = false where id = ?", alpha.employeeId());
+        // An inactive exact match is left out by default, and ranked after every active match on request.
+        jdbc.update("update employees set active = false where id = ?", beta.employeeId());
+        search(hr, Map.of("q", beta.employeeNumber().toLowerCase(), "types", "EMPLOYEE"))
+                .andExpect(jsonPath("$.groups.length()").value(0));
         search(hr, Map.of("q", tag, "types", "EMPLOYEE"))
-                .andExpect(jsonPath("$.groups[0].items[0].id").value(beta.employeeId().toString()))
-                .andExpect(jsonPath("$.groups[0].items[1].id").value(alpha.employeeId().toString()))
+                .andExpect(jsonPath("$.groups[0].totalItems").value(1))
+                .andExpect(jsonPath("$.groups[0].items[0].id").value(alpha.employeeId().toString()));
+        search(hr, Map.of("q", tag, "types", "EMPLOYEE", "includeArchived", "true"))
+                .andExpect(jsonPath("$.groups[0].totalItems").value(2))
+                .andExpect(jsonPath("$.groups[0].items[0].id").value(alpha.employeeId().toString()))
+                .andExpect(jsonPath("$.groups[0].items[1].id").value(beta.employeeId().toString()))
                 .andExpect(jsonPath("$.groups[0].items[1].status").value("INACTIVE"));
-        search(hr, Map.of("q", tag, "types", "EMPLOYEE", "limit", "1"))
+        search(hr, Map.of("q", tag, "types", "EMPLOYEE", "limit", "1", "includeArchived", "true"))
                 .andExpect(jsonPath("$.groups[0].totalItems").value(2))
                 .andExpect(jsonPath("$.groups[0].items.length()").value(1));
+    }
+
+    @Test
+    void archivedProjectsTheirSitesAndInactiveTeamsOnlyOnRequest() throws Exception {
+        UUID oldTeam = data.team(capitalised(tag) + " Old Crew", false);
+        UUID oldProject = data.project("P-" + tag.toUpperCase() + "-OLD", "ARCHIVED");
+        UUID oldSite = data.jobSite(oldProject, capitalised(tag) + " Cabinet 1", true);
+        UUID closedSite = data.jobSite(project, capitalised(tag) + " Cabinet 2", false);
+        String types = "TEAM,PROJECT,JOB_SITE";
+
+        search(hr, Map.of("q", tag, "types", types))
+                .andExpect(jsonPath("$.groups[?(@.type=='TEAM')].totalItems").value(1))
+                .andExpect(jsonPath("$.groups[?(@.type=='PROJECT')].totalItems").value(1))
+                .andExpect(jsonPath("$.groups[?(@.type=='JOB_SITE')].totalItems").value(1))
+                .andExpect(jsonPath("$.groups[?(@.type=='JOB_SITE')].items[0].id").value(jobSite.toString()));
+
+        search(hr, Map.of("q", tag, "types", types, "includeArchived", "true"))
+                .andExpect(jsonPath("$.groups[?(@.type=='TEAM')].items[*].id")
+                        .value(org.hamcrest.Matchers.contains(team.toString(), oldTeam.toString())))
+                .andExpect(jsonPath("$.groups[?(@.type=='PROJECT')].items[*].id")
+                        .value(org.hamcrest.Matchers.contains(project.toString(), oldProject.toString())))
+                .andExpect(jsonPath("$.groups[?(@.type=='PROJECT')].items[1].status").value("ARCHIVED"))
+                .andExpect(jsonPath("$.groups[?(@.type=='JOB_SITE')].totalItems").value(3))
+                .andExpect(jsonPath("$.groups[?(@.type=='JOB_SITE')].items[0].id").value(jobSite.toString()));
+
+        // Recent searches still show what was picked, archived or not.
+        addRecent(hr, Map.of("resultType", "PROJECT", "resultId", oldProject)).andExpect(status().isOk());
+        addRecent(hr, Map.of("resultType", "JOB_SITE", "resultId", oldSite)).andExpect(status().isOk());
+        addRecent(hr, Map.of("resultType", "JOB_SITE", "resultId", closedSite)).andExpect(status().isOk());
+        perform(get("/api/v1/search/recent"), hr).andExpect(jsonPath("$.items.length()").value(3));
     }
 
     @Test

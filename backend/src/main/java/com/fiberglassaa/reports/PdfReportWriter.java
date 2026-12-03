@@ -8,6 +8,7 @@ import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -21,13 +22,17 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * An A4 landscape table: title and subtitle on the first page, the header of English column names repeated on every
- * page, page numbers in the footer. Dates, times and numbers always get the width they need; text columns share the
+ * page, page numbers in the footer. Documents per employee (monthly timesheets) are A4 portrait instead: each
+ * employee starts a page headed with their number and name (which leaves the table), and their rows end with lines
+ * for the date and the signatures of employee and supervisor. Dates, times and numbers always get the width they need; text columns share the
  * rest and wrap onto two lines before they are cut with an ellipsis. Text the standard PDF font cannot show is
  * replaced by '?'. Pages are cached in temporary files, not in memory.
  */
 final class PdfReportWriter implements ReportRowSink, Closeable {
 
-    private static final PDRectangle PAGE = new PDRectangle(PDRectangle.A4.getHeight(), PDRectangle.A4.getWidth());
+    private static final PDRectangle LANDSCAPE = new PDRectangle(PDRectangle.A4.getHeight(), PDRectangle.A4.getWidth());
+    private static final Set<String> IN_HEADING = Set.of("employeeNumber", "employeeName");
+    private static final float SIGNATURE_HEIGHT = 56;
     private static final float MARGIN = 28;
     private static final float PADDING = 2;
     private static final int MAX_LINES = 2;
@@ -35,6 +40,9 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
 
     private final PDDocument document;
     private final OutputStream out;
+    private final PDRectangle pageSize;
+    private final boolean perEmployee;
+    private final int[] visible;
     private final List<ReportColumn> columns;
     private final String title;
     private final String subtitle;
@@ -47,16 +55,33 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     private @Nullable PDPageContentStream content;
     private float y;
     private boolean shaded;
+    private @Nullable String heading;
+    private boolean groupOpen;
 
-    PdfReportWriter(OutputStream out, String title, String subtitle, List<ReportColumn> columns) throws IOException {
+    PdfReportWriter(OutputStream out, String title, String subtitle, List<ReportColumn> allColumns,
+                    boolean perEmployee) throws IOException {
         this.document = new PDDocument(IOUtils.createTempFileOnlyStreamCache());
         this.out = out;
-        this.columns = columns;
+        this.perEmployee = perEmployee;
+        this.pageSize = perEmployee ? PDRectangle.A4 : LANDSCAPE;
+        List<Integer> shown = new ArrayList<>();
+        for (int c = 0; c < allColumns.size(); c++) {
+            if (!perEmployee || !IN_HEADING.contains(allColumns.get(c).key())) {
+                shown.add(c);
+            }
+        }
+        if (shown.isEmpty()) {
+            for (int c = 0; c < allColumns.size(); c++) {
+                shown.add(c);
+            }
+        }
+        this.visible = shown.stream().mapToInt(Integer::intValue).toArray();
+        this.columns = shown.stream().map(allColumns::get).toList();
         this.title = title;
         this.subtitle = subtitle;
         this.fontSize = columns.size() <= 10 ? 8 : columns.size() <= 16 ? 7 : 5.5f;
         this.lineHeight = fontSize * 1.2f;
-        this.widths = widths(PAGE.getWidth() - 2 * MARGIN);
+        this.widths = widths(pageSize.getWidth() - 2 * MARGIN);
         List<List<String>> labels = new ArrayList<>();
         for (int c = 0; c < columns.size(); c++) {
             labels.add(wrap(bold, ReportCatalog.label(columns.get(c)), widths[c]));
@@ -68,7 +93,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     public void row(List<?> cells) throws IOException {
         List<List<String>> lines = new ArrayList<>(columns.size());
         for (int c = 0; c < columns.size(); c++) {
-            String value = text(c < cells.size() ? cells.get(c) : null);
+            String value = text(visible[c] < cells.size() ? cells.get(visible[c]) : null);
             lines.add(columns.get(c).type() == ReportColumnType.TEXT ? wrap(regular, value, widths[c])
                     : List.of(fit(regular, value, widths[c])));
         }
@@ -84,8 +109,30 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         cells(page, regular, lines, height);
     }
 
+    /** Documents per employee: the previous employee's signature lines, then a page for this one. */
+    @Override
+    public void group(String label) throws IOException {
+        if (perEmployee) {
+            closeGroup();
+            heading = label;
+            groupOpen = true;
+            newPage();
+        }
+    }
+
+    /** Documents per employee: the company total goes on a page of its own. */
+    @Override
+    public void endGroups() throws IOException {
+        if (perEmployee) {
+            closeGroup();
+            heading = "Company total";
+            newPage();
+        }
+    }
+
     /** Writes the page numbers and the document. */
     void finish() throws IOException {
+        closeGroup();
         if (content == null) {
             newPage();
         }
@@ -97,7 +144,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
                     PDPageContentStream.AppendMode.APPEND, true, true)) {
                 String label = (i + 1) + " / " + total;
                 float width = regular.getStringWidth(label) / 1000 * 7;
-                show(footer, regular, 7, label, PAGE.getWidth() - MARGIN - width, MARGIN / 2);
+                show(footer, regular, 7, label, pageSize.getWidth() - MARGIN - width, MARGIN / 2);
             }
         }
         document.save(out);
@@ -115,21 +162,49 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         if (content != null) {
             content.close();
         }
-        PDPage page = new PDPage(PAGE);
+        PDPage page = new PDPage(pageSize);
         document.addPage(page);
         PDPageContentStream stream = new PDPageContentStream(document, page);
         content = stream;
-        y = PAGE.getHeight() - MARGIN;
-        if (document.getNumberOfPages() == 1) {
+        y = pageSize.getHeight() - MARGIN;
+        if (document.getNumberOfPages() == 1 || perEmployee) {
             show(stream, bold, 12, safe(title), MARGIN, y - 12);
             y -= 16;
             show(stream, regular, 8, safe(subtitle), MARGIN, y - 8);
             y -= 14;
         }
+        if (heading != null) {
+            show(stream, bold, 10, safe(heading), MARGIN, y - 10);
+            y -= 16;
+        }
         float height = height(header);
         band(stream, 0.88f, height);
         cells(stream, bold, header, height);
         shaded = false;
+    }
+
+    /** Lines for the date and the signatures of employee and supervisor under the employee's rows. */
+    private void closeGroup() throws IOException {
+        if (!groupOpen) {
+            return;
+        }
+        groupOpen = false;
+        if (content == null || y - SIGNATURE_HEIGHT < MARGIN) {
+            newPage();
+        }
+        PDPageContentStream page = current();
+        float line = y - SIGNATURE_HEIGHT + 18;
+        float half = (pageSize.getWidth() - 2 * MARGIN) / 2;
+        String[] labels = {"Date, signature of the employee", "Date, signature of the supervisor"};
+        page.setLineWidth(0.5f);
+        for (int i = 0; i < labels.length; i++) {
+            float left = MARGIN + i * half;
+            page.moveTo(left, line);
+            page.lineTo(left + half - 24, line);
+            page.stroke();
+            show(page, regular, 7, labels[i], left, line - 10);
+        }
+        y -= SIGNATURE_HEIGHT;
     }
 
     private PDPageContentStream current() {
@@ -142,7 +217,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     /** A shaded band across the table for the row whose top is at {@code y}. */
     private void band(PDPageContentStream page, float grey, float height) throws IOException {
         page.setNonStrokingColor(grey);
-        page.addRect(MARGIN, y - height, PAGE.getWidth() - 2 * MARGIN, height);
+        page.addRect(MARGIN, y - height, pageSize.getWidth() - 2 * MARGIN, height);
         page.fill();
         page.setNonStrokingColor(0f);
     }

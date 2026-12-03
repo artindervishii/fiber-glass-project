@@ -2,6 +2,7 @@ package com.fiberglassaa.search;
 
 import com.fiberglassaa.common.api.EmployeeRef;
 import com.fiberglassaa.common.api.IdName;
+import com.fiberglassaa.corrections.CorrectionSearch;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeSearch;
 import com.fiberglassaa.leave.LeaveSearch;
@@ -27,7 +28,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Turns the modules' search hits into {@link SearchResult}s and resolves stored results again, each through its
- * module's read rule. Time corrections are not searchable yet: their module offers no search lookup.
+ * module's read rule. Time corrections have no number: they are found through the employees whose name or number
+ * matched.
  */
 @Component
 class SearchResults {
@@ -38,14 +40,16 @@ class SearchResults {
     private final EmployeeSearch employeeSearch;
     private final OrganizationSearch organizationSearch;
     private final LeaveSearch leaveSearch;
+    private final CorrectionSearch correctionSearch;
     private final EmployeeDirectory employees;
     private final TeamDirectory teams;
 
     SearchResults(EmployeeSearch employeeSearch, OrganizationSearch organizationSearch, LeaveSearch leaveSearch,
-                  EmployeeDirectory employees, TeamDirectory teams) {
+                  CorrectionSearch correctionSearch, EmployeeDirectory employees, TeamDirectory teams) {
         this.employeeSearch = employeeSearch;
         this.organizationSearch = organizationSearch;
         this.leaveSearch = leaveSearch;
+        this.correctionSearch = correctionSearch;
         this.employees = employees;
         this.teams = teams;
     }
@@ -53,23 +57,26 @@ class SearchResults {
     record Group(long total, List<SearchResult> items) {
     }
 
-    /** Hits of one type for a cleaned term (lower case, no wildcards). */
-    Group search(SearchResultType type, String term, int limit) {
+    /**
+     * Hits of one type for a cleaned term (lower case, no wildcards). Inactive employees, teams and job sites and
+     * archived projects (and their sites) only with {@code includeArchived}, after all active ones.
+     */
+    Group search(SearchResultType type, String term, int limit, boolean includeArchived) {
         return switch (type) {
             case EMPLOYEE -> {
-                EmployeeSearch.Hits hits = employeeSearch.search(term, limit);
+                EmployeeSearch.Hits hits = employeeSearch.search(term, limit, includeArchived);
                 yield new Group(hits.total(), employeeResults(hits.items()));
             }
             case TEAM -> {
-                OrganizationSearch.Hits<TeamHit> hits = organizationSearch.teams(term, limit);
+                OrganizationSearch.Hits<TeamHit> hits = organizationSearch.teams(term, limit, includeArchived);
                 yield new Group(hits.total(), hits.items().stream().map(SearchResults::team).toList());
             }
             case PROJECT -> {
-                OrganizationSearch.Hits<ProjectHit> hits = organizationSearch.projects(term, limit);
+                OrganizationSearch.Hits<ProjectHit> hits = organizationSearch.projects(term, limit, includeArchived);
                 yield new Group(hits.total(), hits.items().stream().map(SearchResults::project).toList());
             }
             case JOB_SITE -> {
-                OrganizationSearch.Hits<JobSiteHit> hits = organizationSearch.jobSites(term, limit);
+                OrganizationSearch.Hits<JobSiteHit> hits = organizationSearch.jobSites(term, limit, includeArchived);
                 yield new Group(hits.total(), hits.items().stream().map(SearchResults::jobSite).toList());
             }
             case LEAVE_REQUEST -> {
@@ -77,7 +84,11 @@ class SearchResults {
                 LeaveSearch.Hits hits = leaveSearch.search(term, matchingEmployees, limit);
                 yield new Group(hits.total(), leaveResults(hits.items()));
             }
-            case TIME_CORRECTION -> new Group(0, List.of());
+            case TIME_CORRECTION -> {
+                List<UUID> matchingEmployees = employeeSearch.idsMatching(term, SearchService.MAX_MATCHING_EMPLOYEES);
+                CorrectionSearch.Hits hits = correctionSearch.search(matchingEmployees, limit);
+                yield new Group(hits.total(), correctionResults(hits.items()));
+            }
         };
     }
 
@@ -91,7 +102,7 @@ class SearchResults {
                 case PROJECT -> organizationSearch.visibleProjects(ids).stream().map(SearchResults::project).toList();
                 case JOB_SITE -> organizationSearch.visibleJobSites(ids).stream().map(SearchResults::jobSite).toList();
                 case LEAVE_REQUEST -> leaveResults(leaveSearch.visible(ids));
-                case TIME_CORRECTION -> List.of();
+                case TIME_CORRECTION -> correctionResults(correctionSearch.visible(ids));
             };
             Map<UUID, SearchResult> byId = new HashMap<>();
             results.forEach(result -> byId.put(result.id(), result));
@@ -117,6 +128,17 @@ class SearchResults {
             EmployeeRef employee = Objects.requireNonNull(refs.get(hit.employeeId()), "employee of leave request");
             return new SearchResult(SearchResultType.LEAVE_REQUEST, hit.id(), hit.requestNumber(),
                     employee.displayName(), hit.status().name(), employee, hit.startDate());
+        }).toList();
+    }
+
+    /** Title: the reason code (the dashboard words it); subtitle: the employee; date: the work day. */
+    private List<SearchResult> correctionResults(List<CorrectionSearch.Hit> hits) {
+        Map<UUID, EmployeeRef> refs = refs(hits.stream().map(CorrectionSearch.Hit::employeeId)
+                .collect(Collectors.toSet()));
+        return hits.stream().map(hit -> {
+            EmployeeRef employee = Objects.requireNonNull(refs.get(hit.employeeId()), "employee of correction");
+            return new SearchResult(SearchResultType.TIME_CORRECTION, hit.id(), hit.reason().name(),
+                    employee.displayName(), hit.status().name(), employee, hit.date());
         }).toList();
     }
 

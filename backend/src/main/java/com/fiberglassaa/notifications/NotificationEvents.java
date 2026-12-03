@@ -9,8 +9,10 @@ import com.fiberglassaa.common.events.MissedClockOutDetected;
 import com.fiberglassaa.common.events.SessionRevocationReason;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.UserSessionsRevoked;
+import com.fiberglassaa.common.events.WeekClarificationRequested;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
+import com.fiberglassaa.identity.PreferencesDirectory;
 import com.fiberglassaa.leave.LeaveDirectory;
 import com.fiberglassaa.leave.LeaveDirectory.LeaveRequestInfo;
 import com.fiberglassaa.notifications.NotificationCenter.Draft;
@@ -48,14 +50,17 @@ class NotificationEvents {
     private final EmployeeDirectory employees;
     private final AnnouncementRepository announcements;
     private final PushDeviceRepository devices;
+    private final PreferencesDirectory preferences;
 
     NotificationEvents(NotificationCenter center, LeaveDirectory leave, EmployeeDirectory employees,
-                       AnnouncementRepository announcements, PushDeviceRepository devices) {
+                       AnnouncementRepository announcements, PushDeviceRepository devices,
+                       PreferencesDirectory preferences) {
         this.center = center;
         this.leave = leave;
         this.employees = employees;
         this.announcements = announcements;
         this.devices = devices;
+        this.preferences = preferences;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -108,6 +113,27 @@ class NotificationEvents {
                 Map.of("count", String.valueOf(event.eventIds().size())), null, null,
                 new NotificationTarget(TargetScreen.HOME, null, null),
                 "SYNC:" + fingerprint(event.eventIds()), PushKind.SYNC_PROBLEM)));
+    }
+
+    /**
+     * The supervisor's question appears in the app under a heading in the employee's language; the push only says
+     * that there is a question.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void weekClarificationRequested(WeekClarificationRequested event) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("weekStart", event.weekStart().toString());
+        params.put("weekEnd", event.weekStart().plusDays(6).toString());
+        if (event.reviewerUserId() != null) {
+            String name = employees.actorNames(List.of(event.reviewerUserId())).get(event.reviewerUserId());
+            if (name != null) {
+                params.put("reviewerName", name);
+            }
+        }
+        String heading = PushKind.WEEK_REVIEW.text(preferences.language(event.employeeId())).title();
+        center.deliver(List.of(new Draft(event.employeeId(), NotificationType.WEEK_CLARIFICATION_REQUESTED, params,
+                heading, event.message(), new NotificationTarget(TargetScreen.DAY, null, event.weekStart()),
+                "WEEK_CLARIFICATION:" + event.questionId(), PushKind.WEEK_REVIEW)));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

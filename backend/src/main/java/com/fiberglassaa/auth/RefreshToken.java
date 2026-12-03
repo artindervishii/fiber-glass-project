@@ -106,6 +106,10 @@ public class RefreshToken {
         return deviceName;
     }
 
+    Instant getIssuedAt() {
+        return issuedAt;
+    }
+
     Instant getExpiresAt() {
         return expiresAt;
     }

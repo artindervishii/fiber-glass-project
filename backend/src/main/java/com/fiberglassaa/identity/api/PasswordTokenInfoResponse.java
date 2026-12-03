@@ -11,5 +11,6 @@ public record PasswordTokenInfoResponse(
         @Schema(description = "The account holder's own name.", example = "Anna Weber") String displayName,
         @Schema(description = "What to sign in with afterwards (email, or the employee number).",
                 example = "anna.weber@example.com")
-        String login) {
+        String login,
+        @Schema(description = "Shortest password the form accepts.", example = "12") int passwordMinLength) {
 }
