@@ -30,7 +30,6 @@
     "recordType": "Record type",
     "allRecordTypes": "All record types",
     "anyTime": "Any time",
-    "clear": "Clear filters",
     "searchEmployee": "Name or employee ID",
     "typeToSearch": "Type at least 2 characters.",
     "searching": "Searching…",
@@ -286,5 +285,6 @@
     "OFF": "No one",
     "PRIVILEGED": "Administrators and HR",
     "ALL_DASHBOARD_USERS": "Everyone on this platform"
-  }
+  },
+  "loading": "Loading entries…"
 }

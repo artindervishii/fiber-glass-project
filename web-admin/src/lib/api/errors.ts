@@ -56,6 +56,14 @@ export class ApiError extends Error {
     return this.kind === 'network' || this.kind === 'timeout';
   }
 
+  /**
+   * The request did not reach a working backend: no connection, a timeout, or the dashboard server answering
+   * 502/503/504 because the backend is down. Shown as "Connection problem" rather than as a refusal.
+   */
+  get isUnreachable(): boolean {
+    return this.isConnectivity || this.status === 502 || this.status === 503 || this.status === 504;
+  }
+
   static fromProblem(status: number, body: unknown): ApiError {
     const problem = (typeof body === 'object' && body !== null ? body : {}) as Partial<Problem>;
     const hasCode = typeof problem.code === 'string';

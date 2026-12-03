@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { ConnectionBanner } from '@/components/feedback/ConnectionBanner';
 import { cn } from '@/lib/cn';
 
 export interface PageHeaderProps {
@@ -12,19 +13,25 @@ export interface PageHeaderProps {
   className?: string;
 }
 
-/** Title row at the top of every page: FGA/Heading/Page, a tertiary summary line and the page actions. */
+/**
+ * Title row at the top of every page: FGA/Heading/Page, a tertiary summary line and the page actions. The
+ * "Connection problem" banner appears right under it while the backend cannot be reached, as drawn.
+ */
 export function PageHeader({ title, description, actions, titleExtra, className }: PageHeaderProps) {
   return (
-    <header className={cn('flex flex-wrap items-start justify-between gap-12', className)}>
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-8">
-          <h1 className="min-w-0 fga-heading-page text-text-primary">{title}</h1>
-          {titleExtra}
+    <>
+      <header className={cn('flex flex-wrap items-start justify-between gap-12', className)}>
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-8">
+            <h1 className="min-w-0 fga-heading-page text-text-primary">{title}</h1>
+            {titleExtra}
+          </div>
+          {description ? <p className="fga-body-default text-admin-text-tertiary">{description}</p> : null}
         </div>
-        {description ? <p className="fga-body-default text-admin-text-tertiary">{description}</p> : null}
-      </div>
-      {actions ? <div className="flex flex-wrap items-center gap-8">{actions}</div> : null}
-    </header>
+        {actions ? <div className="flex flex-wrap items-center gap-8">{actions}</div> : null}
+      </header>
+      <ConnectionBanner />
+    </>
   );
 }
 

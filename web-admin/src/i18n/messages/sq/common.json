@@ -17,7 +17,9 @@
     "undo": "Zhbëj",
     "dismiss": "Mbyll",
     "reload": "Ringarko faqen",
-    "goToDashboard": "Shko te paneli"
+    "goToDashboard": "Shko te paneli",
+    "clearSearchAndFilters": "Pastro kërkimin dhe filtrat",
+    "clearFilters": "Pastro filtrat"
   },
   "loading": "Duke u ngarkuar…",
   "optional": "opsionale",
@@ -91,7 +93,11 @@
     "forbiddenBody": "Roli juaj nuk e përfshin këtë faqe. Pyetni një administrator nëse ju duhet.",
     "maintenanceTitle": "Mirëmbajtje e planifikuar",
     "maintenanceBody": "Platforma po përditësohet dhe do të kthehet së shpejti.",
-    "nothingChanged": "Asgjë nuk u ndryshua. Provoni përsëri pas pak."
+    "nothingChanged": "Asgjë nuk u ndryshua.",
+    "connectionTitle": "Problem me lidhjen",
+    "connectionBody": "Përditësimi i fundit i suksesshëm në {time}. Shifrat në faqet e tjera mund të jenë disa minuta të vjetra.",
+    "connectionBodyNoUpdate": "Serveri nuk u arrit. Asgjë nuk u ndryshua; provoni përsëri pas pak.",
+    "noMatchQuery": "Asnjë rezultat për “{query}”"
   },
   "status": {
     "WORKING": "Në punë",

@@ -17,7 +17,9 @@
     "undo": "Rückgängig",
     "dismiss": "Ausblenden",
     "reload": "Seite neu laden",
-    "goToDashboard": "Zum Dashboard"
+    "goToDashboard": "Zum Dashboard",
+    "clearSearchAndFilters": "Suche und Filter zurücksetzen",
+    "clearFilters": "Filter zurücksetzen"
   },
   "loading": "Wird geladen…",
   "optional": "optional",
@@ -91,7 +93,11 @@
     "forbiddenBody": "Ihre Rolle umfasst diese Seite nicht. Fragen Sie die Administration, wenn Sie sie brauchen.",
     "maintenanceTitle": "Geplante Wartung",
     "maintenanceBody": "Die Plattform wird aktualisiert und ist gleich wieder da.",
-    "nothingChanged": "Es wurde nichts geändert. Versuchen Sie es gleich noch einmal."
+    "nothingChanged": "Es wurde nichts geändert.",
+    "connectionTitle": "Verbindungsproblem",
+    "connectionBody": "Letzte erfolgreiche Aktualisierung um {time}. Zahlen auf anderen Seiten können einige Minuten alt sein.",
+    "connectionBodyNoUpdate": "Der Server ist nicht erreichbar. Es wurde nichts geändert; versuchen Sie es gleich noch einmal.",
+    "noMatchQuery": "Keine Treffer für „{query}“"
   },
   "status": {
     "WORKING": "Arbeitet",

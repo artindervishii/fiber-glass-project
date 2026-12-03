@@ -30,7 +30,6 @@
     "recordType": "Datensatztyp",
     "allRecordTypes": "Alle Datensatztypen",
     "anyTime": "Beliebiger Zeitraum",
-    "clear": "Filter zurücksetzen",
     "searchEmployee": "Name oder Personalnummer",
     "typeToSearch": "Mindestens 2 Zeichen eingeben.",
     "searching": "Suche…",
@@ -286,5 +285,6 @@
     "OFF": "Niemand",
     "PRIVILEGED": "Administration und Personal",
     "ALL_DASHBOARD_USERS": "Alle auf dieser Plattform"
-  }
+  },
+  "loading": "Einträge werden geladen…"
 }

@@ -9,7 +9,7 @@ import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { type DateRange, addDaysIso, startOfDayInstant } from '@/components/date/dates';
 import { DateRangePicker } from '@/components/date/DateRangePicker';
-import { EmptyState } from '@/components/feedback/States';
+import { EmptyState, NoResults } from '@/components/feedback/States';
 import { Badge } from '@/components/feedback/StatusBadge';
 import { Select } from '@/components/form/Select';
 import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
@@ -209,24 +209,22 @@ function AuditTrail() {
             setPage(0);
           }}
           itemsLabel={(total) => t('entries', { count: total })}
+          loadingLabel={t('loading')}
+          fetching={list.isFetching && list.isPlaceholderData}
           empty={
-            <EmptyState
-              title={filtered ? t('emptyFilteredTitle') : t('emptyTitle')}
-              actions={
-                filtered ? (
-                  <Button
-                    onClick={() => {
-                      setFilters({});
-                      setPage(0);
-                    }}
-                  >
-                    {t('filters.clear')}
-                  </Button>
-                ) : undefined
-              }
-            >
-              {filtered ? t('emptyFilteredBody') : t('emptyBody')}
-            </EmptyState>
+            filtered ? (
+              <NoResults
+                title={t('emptyFilteredTitle')}
+                onClear={() => {
+                  setFilters({});
+                  setPage(0);
+                }}
+              >
+                {t('emptyFilteredBody')}
+              </NoResults>
+            ) : (
+              <EmptyState title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
+            )
           }
         />
       </Card>

@@ -30,9 +30,8 @@
     "recordType": "Lloji i regjistrimit",
     "allRecordTypes": "Të gjitha llojet",
     "anyTime": "Çdo kohë",
-    "clear": "Pastro filtrat",
     "searchEmployee": "Emri ose ID e punonjësit",
-    "typeToSearch": "Shkruaj të paktën 2 shkronja.",
+    "typeToSearch": "Shkruani të paktën 2 shkronja.",
     "searching": "Duke kërkuar…",
     "searchFailed": "Kërkimi dështoi: {reason}",
     "noMatches": "Nuk u gjet asnjë punonjës",
@@ -286,5 +285,6 @@
     "OFF": "Askush",
     "PRIVILEGED": "Administratorët dhe BNJ",
     "ALL_DASHBOARD_USERS": "Të gjithë në këtë platformë"
-  }
+  },
+  "loading": "Po ngarkohen regjistrimet…"
 }
