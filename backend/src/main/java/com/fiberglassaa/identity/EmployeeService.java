@@ -154,8 +154,9 @@ public class EmployeeService {
         }
 
         // Invited employees choose their password through the emailed link; until then nobody knows this one.
-        String oneTimePassword = invite ? null : OneTimePasswords.generate();
-        String initialPassword = invite ? OneTimePasswords.generate() + OneTimePasswords.generate() : oneTimePassword;
+        int minLength = companySettings.securityPolicy().passwordMinLength();
+        String oneTimePassword = invite ? null : OneTimePasswords.generate(minLength);
+        String initialPassword = invite ? OneTimePasswords.generate(Math.max(minLength, 29)) : oneTimePassword;
         User user = users.save(new User(email, passwordEncoder.encode(initialPassword), !invite, now));
         user.replaceRoles(resolvedRoles, now);
         Employee employee = new Employee(request.employeeNumber().strip(), request.firstName().strip(),
@@ -287,7 +288,7 @@ public class EmployeeService {
         accessScope.require(GlobalPermission.EMPLOYEES_MANAGE);
         User user = userOf(load(employeeId));
         requireMayManageAccount(user);
-        String oneTimePassword = OneTimePasswords.generate();
+        String oneTimePassword = OneTimePasswords.generate(companySettings.securityPolicy().passwordMinLength());
         user.changePassword(passwordEncoder.encode(oneTimePassword), true, clock.instant());
         passwordTokens.revokeAll(user.getId());
         events.publishEvent(new UserSessionsRevoked(user.getId(), SessionRevocationReason.PASSWORD_RESET));
