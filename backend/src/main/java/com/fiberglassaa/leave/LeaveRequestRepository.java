@@ -48,6 +48,18 @@ interface LeaveRequestRepository extends JpaRepository<LeaveRequest, UUID> {
                                 @Param("statuses") Collection<LeaveRequestStatus> statuses,
                                 @Param("from") LocalDate from, @Param("to") LocalDate to);
 
+    /** {@link #findPaidDays} for many employees at once (balances list). */
+    @Query("""
+            select new com.fiberglassaa.leave.EmployeeLeaveDay(r.employeeId, r.id, d.date, r.type, r.status, d.paid)
+            from LeaveRequest r join r.days d
+            where r.employeeId in :employeeIds and r.type = :type and d.paid = true and r.status in :statuses
+              and d.date between :from and :to
+            order by d.date""")
+    List<EmployeeLeaveDay> findPaidDaysOfEmployees(@Param("employeeIds") Collection<UUID> employeeIds,
+                                                   @Param("type") LeaveType type,
+                                                   @Param("statuses") Collection<LeaveRequestStatus> statuses,
+                                                   @Param("from") LocalDate from, @Param("to") LocalDate to);
+
     /** The employee's requests with one of the statuses that share at least one day with the range. */
     @Query("""
             select r from LeaveRequest r
