@@ -45,6 +45,7 @@ const balance: LeaveBalance = {
   year: 2026,
   entitlementDays: 26,
   carriedOverDays: 2,
+  adjustmentDays: 0,
   totalDays: 28,
   usedDays: 15,
   approvedUpcomingDays: 6,
