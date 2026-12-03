@@ -149,6 +149,33 @@ public class TimesheetService {
         return result;
     }
 
+    /** One employee's ISO week: the days as the week view shows them, its totals and its checks. */
+    public record WeekView(List<TimesheetDaySummary> days, TimesheetCalculator.Totals totals,
+                           TimesheetCalculator.PeriodChecks checks) {
+
+        public WeekView {
+            days = List.copyOf(days);
+        }
+    }
+
+    /**
+     * The ISO week starting {@code monday} for many employees (weekly hours review), keyed by employee ID and
+     * computed exactly like the week view. Applies due auto-stops first, outside the caller's transaction like
+     * {@link #periodSummaries}. The caller checked access for every employee.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public Map<UUID, WeekView> weekViews(Collection<EmployeeInfo> employees, LocalDate monday) {
+        List<UUID> ids = employees.stream().map(EmployeeInfo::id).toList();
+        records.openSessionsOf(ids).keySet().forEach(maintenance::refreshIfDue);
+        Map<UUID, WeekView> result = new LinkedHashMap<>();
+        for (EmployeeInfo employee : employees) {
+            List<TimesheetCalculator.Day> days = compute(employee, monday, monday.plusDays(6));
+            result.put(employee.id(), new WeekView(days.stream().map(TimesheetService::summary).toList(),
+                    TimesheetCalculator.totals(days), TimesheetCalculator.checks(days, employee.today(clock))));
+        }
+        return result;
+    }
+
     /**
      * The employee's days with their sessions, worked minutes and flags exactly as the day view computes them
      * (exports). Applies a due auto-stop first, outside the caller's transaction like {@link #periodSummaries}.

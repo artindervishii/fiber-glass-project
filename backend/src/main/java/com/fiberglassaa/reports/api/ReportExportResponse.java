@@ -3,6 +3,7 @@ package com.fiberglassaa.reports.api;
 import com.fiberglassaa.common.error.ErrorCode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -22,5 +23,12 @@ public record ReportExportResponse(
         @Nullable Long rowCount,
         @Schema(description = "FAILED only: FORBIDDEN when the caller's access changed, VALIDATION_FAILED, or "
                 + "INTERNAL_ERROR.")
-        @Nullable ErrorCode failureCode) {
+        @Nullable ErrorCode failureCode,
+        @Schema(description = "The chosen columns; absent when the export has all columns.")
+        @Nullable List<String> columns,
+        boolean includeTotals,
+        @Schema(description = "RUNNING and later: rows written so far (\"584 of 912 rows\"), totals rows included.")
+        @Nullable Long rowsWritten,
+        @Schema(description = "Rows the file will have, when known before it is written.") @Nullable Long expectedRows,
+        @Schema(description = "Set when a scheduled export made it (\"Scheduled export\").") @Nullable UUID scheduleId) {
 }

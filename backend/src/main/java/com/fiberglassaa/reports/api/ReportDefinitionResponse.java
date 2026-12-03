@@ -1,6 +1,7 @@
 package com.fiberglassaa.reports.api;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -13,5 +14,7 @@ public record ReportDefinitionResponse(
         List<ReportColumn> columns,
         @Schema(description = "Longest from–to period in days, for period reports.", example = "92")
         @Nullable Integer maxPeriodDays,
-        @Schema(description = "Rows a preview shows at most.", example = "50") int previewRowLimit) {
+        @Schema(description = "Rows a preview shows at most.", example = "50") int previewRowLimit,
+        @Schema(description = "When the caller last started an export of this report.")
+        @Nullable Instant lastExportedAt) {
 }

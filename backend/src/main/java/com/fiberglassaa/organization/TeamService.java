@@ -107,6 +107,7 @@ public class TeamService {
             throw duplicateName();
         }
         team.update(name, request.description(), request.active(), clock.instant());
+        teams.saveAndFlush(team);
         audit.record("TEAM_UPDATED", "TEAM", teamId, null, Map.of("name", name, "active", request.active()));
         return toResponse(team);
     }

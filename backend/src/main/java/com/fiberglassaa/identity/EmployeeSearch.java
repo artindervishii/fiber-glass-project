@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Employee lookups for the global search, with the employee list's scope (employees.read). Terms are lower case
  * without SQL wildcards. Best matches first: exact number or email, then a name or number starting with the term,
- * then the rest; active employees before inactive ones.
+ * then the rest. Inactive employees only on request, after all active ones.
  */
 @Service
 public class EmployeeSearch {
@@ -38,13 +38,13 @@ public class EmployeeSearch {
     }
 
     @Transactional(readOnly = true)
-    public Hits search(String term, int limit) {
+    public Hits search(String term, int limit, boolean includeInactive) {
         EmployeeFilter filter = accessScope.filterFor(ScopedPermission.EMPLOYEES_READ);
         if (filter.isEmpty()) {
             return new Hits(0, List.of());
         }
         Page<Employee> page = employees.rankedSearch(filter.all(), withPlaceholder(filter.employeeIds()), term,
-                PageRequest.of(0, limit));
+                includeInactive, PageRequest.of(0, limit));
         return new Hits(page.getTotalElements(), page.map(EmployeeSearch::hit).getContent());
     }
 

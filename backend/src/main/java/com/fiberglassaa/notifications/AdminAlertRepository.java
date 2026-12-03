@@ -21,15 +21,17 @@ import org.springframework.data.repository.query.Param;
 /**
  * Alerts and their per-user read state. Every reader query takes the reader's {@link AlertAudience} parameters:
  * permissions held for all employees, permissions held for the supervised teams and those teams' members, the
- * reader's own employee record (never shown) and user ID. Empty collections carry placeholders.
+ * reader's own employee record (never shown) and user ID. Empty collections carry placeholders. Personal alerts
+ * (no employee) reach their recipient whatever they may review.
  */
 interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
 
     String VISIBLE = """
-            (a.permission in :allPermissions
-                or (a.permission in :teamPermissions and a.employeeId in :supervised))
-            and a.employeeId <> :selfEmployeeId
-            and (a.recipientUserId is null or a.recipientUserId = :userId)""";
+            (((a.permission in :allPermissions
+                    or (a.permission in :teamPermissions and a.employeeId in :supervised))
+                and a.employeeId <> :selfEmployeeId
+                and (a.recipientUserId is null or a.recipientUserId = :userId))
+             or (a.employeeId is null and a.recipientUserId = :userId))""";
 
     String UNREAD = "not exists (select r.alertId from AdminAlertRead r where r.alertId = a.id and r.userId = :userId)";
 
@@ -95,7 +97,7 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
                     :targetType, :targetId, :targetDate, :sourceKey, :now)
             on conflict (source_key) where resolved_at is null do nothing""", nativeQuery = true)
     int insertIfAbsent(@Param("type") String type, @Param("category") String category,
-                       @Param("permission") String permission, @Param("employeeId") UUID employeeId,
+                       @Param("permission") @Nullable String permission, @Param("employeeId") @Nullable UUID employeeId,
                        @Param("recipientUserId") @Nullable UUID recipientUserId, @Param("params") String params,
                        @Param("targetType") String targetType, @Param("targetId") @Nullable UUID targetId,
                        @Param("targetDate") @Nullable LocalDate targetDate, @Param("sourceKey") String sourceKey,
@@ -114,6 +116,13 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
             where a.type = :type and a.employeeId = :employeeId and a.targetDate = :date and a.resolvedAt is null""")
     int resolveDay(@Param("type") AlertType type, @Param("employeeId") UUID employeeId,
                    @Param("date") LocalDate date, @Param("now") Instant now);
+
+    @Modifying
+    @Query("""
+            update AdminAlert a set a.resolvedAt = :now
+            where a.type in :types and a.employeeId = :employeeId and a.resolvedAt is null""")
+    int resolveOfEmployee(@Param("types") Collection<AlertType> types, @Param("employeeId") UUID employeeId,
+                          @Param("now") Instant now);
 
     @Modifying
     @Query("delete from AdminAlert a where a.createdAt < :cutoff")

@@ -102,6 +102,11 @@ public class Employee {
         this.updatedAt = now;
     }
 
+    /** Marks a change that lives outside this row (such as the account's roles), so the version moves on. */
+    public void touch(Instant now) {
+        this.updatedAt = now;
+    }
+
     public void setActive(boolean active, Instant now) {
         this.active = active;
         this.updatedAt = now;

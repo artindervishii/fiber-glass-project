@@ -5,9 +5,11 @@ import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.reports.api.ReportDefinitionResponse;
 import com.fiberglassaa.reports.api.ReportExportRequest;
 import com.fiberglassaa.reports.api.ReportExportResponse;
+import com.fiberglassaa.reports.api.ReportKey;
 import com.fiberglassaa.reports.api.ReportPreviewRequest;
 import com.fiberglassaa.reports.api.ReportPreviewResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -31,6 +33,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -69,8 +72,20 @@ public class ReportExportController {
 
     @GetMapping("/exports")
     @Operation(summary = "My export history", description = "Newest first; files are kept 30 days.")
-    public PageResponse<ReportExportResponse> listMyReportExports(@ParameterObject Pageable pageable) {
-        return exports.list(pageable);
+    public PageResponse<ReportExportResponse> listMyReportExports(
+            @Parameter(description = "Only exports of this report.") @RequestParam(required = false) ReportKey report,
+            @Parameter(description = "File name contains (case ignored).")
+            @RequestParam(required = false) String search,
+            @ParameterObject Pageable pageable) {
+        return exports.list(report, search, pageable);
+    }
+
+    @PostMapping("/exports/{exportId}/cancel")
+    @Operation(summary = "Cancel one of my exports while it is queued or running",
+            description = "It becomes CANCELLED and gets no file; a running export stops after its current page of "
+                    + "rows. CONFLICT once it has finished. Audited (REPORT_EXPORT_CANCELLED).")
+    public ReportExportResponse cancelMyReportExport(@PathVariable UUID exportId) {
+        return exports.cancel(exportId);
     }
 
     @GetMapping("/exports/{exportId}")

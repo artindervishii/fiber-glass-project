@@ -74,6 +74,7 @@ public class WorkScheduleAdminService {
             throw duplicateName();
         }
         schedule.update(name, request.description(), request.active(), minutes(request.days()), clock.instant());
+        schedules.saveAndFlush(schedule);
         audit.record("WORK_SCHEDULE_UPDATED", "WORK_SCHEDULE", scheduleId, null, Map.of("days", request.days()));
         return toResponse(schedule);
     }

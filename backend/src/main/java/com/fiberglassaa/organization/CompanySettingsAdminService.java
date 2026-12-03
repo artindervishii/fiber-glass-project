@@ -10,11 +10,13 @@ import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.organization.api.AttendancePolicySettings;
 import com.fiberglassaa.organization.api.CompanySettingsResponse;
 import com.fiberglassaa.organization.api.LeavePolicySettings;
+import com.fiberglassaa.organization.api.SecurityPolicySettings;
 import com.fiberglassaa.organization.api.UpdateCompanySettingsRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,10 +76,20 @@ public class CompanySettingsAdminService {
         details.put("attendance", attendance);
         details.put("leave", leave);
         if (request.security() != null) {
-            current.updateSecurityPolicy(new SecurityPolicy(request.security().mfaRequirement()), now);
+            SecurityPolicySettings security = request.security();
+            SecurityPolicy before = current.securityPolicy();
+            current.updateSecurityPolicy(new SecurityPolicy(security.mfaRequirement(),
+                    orElse(security.passwordMinLength(), before.passwordMinLength()),
+                    orElse(security.lockoutAttempts(), before.lockoutAttempts()),
+                    orElse(security.lockoutMinutes(), before.lockoutMinutes()),
+                    orElse(security.webIdleTimeoutMinutes(), before.webIdleTimeoutMinutes())), now);
             details.put("security", request.security());
         }
         audit.record("COMPANY_SETTINGS_UPDATED", "COMPANY_SETTINGS", null, null, details);
-        return OrganizationMapper.settings(current);
+        return OrganizationMapper.settings(settings.flush(current));
+    }
+
+    private static int orElse(@Nullable Integer value, int current) {
+        return value == null ? current : value;
     }
 }

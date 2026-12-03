@@ -112,6 +112,7 @@ public class JobSiteService {
         requireCoordinates(request.latitude(), request.longitude());
         site.update(name, request.description(), request.addressLine(), request.postalCode(), request.city(),
                 request.countryCode(), request.latitude(), request.longitude(), request.active(), clock.instant());
+        jobSites.saveAndFlush(site);
         audit.record("JOB_SITE_UPDATED", "JOB_SITE", jobSiteId, null, Map.of("active", request.active()));
         return OrganizationMapper.jobSite(site, projectRef(site.getProjectId()));
     }

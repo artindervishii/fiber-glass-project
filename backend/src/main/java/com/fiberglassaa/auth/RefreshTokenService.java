@@ -54,6 +54,11 @@ public class RefreshTokenService {
         return new IssuedRefreshToken(token.getId(), value, expiresAt);
     }
 
+    /** The session of this token has been unused for longer than its client type allows. */
+    boolean idle(RefreshToken token, Instant now) {
+        return lifetimes.idle(token.getClientType(), token.getIssuedAt(), now);
+    }
+
     void revokeFamily(UUID familyId, RevocationReason reason) {
         tokens.revokeFamily(familyId, reason, clock.instant());
     }

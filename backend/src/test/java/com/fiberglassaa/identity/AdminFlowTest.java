@@ -12,6 +12,7 @@ import com.fiberglassaa.AuthTestClient.Tokens;
 import com.fiberglassaa.IntegrationTest;
 import com.fiberglassaa.TestData;
 import com.fiberglassaa.TestData.Account;
+import com.jayway.jsonpath.JsonPath;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -141,6 +142,28 @@ class AdminFlowTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"roles\":[\"EMPLOYEE\",\"SUPERVISOR\",\"NOPE\"]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("roles"));
+    }
+
+    @Test
+    void aRoleChangeFromAnOutdatedCopyConflicts() throws Exception {
+        Tokens superAdmin = auth.login(data.account("SUPER_ADMIN").email(), TestData.PASSWORD);
+        Account employee = data.account("EMPLOYEE");
+        String read = mvc.perform(get("/api/v1/employees/{id}", employee.employeeId())
+                        .header(HttpHeaders.AUTHORIZATION, superAdmin.bearer()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        long version = JsonPath.<Number>read(read, "$.version").longValue();
+        String body = "{\"roles\":[\"EMPLOYEE\",\"SUPERVISOR\"],\"version\":" + version + "}";
+
+        mvc.perform(put("/api/v1/employees/{id}/roles", employee.employeeId())
+                        .header(HttpHeaders.AUTHORIZATION, superAdmin.bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(version + 1));
+        mvc.perform(put("/api/v1/employees/{id}/roles", employee.employeeId())
+                        .header(HttpHeaders.AUTHORIZATION, superAdmin.bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT"));
     }
 
     @Test

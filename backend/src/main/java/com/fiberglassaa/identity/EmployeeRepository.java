@@ -86,18 +86,21 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
              or lower(concat(e.firstName, ' ', e.lastName)) like concat('%', :term, '%')
              or lower(e.employeeNumber) like concat('%', :term, '%') or lower(e.email) like concat('%', :term, '%'))""";
 
-    @Query(value = "select e from Employee e where (:allowAll = true or e.id in :restrictToIds) and " + MATCHES + """
-             order by case when lower(e.employeeNumber) = :term or lower(e.email) = :term then 0
+    @Query(value = "select e from Employee e where (:allowAll = true or e.id in :restrictToIds)"
+            + " and (:includeInactive = true or e.active = true) and " + MATCHES + """
+             order by case when e.active = true then 0 else 1 end,
+                      case when lower(e.employeeNumber) = :term or lower(e.email) = :term then 0
                            when lower(e.firstName) like concat(:term, '%') or lower(e.lastName) like concat(:term, '%')
                                 or lower(concat(e.firstName, ' ', e.lastName)) like concat(:term, '%')
                                 or lower(e.employeeNumber) like concat(:term, '%') then 1
                            else 2 end,
-                      case when e.active = true then 0 else 1 end, e.lastName, e.firstName, e.id""",
-            countQuery = "select count(e) from Employee e where (:allowAll = true or e.id in :restrictToIds) and "
-                    + MATCHES)
+                      e.lastName, e.firstName, e.id""",
+            countQuery = "select count(e) from Employee e where (:allowAll = true or e.id in :restrictToIds)"
+                    + " and (:includeInactive = true or e.active = true) and " + MATCHES)
     Page<Employee> rankedSearch(@Param("allowAll") boolean allowAll,
                                 @Param("restrictToIds") Collection<UUID> restrictToIds,
                                 @Param("term") String term,
+                                @Param("includeInactive") boolean includeInactive,
                                 Pageable pageable);
 
     @Query("select e.id from Employee e where " + MATCHES + " order by e.id")

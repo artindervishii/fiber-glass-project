@@ -43,6 +43,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Reports v2: catalog, preview, background CSV/XLSX/PDF exports with owner-only, audited downloads and expiry. */
@@ -64,6 +65,9 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
 
     @Autowired
     ReportStorage storage;
+
+    @Autowired
+    TransactionTemplate transactions;
 
     Account worker1;
     Account supervisor;
@@ -87,7 +91,7 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
     void theCatalogListsOnlyReportsTheCallerMayRun() throws Exception {
         perform(get("/api/v1/reports/definitions"), supervisor)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.length()").value(12))
                 .andExpect(jsonPath("$[0].key").value("TIMESHEET_SUMMARY"))
                 .andExpect(jsonPath("$[0].category").value("HOURS"))
                 .andExpect(jsonPath("$[0].formats.length()").value(3))
@@ -150,7 +154,7 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
         String ready = awaitDone(supervisor, csvId);
         assertThat(AttendanceTestClient.<String>read(ready, "$.status")).isEqualTo("READY");
         assertThat(AttendanceTestClient.<String>read(ready, "$.fileName"))
-                .isEqualTo("timesheets_2026-11-01_2026-11-30.csv");
+                .isEqualTo("fiberglass-aa_timesheets_2026-11.csv");
         assertThat(Instant.parse(AttendanceTestClient.read(ready, "$.expiresAt")))
                 .isEqualTo(Instant.parse(AttendanceTestClient.read(ready, "$.createdAt")).plus(Duration.ofDays(30)));
         byte[] csv = download(supervisor, csvId)
@@ -243,13 +247,59 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
         UUID id = startedId(supervisor, "LEAVE_REQUESTS", "XLSX", Map.of());
         String done = awaitDone(supervisor, id);
         assertThat(AttendanceTestClient.<String>read(done, "$.status")).isEqualTo("READY");
-        assertThat(AttendanceTestClient.<String>read(done, "$.fileName")).isEqualTo("leave-requests.xlsx");
+        assertThat(AttendanceTestClient.<String>read(done, "$.fileName")).isEqualTo("fiberglass-aa_leave-requests.xlsx");
         assertThat(Files.exists(storage.file(id, ReportFormat.XLSX))).isTrue();
 
         worker.deleteExpired(Instant.parse(AttendanceTestClient.read(done, "$.expiresAt")).plusSeconds(1));
         assertThat(Files.exists(storage.file(id, ReportFormat.XLSX))).isFalse();
         perform(get("/api/v1/reports/exports/{id}", id), supervisor).andExpect(jsonPath("$.status").value("EXPIRED"));
         download(supervisor, id).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aQueuedOrRunningExportCanBeCancelledAndTheHistoryFiltered() throws Exception {
+        Instant now = clock.instant();
+        ReportExport queued = exports.saveAndFlush(new ReportExport(supervisor.userId(), ReportKey.TIMESHEET_SUMMARY,
+                ReportFormat.CSV, json.writeValueAsString(NOVEMBER), now, now.plus(Duration.ofDays(30))));
+        perform(post("/api/v1/reports/exports/{id}/cancel", queued.getId()), employee).andExpect(status().isNotFound());
+        perform(post("/api/v1/reports/exports/{id}/cancel", queued.getId()), supervisor)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.completedAt").exists());
+        worker.run(queued.getId());
+        assertThat(exports.findById(queued.getId()).orElseThrow().getStatus()).isEqualTo(ReportExportStatus.CANCELLED);
+        perform(post("/api/v1/reports/exports/{id}/cancel", queued.getId()), supervisor)
+                .andExpect(status().isConflict());
+        download(supervisor, queued.getId()).andExpect(status().isNotFound());
+        assertThat(count("select count(*) from audit_events where action = 'REPORT_EXPORT_CANCELLED' "
+                + "and actor_user_id = ?", supervisor.userId())).isEqualTo(1);
+
+        // A running export: cancelling makes its next progress update fail, which stops the worker.
+        ReportExport running = exports.saveAndFlush(new ReportExport(supervisor.userId(), ReportKey.TIMESHEET_SUMMARY,
+                ReportFormat.CSV, json.writeValueAsString(NOVEMBER), now, now.plus(Duration.ofDays(30))));
+        transactions.executeWithoutResult(tx -> exports.claim(running.getId(), now));
+        assertThat(transactions.<Integer>execute(tx -> exports.progress(running.getId(), 100, 912L))).isEqualTo(1);
+        perform(get("/api/v1/reports/exports/{id}", running.getId()), supervisor)
+                .andExpect(jsonPath("$.status").value("RUNNING"))
+                .andExpect(jsonPath("$.rowsWritten").value(100))
+                .andExpect(jsonPath("$.expectedRows").value(912));
+        perform(post("/api/v1/reports/exports/{id}/cancel", running.getId()), supervisor)
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
+        assertThat(transactions.<Integer>execute(tx -> exports.progress(running.getId(), 200, 912L))).isZero();
+        assertThat(transactions.<Integer>execute(tx -> exports.complete(running.getId(), "x.csv", 1, 1, now))).isZero();
+
+        UUID done = startedId(supervisor, "LEAVE_REQUESTS", "CSV", Map.of());
+        String ready = awaitDone(supervisor, done);
+        assertThat(AttendanceTestClient.<Integer>read(ready, "$.rowsWritten"))
+                .isEqualTo(AttendanceTestClient.<Integer>read(ready, "$.rowCount"));
+        perform(get("/api/v1/reports/exports?report=LEAVE_REQUESTS"), supervisor)
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(done.toString()));
+        String fileName = AttendanceTestClient.read(ready, "$.fileName");
+        perform(get("/api/v1/reports/exports?search=" + fileName.replace("fiberglass-aa_", "").substring(0, 5).toUpperCase()), supervisor)
+                .andExpect(jsonPath("$.items[0].id").value(done.toString()));
+        perform(get("/api/v1/reports/exports?search=no-such-file"), supervisor)
+                .andExpect(jsonPath("$.totalItems").value(0));
     }
 
     private UUID startedId(Account account, String report, String format, Map<String, Object> parameters)

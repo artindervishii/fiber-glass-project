@@ -71,6 +71,7 @@ public class PublicHolidayService {
             throw ApiException.conflict("A holiday already exists on this date in this region.");
         }
         holiday.update(request.date(), request.name().strip(), clock.instant());
+        holidays.saveAndFlush(holiday);
         audit.record("PUBLIC_HOLIDAY_UPDATED", "PUBLIC_HOLIDAY", holidayId, null, Map.of("date", request.date()));
         return toResponse(holiday);
     }

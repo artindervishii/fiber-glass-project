@@ -2,7 +2,10 @@ package com.fiberglassaa.documents;
 
 import static com.fiberglassaa.TestTokens.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -220,6 +223,50 @@ class DocumentEndpointsTest {
                 .andExpect(jsonPath("$.documents.length()").value(0));
         mvc.perform(get("/api/v1/leave-requests/{id}", leave).header(HttpHeaders.AUTHORIZATION, token(hr, "HR_MANAGER")))
                 .andExpect(jsonPath("$.documents.length()").value(2));
+    }
+
+    @Test
+    void anEmployeesDocumentListShowsFileDetailsOnlyToThoseWhoMayOpenThem() throws Exception {
+        String certificate = id(upload(owner, new MockMultipartFile("file", "Krankmeldung.pdf", "application/pdf", PDF),
+                "MEDICAL_CERTIFICATE"));
+        String photo = id(upload(owner, new MockMultipartFile("file", "site.jpg", "image/jpeg", JPEG), "OTHER"));
+        upload(colleague, new MockMultipartFile("file", "other.pdf", "application/pdf", PDF), "OTHER");
+        String list = "/api/v1/employees/{employeeId}/documents";
+
+        mvc.perform(get(list, owner.employeeId()).header(HttpHeaders.AUTHORIZATION, token(hr, "HR_MANAGER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(2))
+                .andExpect(jsonPath("$.items[*].id", containsInAnyOrder(certificate, photo)))
+                .andExpect(jsonPath("$.items[?(@.id=='" + certificate + "')].category").value("MEDICAL_CERTIFICATE"))
+                .andExpect(jsonPath("$.items[?(@.id=='" + certificate + "')].fileName").value("Krankmeldung.pdf"))
+                .andExpect(jsonPath("$.items[?(@.id=='" + certificate + "')].contentType").value("application/pdf"))
+                .andExpect(jsonPath("$.items[?(@.id=='" + certificate + "')].sizeBytes").value(PDF.length))
+                .andExpect(jsonPath("$.items[?(@.id=='" + certificate + "')].restricted").value(false));
+        // Reviewers who read the employee but may not open their documents see only that they exist.
+        for (String reviewer : List.of(token(supervisor, "SUPERVISOR", "EMPLOYEE"), token(admin, "ADMIN"))) {
+            mvc.perform(get(list, owner.employeeId()).header(HttpHeaders.AUTHORIZATION, reviewer))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalItems").value(2))
+                    .andExpect(jsonPath("$.items[*].restricted", everyItem(is(true))))
+                    .andExpect(jsonPath("$.items[*].category", containsInAnyOrder("MEDICAL_CERTIFICATE", "OTHER")))
+                    .andExpect(jsonPath("$.items[*].uploadedAt").isNotEmpty())
+                    .andExpect(jsonPath("$.items[*].fileName").isEmpty())
+                    .andExpect(jsonPath("$.items[*].contentType").isEmpty())
+                    .andExpect(jsonPath("$.items[*].sizeBytes").isEmpty());
+        }
+        mvc.perform(get(list, owner.employeeId()).header(HttpHeaders.AUTHORIZATION, token(owner, "EMPLOYEE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].fileName", containsInAnyOrder("Krankmeldung.pdf", "site.jpg")));
+        mvc.perform(get(list, owner.employeeId()).header(HttpHeaders.AUTHORIZATION, token(colleague, "EMPLOYEE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(list, UUID.randomUUID()).header(HttpHeaders.AUTHORIZATION, token(hr, "HR_MANAGER")))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(list, owner.employeeId())).andExpect(status().isUnauthorized());
+
+        assertThat(jdbc.queryForList("""
+                select details->>'access' from audit_events where action = 'EMPLOYEE_DOCUMENTS_LISTED'
+                and entity_id = ? order by occurred_at""", String.class, owner.employeeId()))
+                .containsExactly("FULL", "RESTRICTED", "RESTRICTED", "FULL");
     }
 
     private ResultActions upload(Account account, MockMultipartFile file, String category) throws Exception {

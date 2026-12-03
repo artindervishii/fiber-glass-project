@@ -1,11 +1,17 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.common.events.AttendanceEventResolved;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
 import com.fiberglassaa.common.events.LeaveRequestCancelled;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.ScheduledExportFinished;
+import com.fiberglassaa.common.events.TimeCorrectionCancelled;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
+import com.fiberglassaa.common.events.TimeCorrectionSubmitted;
+import com.fiberglassaa.common.events.WeekReviewApproved;
+import com.fiberglassaa.common.events.WeekReviewReopened;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -54,6 +60,36 @@ class AlertEventListener {
     @TransactionalEventListener
     void on(AttendanceSyncProblem event) {
         safely("AttendanceSyncProblem", () -> alerts.syncProblem(event));
+    }
+
+    @TransactionalEventListener
+    void on(WeekReviewReopened event) {
+        safely("WeekReviewReopened", () -> alerts.weekReopened(event));
+    }
+
+    @TransactionalEventListener
+    void on(WeekReviewApproved event) {
+        safely("WeekReviewApproved", () -> alerts.weekApproved(event));
+    }
+
+    @TransactionalEventListener
+    void on(TimeCorrectionSubmitted event) {
+        safely("TimeCorrectionSubmitted", () -> alerts.correctionSubmitted(event));
+    }
+
+    @TransactionalEventListener
+    void on(TimeCorrectionCancelled event) {
+        safely("TimeCorrectionCancelled", () -> alerts.correctionCancelled(event));
+    }
+
+    @TransactionalEventListener
+    void on(AttendanceEventResolved event) {
+        safely("AttendanceEventResolved", () -> alerts.attendanceEventResolved(event));
+    }
+
+    @TransactionalEventListener
+    void on(ScheduledExportFinished event) {
+        safely("ScheduledExportFinished", () -> alerts.scheduledExportFinished(event));
     }
 
     private static void safely(String eventName, Runnable handler) {

@@ -13,5 +13,9 @@ public enum AlertType {
     /** A working day of an employee in scope has no clock-out. */
     MISSED_CLOCK_OUT,
     /** A week the reviewer approved was reopened by an approved correction or a late attendance event. */
-    WEEK_REOPENED
+    WEEK_REOPENED,
+    /** The reader's scheduled export is ready to download (personal: no employee). */
+    REPORT_EXPORT_READY,
+    /** The reader's scheduled export failed (personal: no employee). */
+    REPORT_EXPORT_FAILED
 }

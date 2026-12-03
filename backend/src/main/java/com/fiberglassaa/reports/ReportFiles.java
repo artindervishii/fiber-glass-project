@@ -24,14 +24,15 @@ final class ReportFiles {
                 yield rows;
             }
             case XLSX -> {
-                XlsxReportWriter xlsx = new XlsxReportWriter(out, ReportCatalog.title(report.key()), report.columns());
+                XlsxReportWriter xlsx = new XlsxReportWriter(out, ReportCatalog.title(report.key()), report.columns(),
+                        ReportCatalog.documentPerEmployee(report.key()));
                 long rows = writeRows(report, xlsx);
                 xlsx.finish();
                 yield rows;
             }
             case PDF -> {
                 try (PdfReportWriter pdf = new PdfReportWriter(out, ReportCatalog.title(report.key()), subtitle,
-                        report.columns())) {
+                        report.columns(), ReportCatalog.documentPerEmployee(report.key()))) {
                     long rows = writeRows(report, pdf);
                     pdf.finish();
                     yield rows;
@@ -47,6 +48,16 @@ final class ReportFiles {
             public void row(List<?> cells) throws IOException {
                 target.row(cells);
                 count[0]++;
+            }
+
+            @Override
+            public void group(String label) throws IOException {
+                target.group(label);
+            }
+
+            @Override
+            public void endGroups() throws IOException {
+                target.endGroups();
             }
 
             @Override

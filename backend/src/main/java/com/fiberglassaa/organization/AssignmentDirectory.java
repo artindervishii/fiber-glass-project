@@ -1,5 +1,6 @@
 package com.fiberglassaa.organization;
 
+import com.fiberglassaa.common.api.IdName;
 import com.fiberglassaa.common.api.JobSiteRef;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -11,6 +12,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +26,13 @@ public class AssignmentDirectory {
 
     private final EmployeeAssignmentRepository assignments;
     private final JobSiteRepository jobSites;
+    private final ProjectRepository projects;
 
-    public AssignmentDirectory(EmployeeAssignmentRepository assignments, JobSiteRepository jobSites) {
+    public AssignmentDirectory(EmployeeAssignmentRepository assignments, JobSiteRepository jobSites,
+                               ProjectRepository projects) {
         this.assignments = assignments;
         this.jobSites = jobSites;
+        this.projects = projects;
     }
 
     /**
@@ -65,5 +73,34 @@ public class AssignmentDirectory {
             jobSites.findAllByIdIn(Set.copyOf(jobSiteIds)).forEach(site -> result.put(site.getId(), site.toRef()));
         }
         return result;
+    }
+
+    /** Job sites with their project and position, in one query each; unknown IDs are left out. */
+    public Map<UUID, JobSiteLocation> jobSiteLocations(Collection<UUID> jobSiteIds) {
+        if (jobSiteIds.isEmpty()) {
+            return Map.of();
+        }
+        List<JobSite> sites = jobSites.findAllByIdIn(Set.copyOf(jobSiteIds));
+        Map<UUID, Project> projectsById = projects.findAllByIdIn(sites.stream().map(JobSite::getProjectId)
+                .collect(Collectors.toSet())).stream().collect(Collectors.toMap(Project::getId, Function.identity()));
+        Map<UUID, JobSiteLocation> result = new HashMap<>();
+        for (JobSite site : sites) {
+            Project project = projectsById.get(site.getProjectId());
+            if (project != null) {
+                result.put(site.getId(), new JobSiteLocation(site.getId(), site.getName(),
+                        new IdName(project.getId(), project.getName()), site.getLatitude(), site.getLongitude(),
+                        address(site)));
+            }
+        }
+        return result;
+    }
+
+    /** "Street 1, 04155 Leipzig" from the parts that are set; null when none is. */
+    private static @Nullable String address(JobSite site) {
+        String place = Stream.of(site.getPostalCode(), site.getCity())
+                .filter(part -> part != null && !part.isBlank()).collect(Collectors.joining(" "));
+        String joined = Stream.of(site.getAddressLine(), place)
+                .filter(part -> part != null && !part.isBlank()).collect(Collectors.joining(", "));
+        return joined.isEmpty() ? null : joined;
     }
 }

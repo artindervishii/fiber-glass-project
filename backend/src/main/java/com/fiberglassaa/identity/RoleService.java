@@ -80,6 +80,7 @@ public class RoleService {
             throw ApiException.conflict("SUPER_ADMIN always has every permission.");
         }
         role.update(request.name().strip(), request.description(), resolve(request.permissions()), clock.instant());
+        roles.saveAndFlush(role);
         rolePermissions.reload();
         audit.record("ROLE_UPDATED", "ROLE", roleId, null, Map.of("code", role.getCode(),
                 "permissions", request.permissions()));

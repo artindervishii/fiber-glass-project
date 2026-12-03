@@ -33,7 +33,11 @@ enum PushKind {
     SYNC_PROBLEM(NotificationCategory.SYNC_PROBLEMS,
             text("Sync problem", "Some time entries could not be sent. Open the app to check."),
             text("Synchronisierung", "Einige Zeiteinträge konnten nicht gesendet werden. Öffne die App, um sie zu prüfen."),
-            text("Problem me sinkronizimin", "Disa regjistrime kohe nuk u dërguan. Hap aplikacionin për t'i kontrolluar."));
+            text("Problem me sinkronizimin", "Disa regjistrime kohe nuk u dërguan. Hap aplikacionin për t'i kontrolluar.")),
+    WEEK_REVIEW(NotificationCategory.CORRECTION_UPDATES,
+            text("Question about your hours", "You have a question about your working hours. Open the app to read it."),
+            text("Frage zu deinen Stunden", "Es gibt eine Frage zu deinen Arbeitszeiten. Öffne die App, um sie zu lesen."),
+            text("Pyetje për orët e tua", "Ke një pyetje për orët e tua të punës. Hap aplikacionin për ta lexuar."));
 
     /** Title and body of a push in one language. */
     record Text(String title, String body) {

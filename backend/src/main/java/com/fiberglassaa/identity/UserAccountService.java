@@ -1,6 +1,7 @@
 package com.fiberglassaa.identity;
 
 import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.organization.CompanySettingsService;
 import java.time.Clock;
 import java.time.Instant;
@@ -57,6 +58,13 @@ public class UserAccountService {
                 .orElseThrow(() -> ApiException.notFound("User not found."));
     }
 
+    /** Where emails to the user go: the login email, else the employee's contact email. */
+    @Transactional(readOnly = true)
+    public Optional<String> emailAddress(UUID userId) {
+        return users.findById(userId)
+                .map(user -> PasswordTokenService.emailOf(user, employees.findByUserId(userId)));
+    }
+
     /** Every normalised login of the user (email and employee number). */
     @Transactional(readOnly = true)
     public List<String> loginKeys(UUID userId) {
@@ -78,6 +86,13 @@ public class UserAccountService {
 
     /** Sets a password chosen by the user; clears the forced change. */
     @Transactional
+    /** VALIDATION_FAILED (fieldErrors[field] TOO_SHORT) below the company's minimum password length. */
+    public void requireAllowedPassword(String field, String newPassword) {
+        if (newPassword.length() < companySettings.securityPolicy().passwordMinLength()) {
+            throw ApiException.invalidField(field, FieldErrorCode.TOO_SHORT);
+        }
+    }
+
     public void changePassword(UUID userId, String newPasswordHash) {
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User not found."));
         user.changePassword(newPasswordHash, false, clock.instant());

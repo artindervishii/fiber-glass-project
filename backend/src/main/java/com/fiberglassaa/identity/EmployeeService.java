@@ -319,12 +319,17 @@ public class EmployeeService {
         if (employeeId.equals(currentUser.current().employeeId())) {
             throw ApiException.conflict("You cannot change your own roles.");
         }
+        if (request.version() != null) {
+            Versions.require(employee.getVersion(), request.version());
+        }
         User user = userOf(employee);
         List<String> wanted = request.roles().stream().map(String::strip).distinct().toList();
         List<Role> resolved = resolveRoles(wanted);
         requireMayGrant(Set.copyOf(IdentityMapper.roleCodes(user)), wanted);
         List<String> before = IdentityMapper.roleCodes(user);
         user.replaceRoles(resolved, clock.instant());
+        employee.touch(clock.instant());
+        employees.saveAndFlush(employee);
         audit.record("ROLES_ASSIGNED", "EMPLOYEE", employeeId, employeeId, Map.of("before", before, "after", wanted));
         return toResponse(employee);
     }

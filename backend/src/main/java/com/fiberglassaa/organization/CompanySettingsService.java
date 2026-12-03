@@ -30,6 +30,11 @@ public class CompanySettingsService {
         return load().profile();
     }
 
+    /** Writes pending changes now, so the returned version is the one just stored. */
+    CompanySettings flush(CompanySettings changed) {
+        return settings.saveAndFlush(changed);
+    }
+
     CompanySettings load() {
         return settings.findById(CompanySettings.SINGLETON_ID)
                 .orElseThrow(() -> new IllegalStateException("company_settings row 1 is missing"));
