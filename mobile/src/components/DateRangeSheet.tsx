@@ -12,12 +12,12 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { isLanguage } from '@/i18n';
-import { formatDate, formatDayRange, formatMonth, formatWeekdayShort } from '@/i18n/format';
+import { formatDate, formatDayRange, formatMonth, formatWeekdayShort, toIsoDate } from '@/i18n/format';
 import { useTheme } from '@/theme';
 
 import { AppButton } from './AppButton';
@@ -47,6 +47,10 @@ export interface DateRangeSheetProps {
   note?: string;
   minDate?: Date;
   maxDate?: Date;
+  /** "YYYY-MM-DD" days that are not working days (schedule days off, public holidays): drawn muted, still tappable. */
+  offDays?: ReadonlySet<string>;
+  /** First day of the month on show; called when the sheet opens and on every month step. */
+  onMonthChange?: (month: Date) => void;
   testID?: string;
 }
 
@@ -89,6 +93,8 @@ export function DateRangeSheet({
   note,
   minDate,
   maxDate,
+  offDays,
+  onMonthChange,
   testID,
 }: DateRangeSheetProps) {
   const theme = useTheme();
@@ -105,6 +111,11 @@ export function DateRangeSheet({
       setMonth(startOfMonth(from ?? new Date()));
     }
   }
+
+  const reportMonth = useEffectEvent((shown: Date) => onMonthChange?.(shown));
+  useEffect(() => {
+    if (visible) reportMonth(month);
+  }, [visible, month]);
 
   const weeks = useMemo(() => buildMonthGrid(month), [month]);
   const language = isLanguage(i18n.language) ? i18n.language : undefined;
@@ -228,7 +239,15 @@ export function DateRangeSheet({
                 >
                   <Text
                     variant="bodyStrong"
-                    color={endpoint ? 'actionOnPrimary' : disabled ? 'textDisabled' : 'textPrimary'}
+                    color={
+                      endpoint
+                        ? 'actionOnPrimary'
+                        : disabled
+                          ? 'textDisabled'
+                          : offDays?.has(toIsoDate(day))
+                            ? 'textTertiary'
+                            : 'textPrimary'
+                    }
                     align="center"
                   >
                     {day.getDate()}
