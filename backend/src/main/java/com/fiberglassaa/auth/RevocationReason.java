@@ -6,5 +6,6 @@ public enum RevocationReason {
     REUSE_DETECTED,
     PASSWORD_CHANGED,
     PASSWORD_RESET,
-    ACCOUNT_DISABLED
+    ACCOUNT_DISABLED,
+    MFA_RESET
 }

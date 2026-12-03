@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,10 +23,16 @@ public class LoginAttemptTracker {
     private final Duration window;
     private final Duration lockDuration;
 
+    @Autowired
     public LoginAttemptTracker(AuthProperties properties) {
-        this.maxFailures = properties.maxFailedAttempts();
-        this.window = properties.failureWindow();
-        this.lockDuration = properties.lockDuration();
+        this(properties.maxFailedAttempts(), properties.failureWindow(), properties.lockDuration());
+    }
+
+    /** A tracker with its own limit, e.g. for wrong second-step codes. */
+    LoginAttemptTracker(int maxFailures, Duration window, Duration lockDuration) {
+        this.maxFailures = maxFailures;
+        this.window = window;
+        this.lockDuration = lockDuration;
     }
 
     /** Result of a failed attempt: {@code lockedUntil} is set when this failure triggered or hit a lock. */

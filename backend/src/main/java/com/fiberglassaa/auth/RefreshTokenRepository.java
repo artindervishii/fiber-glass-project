@@ -1,5 +1,6 @@
 package com.fiberglassaa.auth;
 
+import com.fiberglassaa.auth.api.ClientType;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Optional;
@@ -36,6 +37,13 @@ interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
             where t.userId = :userId and t.revokedAt is null and (:keepFamily is null or t.familyId <> :keepFamily)""")
     int revokeAllOfUser(@Param("userId") UUID userId, @Param("keepFamily") UUID keepFamily,
                         @Param("reason") RevocationReason reason, @Param("now") Instant now);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update RefreshToken t set t.revokedAt = :now, t.revokedReason = :reason
+            where t.userId = :userId and t.clientType = :clientType and t.revokedAt is null""")
+    int revokeAllOfUserAndClient(@Param("userId") UUID userId, @Param("clientType") ClientType clientType,
+                                 @Param("reason") RevocationReason reason, @Param("now") Instant now);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""

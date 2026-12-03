@@ -1,7 +1,7 @@
 package com.fiberglassaa.auth;
 
 import com.fiberglassaa.common.api.ApiPaths;
-import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.identity.MfaService;
 import com.fiberglassaa.identity.api.MfaCodeRequest;
 import com.fiberglassaa.identity.api.MfaSetupResponse;
 import com.fiberglassaa.identity.api.MfaStatusResponse;
@@ -26,10 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Two-step sign-in", description = "Authenticator-app codes (TOTP, RFC 6238) for dashboard sign-ins.")
 public class MfaController {
 
+    private final MfaService mfa;
+
+    public MfaController(MfaService mfa) {
+        this.mfa = mfa;
+    }
+
     @GetMapping
     @Operation(summary = "My two-step sign-in status")
     public MfaStatusResponse getMyMfaStatus() {
-        throw ApiException.notImplemented();
+        return mfa.myStatus();
     }
 
     @PostMapping("/setup")
@@ -37,7 +43,7 @@ public class MfaController {
             description = "Returns a new secret and its otpauth URI. CONFLICT when two-step sign-in is already on "
                     + "(turn it off or have an admin reset it first).")
     public MfaSetupResponse startMyMfaSetup() {
-        throw ApiException.notImplemented();
+        return mfa.startMySetup();
     }
 
     @PostMapping("/setup/confirm")
@@ -46,13 +52,13 @@ public class MfaController {
                     + "VALIDATION_FAILED with fieldErrors[code]. Refresh the session afterwards to lift a "
                     + "mfaSetupRequired restriction.")
     public RecoveryCodesResponse confirmMyMfaSetup(@Valid @RequestBody MfaCodeRequest request) {
-        throw ApiException.notImplemented();
+        return mfa.confirmMySetup(request.code());
     }
 
     @PostMapping("/recovery-codes")
     @Operation(summary = "Replace my recovery codes", description = "Needs a current authenticator code.")
     public RecoveryCodesResponse regenerateMyRecoveryCodes(@Valid @RequestBody MfaCodeRequest request) {
-        throw ApiException.notImplemented();
+        return mfa.regenerateMyRecoveryCodes(request.code());
     }
 
     @PostMapping("/disable")
@@ -61,6 +67,6 @@ public class MfaController {
             description = "Needs a current authenticator code. FORBIDDEN while the company policy requires it for "
                     + "this account.")
     public void disableMyMfa(@Valid @RequestBody MfaCodeRequest request) {
-        throw ApiException.notImplemented();
+        mfa.disableMine(request.code());
     }
 }

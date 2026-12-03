@@ -6,6 +6,7 @@ import com.fiberglassaa.auth.api.AuthUser;
 import com.fiberglassaa.auth.api.ChangePasswordRequest;
 import com.fiberglassaa.auth.api.ClientType;
 import com.fiberglassaa.auth.api.LoginRequest;
+import com.fiberglassaa.auth.api.MfaVerifyRequest;
 import com.fiberglassaa.auth.api.RefreshRequest;
 import com.fiberglassaa.auth.api.TokenResponse;
 import com.fiberglassaa.common.error.ApiException;
@@ -16,6 +17,8 @@ import com.fiberglassaa.common.security.CurrentUser;
 import com.fiberglassaa.common.security.CurrentUserProvider;
 import com.fiberglassaa.common.security.JwtClaims;
 import com.fiberglassaa.identity.LoginAccount;
+import com.fiberglassaa.identity.MfaProperties;
+import com.fiberglassaa.identity.MfaService;
 import com.fiberglassaa.identity.UserAccountService;
 import java.time.Clock;
 import java.time.Duration;
@@ -34,7 +37,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Login, refresh-token rotation, logout and password change.
+ * Login (with the second step of a dashboard sign-in), refresh-token rotation, logout and password change.
  * Failure paths commit (noRollbackFor) so counters and revocations survive the error response.
  */
 @Service
@@ -53,13 +56,19 @@ public class AuthService {
     private final AuthProperties properties;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final MfaService mfa;
+    private final MfaChallengeRepository challenges;
+    private final MfaProperties mfaProperties;
+    /** Wrong second-step codes per account: at the limit the account is locked like after wrong passwords. */
+    private final LoginAttemptTracker mfaAttempts;
     private final String dummyHash;
 
     public AuthService(UserAccountService accounts, RefreshTokenService refreshTokens,
                        RefreshTokenRepository tokenRepository, AccessTokenIssuer accessTokens,
                        LoginAttemptTracker attempts, RequestThrottle throttle, PasswordEncoder passwordEncoder,
                        CurrentUserProvider currentUser, AuthProperties properties, Clock clock,
-                       ApplicationEventPublisher events) {
+                       ApplicationEventPublisher events, MfaService mfa, MfaChallengeRepository challenges,
+                       MfaProperties mfaProperties) {
         this.accounts = accounts;
         this.refreshTokens = refreshTokens;
         this.tokenRepository = tokenRepository;
@@ -71,6 +80,11 @@ public class AuthService {
         this.properties = properties;
         this.clock = clock;
         this.events = events;
+        this.mfa = mfa;
+        this.challenges = challenges;
+        this.mfaProperties = mfaProperties;
+        this.mfaAttempts = new LoginAttemptTracker(mfaProperties.maxAttempts(), properties.failureWindow(),
+                properties.lockDuration());
         // Unknown logins are checked against this hash so they take as long as known ones.
         this.dummyHash = passwordEncoder.encode("timing-equaliser-" + UUID.randomUUID());
     }
@@ -109,12 +123,89 @@ public class AuthService {
             throw new ApiException(ErrorCode.AUTH_ACCOUNT_DISABLED);
         }
         attempts.reset(login);
+        ClientType clientType = request.effectiveClientType();
+        if (clientType == ClientType.WEB && mfa.isEnabled(found.userId())) {
+            throw challenge(found, request, now);
+        }
         accounts.recordSuccessfulLogin(found.userId());
         // A new login on a device replaces that device's earlier sessions.
         refreshTokens.revokeDevice(found.userId(), request.deviceId(), RevocationReason.LOGOUT);
-        ClientType clientType = request.effectiveClientType();
         log.info("Login succeeded for user {} ({})", found.userId(), clientType);
         return issue(found, UUID.randomUUID(), request.deviceId(), request.deviceName(), clientType, now).response();
+    }
+
+    /** The password was right; the dashboard sign-in continues with a code (POST /auth/mfa/verify). */
+    private ApiException challenge(LoginAccount account, LoginRequest request, Instant now) {
+        Optional<Instant> lock = mfaAttempts.lockedUntil(mfaKey(account.userId()), now);
+        if (lock.isPresent()) {
+            return locked(lock.get(), now);
+        }
+        String token = TokenHashing.newToken();
+        Instant expiresAt = now.plus(mfaProperties.challengeTtl());
+        challenges.save(new MfaChallenge(TokenHashing.sha256(token), account.userId(), request.deviceId(),
+                request.deviceName(), ClientType.WEB, now, expiresAt));
+        log.info("Password accepted for user {}; second sign-in step pending", account.userId());
+        return ApiException.mfaRequired(token, expiresAt);
+    }
+
+    /**
+     * The second step of a dashboard sign-in: an authenticator code or a recovery code. Wrong codes count per
+     * sign-in (then it has to start again) and per account (then the account is locked for a while).
+     */
+    @Transactional(noRollbackFor = ApiException.class)
+    public TokenResponse verifyMfa(MfaVerifyRequest request, String clientKey) {
+        Instant now = clock.instant();
+        OptionalLong wait = throttle.tryAcquire(clientKey, now);
+        if (wait.isPresent()) {
+            throw ApiException.retryAfter(ErrorCode.RATE_LIMITED, wait.getAsLong());
+        }
+        boolean withCode = request.code() != null && !request.code().isBlank();
+        boolean withRecoveryCode = request.recoveryCode() != null && !request.recoveryCode().isBlank();
+        if (withCode == withRecoveryCode) {
+            throw ApiException.invalidField("code", withCode ? FieldErrorCode.NOT_ALLOWED : FieldErrorCode.REQUIRED);
+        }
+        int maxAttempts = mfaProperties.maxAttempts();
+        MfaChallenge challenge = challenges.findByHashForUpdate(TokenHashing.sha256(request.challengeToken()))
+                .filter(found -> found.usable(now, maxAttempts))
+                .orElseThrow(() -> ApiException.mfaInvalid(0));
+        UUID userId = challenge.getUserId();
+        Optional<Instant> lock = mfaAttempts.lockedUntil(mfaKey(userId), now);
+        if (lock.isPresent()) {
+            throw locked(lock.get(), now);
+        }
+        LoginAccount account = accounts.getAccount(userId);
+        if (!account.enabled()) {
+            throw new ApiException(ErrorCode.AUTH_ACCOUNT_DISABLED);
+        }
+        if (account.lockedAt(now)) {
+            throw locked(account.lockedUntil(), now);
+        }
+        boolean accepted = withCode
+                ? mfa.verifyLoginCode(userId, request.code())
+                : mfa.useRecoveryCode(userId, request.recoveryCode());
+        if (!accepted) {
+            int leftOnChallenge = challenge.recordFailure(maxAttempts);
+            LoginAttemptTracker.Failure failure = mfaAttempts.recordFailure(mfaKey(userId), now);
+            if (failure.locked()) {
+                accounts.recordFailedLogin(userId, failure.failures(), failure.lockedUntil());
+                log.warn("Too many wrong second-step codes for user {}; account locked", userId);
+                throw locked(failure.lockedUntil(), now);
+            }
+            int remaining = Math.min(leftOnChallenge, failure.remainingAttempts());
+            throw ApiException.mfaInvalid(remaining == 0 || remaining <= properties.remainingAttemptsShownAt()
+                    ? remaining : null);
+        }
+        challenge.complete(now);
+        mfaAttempts.reset(mfaKey(userId));
+        accounts.recordSuccessfulLogin(userId);
+        refreshTokens.revokeDevice(userId, challenge.getDeviceId(), RevocationReason.LOGOUT);
+        log.info("Login succeeded for user {} ({}, two-step)", userId, challenge.getClientType());
+        return issue(account, UUID.randomUUID(), challenge.getDeviceId(), challenge.getDeviceName(),
+                challenge.getClientType(), now).response();
+    }
+
+    private static String mfaKey(UUID userId) {
+        return "mfa:" + userId;
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -219,10 +310,14 @@ public class AuthService {
                          ClientType clientType, Instant now) {
         IssuedRefreshToken refresh = refreshTokens.issue(account.userId(), family, deviceId, deviceName, clientType,
                 now);
-        IssuedAccessToken access = accessTokens.issue(account, family, clientType, now);
+        // Dashboard sessions of accounts the policy covers must set up two-step sign-in first; the app is exempt.
+        boolean mfaSetupRequired = clientType == ClientType.WEB && mfa.isRequired(account.roles())
+                && !mfa.isEnabled(account.userId());
+        IssuedAccessToken access = accessTokens.issue(account, family, clientType, mfaSetupRequired, now);
         TokenResponse response = new TokenResponse(access.value(), access.expiresAt(), refresh.value(),
                 refresh.expiresAt(), account.mustChangePassword(),
-                new AuthUser(account.userId(), account.employeeId(), account.displayName(), account.language()), false);
+                new AuthUser(account.userId(), account.employeeId(), account.displayName(), account.language()),
+                mfaSetupRequired);
         return new Issued(response, refresh.id());
     }
 

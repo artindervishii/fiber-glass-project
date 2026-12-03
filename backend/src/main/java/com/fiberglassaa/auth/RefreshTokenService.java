@@ -28,14 +28,17 @@ public class RefreshTokenService {
     }
 
     private final RefreshTokenRepository tokens;
+    private final MfaChallengeRepository challenges;
     private final SessionLifetimes lifetimes;
     private final LoginAttemptTracker attempts;
     private final UserAccountService accounts;
     private final Clock clock;
 
-    public RefreshTokenService(RefreshTokenRepository tokens, SessionLifetimes lifetimes,
-                               LoginAttemptTracker attempts, UserAccountService accounts, Clock clock) {
+    public RefreshTokenService(RefreshTokenRepository tokens, MfaChallengeRepository challenges,
+                               SessionLifetimes lifetimes, LoginAttemptTracker attempts, UserAccountService accounts,
+                               Clock clock) {
         this.tokens = tokens;
+        this.challenges = challenges;
         this.lifetimes = lifetimes;
         this.attempts = attempts;
         this.accounts = accounts;
@@ -63,9 +66,13 @@ public class RefreshTokenService {
         tokens.revokeAllOfUser(userId, keepFamily, reason, clock.instant());
     }
 
-    /** Admin reset or deactivation: end every session in the admin's transaction. */
+    /** Admin reset or deactivation: end every session (dashboard sessions only for an MFA reset) in the admin's transaction. */
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void onUserSessionsRevoked(UserSessionsRevoked event) {
+        if (event.reason() == SessionRevocationReason.MFA_RESET) {
+            tokens.revokeAllOfUserAndClient(event.userId(), ClientType.WEB, RevocationReason.MFA_RESET, clock.instant());
+            return;
+        }
         RevocationReason reason = event.reason() == SessionRevocationReason.PASSWORD_RESET
                 ? RevocationReason.PASSWORD_RESET
                 : RevocationReason.ACCOUNT_DISABLED;
@@ -75,13 +82,18 @@ public class RefreshTokenService {
         }
     }
 
-    /** Deletes tokens that expired more than 30 days ago. */
+    /** Deletes tokens that expired more than 30 days ago, and second-step challenges older than a day. */
     @Scheduled(cron = "${app.auth.token-cleanup-cron:0 30 3 * * *}")
     @Transactional
     public void deleteExpiredTokens() {
-        int deleted = tokens.deleteExpiredBefore(clock.instant().minus(KEEP_EXPIRED));
+        Instant now = clock.instant();
+        int deleted = tokens.deleteExpiredBefore(now.minus(KEEP_EXPIRED));
         if (deleted > 0) {
             log.info("Deleted {} expired refresh tokens", deleted);
+        }
+        int challengesDeleted = challenges.deleteExpiredBefore(now.minus(Duration.ofDays(1)));
+        if (challengesDeleted > 0) {
+            log.info("Deleted {} expired sign-in challenges", challengesDeleted);
         }
     }
 }
