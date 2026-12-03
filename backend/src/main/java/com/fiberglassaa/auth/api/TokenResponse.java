@@ -13,7 +13,7 @@ public record TokenResponse(
         AuthUser user,
         @Schema(description = "Dashboard (WEB) sign-ins only: the company requires two-step sign-in for this account "
                 + "and it is not set up yet. Until POST /auth/mfa/setup/confirm succeeds every endpoint outside "
-                + "/auth answers 403 AUTH_MFA_REQUIRED; refresh afterwards for a token without the restriction. "
+                + "/auth answers 403 AUTH_MFA_SETUP_REQUIRED; refresh afterwards for a token without the restriction. "
                 + "Always false for the app.")
         boolean mfaSetupRequired) {
 }
