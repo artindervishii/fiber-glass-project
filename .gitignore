@@ -41,3 +41,6 @@ npm-debug.log*
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Written by next dev on every start
+web-admin/AGENTS.md
