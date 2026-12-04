@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/api/schema';
+import { employeeKeys } from '@/features/employees/api';
 import { api, unwrap } from '@/lib/api/client';
 
 export type LeaveRequest = components['schemas']['LeaveRequestResponse'];
@@ -120,6 +121,22 @@ export function usePendingLeaveQueue() {
           signal,
         }),
       ),
+  });
+}
+
+/** Name of the employee a shared link or reload filters the requests by, for the filter chip. */
+export function useEmployeeName(employeeId: string | undefined) {
+  return useQuery({
+    queryKey: employeeKeys.detail(employeeId ?? ''),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/api/v1/employees/{employeeId}', {
+          params: { path: { employeeId: employeeId ?? '' } },
+          signal,
+        }),
+      ),
+    select: (employee) => employee.displayName,
+    enabled: Boolean(employeeId),
   });
 }
 
