@@ -465,6 +465,5 @@
     "by": "von {name}",
     "openInAudit": "Im Audit-Log öffnen"
   },
-  "weeklyValue": "{hours} Std.",
   "notWorking": "Arbeitet nicht"
 }

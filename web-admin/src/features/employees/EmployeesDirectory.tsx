@@ -178,8 +178,8 @@ function Directory() {
         meta: { align: 'right' },
         cell: ({ row }) =>
           row.original.workSchedule ? (
-            <span className="whitespace-nowrap" title={row.original.workSchedule.name}>
-              {t('weeklyValue', { hours: duration(row.original.workSchedule.weeklyMinutes) })}
+            <span className="whitespace-nowrap tabular-nums" title={row.original.workSchedule.name}>
+              {duration(row.original.workSchedule.weeklyMinutes)}
             </span>
           ) : (
             <EmptyValue label={t('none')} />

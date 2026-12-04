@@ -98,11 +98,11 @@ describe('the employee directory', () => {
     renderDirectory();
     const arben = await screen.findByRole('row', { name: /Arben Krasniqi/ });
     expect(within(arben).getByText('Markus Vogel')).toBeInTheDocument();
-    expect(within(arben).getByText('40:00 h')).toHaveAttribute('title', 'Full time 40 h (Mon–Fri)');
+    expect(within(arben).getByText('40:00')).toHaveAttribute('title', 'Full time 40 h (Mon–Fri)');
     expect(within(arben).getByText('Working')).toBeInTheDocument();
 
     const florian = screen.getByRole('row', { name: /Florian Keller/ });
-    expect(within(florian).getByText('35:00 h')).toBeInTheDocument();
+    expect(within(florian).getByText('35:00')).toBeInTheDocument();
     expect(within(florian).getByText('Not working')).toBeInTheDocument();
   });
 
