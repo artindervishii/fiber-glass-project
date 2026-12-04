@@ -60,6 +60,7 @@ function renderCreated(created: EmployeeCreated) {
 }
 
 beforeEach(() => {
+  backend.GET.mockReset();
   backend.POST.mockReset();
 });
 
@@ -105,6 +106,22 @@ describe('after adding an employee', () => {
     expect(backend.POST).toHaveBeenCalledWith('/api/v1/employees/{employeeId}/invitation', {
       params: { path: { employeeId: 'e-31' } },
     });
+  });
+
+  it('follows an invitation still on its way until the mail server has it', async () => {
+    const account = {
+      userId: 'u-31',
+      status: 'ACTIVE',
+      mfaEnabled: false,
+      mustChangePassword: true,
+    } as const;
+    backend.GET.mockResolvedValue(reply({ ...employee, account: { ...account, invitation } }));
+    renderCreated({ employee, invitation: { ...invitation, delivered: false } });
+
+    expect(screen.getByText('Sending the invitation…')).toBeInTheDocument();
+    expect(screen.queryByText('The email has not left the server yet')).not.toBeInTheDocument();
+    expect(await screen.findByText('Invitation sent')).toBeInTheDocument();
+    expect(backend.GET).toHaveBeenCalledWith('/api/v1/employees/{employeeId}', expect.anything());
   });
 
   it('shows a one-time password once, with copy, when there is no email', async () => {

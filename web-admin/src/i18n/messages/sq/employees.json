@@ -168,6 +168,7 @@
     "starts": "fillon më {date}",
     "profileCreated": "Profili u krijua",
     "invitationSent": "Ftesa u dërgua",
+    "invitationInProgress": "Ftesa po dërgohet…",
     "invitationSending": "Ftesa ende nuk është dorëzuar",
     "invitationDetail": "Te {email} · vlen deri më {until}",
     "waiting": "Në pritje të fjalëkalimit",

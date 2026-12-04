@@ -14,7 +14,7 @@ import { useErrorMessage } from '@/lib/api/messages';
 import { recordRoutes } from '@/lib/routes/records';
 import { useDayFormat } from '../working-hours/format';
 import { OneTimePassword } from './AccountDialogs';
-import { type EmployeeCreated, type Invitation, useSendInvitation } from './api';
+import { type EmployeeCreated, type Invitation, useInvitationDelivery, useSendInvitation } from './api';
 
 /**
  * After adding an employee (04 · Invitation sent): what happened and what comes next. A one-time password is
@@ -32,7 +32,11 @@ export function EmployeeCreatedView({
   const day = useDayFormat();
   const errorMessage = useErrorMessage();
   const resend = useSendInvitation();
-  const [invitation, setInvitation] = useState<Invitation | undefined>(created.invitation);
+  const [sent, setInvitation] = useState<Invitation | undefined>(created.invitation);
+  const delivery = useInvitationDelivery(created.employee.id, sent?.sentAt, Boolean(sent && !sent.delivered));
+  // The backend's newer reading of this send (the follow-up starts afresh for each send), once there is one.
+  const invitation = sent && delivery.invitation ? delivery.invitation : sent;
+  const checking = Boolean(invitation && !invitation.delivered && delivery.checking);
   const { employee, oneTimePassword } = created;
   const time = (instant: string) =>
     format.dateTime(new Date(instant), { dateStyle: 'medium', timeStyle: 'short' });
@@ -62,7 +66,13 @@ export function EmployeeCreatedView({
             <>
               <Step
                 done={invitation.delivered}
-                title={invitation.delivered ? t('invitationSent') : t('invitationSending')}
+                title={
+                  invitation.delivered
+                    ? t('invitationSent')
+                    : checking
+                      ? t('invitationInProgress')
+                      : t('invitationSending')
+                }
                 detail={t('invitationDetail', {
                   email: invitation.sentTo,
                   until: time(invitation.expiresAt),
@@ -96,7 +106,7 @@ export function EmployeeCreatedView({
           />
         </Card>
       ) : null}
-      {invitation && !invitation.delivered ? (
+      {invitation && !invitation.delivered && !checking ? (
         <Banner tone="info" title={t('notDeliveredTitle')}>
           {t('notDeliveredBody')}
         </Banner>

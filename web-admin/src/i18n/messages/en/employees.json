@@ -168,6 +168,7 @@
     "starts": "starts {date}",
     "profileCreated": "Profile created",
     "invitationSent": "Invitation sent",
+    "invitationInProgress": "Sending the invitation…",
     "invitationSending": "Invitation not delivered yet",
     "invitationDetail": "To {email} · valid until {until}",
     "waiting": "Waiting for the password",

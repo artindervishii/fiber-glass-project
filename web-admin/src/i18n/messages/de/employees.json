@@ -168,6 +168,7 @@
     "starts": "beginnt am {date}",
     "profileCreated": "Profil angelegt",
     "invitationSent": "Einladung gesendet",
+    "invitationInProgress": "Einladung wird gesendet …",
     "invitationSending": "Einladung noch nicht zugestellt",
     "invitationDetail": "An {email} · gültig bis {until}",
     "waiting": "Warten auf das Passwort",
