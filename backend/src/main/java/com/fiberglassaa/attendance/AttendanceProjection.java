@@ -32,8 +32,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class AttendanceProjection {
 
-    /** Outcome of a recomputation: device events that turned rejected or flagged because of it. */
-    record Outcome(Set<UUID> newProblemEventIds) {
+    /**
+     * Outcome of a recomputation.
+     *
+     * @param newProblemEventIds device events that turned rejected or flagged because of it
+     * @param newlyRejectedAt    events of any source that counted before (accepted or flagged) and are rejected
+     *                           now, with their effective time
+     */
+    record Outcome(Set<UUID> newProblemEventIds, Map<UUID, Instant> newlyRejectedAt) {
     }
 
     private static final int MAX_WINDOW_STEPS = 400;
@@ -71,6 +77,7 @@ class AttendanceProjection {
         Map<UUID, UUID> systemStopIds = reconcileSystemStops(employeeId, zone, stored, result, now);
 
         Set<UUID> problems = new HashSet<>();
+        Map<UUID, Instant> newlyRejected = new HashMap<>();
         for (AttendanceEvent event : stored) {
             SessionProjector.Verdict verdict = result.verdicts().get(event.getId());
             if (verdict == null) {
@@ -79,12 +86,17 @@ class AttendanceProjection {
             event.applyVerdict(verdict.status(), verdict.code(), verdict.sessionId(), verdict.workDate(), now);
             boolean problem = verdict.status() == AttendanceEventStatus.REJECTED
                     || verdict.status() == AttendanceEventStatus.NEEDS_REVIEW;
-            if (problem && event.getSource() == EventSource.DEVICE && before.get(event.getId()) != verdict.status()) {
+            AttendanceEventStatus previous = before.get(event.getId());
+            if (problem && event.getSource() == EventSource.DEVICE && previous != verdict.status()) {
                 problems.add(event.getId());
+            }
+            if (verdict.status() == AttendanceEventStatus.REJECTED && (previous == AttendanceEventStatus.ACCEPTED
+                    || previous == AttendanceEventStatus.NEEDS_REVIEW)) {
+                newlyRejected.put(event.getId(), event.getEffectiveAt());
             }
         }
         writeSessions(employeeId, windowStart, result.sessions(), systemStopIds, now);
-        return new Outcome(problems);
+        return new Outcome(problems, newlyRejected);
     }
 
     /**

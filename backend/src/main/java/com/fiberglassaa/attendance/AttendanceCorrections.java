@@ -3,7 +3,9 @@ package com.fiberglassaa.attendance;
 import com.fiberglassaa.attendance.api.AttendanceEventType;
 import com.fiberglassaa.audit.AuditService;
 import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.common.error.ApiFieldError;
 import com.fiberglassaa.common.error.ErrorCode;
+import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
 import com.fiberglassaa.organization.CompanySettingsService;
@@ -13,6 +15,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +31,9 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
  * Previews and applies time corrections to attendance records for the corrections module. An approval never
  * edits what a device sent: it moves an event's effective time, sets a corrected break total, confirms a
  * system stop or adds correction events, then recomputes the day. A preview runs the same code and rolls
- * it back. Invalid requests fail with CORRECTION_INVALID.
+ * it back. Invalid requests fail with CORRECTION_INVALID, among them any change that would reject an event
+ * that counts now (a recorded break left outside the session, for example): a correction never clips
+ * breaks or turns accepted events into rejected ones.
  */
 @Service
 public class AttendanceCorrections {
@@ -171,8 +176,11 @@ public class AttendanceCorrections {
                 }
             }
         }
-        projection.recompute(employeeId, employee.timeZone(), settings.attendancePolicy(),
-                Objects.requireNonNull(from));
+        AttendanceProjection.Outcome outcome = projection.recompute(employeeId, employee.timeZone(),
+                settings.attendancePolicy(), Objects.requireNonNull(from));
+        if (!outcome.newlyRejectedAt().isEmpty()) {
+            throw eventsOutsideSession(change, validated.startAt(), outcome.newlyRejectedAt().values());
+        }
 
         SessionView after = records.session(employeeId, sessionId)
                 .orElseThrow(() -> invalid("The corrected session conflicts with recorded attendance."));
@@ -275,6 +283,18 @@ public class AttendanceCorrections {
         values.put("endAt", end == null ? null : end.toString());
         values.put("breakMinutes", breakMinutes);
         return values;
+    }
+
+    /**
+     * Recorded attendance would no longer fit the corrected session. The field is the time that left it out:
+     * the start when an event now lies before it, otherwise the end.
+     */
+    private static ApiException eventsOutsideSession(Change change, Instant startAt, Collection<Instant> rejectedAt) {
+        boolean beforeStart = change.startAt() != null && rejectedAt.stream().anyMatch(at -> at.isBefore(startAt));
+        String field = beforeStart || change.endAt() == null ? "requested.startAt" : "requested.endAt";
+        return new ApiException(ErrorCode.CORRECTION_INVALID,
+                "Recorded attendance would fall outside the corrected session.",
+                List.of(new ApiFieldError(field, FieldErrorCode.INVALID)));
     }
 
     private static ApiException invalid(String detail) {
