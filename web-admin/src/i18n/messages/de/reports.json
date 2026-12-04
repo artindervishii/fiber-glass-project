@@ -1,1 +1,22 @@
-{}
+{
+  "format": {
+    "today": "Heute · {time}",
+    "yesterday": "Gestern · {time}",
+    "dayAndTime": "{day} · {time}",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "hours": "{value} Std."
+  },
+  "lookups": {
+    "team": "Team",
+    "oneTeam": "1 Team",
+    "loadingTeams": "Teams werden geladen…",
+    "teamsFailed": "Teams konnten nicht geladen werden.",
+    "noTeams": "Noch keine Teams."
+  },
+  "parts": {
+    "previous": "Zurück",
+    "next": "Weiter",
+    "firstWaiting": "Erster offener",
+    "position": "{position} von {total}"
+  }
+}

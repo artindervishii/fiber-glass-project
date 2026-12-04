@@ -1,1 +1,56 @@
-{}
+{
+  "title": "Kalendari i lejeve",
+  "description": "Lejet e miratuara dhe në pritje të punonjësve në ekipet e tua · festat zyrtare sipas rajonit të punonjësit",
+  "denied": "Roli yt nuk përfshin kalendarin e lejeve. Pyet një administrator nëse të duhet.",
+  "previousMonth": "Muaji i kaluar",
+  "nextMonth": "Muaji tjetër",
+  "previousWeek": "Java e kaluar",
+  "nextWeek": "Java tjetër",
+  "today": "Sot",
+  "modeLabel": "Pamja e kalendarit",
+  "month": "Muaj",
+  "week": "Javë",
+  "search": "Kërko punonjës",
+  "showPending": "Shfaq ato në pritje",
+  "loading": "Po ngarkohet kalendari i lejeve…",
+  "failed": "Kalendari i lejeve nuk u ngarkua",
+  "emptyFiltered": "Asnjë punonjës për këta filtra.",
+  "emptyTitle": "Asnjë punonjës",
+  "emptyBody": "Askush në ekipet e tua nuk është i punësuar në këtë periudhë.",
+  "gridLabel": "Kalendari i lejeve · {period}",
+  "items": "{count, plural, one {punonjës} other {punonjës}}",
+  "holidays": "Festat zyrtare: {list}",
+  "legend": {
+    "annual": "Leje vjetore",
+    "sick": "Leje mjekësore",
+    "other": "Pa pagesë / tjetër",
+    "pending": "Në pritje",
+    "holiday": "Fundjavë ose festë zyrtare"
+  },
+  "grid": {
+    "employee": "Punonjësi",
+    "today": "sot",
+    "noTeam": "Pa ekip",
+    "availability": "Kush është i disponueshëm?",
+    "availabilityOf": "Kush është i disponueshëm në {team}?",
+    "barApproved": "{name}: {type}, e miratuar, {range}",
+    "barPending": "{name}: {type}, në pritje, {range}",
+    "thisRequest": "Kjo kërkesë {range}",
+    "pendingShort": "Në pritje"
+  },
+  "availability": {
+    "title": "{team} · {day}",
+    "close": "Mbyll",
+    "previousDay": "Dita e kaluar",
+    "nextDay": "Dita tjetër",
+    "holiday": "Festë zyrtare: {name}",
+    "holidayBody": "Ditët e lejes nuk llogariten në festat zyrtare.",
+    "weekend": "Fundjavë",
+    "weekendBody": "Kush punon në fundjavë varet nga orari i secilit punonjës.",
+    "approved": "Leje të miratuara",
+    "pending": "Kërkesa në pritje",
+    "available": "Jo me leje",
+    "nobody": "Askush",
+    "note": "Vetëm nga kalendari i lejeve: prania dhe oraret e punës nuk janë pjesë e kësaj liste."
+  }
+}

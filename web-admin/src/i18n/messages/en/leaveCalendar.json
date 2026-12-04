@@ -1,1 +1,56 @@
-{}
+{
+  "title": "Leave Calendar",
+  "description": "Approved and pending leave of the employees in your teams · public holidays per employee's region",
+  "denied": "Your role doesn't include the leave calendar. Ask an administrator if you need it.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "today": "Today",
+  "modeLabel": "Calendar view",
+  "month": "Month",
+  "week": "Week",
+  "search": "Search employee",
+  "showPending": "Show pending",
+  "loading": "Loading the leave calendar…",
+  "failed": "The leave calendar could not be loaded",
+  "emptyFiltered": "No employees match these filters.",
+  "emptyTitle": "No employees",
+  "emptyBody": "Nobody in your teams is employed in this period.",
+  "gridLabel": "Leave calendar · {period}",
+  "items": "{count, plural, one {employee} other {employees}}",
+  "holidays": "Public holidays: {list}",
+  "legend": {
+    "annual": "Annual leave",
+    "sick": "Sick leave",
+    "other": "Unpaid / other",
+    "pending": "Pending",
+    "holiday": "Weekend or public holiday"
+  },
+  "grid": {
+    "employee": "Employee",
+    "today": "today",
+    "noTeam": "No team",
+    "availability": "Who is available?",
+    "availabilityOf": "Who is available in {team}?",
+    "barApproved": "{name}: {type}, approved, {range}",
+    "barPending": "{name}: {type}, pending, {range}",
+    "thisRequest": "This request {range}",
+    "pendingShort": "Pending"
+  },
+  "availability": {
+    "title": "{team} · {day}",
+    "close": "Close",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "holiday": "Public holiday: {name}",
+    "holidayBody": "Leave days do not count on public holidays.",
+    "weekend": "Weekend",
+    "weekendBody": "Who works on weekends depends on each employee's schedule.",
+    "approved": "Approved leave",
+    "pending": "Pending requests",
+    "available": "Not on leave",
+    "nobody": "Nobody",
+    "note": "From the leave calendar only: attendance and work schedules are not part of this list."
+  }
+}

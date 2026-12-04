@@ -1,1 +1,184 @@
-{}
+{
+  "title": "Korrigjimet e kohës",
+  "description": "Kërkesat që punonjësit dërgojnë nga aplikacioni celular",
+  "denied": "Roli yt nuk përfshin kërkesat për korrigjim. Pyet një administrator nëse të duhen.",
+  "summary": "{count, plural, one {# kërkesë pret} other {# kërkesa presin}} vendim · më e vjetra nga {oldest}",
+  "summaryCount": "{count, plural, one {# kërkesë pret} other {# kërkesa presin}} vendim",
+  "summaryNone": "Asnjë kërkesë nuk pret vendim",
+  "viewsLabel": "Kërkesat sipas statusit",
+  "views": {
+    "PENDING": "Në pritje",
+    "APPROVED": "Të miratuara",
+    "REJECTED": "Të refuzuara",
+    "CANCELLED": "Të anuluara",
+    "ALL": "Të gjitha kërkesat"
+  },
+  "filters": {
+    "employee": "Punonjësi"
+  },
+  "columns": {
+    "employee": "Punonjësi",
+    "day": "Dita e punës",
+    "recorded": "E regjistruar",
+    "requested": "E kërkuar",
+    "reason": "Arsyeja",
+    "submitted": "Dërguar",
+    "status": "Statusi"
+  },
+  "breakShort": "Pushim {value}",
+  "noEntry": "Pa regjistrim",
+  "noChange": "Pa ndryshim",
+  "field": {
+    "start": "Fillimi",
+    "end": "Mbarimi",
+    "break": "Pushimi"
+  },
+  "items": "{count, plural, one {kërkesë} other {kërkesa}}",
+  "loading": "Po ngarkohen kërkesat…",
+  "emptyFiltered": "Asnjë kërkesë për këta filtra.",
+  "emptyPendingTitle": "Asgjë në pritje",
+  "emptyPendingBody": "Për çdo kërkesë korrigjimi është marrë vendim.",
+  "emptyTitle": "Asnjë kërkesë",
+  "emptyBody": "Kërkesat shfaqen këtu kur punonjësit i dërgojnë nga aplikacioni.",
+  "reason": {
+    "FORGOT_TO_START": "Harroi të regjistrojë hyrjen",
+    "FORGOT_TO_STOP": "Harroi të regjistrojë daljen",
+    "FORGOT_BREAK": "Pushimi nuk u regjistrua",
+    "BATTERY_EMPTY": "Bateria e telefonit bosh",
+    "NO_SIGNAL": "Pa sinjal",
+    "OTHER": "Arsye tjetër"
+  },
+  "type": {
+    "MISSING_START": "Mungon fillimi",
+    "MISSING_END": "Mungon mbarimi",
+    "WRONG_TIMES": "Orë të gabuara",
+    "WRONG_BREAK": "Pushim i gabuar"
+  },
+  "review": {
+    "pageTitle": "Kërkesë për korrigjim",
+    "loading": "Po ngarkohet kërkesa…",
+    "notFoundTitle": "Kjo kërkesë nuk ekziston",
+    "notFoundBody": "Mund të jetë hequr, ose lidhja është e gabuar.",
+    "backToInbox": "Kthehu te Korrigjimet e kohës",
+    "errorTitle": "Kërkesa nuk u ngarkua",
+    "title": "Korrigjim për {day}",
+    "subtitle": "{name} · {number} · dërguar {submitted}",
+    "queueLabel": "Kërkesat në pritje",
+    "changeTitle": "Ndryshimi i kërkuar",
+    "applied": "Zbatuar",
+    "zoneNote": "Orët shfaqen në zonën kohore të punonjësit ({zone}).",
+    "valueColumn": "Vlera",
+    "recordedColumn": "Regjistruar nga aplikacioni",
+    "requestedColumn": "Kërkuar nga punonjësi",
+    "changeColumn": "Ndryshimi",
+    "changed": "Ndryshuar",
+    "recordedBar": "E regjistruar",
+    "requestedBar": "E kërkuar",
+    "reasonTitle": "Arsyeja nga punonjësi",
+    "noNote": "Nuk është shtuar shënim.",
+    "decisionTitle": "Vendimi",
+    "message": "Mesazh për punonjësin",
+    "messageHint": "Shfaqet në aplikacionin celular · {count} nga {max} karaktere",
+    "approve": "Mirato korrigjimin",
+    "reject": "Refuzo",
+    "shortcuts": "Shkurtore: <approve></approve> mirato · <reject></reject> refuzo",
+    "readOnly": "Mund ta shohësh këtë kërkesë. Për të vendosur të duhet leja për të miratuar korrigjime.",
+    "conflictTitle": "Për këtë kërkesë është vendosur tashmë",
+    "conflictBody": "Dikush e vendosi ose e ndryshoi këtë kërkesë pasi e hape. Asgjë nuk u ruajt. Ringarko për të parë gjendjen aktuale.",
+    "reloadRequest": "Ringarko kërkesën"
+  },
+  "context": {
+    "title": "Dita siç u regjistrua",
+    "description": "Nga fleta e orëve të punonjësit; hapja shënohet në regjistrin e auditimit",
+    "loading": "Po ngarkohet dita…",
+    "unavailable": "Dita e regjistruar nuk u ngarkua.",
+    "noSessions": "Asnjë seancë pune nuk u regjistrua këtë ditë.",
+    "session": "Seancë pune",
+    "sessionAt": "Seancë pune në {site}",
+    "open": "ende e hapur",
+    "stopLocation": "Vendndodhja në dalje: {location}",
+    "captured": "e kapur",
+    "accuracy": "±{meters} m",
+    "crewTitle": "Ekipi në të njëjtin kantier",
+    "crewBody": "Doli në {time}",
+    "target": "Objektivi ditor {value} orë"
+  },
+  "flag": {
+    "CORRECTED": "korrigjuar",
+    "CROSSES_MIDNIGHT": "kalon mesnatën",
+    "BREAK_TOO_SHORT": "pushim shumë i shkurtër",
+    "OVER_DAILY_LIMIT": "mbi kufirin ditor",
+    "NEEDS_REVIEW": "duhet shqyrtuar",
+    "MISSING_CLOCK_OUT": "pa dalje"
+  },
+  "location": {
+    "CAPTURED": "e kapur",
+    "UNAVAILABLE": "pa pozicion GPS",
+    "PERMISSION_DENIED": "vendndodhja e çaktivizuar"
+  },
+  "dayStatus": {
+    "MISSING_CLOCK_OUT": "Mungon dalja",
+    "CORRECTION_PENDING": "Korrigjim në pritje",
+    "NEEDS_REVIEW": "Duhet shqyrtuar",
+    "INCOMPLETE": "E paplotë"
+  },
+  "effect": {
+    "title": "Efekti në fletën e orëve",
+    "unknown": "Totali i ri nuk dihet për këtë kërkesë.",
+    "changeLabel": "Totali i ditës tani {from}, {to} nëse miratohet",
+    "ifApproved": "{value} orë nëse miratohet",
+    "applied": "{day} tani tregon {value} orë.",
+    "appliedNoValue": "Vlerat e korrigjuara janë në fletën e orëve.",
+    "unchangedWith": "{day} mbetet {value} orë.",
+    "unchanged": "Fleta e orëve mbetet siç u regjistrua.",
+    "note": "Totali i ditës tani dhe pas miratimit, siç e llogarit backend-i."
+  },
+  "history": {
+    "title": "Historiku i kërkesës",
+    "PENDING": "Pret vendim",
+    "APPROVED": "Miratuar",
+    "REJECTED": "Refuzuar",
+    "CANCELLED": "Anuluar nga punonjësi",
+    "waiting": "Pret vendim",
+    "reviewer": "Shqyrtuesi: {name}",
+    "submitted": "Kërkesa u dërgua nga aplikacioni",
+    "earlier": "Kërkesa të tjera të këtij punonjësi"
+  },
+  "outcome": {
+    "PENDING": "Pret vendim",
+    "APPROVED": "Miratuar",
+    "REJECTED": "Refuzuar",
+    "CANCELLED": "Anuluar nga punonjësi",
+    "PENDINGBy": "Pret {name}",
+    "APPROVEDBy": "Miratuar nga {name}",
+    "REJECTEDBy": "Refuzuar nga {name}",
+    "CANCELLEDBy": "Anuluar nga {name}",
+    "message": "Mesazhi",
+    "notified": "Punonjësi u njoftua në aplikacionin celular.",
+    "next": "Kërkesa tjetër në pritje",
+    "nextNamed": "Kërkesa tjetër · {name}"
+  },
+  "approveDialog": {
+    "title": "Ta miratosh këtë korrigjim?",
+    "subtitle": "Vlerat e regjistruara mbeten në regjistrin e auditimit",
+    "cancel": "Anulo",
+    "failed": "Korrigjimi nuk u miratua",
+    "day": "Dita e punës",
+    "newTotal": "Totali i ri i ditës",
+    "notice": "{name} njoftohet në aplikacionin celular."
+  },
+  "rejectDialog": {
+    "title": "Ta refuzosh këtë korrigjim?",
+    "confirm": "Refuzo kërkesën",
+    "failed": "Kërkesa nuk u refuzua",
+    "message": "Mesazh për punonjësin",
+    "messageRequired": "Shkruaj arsyen, që punonjësi të dërgojë një kërkesë më të mirë.",
+    "messageHint": "Shfaqet në aplikacionin celular · {count} nga {max} karaktere",
+    "notice": "Regjistrimi mbetet në fletën e orëve. Punonjësi mund të dërgojë një kërkesë të re."
+  },
+  "toast": {
+    "approved": "Korrigjimi u miratua",
+    "approvedWith": "Korrigjimi u miratua · {day} tani tregon {value} orë",
+    "rejected": "Korrigjimi u refuzua · punonjësi u njoftua"
+  }
+}
