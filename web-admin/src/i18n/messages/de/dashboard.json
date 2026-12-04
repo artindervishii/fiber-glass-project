@@ -7,5 +7,49 @@
     "anonymousAfternoon": "Guten Tag",
     "anonymousEvening": "Guten Abend"
   },
-  "today": "{date} · KW {week}"
+  "today": "{date} · KW {week}",
+  "empty": {
+    "title": "Hier gibt es nichts zu zeigen",
+    "body": "Ihre Rolle hat keine Zahlen auf der Startseite. Öffnen Sie Ihre Bereiche über das Menü."
+  },
+  "attention": {
+    "title": "Zu erledigen",
+    "loading": "Offene Punkte werden geladen",
+    "failed": "Offene Punkte konnten nicht geladen werden",
+    "none": "Gerade ist nichts zu erledigen.",
+    "label": {
+      "missingClockOuts": "{count, plural, one {# Sitzung ohne Arbeitsende} other {# Sitzungen ohne Arbeitsende}}",
+      "attendanceReviews": "{count, plural, one {# Ereignis wartet auf Prüfung} other {# Ereignisse warten auf Prüfung}}",
+      "pendingCorrections": "{count, plural, one {# Zeitkorrektur wartet} other {# Zeitkorrekturen warten}}",
+      "pendingLeave": "{count, plural, one {# Urlaubsantrag wartet} other {# Urlaubsanträge warten}}",
+      "readyToApprove": "{count, plural, one {# Woche bereit zur Freigabe} other {# Wochen bereit zur Freigabe}}"
+    },
+    "hint": {
+      "missingClockOuts": "Sitzungen, die nie beendet wurden",
+      "attendanceReviews": "Beim Erfassen markiert, zum Beispiel ohne Standort",
+      "pendingCorrections": "Warten auf eine Entscheidung",
+      "pendingLeave": "Warten auf eine Entscheidung",
+      "readyToApprove": "KW {week} · {range}"
+    },
+    "approvedOf": "{approved} von {total} freigegeben",
+    "waiting": "{count, plural, one {# wartet auf Antwort} other {# warten auf Antwort}}",
+    "reopened": "{count, plural, one {# wieder geöffnet} other {# wieder geöffnet}}"
+  },
+  "now": {
+    "title": "Gerade jetzt",
+    "loading": "Anwesenheit wird geladen",
+    "updated": "Stand {time}",
+    "open": "Anwesenheit öffnen",
+    "label": "Anwesenheit gerade jetzt",
+    "upcomingLeave": "{count, plural, =0 {Niemand in den nächsten 7 Tagen} other {# in den nächsten 7 Tagen}}"
+  },
+  "week": {
+    "title": "Diese Woche · KW {week}",
+    "open": "Arbeitszeiten öffnen",
+    "failed": "Die Stunden dieser Woche konnten nicht geladen werden",
+    "worked": "Bisher gearbeitet",
+    "missing": "Bisher fehlend",
+    "running": "Die Woche läuft noch.",
+    "complete": "Die Woche ist abgeschlossen."
+  }
 }

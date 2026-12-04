@@ -46,7 +46,7 @@
     "NEAR_LIMIT": "Afër kufirit ditor",
     "LIMIT_CHECK": "Në kufirin ditor"
   },
-  "missingFrom": "Pa mbarim pune më {date}",
+  "missingClockOut": "Pa mbarim pune",
   "noLocation": "Pa vendndodhje",
   "atClockOut": "Në mbarim",
   "filters": {
@@ -68,10 +68,10 @@
   "emptyDay": "Asgjë nuk u regjistrua këtë ditë",
   "emptyDayBody": "Seancat shfaqen këtu sapo dikush fillon punën.",
   "eventLink": {
-    "finding": "Ngjarja e prezencës po kërkohet",
+    "finding": "Ngjarja e prezencës po ngarkohet",
     "failed": "Ngjarja e prezencës nuk u ngarkua",
     "notFoundTitle": "Ngjarja e prezencës nuk u gjet",
-    "notFoundBody": "Mund të jetë më e vjetër se ngjarjet që paneli mund të kërkojë, ose nuk keni qasje në të.",
+    "notFoundBody": "Mund të jetë hequr, ose u përket punonjësve jashtë ekipeve tuaja.",
     "dismiss": "Mbyll"
   },
   "location": {

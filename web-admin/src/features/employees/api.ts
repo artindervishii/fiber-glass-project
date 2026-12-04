@@ -36,11 +36,15 @@ export const DOCUMENT_CATEGORIES: readonly DocumentCategory[] = [
 export const DOCUMENT_ACCEPT = 'application/pdf,image/jpeg,image/png,image/heic,.heic';
 export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
+export const INVITATION_FILTERS = ['PENDING', 'EXPIRED', 'ACCEPTED', 'REVOKED', 'NONE'] as const;
+export type InvitationFilter = (typeof INVITATION_FILTERS)[number];
+
 export interface EmployeeListQuery extends PageRequest<EmployeeSortField> {
   search?: string;
   teamId?: string;
   active?: boolean;
   role?: string;
+  invitation?: InvitationFilter;
 }
 
 export const employeeKeys = {
@@ -66,6 +70,7 @@ function listParams(query: EmployeeListQuery) {
     ...(query.teamId ? { teamId: query.teamId } : {}),
     ...(query.active !== undefined ? { active: query.active } : {}),
     ...(query.role ? { role: query.role } : {}),
+    ...(query.invitation ? { invitation: query.invitation } : {}),
   };
 }
 
@@ -102,6 +107,38 @@ export function useEmployee(employeeId: string) {
     queryFn: ({ signal }) =>
       unwrap(api.GET('/api/v1/employees/{employeeId}', { params: { path: { employeeId } }, signal })),
   });
+}
+
+/** How often and how many times a just-sent invitation is checked before it counts as not delivered. */
+export const DELIVERY_CHECK_MS = 2000;
+export const DELIVERY_CHECKS = 10;
+
+/**
+ * Follows a just-sent invitation: the backend hands the email to the mail server after answering, so it reads as
+ * not delivered at first. Re-reads the employee until the invitation is delivered or the checks run out.
+ */
+export function useInvitationDelivery(employeeId: string, sentAt: string | undefined, enabled: boolean) {
+  const queryClient = useQueryClient();
+  const queryKey = [...employeeKeys.detail(employeeId), 'delivery', sentAt ?? null] as const;
+  const query = useQuery({
+    queryKey,
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/api/v1/employees/{employeeId}', { params: { path: { employeeId } }, signal })),
+    enabled,
+    refetchInterval: (current) =>
+      current.state.data?.account?.invitation?.delivered || current.state.dataUpdateCount >= DELIVERY_CHECKS
+        ? false
+        : DELIVERY_CHECK_MS,
+  });
+  const invitation = query.data?.account?.invitation;
+  // Each reading re-renders the caller, so the count read here is current.
+  const readings = queryClient.getQueryState(queryKey)?.dataUpdateCount ?? 0;
+  return {
+    /** The backend's latest reading of the invitation, once there is one. */
+    invitation,
+    /** Still waiting for the mail server; "not delivered" only counts once this is false. */
+    checking: enabled && !query.isError && !invitation?.delivered && readings < DELIVERY_CHECKS,
+  };
 }
 
 /** Roles to grant (needs roles.manage or employees.manage). */

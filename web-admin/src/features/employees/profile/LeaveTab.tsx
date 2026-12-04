@@ -1,8 +1,12 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
+import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { todayIn } from '@/components/date/dates';
 import { Skeleton } from '@/components/feedback/Skeleton';
@@ -16,6 +20,9 @@ import { useDayFormat } from '../../working-hours/format';
 import { type LeaveRequest, useEmployeeLeaveRequests, useLeaveBalance } from '../api';
 import { useQueryParams } from '../useQueryParams';
 import { useProfileEmployee } from './ProfileContext';
+
+/** Leave › Balances, where a balance is adjusted with a reason. */
+const LEAVE_BALANCES: Route = '/leave/balances';
 
 /** Employee leave (04): this year's balance and every request, newest first. */
 export function LeaveTab() {
@@ -83,7 +90,20 @@ export function LeaveTab() {
 
   return (
     <div className="flex flex-col gap-card-gap">
-      <Card title={t('balanceTitle', { year })}>
+      <Card
+        title={t('balanceTitle', { year })}
+        actions={
+          // Entitlement and adjustments are changed on Leave › Balances, with a reason, not here.
+          can('leave.balances.manage') ? (
+            <Button asChild variant="ghost" size="small">
+              <Link href={LEAVE_BALANCES}>
+                {t('changeBalance')}
+                <ArrowRight strokeWidth={1.75} />
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      >
         {balance.isPending ? (
           <Skeleton className="h-56" />
         ) : balance.isError ? (

@@ -19,8 +19,8 @@ import { useUpcomingLeave } from './api';
 export const UPCOMING_LEAVE_DAYS = 14;
 
 /**
- * Approved and pending leave in the next two weeks, for all teams the account sees or one team. `compact` keeps
- * the two-line rows for a narrow side column.
+ * Approved and pending leave in the next two weeks, for all teams the account sees or one team. `compact` is for
+ * the narrow side column from 1280 px: there, as on phones, the dates go on a second line under the name.
  */
 export function UpcomingLeave({ teamId, compact = false }: { teamId?: string; compact?: boolean }) {
   const t = useTranslations('teams.leave');
@@ -62,31 +62,36 @@ export function UpcomingLeave({ teamId, compact = false }: { teamId?: string; co
                 href={recordRoutes.leaveRequest(request.id)}
                 className={cn(
                   'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-16 gap-y-4 px-16 py-8 outline-none hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring',
-                  !compact && 'tablet:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]',
+                  'tablet:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]',
+                  compact && 'desktop:grid-cols-[minmax(0,1fr)_auto]',
                 )}
               >
                 <PersonCell name={request.employee.displayName} secondary={tType(request.type)} />
+                {/* On its own line the dates start under the name: avatar plus the gap after it. */}
                 <span
                   className={cn(
                     'fga-body-default whitespace-nowrap text-text-primary',
-                    compact ? 'order-last col-span-2' : 'max-tablet:order-last',
+                    'max-tablet:order-last max-tablet:col-span-2 max-tablet:pl-[calc(var(--spacing-28)+var(--spacing-8))]',
+                    compact &&
+                      'desktop:order-last desktop:col-span-2 desktop:pl-[calc(var(--spacing-28)+var(--spacing-8))]',
                   )}
                 >
                   {request.startDate === request.endDate
                     ? day.short(request.startDate)
                     : day.range(request.startDate, request.endDate)}
-                  {compact ? (
-                    <span className="text-admin-text-tertiary">
-                      {' · '}
-                      {t('days', { count: request.workingDays })}
-                    </span>
-                  ) : null}
-                </span>
-                {compact ? null : (
-                  <span className="fga-caption text-admin-text-tertiary max-tablet:hidden">
+                  <span className={cn('text-admin-text-tertiary tablet:hidden', compact && 'desktop:inline')}>
+                    {' · '}
                     {t('days', { count: request.workingDays })}
                   </span>
-                )}
+                </span>
+                <span
+                  className={cn(
+                    'fga-caption text-admin-text-tertiary max-tablet:hidden',
+                    compact && 'desktop:hidden',
+                  )}
+                >
+                  {t('days', { count: request.workingDays })}
+                </span>
                 <StatusBadge status={request.status} />
               </Link>
             </li>

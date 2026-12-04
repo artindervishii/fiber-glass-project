@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getFormatter, getNow, getTimeZone, getTranslations } from 'next-intl/server';
 import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
+import { DashboardHome } from '@/features/dashboard/DashboardHome';
 import { dayPart, isoWeek } from '@/features/shell/greeting';
 import { getServerAccess, getServerProfile } from '@/lib/auth/server';
 
@@ -15,7 +16,7 @@ const ANONYMOUS = {
   evening: 'anonymousEvening',
 } as const;
 
-/** Dashboard start page: the greeting with today's date and week; the dashboard's cards come with its feature. */
+/** Dashboard start page: the greeting with today's date and week, then what needs acting on today. */
 export default async function DashboardPage() {
   const t = await getTranslations('dashboard');
   const format = await getFormatter();
@@ -31,6 +32,7 @@ export default async function DashboardPage() {
   return (
     <PageBody>
       <PageHeader title={title} description={t('today', { date, week: isoWeek(now, timeZone) })} />
+      <DashboardHome />
     </PageBody>
   );
 }

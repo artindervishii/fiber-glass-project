@@ -309,7 +309,7 @@ function DetailsCard({ employee }: { employee: Employee }) {
         ) : null
       }
     >
-      <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-16 gap-y-12 fga-body-default">
+      <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-16 gap-y-12 fga-body-default tablet:grid-cols-[max-content_minmax(0,1fr)] tablet:gap-x-32">
         <Row label={t('employeeNumber')}>
           <span className="tabular-nums">{employee.employeeNumber}</span>
         </Row>

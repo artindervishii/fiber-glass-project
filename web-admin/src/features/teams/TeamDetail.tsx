@@ -33,6 +33,7 @@ import { notify } from '@/components/feedback/Toaster';
 import { SegmentedControl } from '@/components/form/SegmentedControl';
 import { ConfirmDialog } from '@/components/overlay/Dialog';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/overlay/Menu';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PageBody } from '@/components/navigation/PageHeader';
 import { EmptyValue, PersonCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
@@ -41,6 +42,7 @@ import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/api/messages';
 import { useCan } from '@/lib/auth/AccessProvider';
 import { recordRoutes } from '@/lib/routes/records';
+import { localDateOf } from '../attendance/time';
 import { useTimesheetSummary, type SummaryRow } from '../working-hours/api';
 import { Figure } from '../working-hours/Figure';
 import { progressRatio, useClockTime, useDayFormat, useDurationFormat } from '../working-hours/format';
@@ -61,6 +63,7 @@ import { AssignEmployeesDialog } from './AssignEmployeesDialog';
 import { useAvailability } from './availability';
 import { TeamFormDrawer } from './TeamFormDrawer';
 import { UpcomingLeave } from './UpcomingLeave';
+import { useOvertimeRule } from '../working-hours/overtimeRule';
 
 type Period = 'week' | 'month';
 
@@ -196,63 +199,67 @@ function Header({
   onDeactivate: () => void;
 }) {
   const t = useTranslations('teams.detail');
+  const tNav = useTranslations('shell.nav');
   const supervisors = team.supervisors.map((s) => s.displayName).join(', ');
   return (
-    <header className="flex flex-wrap items-start justify-between gap-16">
-      <div className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-12 gap-y-4">
-          <h1 className="fga-heading-page text-text-primary">{team.name}</h1>
-          <StatusBadge status={team.active ? 'ACTIVE' : 'INACTIVE'} />
+    <header className="flex flex-col gap-8">
+      <Breadcrumbs crumbs={[{ label: tNav('teams'), href: '/teams' }, { label: team.name }]} />
+      <div className="flex flex-wrap items-start justify-between gap-16">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-x-12 gap-y-4">
+            <h1 className="fga-heading-page text-text-primary">{team.name}</h1>
+            <StatusBadge status={team.active ? 'ACTIVE' : 'INACTIVE'} />
+          </div>
+          <p className="flex flex-wrap items-center gap-x-6 fga-body-default text-admin-text-tertiary">
+            <span>{supervisors ? t('supervisedBy', { names: supervisors }) : t('noSupervisor')}</span>
+            <span aria-hidden>·</span>
+            <span>{t('memberCount', { count: team.members.length })}</span>
+            {team.description ? (
+              <>
+                <span aria-hidden>·</span>
+                <span className="min-w-0">{team.description}</span>
+              </>
+            ) : null}
+          </p>
         </div>
-        <p className="flex flex-wrap items-center gap-x-6 fga-body-default text-admin-text-tertiary">
-          <span>{supervisors ? t('supervisedBy', { names: supervisors }) : t('noSupervisor')}</span>
-          <span aria-hidden>·</span>
-          <span>{t('memberCount', { count: team.members.length })}</span>
-          {team.description ? (
-            <>
-              <span aria-hidden>·</span>
-              <span className="min-w-0">{team.description}</span>
-            </>
-          ) : null}
-        </p>
-      </div>
-      {manage ? (
-        <div className="flex flex-wrap items-center gap-8">
-          {team.active ? (
-            <Button size="large" icon={<UserPlus strokeWidth={1.75} />} onClick={onAssign}>
-              {t('assign')}
+        {manage ? (
+          <div className="flex flex-wrap items-center gap-8">
+            {team.active ? (
+              <Button size="large" icon={<UserPlus strokeWidth={1.75} />} onClick={onAssign}>
+                {t('assign')}
+              </Button>
+            ) : null}
+            <Button size="large" icon={<Pencil strokeWidth={1.75} />} onClick={onEdit}>
+              {t('edit')}
             </Button>
-          ) : null}
-          <Button size="large" icon={<Pencil strokeWidth={1.75} />} onClick={onEdit}>
-            {t('edit')}
-          </Button>
-          <Menu>
-            <MenuTrigger asChild>
-              <IconButton
-                size="large"
-                variant="outline"
-                label={t('more')}
-                icon={<Ellipsis strokeWidth={1.75} />}
-              />
-            </MenuTrigger>
-            <MenuContent>
-              {team.active ? (
-                <MenuItem icon={<PowerOff strokeWidth={1.75} />} onSelect={onDeactivate}>
-                  {t('deactivate')}
+            <Menu>
+              <MenuTrigger asChild>
+                <IconButton
+                  size="large"
+                  variant="outline"
+                  label={t('more')}
+                  icon={<Ellipsis strokeWidth={1.75} />}
+                />
+              </MenuTrigger>
+              <MenuContent>
+                {team.active ? (
+                  <MenuItem icon={<PowerOff strokeWidth={1.75} />} onSelect={onDeactivate}>
+                    {t('deactivate')}
+                  </MenuItem>
+                ) : (
+                  <MenuItem icon={<Power strokeWidth={1.75} />} onSelect={onDeactivate}>
+                    {t('activate')}
+                  </MenuItem>
+                )}
+                <MenuSeparator />
+                <MenuItem danger icon={<Trash2 strokeWidth={1.75} />} onSelect={onDelete}>
+                  {t('delete')}
                 </MenuItem>
-              ) : (
-                <MenuItem icon={<Power strokeWidth={1.75} />} onSelect={onDeactivate}>
-                  {t('activate')}
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem danger icon={<Trash2 strokeWidth={1.75} />} onSelect={onDelete}>
-                {t('delete')}
-              </MenuItem>
-            </MenuContent>
-          </Menu>
-        </div>
-      ) : null}
+              </MenuContent>
+            </Menu>
+          </div>
+        ) : null}
+      </div>
     </header>
   );
 }
@@ -260,6 +267,7 @@ function Header({
 /** Today's picture and this week's overtime, in one divided card. */
 function Summary({ team, live, leave }: { team: Team; live: boolean; leave: boolean }) {
   const t = useTranslations('teams.detail.summary');
+  const rule = useOvertimeRule();
   const { signed } = useDurationFormat();
   const availability = useAvailability();
   const overview = useTeamOverview(team.id);
@@ -300,7 +308,7 @@ function Summary({ team, live, leave }: { team: Team; live: boolean; leave: bool
             label={t('overtime')}
             loading={overview.isPending}
             value={signed(data?.overtimeMinutesThisWeek ?? 0)}
-            caption={t('overtimeCaption')}
+            caption={t('overtimeCaption', { rule })}
           />
         ) : null}
         {leave ? (
@@ -699,9 +707,10 @@ function MemberState({ row }: { row: MemberRow }) {
 function DetailsCard({ team }: { team: Team }) {
   const t = useTranslations('teams.detail.details');
   const day = useDayFormat();
+  const timeZone = useTimeZone() ?? 'Europe/Berlin';
   return (
     <Card title={t('title')}>
-      <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-16 gap-y-12 fga-body-default">
+      <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-16 gap-y-12 fga-body-default tablet:grid-cols-[max-content_minmax(0,1fr)] tablet:gap-x-32">
         <dt className="text-admin-text-tertiary">{t('supervisors')}</dt>
         <dd className="min-w-0 text-text-primary">
           {team.supervisors.length === 0 ? (
@@ -728,9 +737,13 @@ function DetailsCard({ team }: { team: Team }) {
           {team.description ?? <EmptyValue label={t('none')} />}
         </dd>
         <dt className="text-admin-text-tertiary">{t('created')}</dt>
-        <dd className="text-text-primary tabular-nums">{day.medium(team.createdAt.slice(0, 10))}</dd>
+        <dd className="text-text-primary tabular-nums">
+          {day.medium(localDateOf(team.createdAt, timeZone))}
+        </dd>
         <dt className="text-admin-text-tertiary">{t('updated')}</dt>
-        <dd className="text-text-primary tabular-nums">{day.medium(team.updatedAt.slice(0, 10))}</dd>
+        <dd className="text-text-primary tabular-nums">
+          {day.medium(localDateOf(team.updatedAt, timeZone))}
+        </dd>
       </dl>
     </Card>
   );

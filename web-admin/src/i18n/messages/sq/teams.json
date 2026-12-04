@@ -121,7 +121,7 @@
       "todayLabel": "Ekipi sot",
       "todayCaption": "{onBreak} në pushim · {notStarted} pa filluar · {onLeave} me leje",
       "overtime": "Orë shtesë këtë javë",
-      "overtimeCaption": "Sipas rregullit të orëve shtesë të kompanisë",
+      "overtimeCaption": "{rule, select, AFTER_DAILY_TARGET {Koha mbi normën ditore} AFTER_WEEKLY_TARGET {Koha mbi normën javore} other {Sipas rregullit të orëve shtesë të kompanisë}}",
       "leaveNext7": "Me leje, 7 ditët e ardhshme",
       "leaveToday": "{count} sot"
     },

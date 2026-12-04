@@ -46,7 +46,7 @@
     "NEAR_LIMIT": "Near daily limit",
     "LIMIT_CHECK": "At daily limit"
   },
-  "missingFrom": "No clock-out on {date}",
+  "missingClockOut": "No clock-out",
   "noLocation": "No location",
   "atClockOut": "At clock-out",
   "filters": {
@@ -68,10 +68,10 @@
   "emptyDay": "Nothing recorded on this day",
   "emptyDayBody": "Sessions appear here once someone clocked in.",
   "eventLink": {
-    "finding": "Finding the attendance event",
+    "finding": "Loading the attendance event",
     "failed": "The attendance event couldn't be loaded",
     "notFoundTitle": "Attendance event not found",
-    "notFoundBody": "It may be older than the events the dashboard can search, or you may not have access to it.",
+    "notFoundBody": "It may have been removed, or it belongs to employees outside your teams.",
     "dismiss": "Dismiss"
   },
   "location": {

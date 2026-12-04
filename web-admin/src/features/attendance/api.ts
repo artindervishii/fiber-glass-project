@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/api/schema';
 import { api, unwrap } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/errors';
 import { hoursKeys } from '../working-hours/api';
 
 export type AttendanceEvent = components['schemas']['AttendanceEventResponse'];
@@ -112,29 +113,25 @@ function listEvents(query: EventQuery, signal?: AbortSignal) {
   );
 }
 
-/** Pages searched per status when an event is opened by its id (links from notifications and the audit log). */
-const FIND_PAGES = 5;
-const FIND_PAGE_SIZE = 100;
-const FIND_STATUSES: readonly AttendanceEventStatus[] = ['NEEDS_REVIEW', 'REJECTED', 'ACCEPTED'];
-
 /**
- * Finds one event for `/attendance?event={id}`. The backend has no single-event read, so the event lists are
- * searched: those waiting for review first, then rejected and accepted ones (newest first, a few pages each).
- * Resolves to `null` when the event is not among them.
+ * One event for `/attendance?event={id}` (links from notifications and the audit log). Resolves to `null` when
+ * the backend answers NOT_FOUND: the event doesn't exist or is outside the account's teams.
  */
-export function useFindEvent(eventId: string | undefined) {
+export function useAttendanceEvent(eventId: string | undefined) {
   return useQuery({
     queryKey: attendanceKeys.event(eventId ?? ''),
     queryFn: async ({ signal }) => {
-      for (const status of FIND_STATUSES) {
-        for (let page = 0; page < FIND_PAGES; page += 1) {
-          const result = await listEvents({ status, page, size: FIND_PAGE_SIZE }, signal);
-          const found = result.items.find((event) => event.id === eventId);
-          if (found) return found;
-          if (page + 1 >= result.totalPages) break;
-        }
+      try {
+        return await unwrap(
+          api.GET('/api/v1/attendance/events/{eventId}', {
+            params: { path: { eventId: eventId ?? '' } },
+            signal,
+          }),
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
       }
-      return null;
     },
     enabled: Boolean(eventId),
     staleTime: 60_000,

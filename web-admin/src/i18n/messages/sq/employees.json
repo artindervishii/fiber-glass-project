@@ -11,7 +11,7 @@
     "all": "Të gjithë"
   },
   "loading": "Po ngarkohen punonjësit…",
-  "count": "{count, plural, one {# punonjës} other {# punonjës}}",
+  "items": "{count, plural, one {punonjës} other {punonjës}}",
   "search": "Kërko emër, numër ose email",
   "columns": {
     "employee": "Punonjësi",
@@ -19,7 +19,9 @@
     "jobTitle": "Pozicioni",
     "team": "Ekipi",
     "supervisor": "Mbikëqyrësi",
-    "status": "Statusi"
+    "weekly": "Orë javore",
+    "status": "Statusi",
+    "today": "Sot"
   },
   "none": "Asnjë",
   "noTeam": "Pa ekip",
@@ -32,6 +34,8 @@
   "filters": {
     "team": "Ekipi",
     "role": "Roli",
+    "invitation": "Ftesa",
+    "noInvitation": "Pa ftesë",
     "loadingOptions": "Po ngarkohet…",
     "optionsFailed": "Opsionet nuk u ngarkuan.",
     "noOptions": "Asnjë opsion"
@@ -168,6 +172,7 @@
     "starts": "fillon më {date}",
     "profileCreated": "Profili u krijua",
     "invitationSent": "Ftesa u dërgua",
+    "invitationInProgress": "Ftesa po dërgohet…",
     "invitationSending": "Ftesa ende nuk është dorëzuar",
     "invitationDetail": "Te {email} · vlen deri më {until}",
     "waiting": "Në pritje të fjalëkalimit",
@@ -362,6 +367,7 @@
     "balanceTitle": "Bilanci {year}",
     "balanceFailed": "Bilanci nuk u ngarkua",
     "noBalance": "Ende pa bilanc lejesh për {year}.",
+    "changeBalance": "Ndrysho te bilancet e lejeve",
     "left": "Të mbetura",
     "total": "Gjithsej",
     "entitlement": "E drejta",
@@ -458,5 +464,6 @@
     "emptyBody": "Ndryshimet në regjistrin e këtij punonjësi shfaqen këtu.",
     "by": "nga {name}",
     "openInAudit": "Hap në regjistrin e auditimit"
-  }
+  },
+  "notWorking": "Nuk punon"
 }

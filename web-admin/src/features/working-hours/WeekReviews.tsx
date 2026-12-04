@@ -37,6 +37,7 @@ import { Figure } from './Figure';
 import { progressRatio, useDayFormat, useDurationFormat } from './format';
 import { ApproveDialog, ClarifyDialog } from './ReviewDialogs';
 import { ReviewStatus } from './ReviewStatus';
+import { useOvertimeRule } from './overtimeRule';
 
 type Tab = 'all' | WeekReviewStatus;
 const TABS: readonly Tab[] = ['all', ...WEEK_REVIEW_STATUSES];
@@ -217,120 +218,114 @@ export function WeekReviews({ weekStart, isoWeek }: { weekStart: string; isoWeek
           onValueChange={(next) => setFilter({ status: next === 'all' ? undefined : next })}
           items={TABS.map((value) => ({ value, label: t(`tabs.${value}`), count: counts[value] }))}
         />
-        {/* The table's scroll area isn't positioned, so its hidden "Row actions" label would widen the page. */}
-        <div className="relative min-w-0 overflow-x-clip">
-          <DataTable<WeekReview>
-            label={t('table.label', { week: isoWeek })}
-            columns={columns}
-            data={rows}
-            getRowId={(row) => row.employee.id}
-            status={list.status}
-            error={list.error}
-            onRetry={() => void list.refetch()}
-            fetching={list.isFetching && list.isPlaceholderData}
-            loadingLabel={t('table.loading')}
-            page={list.data}
-            onPageChange={(next) => {
-              setSelection({});
-              params.set({ page: next || undefined });
-            }}
-            onPageSizeChange={(next) => {
-              setSelection({});
-              params.set({ size: next, page: undefined });
-            }}
-            itemsLabel={(total) => t('table.items', { total })}
-            stickyHeader={false}
-            rowSelection={rights.canApprove ? selection : undefined}
-            onRowSelectionChange={rights.canApprove ? setSelection : undefined}
-            canSelectRow={rights.canApproveWeek}
-            onRowClick={(row) => router.push(recordRoutes.employeeHours(row.employee.id, weekStart))}
-            rowActions={(row) => (
-              <>
-                <MenuItem
-                  icon={<ExternalLink strokeWidth={1.75} />}
-                  onSelect={() => router.push(recordRoutes.employeeHours(row.employee.id, weekStart))}
-                >
-                  {t('actions.open')}
-                </MenuItem>
-                <MenuItem
-                  icon={<UserRound strokeWidth={1.75} />}
-                  onSelect={() => router.push(recordRoutes.employee(row.employee.id))}
-                >
-                  {t('actions.openEmployee')}
-                </MenuItem>
-                {rights.canClarify(row) ? (
-                  <>
-                    <MenuSeparator />
-                    {rights.canApproveWeek(row) ? (
-                      <MenuItem
-                        icon={<CircleCheck strokeWidth={1.75} />}
-                        onSelect={() => setApproving([row])}
-                      >
-                        {t('actions.approve')}
-                      </MenuItem>
-                    ) : null}
-                    <MenuItem
-                      icon={<MessageCircleQuestion strokeWidth={1.75} />}
-                      onSelect={() => setClarifying(row)}
-                    >
-                      {t('actions.clarify')}
+        <DataTable<WeekReview>
+          label={t('table.label', { week: isoWeek })}
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.employee.id}
+          status={list.status}
+          error={list.error}
+          onRetry={() => void list.refetch()}
+          fetching={list.isFetching && list.isPlaceholderData}
+          loadingLabel={t('table.loading')}
+          page={list.data}
+          onPageChange={(next) => {
+            setSelection({});
+            params.set({ page: next || undefined });
+          }}
+          onPageSizeChange={(next) => {
+            setSelection({});
+            params.set({ size: next, page: undefined });
+          }}
+          itemsLabel={(total) => t('table.items', { total })}
+          stickyHeader={false}
+          rowSelection={rights.canApprove ? selection : undefined}
+          onRowSelectionChange={rights.canApprove ? setSelection : undefined}
+          canSelectRow={rights.canApproveWeek}
+          onRowClick={(row) => router.push(recordRoutes.employeeHours(row.employee.id, weekStart))}
+          rowActions={(row) => (
+            <>
+              <MenuItem
+                icon={<ExternalLink strokeWidth={1.75} />}
+                onSelect={() => router.push(recordRoutes.employeeHours(row.employee.id, weekStart))}
+              >
+                {t('actions.open')}
+              </MenuItem>
+              <MenuItem
+                icon={<UserRound strokeWidth={1.75} />}
+                onSelect={() => router.push(recordRoutes.employee(row.employee.id))}
+              >
+                {t('actions.openEmployee')}
+              </MenuItem>
+              {rights.canClarify(row) ? (
+                <>
+                  <MenuSeparator />
+                  {rights.canApproveWeek(row) ? (
+                    <MenuItem icon={<CircleCheck strokeWidth={1.75} />} onSelect={() => setApproving([row])}>
+                      {t('actions.approve')}
                     </MenuItem>
-                  </>
-                ) : null}
-              </>
-            )}
-            toolbar={
-              <FilterBar
-                search={{ value: text, onValueChange: setText, label: t('table.search') }}
-                filters={
-                  <ChoiceFilter
-                    label={t('table.team')}
-                    value={teamId}
-                    options={teamOptions}
-                    loading={teams.isPending}
-                    failed={teams.isError}
-                    onChange={(value) => setFilter({ team: value })}
-                  />
+                  ) : null}
+                  <MenuItem
+                    icon={<MessageCircleQuestion strokeWidth={1.75} />}
+                    onSelect={() => setClarifying(row)}
+                  >
+                    {t('actions.clarify')}
+                  </MenuItem>
+                </>
+              ) : null}
+            </>
+          )}
+          toolbar={
+            <FilterBar
+              search={{ value: text, onValueChange: setText, label: t('table.search') }}
+              filters={
+                <ChoiceFilter
+                  label={t('table.team')}
+                  value={teamId}
+                  options={teamOptions}
+                  loading={teams.isPending}
+                  failed={teams.isError}
+                  onChange={(value) => setFilter({ team: value })}
+                />
+              }
+            />
+          }
+          bulkBar={
+            <BulkBar count={selected.length} onClear={() => setSelection({})}>
+              <Button
+                variant="primary"
+                icon={<CircleCheck strokeWidth={1.75} />}
+                onClick={() => setApproving(selected)}
+              >
+                {t('actions.approveSelected', { count: selected.length })}
+              </Button>
+            </BulkBar>
+          }
+          empty={
+            filtered ? (
+              <NoResults
+                query={search}
+                onClear={() => {
+                  setText('');
+                  setFilter({ q: undefined, team: undefined });
+                }}
+              >
+                {t('table.noResults')}
+              </NoResults>
+            ) : tab !== 'all' ? (
+              <EmptyState
+                title={t('table.emptyTabTitle')}
+                actions={
+                  <Button onClick={() => setFilter({ status: undefined })}>{t('table.showAll')}</Button>
                 }
-              />
-            }
-            bulkBar={
-              <BulkBar count={selected.length} onClear={() => setSelection({})}>
-                <Button
-                  variant="primary"
-                  icon={<CircleCheck strokeWidth={1.75} />}
-                  onClick={() => setApproving(selected)}
-                >
-                  {t('actions.approveSelected', { count: selected.length })}
-                </Button>
-              </BulkBar>
-            }
-            empty={
-              filtered ? (
-                <NoResults
-                  query={search}
-                  onClear={() => {
-                    setText('');
-                    setFilter({ q: undefined, team: undefined });
-                  }}
-                >
-                  {t('table.noResults')}
-                </NoResults>
-              ) : tab !== 'all' ? (
-                <EmptyState
-                  title={t('table.emptyTabTitle')}
-                  actions={
-                    <Button onClick={() => setFilter({ status: undefined })}>{t('table.showAll')}</Button>
-                  }
-                >
-                  {t('table.emptyTabBody')}
-                </EmptyState>
-              ) : (
-                <EmptyState title={t('table.emptyTitle')}>{t('table.emptyBody')}</EmptyState>
-              )
-            }
-          />
-        </div>
+              >
+                {t('table.emptyTabBody')}
+              </EmptyState>
+            ) : (
+              <EmptyState title={t('table.emptyTitle')}>{t('table.emptyBody')}</EmptyState>
+            )
+          }
+        />
         {rows.length > 0 ? <DayCellLegend className="px-4" /> : null}
       </div>
       {approving ? (
@@ -379,6 +374,7 @@ function ReviewCell({ review }: { review: WeekReview }) {
 /** The week's totals for everyone the filters show, each figure as the backend summed it. */
 function WeekFigures({ overview, loading }: { overview?: WeekReviewOverview; loading: boolean }) {
   const t = useTranslations('hours.overview');
+  const rule = useOvertimeRule();
   const { duration, signed } = useDurationFormat();
   const o = overview;
   return (
@@ -404,7 +400,7 @@ function WeekFigures({ overview, loading }: { overview?: WeekReviewOverview; loa
         <Figure
           label={t('overtime')}
           value={o ? signed(o.overtimeMinutes) : ''}
-          caption={o ? t('overtimeCaption', { count: o.employeesWithOvertime }) : undefined}
+          caption={o ? t('overtimeCaption', { count: o.employeesWithOvertime, rule }) : undefined}
           loading={loading}
         />
         <Figure

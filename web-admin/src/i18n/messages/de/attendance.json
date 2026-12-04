@@ -46,7 +46,7 @@
     "NEAR_LIMIT": "Nahe Tageshöchstgrenze",
     "LIMIT_CHECK": "An Tageshöchstgrenze"
   },
-  "missingFrom": "Kein Arbeitsende am {date}",
+  "missingClockOut": "Kein Arbeitsende",
   "noLocation": "Kein Ort",
   "atClockOut": "Bei Arbeitsende",
   "filters": {
@@ -68,10 +68,10 @@
   "emptyDay": "An diesem Tag wurde nichts erfasst",
   "emptyDayBody": "Sitzungen erscheinen hier, sobald jemand eingestempelt hat.",
   "eventLink": {
-    "finding": "Anwesenheitsereignis wird gesucht",
+    "finding": "Anwesenheitsereignis wird geladen",
     "failed": "Das Anwesenheitsereignis konnte nicht geladen werden",
     "notFoundTitle": "Anwesenheitsereignis nicht gefunden",
-    "notFoundBody": "Es ist möglicherweise älter als die Ereignisse, die das Dashboard durchsuchen kann, oder Sie haben keinen Zugriff darauf.",
+    "notFoundBody": "Es wurde möglicherweise entfernt, oder es gehört zu Mitarbeitenden außerhalb Ihrer Teams.",
     "dismiss": "Schließen"
   },
   "location": {
@@ -97,7 +97,7 @@
     "endTime": "Tatsächliches Ende eintragen",
     "time": "Uhrzeit",
     "timeHint": "In der Zeitzone der Person ({zone}).",
-    "suggested": "Die Kolonne auf derselben Baustelle hat um {time} ausgestempelt.",
+    "suggested": "Das Team auf derselben Baustelle hat um {time} ausgestempelt.",
     "rejectHint": "Das Ereignis bleibt mit Ihrer Entscheidung gespeichert. Der Tag wird ohne es neu berechnet.",
     "note": "Notiz",
     "noteHint": "Wird mit der Entscheidung gespeichert und im Audit-Protokoll angezeigt.",
@@ -170,7 +170,7 @@
     "working": "Arbeitet",
     "workingHint": "Die Zeiterfassung läuft auf dem Gerät",
     "suggestedTitle": "Mögliches Arbeitsende",
-    "suggestedBody": "Die Kolonne auf derselben Baustelle hat um {time} ausgestempelt.",
+    "suggestedBody": "Das Team auf derselben Baustelle hat um {time} ausgestempelt.",
     "mapTitle": "Erfasste Positionen",
     "mapNote": "Jeder Punkt ist ein erfasster Beginn oder ein erfasstes Ende. Dazwischen wird nichts verfolgt.",
     "noPositions": "An diesem Tag wurden keine Positionen erfasst.",
