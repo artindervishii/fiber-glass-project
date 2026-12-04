@@ -9,7 +9,7 @@ import {
   AppButton,
   BottomSheet,
   Card,
-  IconTile,
+  Icon,
   ListGroup,
   Screen,
   ScreenHeader,
@@ -79,7 +79,7 @@ export function PrivacyScreen() {
       }
     >
       <View style={[styles.headline, { gap: theme.space[12] }]}>
-        <IconTile icon={Crosshair} size={48} background="accentSubtle" color="textAccent" />
+        <Icon icon={Crosshair} size={theme.size.icon} color={theme.colors.textSecondary} />
         <Text variant="headingH2" style={styles.flex} accessibilityRole="header">
           {t('privacy.headline')}
         </Text>

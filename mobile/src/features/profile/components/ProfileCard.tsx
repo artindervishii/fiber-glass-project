@@ -5,7 +5,6 @@ import { Card, Skeleton, Text } from '@/components';
 import { useTheme } from '@/theme';
 
 const AVATAR = 64;
-const AVATAR_RING = 3;
 
 /** "Arben Krasniqi" -> "AK". */
 export function initials(name: string): string {
@@ -30,10 +29,7 @@ export function ProfileCard({ name, jobTitle, employeeNumber, loading = false }:
     <Card>
       <View style={[styles.row, { gap: theme.space[12] + theme.space[2] }]}>
         <View
-          style={[
-            styles.avatar,
-            { backgroundColor: theme.colors.surfaceBrand, borderColor: theme.colors.brandFiberCyan },
-          ]}
+          style={[styles.avatar, { backgroundColor: theme.colors.surfaceBrand }]}
           accessible={false}
           importantForAccessibility="no-hide-descendants"
         >
@@ -85,7 +81,6 @@ const styles = StyleSheet.create({
     width: AVATAR,
     height: AVATAR,
     borderRadius: AVATAR / 2,
-    borderWidth: AVATAR_RING,
     alignItems: 'center',
     justifyContent: 'center',
   },
