@@ -20,12 +20,23 @@ export interface TooltipProps {
   shortcut?: string;
   /** Extra classes for the bubble, e.g. to hide it where the label is visible anyway. */
   className?: string;
+  /** Controlled visibility, for a tooltip that only opens in some cases (e.g. over truncated text). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** The tooltip: the inverted ink (navy with white text, off-white with navy text in dark mode), short labels only. */
-export function Tooltip({ content, children, side = 'top', shortcut, className }: TooltipProps) {
+export function Tooltip({
+  content,
+  children,
+  side = 'top',
+  shortcut,
+  className,
+  open,
+  onOpenChange,
+}: TooltipProps) {
   return (
-    <TooltipPrimitive.Root>
+    <TooltipPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
