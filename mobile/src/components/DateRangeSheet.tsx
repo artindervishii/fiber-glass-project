@@ -154,9 +154,12 @@ export function DateRangeSheet({
     >
       <View style={[styles.headerRow, { gap: theme.space[8] }]}>
         <View style={styles.flex}>
-          <Text variant="labelCaption" color="textSecondary">
-            {t('dateRange.title')}
-          </Text>
+          {/* Until a day is picked the heading itself reads "Select dates"; the caption would only repeat it. */}
+          {range.from ? (
+            <Text variant="labelCaption" color="textSecondary">
+              {t('dateRange.title')}
+            </Text>
+          ) : null}
           <Text variant="headingH2" accessibilityLiveRegion="polite">
             {heading}
           </Text>

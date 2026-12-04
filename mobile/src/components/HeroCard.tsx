@@ -75,7 +75,7 @@ export function HeroCard({
     <View style={[styles.footer, { gap: theme.space[12] }]}>
       <Icon icon={footer.icon} size={theme.size.iconMd} color={theme.colors.textSecondary} />
       <View style={styles.flex}>
-        <Text variant="bodyStrong" numberOfLines={1}>
+        <Text variant="bodyStrong" numberOfLines={2}>
           {footer.title}
         </Text>
         {footer.caption || footer.actionLabel ? (

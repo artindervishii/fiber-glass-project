@@ -17,14 +17,18 @@ export interface ChoiceChipProps {
 }
 
 const SELECTED_BORDER = 2;
+/** A one-word label shrinks this far before it would break mid-word. */
+const MIN_LABEL_SCALE = 0.75;
 
 /**
- * One-tap choice (leave type, correction reason). Minimum 48 high, label wraps to two lines. Selected is the
- * brand ink: a 2 px navy outline (off-white in dark mode) and a check.
+ * One-tap choice (leave type, correction reason). Minimum 48 high, label wraps to two lines. A label without a
+ * space (German compounds such as "Krankmeldung") cannot wrap cleanly, so it shrinks to fit one line instead of
+ * breaking mid-word. Selected is the brand ink: a 2 px navy outline (off-white in dark mode) and a check.
  */
 export function ChoiceChip({ label, selected, onPress, disabled = false, testID, style }: ChoiceChipProps) {
   const theme = useTheme();
   const borderWidth = selected ? SELECTED_BORDER : 1;
+  const oneWord = !/\s/.test(label.trim());
   return (
     <Pressable
       onPress={() => {
@@ -66,7 +70,9 @@ export function ChoiceChip({ label, selected, onPress, disabled = false, testID,
           <Text
             variant="labelControl"
             color={disabled ? 'textDisabled' : 'textPrimary'}
-            numberOfLines={2}
+            numberOfLines={oneWord ? 1 : 2}
+            adjustsFontSizeToFit={oneWord}
+            minimumFontScale={oneWord ? MIN_LABEL_SCALE : undefined}
             style={styles.label}
           >
             {label}

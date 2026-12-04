@@ -37,6 +37,8 @@ export interface WeekStrandProps {
 const MARKER = 14;
 const TRACK = 2;
 const RING = 2;
+/** Day values shrink to fit a narrow column (small screens, large text) rather than truncate. */
+const MIN_VALUE_SCALE = 0.75;
 
 /**
  * Day marker on the strand. Each kind has its own shape, and the day's value text says the same thing, so
@@ -144,14 +146,17 @@ export function WeekStrand({
         },
       ]}
     >
-      <View style={[styles.header, { gap: theme.space[6] }]}>
-        <Text variant="bodyStrong" style={styles.flex} numberOfLines={1}>
+      {/* On narrow screens or large text the total wraps under the title instead of truncating it. */}
+      <View style={[styles.header, { columnGap: theme.space[12], rowGap: theme.space[2] }]}>
+        <Text variant="bodyStrong" style={styles.title}>
           {title}
         </Text>
-        <Text variant="numeralRow">{total}</Text>
-        <Text variant="labelCaption" color="textSecondary">
-          {target}
-        </Text>
+        <View style={[styles.totals, { gap: theme.space[6] }]}>
+          <Text variant="numeralRow">{total}</Text>
+          <Text variant="labelCaption" color="textSecondary">
+            {target}
+          </Text>
+        </View>
       </View>
       {compact ? null : (
         <View style={styles.days}>
@@ -168,7 +173,7 @@ export function WeekStrand({
           {days.map((day) => (
             <View
               key={day.key}
-              style={[styles.day, { gap: theme.space[4] }]}
+              style={[styles.day, { gap: theme.space[4], paddingHorizontal: theme.space[2] }]}
               accessible
               accessibilityLabel={day.accessibilityLabel ?? [day.label, day.value].filter(Boolean).join(', ')}
             >
@@ -177,7 +182,13 @@ export function WeekStrand({
                 {day.label}
               </Text>
               {day.value ? (
-                <Text variant="labelStrandValue" color={valueColor(day.kind)} numberOfLines={1}>
+                <Text
+                  variant="labelStrandValue"
+                  color={valueColor(day.kind)}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={MIN_VALUE_SCALE}
+                >
                   {day.value}
                 </Text>
               ) : null}
@@ -203,8 +214,9 @@ export function WeekStrand({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, alignSelf: 'stretch' },
-  header: { flexDirection: 'row', alignItems: 'baseline' },
-  flex: { flex: 1 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
+  title: { flexGrow: 1 },
+  totals: { flexDirection: 'row', alignItems: 'baseline' },
   days: { flexDirection: 'row' },
   track: { position: 'absolute', top: (MARKER - TRACK) / 2, height: TRACK },
   day: { flex: 1, alignItems: 'center' },
