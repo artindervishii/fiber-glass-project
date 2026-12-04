@@ -5,7 +5,10 @@ import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.common.api.Pagination;
 import com.fiberglassaa.common.api.Search;
 import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.security.AccessScope;
+import com.fiberglassaa.reports.api.ReportApprovalWeeks;
+import com.fiberglassaa.reports.api.ReportApprovalWeeksRequest;
 import com.fiberglassaa.reports.api.ReportDefinitionResponse;
 import com.fiberglassaa.reports.api.ReportExportRequest;
 import com.fiberglassaa.reports.api.ReportExportResponse;
@@ -141,7 +144,13 @@ class ReportExportService {
         }
         ReportSummary totals = summary.result();
         return new ReportPreviewResponse(report.key(), report.columns(), rows, totals.rows() > rows.size(),
-                totals.rows(), totals);
+                totals.rows(), totals, runner.approvalWeeks(request.report(), request.parameters()).orElse(null));
+    }
+
+    /** The configure screen's week notice, without running the report. */
+    ReportApprovalWeeks approvalWeeks(ReportApprovalWeeksRequest request) {
+        return runner.approvalWeeks(request.report(), request.parameters()).orElseThrow(
+                () -> ApiException.invalidField("report", FieldErrorCode.NOT_ALLOWED));
     }
 
     @Transactional

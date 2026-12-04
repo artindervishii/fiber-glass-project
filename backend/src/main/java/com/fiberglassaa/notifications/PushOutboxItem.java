@@ -45,10 +45,15 @@ public class PushOutboxItem {
     @Column(name = "next_attempt_at", nullable = false)
     private Instant nextAttemptAt;
 
+    @Column(nullable = false)
+    private boolean silent;
+
     protected PushOutboxItem() {
     }
 
-    PushOutboxItem(UUID employeeId, @Nullable UUID notificationId, String title, String body, String data, Instant now) {
+    PushOutboxItem(UUID employeeId, @Nullable UUID notificationId, String title, String body, String data,
+                   boolean silent, Instant now) {
+        this.silent = silent;
         this.employeeId = employeeId;
         this.notificationId = notificationId;
         this.title = title;
@@ -82,6 +87,11 @@ public class PushOutboxItem {
 
     public String getBody() {
         return body;
+    }
+
+    /** Sent without sound. */
+    public boolean isSilent() {
+        return silent;
     }
 
     public String getData() {

@@ -116,6 +116,11 @@ app:
       refresh-token-ttl: 30d
   documents:
     storage-path: ${DOCUMENT_STORAGE_PATH:./data/documents}
+  # IMPORTANT announcements stay pinned at the top of the app's list this long after they are sent; scheduled ones
+  # are sent at most this long after their time.
+  announcements:
+    important-pinned-for: 24h
+    send-interval: PT30S
   push:
     expo-access-token: ${EXPO_ACCESS_TOKEN:}
   mail:

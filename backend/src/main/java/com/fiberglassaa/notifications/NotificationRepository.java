@@ -1,11 +1,13 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import com.fiberglassaa.notifications.api.TargetScreen;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,9 +19,16 @@ interface NotificationRepository extends JpaRepository<Notification, UUID> {
 
     Optional<Notification> findByIdAndEmployeeId(UUID id, UUID employeeId);
 
-    Page<Notification> findByEmployeeId(UUID employeeId, Pageable pageable);
-
-    Page<Notification> findByEmployeeIdAndReadAtIsNull(UUID employeeId, Pageable pageable);
+    /** The employee's notifications; optionally only unread ones, one priority, or the ones pinned at {@code now}. */
+    @Query("""
+            select n from Notification n
+            where n.employeeId = :employeeId
+            and (:unreadOnly = false or n.readAt is null)
+            and (:priority is null or n.priority = :priority)
+            and (:pinnedOnly = false or n.pinnedUntil > :now)""")
+    Page<Notification> findMine(@Param("employeeId") UUID employeeId, @Param("unreadOnly") boolean unreadOnly,
+                                @Param("priority") @Nullable AnnouncementPriority priority,
+                                @Param("pinnedOnly") boolean pinnedOnly, @Param("now") Instant now, Pageable pageable);
 
     long countByEmployeeIdAndReadAtIsNull(UUID employeeId);
 

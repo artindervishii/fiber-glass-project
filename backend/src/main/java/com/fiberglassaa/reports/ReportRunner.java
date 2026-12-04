@@ -5,10 +5,12 @@ import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.Scope;
 import com.fiberglassaa.common.security.ScopedPermission;
+import com.fiberglassaa.reports.api.ReportApprovalWeeks;
 import com.fiberglassaa.reports.api.ReportKey;
 import com.fiberglassaa.reports.api.ReportParameters;
 import com.fiberglassaa.timesheet.TimesheetSummaryFilter;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -64,6 +66,21 @@ class ReportRunner {
             case TEAM_HOURS -> hours.teamHours(period(parameters));
             case PROJECT_HOURS -> hours.projectHours(period(parameters), parameters.projectId());
             case PAYROLL_PREPARATION -> hours.payrollPreparation(period(parameters), parameters.approval());
+        };
+    }
+
+    /**
+     * The weeks of the period with their review status and inclusion, for the reports with an approval option; empty
+     * for the others. Checks access and filters as {@link #prepare} does.
+     */
+    Optional<ReportApprovalWeeks> approvalWeeks(ReportKey key, ReportParameters parameters) {
+        if (!canRun(key)) {
+            throw ApiException.forbidden();
+        }
+        return switch (key) {
+            case MONTHLY_TIMESHEETS, PAYROLL_PREPARATION ->
+                    Optional.of(hours.approvalWeeks(period(parameters), parameters.approval()));
+            default -> Optional.empty();
         };
     }
 

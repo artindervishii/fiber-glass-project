@@ -17,12 +17,15 @@ import com.fiberglassaa.leave.LeaveDirectory;
 import com.fiberglassaa.leave.LeaveDirectory.LeaveRequestInfo;
 import com.fiberglassaa.notifications.NotificationCenter.Draft;
 import com.fiberglassaa.notifications.api.AnnouncementAudience;
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import com.fiberglassaa.notifications.api.NotificationTarget;
 import com.fiberglassaa.notifications.api.NotificationType;
 import com.fiberglassaa.notifications.api.TargetScreen;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +35,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,10 +55,13 @@ class NotificationEvents {
     private final AnnouncementRepository announcements;
     private final PushDeviceRepository devices;
     private final PreferencesDirectory preferences;
+    private final Duration importantPinnedFor;
 
     NotificationEvents(NotificationCenter center, LeaveDirectory leave, EmployeeDirectory employees,
                        AnnouncementRepository announcements, PushDeviceRepository devices,
-                       PreferencesDirectory preferences) {
+                       PreferencesDirectory preferences,
+                       @Value("${app.announcements.important-pinned-for:24h}") Duration importantPinnedFor) {
+        this.importantPinnedFor = importantPinnedFor;
         this.center = center;
         this.leave = leave;
         this.employees = employees;
@@ -148,10 +155,18 @@ class NotificationEvents {
         // Announcements carry their own title and body; event details are on the announcement itself.
         Map<String, String> params = Map.of();
         NotificationTarget target = new NotificationTarget(TargetScreen.ANNOUNCEMENT, announcement.getId(), null);
+        AnnouncementPriority priority = announcement.getPriority();
+        Instant publishedAt = announcement.getPublishedAt();
+        if (publishedAt == null) {
+            log.warn("Announcement {} has not been sent", event.announcementId());
+            return;
+        }
+        Instant pinnedUntil = priority == AnnouncementPriority.IMPORTANT ? publishedAt.plus(importantPinnedFor) : null;
         List<Draft> drafts = announcements.findRecipientIds(announcement.getId()).stream()
                 .map(recipient -> new Draft(recipient, team ? NotificationType.TEAM_UPDATE : NotificationType.ANNOUNCEMENT,
                         params, announcement.getTitle(), announcement.getBody(), target,
-                        "ANNOUNCEMENT:" + announcement.getId(), team ? PushKind.TEAM_UPDATE : PushKind.ANNOUNCEMENT))
+                        "ANNOUNCEMENT:" + announcement.getId(), team ? PushKind.TEAM_UPDATE : PushKind.ANNOUNCEMENT,
+                        priority, pinnedUntil))
                 .toList();
         center.deliver(drafts);
     }

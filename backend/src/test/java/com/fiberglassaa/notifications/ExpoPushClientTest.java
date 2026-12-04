@@ -44,8 +44,9 @@ class ExpoPushClientTest {
         ExpoPushClient client = new ExpoPushClient("secret-token", builder);
         List<Message> messages = new ArrayList<>();
         for (int i = 0; i < 120; i++) {
+            // The second one is silent (an IMPORTANT announcement): no sound key at all.
             messages.add(Message.of("ExponentPushToken[device" + i + "]", "Leave request", "Your leave request was updated.",
-                    Map.of("screen", "LEAVE_REQUEST")));
+                    Map.of("screen", "LEAVE_REQUEST"), i == 1));
         }
         server.expect(requestTo(URL + "/send"))
                 .andExpect(method(HttpMethod.POST))
@@ -54,6 +55,9 @@ class ExpoPushClientTest {
                 .andExpect(jsonPath("$[0].to").value("ExponentPushToken[device0]"))
                 .andExpect(jsonPath("$[0].title").value("Leave request"))
                 .andExpect(jsonPath("$[0].data.screen").value("LEAVE_REQUEST"))
+                .andExpect(jsonPath("$[0].sound").value("default"))
+                .andExpect(jsonPath("$[1].sound").doesNotExist())
+                .andExpect(jsonPath("$[1].priority").value("high"))
                 .andRespond(withSuccess(okTickets(0, 100), MediaType.APPLICATION_JSON));
         server.expect(requestTo(URL + "/send"))
                 .andExpect(jsonPath("$.length()").value(20))
@@ -94,7 +98,7 @@ class ExpoPushClientTest {
         ExpoPushClient client = new ExpoPushClient("secret-token", builder);
         server.expect(requestTo(URL + "/send")).andRespond(withServerError());
 
-        assertThatThrownBy(() -> client.send(List.of(Message.of("ExponentPushToken[x]", "t", "b", Map.of()))))
+        assertThatThrownBy(() -> client.send(List.of(Message.of("ExponentPushToken[x]", "t", "b", Map.of(), false))))
                 .isInstanceOf(RestClientException.class);
     }
 

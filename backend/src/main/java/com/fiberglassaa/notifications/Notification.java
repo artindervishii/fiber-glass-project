@@ -1,5 +1,6 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.notifications.api.AnnouncementPriority;
 import com.fiberglassaa.notifications.api.NotificationType;
 import com.fiberglassaa.notifications.api.TargetScreen;
 import jakarta.persistence.Column;
@@ -61,12 +62,22 @@ public class Notification {
     @Column(name = "read_at")
     private @Nullable Instant readAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private @Nullable AnnouncementPriority priority;
+
+    @Column(name = "pinned_until")
+    private @Nullable Instant pinnedUntil;
+
     protected Notification() {
     }
 
     Notification(UUID employeeId, NotificationType type, String params, @Nullable String title, @Nullable String body,
                  TargetScreen targetScreen, @Nullable UUID targetId, @Nullable LocalDate targetDate,
-                 @Nullable String sourceKey, Instant createdAt) {
+                 @Nullable String sourceKey, @Nullable AnnouncementPriority priority, @Nullable Instant pinnedUntil,
+                 Instant createdAt) {
+        this.priority = priority;
+        this.pinnedUntil = pinnedUntil;
         this.employeeId = employeeId;
         this.type = type;
         this.params = params;
@@ -127,6 +138,16 @@ public class Notification {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    /** Announcements only. */
+    public @Nullable AnnouncementPriority getPriority() {
+        return priority;
+    }
+
+    /** IMPORTANT announcements only: until then the app keeps them at the top of its list. */
+    public @Nullable Instant getPinnedUntil() {
+        return pinnedUntil;
     }
 
     public @Nullable Instant getReadAt() {

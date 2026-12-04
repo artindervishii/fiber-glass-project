@@ -7,13 +7,14 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-@Schema(description = "Company announcement or team update (Company news detail).")
+@Schema(description = "An announcement I received (Company news detail).")
 public record AnnouncementResponse(
         UUID id,
         String title,
         String body,
         AnnouncementAudience audience,
-        @Schema(description = "Target teams for TEAMS; empty for ALL (\"All crews\").") List<IdName> teams,
+        @Schema(description = "Target teams for TEAMS; empty for ALL (\"All crews\") and EMPLOYEES (chosen one by one).")
+        List<IdName> teams,
         Instant publishedAt,
         @Schema(example = "Markus Vogel") @Nullable String publishedByName,
         @Schema(example = "Site Supervisor") @Nullable String publishedByJobTitle,
@@ -21,9 +22,9 @@ public record AnnouncementResponse(
         @Nullable Instant eventEndsAt,
         @Nullable String locationName,
         @Nullable String locationAddress,
-        @Schema(description = "Management responses only.") @Nullable Integer recipientCount,
         @Schema(description = "Recipients are asked to confirm that they have read it "
                 + "(POST /me/announcements/{id}/confirm).")
         boolean confirmationRequested,
-        @Schema(description = "When I confirmed it; in my own copy only.") @Nullable Instant confirmedAt) {
+        @Schema(description = "When I confirmed it; in my own copy only.") @Nullable Instant confirmedAt,
+        AnnouncementPriority priority) {
 }

@@ -61,10 +61,11 @@ class ExpoPushClient {
 
     /** One push to one device. {@code data} reaches the app only, it is never shown. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Message(String to, String title, String body, Map<String, String> data, String sound, String priority) {
+    record Message(String to, String title, String body, Map<String, String> data, @Nullable String sound,
+                   String priority) {
 
-        static Message of(String to, String title, String body, Map<String, String> data) {
-            return new Message(to, title, body, data, "default", "high");
+        static Message of(String to, String title, String body, Map<String, String> data, boolean silent) {
+            return new Message(to, title, body, data, silent ? null : "default", "high");
         }
     }
 

@@ -7,6 +7,7 @@ import static com.fiberglassaa.attendance.api.AttendanceEventType.BREAK_START;
 import static com.fiberglassaa.attendance.api.AttendanceEventType.WORK_START;
 import static com.fiberglassaa.attendance.api.AttendanceEventType.WORK_STOP;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -114,6 +115,61 @@ class ReportTypesTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void theWeekNoticeSaysWhichWeeksAreApprovedAndWhichTheExportLeavesOut() throws Exception {
+        // A colleague whose week 47 the supervisor questioned: the team's week 47 is partly approved.
+        Account colleague = data.account("EMPLOYEE");
+        data.member(team, colleague.employeeId());
+        api.postRaw(reviewer, "/api/v1/employees/{id}/week-reviews/{week}/request-clarification",
+                Map.of("message", "Where were you on Monday?"), colleague.employeeId(), FROM)
+                .andExpect(status().isOk());
+        Map<String, Object> teamPeriod = new HashMap<>(Map.of("from", FROM, "to", TO, "teamId", team.toString()));
+
+        String approvedOnly = weeks("MONTHLY_TIMESHEETS", teamPeriod).andExpect(status().isOk())
+                .andExpect(jsonPath("$.approval").value("APPROVED_ONLY"))
+                .andExpect(jsonPath("$.employees").value(2))
+                .andExpect(jsonPath("$.timesheets").value(4))
+                .andExpect(jsonPath("$.approvedTimesheets").value(1))
+                .andExpect(jsonPath("$.includedTimesheets").value(1))
+                .andReturn().getResponse().getContentAsString();
+        List<Map<String, Object>> weeks = AttendanceTestClient.read(approvedOnly, "$.weeks");
+        assertThat(weeks).hasSize(2);
+        assertThat(weeks.getFirst()).containsAllEntriesOf(Map.of("week", "2026-W47", "weekStart", "2026-11-16",
+                "from", "2026-11-16", "to", "2026-11-22", "ended", true, "status", "PARTLY_APPROVED",
+                "timesheets", 2, "approved", 1, "clarificationRequested", 1, "includedTimesheets", 1));
+        assertThat(weeks.getFirst()).containsEntry("inclusion", "PARTLY_INCLUDED").containsEntry("notReviewed", 0);
+        // Week 48 runs until Sunday: cut to the period, not reviewed, not in an export of approved timesheets.
+        assertThat(weeks.get(1)).containsAllEntriesOf(Map.of("week", "2026-W48", "weekStart", "2026-11-23",
+                "from", "2026-11-23", "to", "2026-11-27", "ended", false, "status", "NOT_APPROVED",
+                "timesheets", 2, "approved", 0, "notReviewed", 2, "includedTimesheets", 0));
+        assertThat(weeks.get(1)).containsEntry("inclusion", "EXCLUDED").containsEntry("reopened", 0);
+
+        // Waiting weeks join once they have ended; all recorded hours take every week.
+        teamPeriod.put("approval", "APPROVED_AND_WAITING");
+        weeks("PAYROLL_PREPARATION", teamPeriod).andExpect(status().isOk())
+                .andExpect(jsonPath("$.includedTimesheets").value(2))
+                .andExpect(jsonPath("$.weeks[0].inclusion").value("INCLUDED"))
+                .andExpect(jsonPath("$.weeks[1].inclusion").value("EXCLUDED"));
+        teamPeriod.put("approval", "ALL_RECORDED");
+        weeks("MONTHLY_TIMESHEETS", teamPeriod)
+                .andExpect(jsonPath("$.includedTimesheets").value(4))
+                .andExpect(jsonPath("$.weeks[*].inclusion").value(contains("INCLUDED", "INCLUDED")));
+
+        // The preview carries the same notice; reports without an approval option have none.
+        preview(reviewer, "MONTHLY_TIMESHEETS", period()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.approvalWeeks.employees").value(1))
+                .andExpect(jsonPath("$.approvalWeeks.weeks[0].status").value("APPROVED"))
+                .andExpect(jsonPath("$.approvalWeeks.weeks[0].inclusion").value("INCLUDED"))
+                .andExpect(jsonPath("$.approvalWeeks.weeks[1].inclusion").value("EXCLUDED"));
+        preview(reviewer, "WORKING_HOURS", period()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.approvalWeeks").doesNotExist());
+        weeks("WORKING_HOURS", period()).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("report"))
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("NOT_ALLOWED"));
+        api.postRaw(api.employee(worker), "/api/v1/reports/approval-weeks",
+                Map.of("report", "MONTHLY_TIMESHEETS", "parameters", period())).andExpect(status().isForbidden());
+    }
+
+    @Test
     void hoursOvertimeAndBreaksPerDayAndWeek() throws Exception {
         List<List<Object>> hours = rows("WORKING_HOURS", period());
         assertThat(hours).extracting(row -> row.get(3)).containsExactly("2026-11-16", "2026-11-17", "2026-11-18",
@@ -177,6 +233,11 @@ class ReportTypesTest extends AttendanceIntegrationTestBase {
         String body = preview(reviewer, report, parameters).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return AttendanceTestClient.read(body, "$.rows");
+    }
+
+    private ResultActions weeks(String report, Map<String, Object> parameters) throws Exception {
+        return api.postRaw(reviewer, "/api/v1/reports/approval-weeks", Map.of("report", report,
+                "parameters", parameters));
     }
 
     private ResultActions preview(String bearer, String report, Map<String, Object> parameters) throws Exception {
