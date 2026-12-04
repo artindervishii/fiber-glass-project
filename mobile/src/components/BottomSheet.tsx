@@ -16,8 +16,8 @@ import { useTheme } from '@/theme';
 import { Text } from './Text';
 import { useOverlayTransition } from './useOverlayTransition';
 
-export const SHEET_DURATION_MS = 250;
-export const SCRIM_DURATION_MS = 200;
+export const SHEET_DURATION_MS = 200;
+export const SCRIM_DURATION_MS = 150;
 const GRABBER_WIDTH = 40;
 const GRABBER_HEIGHT = 4;
 const DISMISS_DISTANCE_RATIO = 0.25;
@@ -39,8 +39,8 @@ export interface BottomSheetProps {
 }
 
 /**
- * Bottom sheet (handoff 3 "Bottom sheet"): Overlay/Scrim at 60 %, radius 24, padding 20, grabber 40 × 4.
- * Moves in from below in 250 ms (scrim fades in 200 ms); with reduce motion it dissolves instead.
+ * Bottom sheet: Overlay/Scrim, the raised surface with radius 12 and the overlay shadow, padding 20, grabber
+ * 40 × 4. Moves in from below in 200 ms (scrim fades in 150 ms); with reduce motion it dissolves instead.
  */
 export function BottomSheet({
   visible,
@@ -125,6 +125,7 @@ export function BottomSheet({
                 styles.sheet,
                 {
                   backgroundColor: theme.colors.surfaceRaised,
+                  boxShadow: theme.elevation.overlay,
                   borderTopLeftRadius: theme.radius.sheet,
                   borderTopRightRadius: theme.radius.sheet,
                   paddingHorizontal: theme.space[20],

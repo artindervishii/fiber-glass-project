@@ -7,7 +7,6 @@ import { useTheme, type ColorName } from '@/theme';
 import { Card } from './Card';
 import { haptics } from './haptics';
 import { Icon, type LucideIcon } from './icons';
-import { IconTile } from './IconTile';
 import { useInListGroup } from './ListGroup';
 import { StatusChip, type StatusChipProps } from './StatusChip';
 import { Text } from './Text';
@@ -23,7 +22,7 @@ export interface JobSiteRowProps {
   testID?: string;
 }
 
-/** Job site card (handoff 2 "Card / Job site"). */
+/** Job site card: a text-size pin, the site name and its address, and a chevron when it can be changed. */
 export function JobSiteRow({ name, address, canChange = false, onChange, testID }: JobSiteRowProps) {
   const theme = useTheme();
   const tappable = canChange && Boolean(onChange);
@@ -34,18 +33,20 @@ export function JobSiteRow({ name, address, canChange = false, onChange, testID 
       accessibilityLabel={[name, address].filter(Boolean).join(', ')}
     >
       <View style={[styles.row, { gap: theme.space[12] }]}>
-        <IconTile icon={MapPin} background="accentSubtle" color="textAccent" />
+        <Icon icon={MapPin} size={theme.size.iconMd} color={theme.colors.textSecondary} />
         <View style={styles.flex}>
           <Text variant="bodyStrong" numberOfLines={1}>
             {name}
           </Text>
           {address ? (
-            <Text variant="labelCaption" color="textTertiary" numberOfLines={1}>
+            <Text variant="bodySmall" color="textSecondary" numberOfLines={1}>
               {address}
             </Text>
           ) : null}
         </View>
-        {tappable ? <Icon icon={ChevronRight} size={20} color={theme.colors.textTertiary} /> : null}
+        {tappable ? (
+          <Icon icon={ChevronRight} size={theme.size.iconMd} color={theme.colors.textTertiary} />
+        ) : null}
       </View>
     </Card>
   );
@@ -127,7 +128,7 @@ export interface TimesheetDayRowProps extends TimesheetRowBase {
   totalTone?: 'danger';
   /** Day status chip (missing clock-out, correction pending, leave…). */
   status?: Pick<StatusChipProps, 'label' | 'tone' | 'icon'>;
-  /** Today: the day column sits on Action/Primary (navy in light, cyan in dark). */
+  /** Today: the day column is the selected state, on Action/Primary (navy; off-white in dark). */
   today?: boolean;
   /** Muted row (future days). */
   muted?: boolean;
@@ -144,7 +145,6 @@ export type TimesheetRowProps = TimesheetDayRowProps | TimesheetOffDayRowProps;
 /** Day column widths and radius as drawn (week list 40, component master 44). */
 const DAY_COLUMN_GROUPED = 40;
 const DAY_COLUMN_CARD = 44;
-const DAY_RADIUS = 10;
 
 /**
  * Timesheet day row (handoff 2 "List / Timesheet day"). Inside a ListGroup it is the plain row of
@@ -179,7 +179,7 @@ export function TimesheetRow(props: TimesheetRowProps) {
 
   const { day, range, breakLabel, total, unit, totalTone, status, today = false, muted = false } = props;
   const text: ColorName = muted ? 'textTertiary' : 'textPrimary';
-  // Today sits on Action/Primary (navy in light, cyan in dark); light dims the weekday as drawn.
+  // Today sits on Action/Primary (navy; off-white in dark); light dims the weekday as drawn.
   const todayWeekday: ColorName = theme.scheme === 'dark' ? 'actionOnPrimary' : 'textOnBrandSecondary';
   const label =
     props.accessibilityLabel ??
@@ -195,7 +195,7 @@ export function TimesheetRow(props: TimesheetRowProps) {
           style={{
             width: dayColumnWidth,
             paddingVertical: theme.space[2],
-            borderRadius: DAY_RADIUS,
+            borderRadius: theme.radius.control,
             backgroundColor: today ? theme.colors.actionPrimary : undefined,
           }}
         >
@@ -217,11 +217,11 @@ export function TimesheetRow(props: TimesheetRowProps) {
         <View style={[styles.flex, { gap: theme.space[2] }]}>
           {range ? (
             <View>
-              <Text variant="bodyStrong" color={text} numberOfLines={1}>
+              <Text variant="numeralBody" color={text} numberOfLines={1}>
                 {range}
               </Text>
               {breakLabel ? (
-                <Text variant="labelCaption" color="textTertiary" numberOfLines={1}>
+                <Text variant="labelCaption" color="textSecondary" numberOfLines={1}>
                   {breakLabel}
                 </Text>
               ) : null}
@@ -278,7 +278,7 @@ export function LeaveRequestRow({ type, dates, status, onPress, testID }: LeaveR
             <Text variant="bodyStrong" numberOfLines={2}>
               {type}
             </Text>
-            <Text variant="labelCaption" color="textTertiary">
+            <Text variant="labelCaption" color="textSecondary">
               {dates}
             </Text>
           </View>
@@ -292,7 +292,7 @@ export function LeaveRequestRow({ type, dates, status, onPress, testID }: LeaveR
             </Text>
             <StatusChip {...status} />
           </View>
-          <Text variant="labelCaption" color="textTertiary">
+          <Text variant="labelCaption" color="textSecondary">
             {dates}
           </Text>
         </View>
@@ -305,7 +305,7 @@ export function LeaveRequestRow({ type, dates, status, onPress, testID }: LeaveR
 
 export interface NotificationRowProps {
   icon: LucideIcon;
-  /** Icon colour token (Status/Success Text for approvals, Status/Danger Text for problems, Text/Accent for news). */
+  /** Icon colour token (Status/Success Text for approvals, Status/Danger Text for problems). Default Text/Secondary. */
   iconColor?: ColorName;
   title: string;
   body?: string;
@@ -320,12 +320,15 @@ export interface NotificationRowProps {
   testID?: string;
 }
 
-const UNREAD_DOT = 12;
+const UNREAD_DOT = 8;
 
-/** Notification row (handoff 2 "List / Notification"); plain row inside a ListGroup, card otherwise. */
+/**
+ * Notification row: a text-size icon, the title (500 and a small accent dot while unread, 400 secondary once
+ * read), the time and the body. Plain row inside a ListGroup, card otherwise.
+ */
 export function NotificationRow({
   icon,
-  iconColor = 'textAccent',
+  iconColor = 'textSecondary',
   title,
   body,
   time,
@@ -347,33 +350,35 @@ export function NotificationRow({
           { gap: theme.space[12], paddingVertical: grouped ? theme.space[12] : 0 },
         ]}
       >
-        <View>
-          <IconTile icon={icon} background="surfaceDefault" color={iconColor} />
-          {unread ? (
-            <View
-              style={[
-                styles.unreadDot,
-                { backgroundColor: theme.colors.accentDefault, borderColor: theme.colors.surfaceDefault },
-              ]}
-            />
-          ) : null}
+        <View style={{ height: theme.text.titleRow.style.lineHeight, justifyContent: 'center' }}>
+          <Icon icon={icon} size={theme.size.iconMd} color={theme.colors[iconColor]} />
         </View>
         <View style={[styles.flex, { gap: theme.space[2] }]}>
-          <View style={[styles.row, { gap: theme.space[12] }]}>
+          <View style={[styles.titleLine, { gap: theme.space[12] }]}>
             <Text
-              variant={unread ? 'titleRow' : 'bodyMedium'}
+              variant={unread ? 'titleRow' : 'bodyDefault'}
               color={unread ? 'textPrimary' : 'textSecondary'}
               style={styles.flex}
               numberOfLines={2}
             >
               {title}
             </Text>
-            <Text variant="labelCaption" color="textTertiary">
-              {time}
-            </Text>
+            <View
+              style={[styles.row, { gap: theme.space[6], minHeight: theme.text.titleRow.style.lineHeight }]}
+            >
+              {unread ? (
+                <View
+                  testID={testID ? `${testID}-unread` : undefined}
+                  style={[styles.unreadDot, { backgroundColor: theme.colors.accentDefault }]}
+                />
+              ) : null}
+              <Text variant="numeralCaption" color="textTertiary">
+                {time}
+              </Text>
+            </View>
           </View>
           {body ? (
-            <Text variant="labelCaption" color="textSecondary" numberOfLines={3}>
+            <Text variant="bodySmall" color="textSecondary" numberOfLines={3}>
               {body}
             </Text>
           ) : null}
@@ -389,13 +394,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   totalColumn: { alignItems: 'flex-end' },
   notification: { flexDirection: 'row', alignItems: 'flex-start' },
-  unreadDot: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    width: UNREAD_DOT,
-    height: UNREAD_DOT,
-    borderRadius: UNREAD_DOT / 2,
-    borderWidth: 2,
-  },
+  titleLine: { flexDirection: 'row', alignItems: 'flex-start' },
+  unreadDot: { width: UNREAD_DOT, height: UNREAD_DOT, borderRadius: UNREAD_DOT / 2 },
 });

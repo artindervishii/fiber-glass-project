@@ -10,8 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "api:types": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts",
-    "tokens": "node scripts/generate-tokens.mjs"
+    "api:types": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
