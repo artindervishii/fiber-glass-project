@@ -90,7 +90,7 @@
     "queueLabel": "Waiting requests",
     "sensitiveTitle": "Sensitive document",
     "sensitiveBody": "Visible to HR and administrators only. Opening or downloading it is written to the audit log.",
-    "restrictedTitle": "You can still plan the crew",
+    "restrictedTitle": "You can still plan the team",
     "restrictedBody": "Dates and status are visible to you. The certificate is not.",
     "requestTitle": "Request",
     "type": "Leave type",

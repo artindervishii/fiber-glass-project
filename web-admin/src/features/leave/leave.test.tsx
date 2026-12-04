@@ -324,7 +324,7 @@ describe('Leave request details', () => {
     renderAs(manager, <LeaveRequestPage id="l-2" />);
 
     expect(await screen.findByText('Restricted document')).toBeInTheDocument();
-    expect(screen.getByText('You can still plan the crew')).toBeInTheDocument();
+    expect(screen.getByText('You can still plan the team')).toBeInTheDocument();
     expect(screen.getByText(/14 Dec/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Download' })).not.toBeInTheDocument();
   });

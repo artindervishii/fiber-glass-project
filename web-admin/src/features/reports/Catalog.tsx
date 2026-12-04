@@ -54,6 +54,9 @@ import { useFormat } from './format';
 import { useReportText } from './reportText';
 import { FORMATS, settingsOfTemplate, slugOf } from './reportView';
 
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
+
 export const REPORT_ICONS: Record<ReportKey, LucideIcon> = {
   TIMESHEET_SUMMARY: ClipboardList,
   ATTENDANCE_SESSIONS: Clock,
@@ -218,7 +221,7 @@ export function ReportCatalog() {
           // No toolbar above the header: a sticky header would sit over the first row inside the card.
           stickyHeader={false}
           columns={columns}
-          data={definitions.data ?? []}
+          data={definitions.data ?? NO_ROWS}
           getRowId={(row) => row.key}
           status={definitions.status}
           error={definitions.error}

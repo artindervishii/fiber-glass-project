@@ -39,6 +39,9 @@ import {
 } from './api';
 import { FailureBanner, PriorityBadge, RecipientStatusMark, useAudienceText, useDeliveryText } from './parts';
 
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
+
 /** /notifications/{id}: a sent announcement with its delivery and read status, or a scheduled one or a draft. */
 export function AnnouncementPage({ id }: { id: string }) {
   const t = useTranslations('notifications');
@@ -452,7 +455,7 @@ function RecipientsCard({ announcement }: { announcement: Announcement }) {
           </div>
         }
         columns={columns}
-        data={list.data?.items ?? []}
+        data={list.data?.items ?? NO_ROWS}
         getRowId={(row) => row.employee.id}
         status={list.status}
         error={list.error}

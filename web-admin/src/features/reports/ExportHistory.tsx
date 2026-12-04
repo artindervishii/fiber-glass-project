@@ -4,7 +4,7 @@ import { FileDown, RefreshCw, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { EmptyState, NoResults } from '@/components/feedback/States';
@@ -40,6 +40,9 @@ import { DownloadButton, useExportRunner, useFailureText } from './Exporting';
 import { useFormat } from './format';
 import { ExportStatusMark, useFiltersText, usePeriodText, useReportText } from './reportText';
 
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
+
 /** `/reports/exports`: my exports of the last 30 days, newest first. */
 export function ExportHistory() {
   const t = useTranslations('reports.history');
@@ -59,6 +62,20 @@ export function ExportHistory() {
   const [deleting, setDeleting] = useState<ReportExport>();
   const list = useExports({ report, search, page, size });
   const filtered = Boolean(search || report);
+  // Stable: DataTable rebuilds its columns, and so every cell, when the row menu changes.
+  const rowActions = useCallback(
+    (item: ReportExport) => (
+      <MenuItem
+        danger
+        icon={<Trash2 strokeWidth={1.75} />}
+        disabled={isRunning(item.status)}
+        onSelect={() => setDeleting(item)}
+      >
+        {t('delete')}
+      </MenuItem>
+    ),
+    [t],
+  );
 
   const columns = useMemo(() => {
     const helper = dataTableColumns<ReportExport>();
@@ -235,7 +252,7 @@ export function ExportHistory() {
             />
           }
           columns={columns}
-          data={list.data?.items ?? []}
+          data={list.data?.items ?? NO_ROWS}
           getRowId={(row) => row.id}
           status={list.status}
           error={list.error}
@@ -249,16 +266,7 @@ export function ExportHistory() {
           itemsLabel={(total) => t('items', { count: total })}
           loadingLabel={t('loading')}
           fetching={list.isFetching && list.isPlaceholderData}
-          rowActions={(item) => (
-            <MenuItem
-              danger
-              icon={<Trash2 strokeWidth={1.75} />}
-              disabled={isRunning(item.status)}
-              onSelect={() => setDeleting(item)}
-            >
-              {t('delete')}
-            </MenuItem>
-          )}
+          rowActions={rowActions}
           empty={
             filtered ? (
               <NoResults onClear={clear}>{t('noResults')}</NoResults>

@@ -99,7 +99,7 @@
     "stopLocation": "Location at clock-out: {location}",
     "captured": "captured",
     "accuracy": "±{meters} m",
-    "crewTitle": "Crew at the same job site",
+    "crewTitle": "Team at the same job site",
     "crewBody": "Clocked out at {time}",
     "target": "Daily target {value} h"
   },

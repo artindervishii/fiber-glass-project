@@ -72,8 +72,8 @@
       "use": "HR, drejtimi"
     },
     "TEAM_HOURS": {
-      "name": "Orët e skuadrave",
-      "description": "Orë të regjistruara dhe kontraktuale për skuadër",
+      "name": "Orët e ekipeve",
+      "description": "Orë të regjistruara dhe kontraktuale për ekip",
       "use": "Drejtimi"
     },
     "PROJECT_HOURS": {
@@ -90,7 +90,7 @@
   "columns": {
     "employeeNumber": "Nr. i punonjësit",
     "employeeName": "Emri",
-    "team": "Skuadra",
+    "team": "Ekipi",
     "from": "Nga",
     "to": "Deri",
     "targetMinutes": "Sipas kontratës",
@@ -256,7 +256,7 @@
     "any": "Çdo kohë"
   },
   "filters": {
-    "oneTeam": "1 skuadër",
+    "oneTeam": "1 ekip",
     "oneEmployee": "1 punonjës",
     "oneProject": "1 projekt",
     "activeOnly": "Punonjësit aktualë",
@@ -396,7 +396,7 @@
       "title": "Shtrirja",
       "description": "Lëreni një filtër bosh për të përfshirë gjithçka që ju lejohet të shihni.",
       "employee": "Punonjësi",
-      "team": "Skuadra",
+      "team": "Ekipi",
       "project": "Projekti",
       "active": "Punonjësit",
       "activeOptions": {
@@ -409,7 +409,7 @@
       "any": "Çdo",
       "search": "Emri, numri ose email-i",
       "searchHint": "Vetëm punonjësit që përputhen.",
-      "allTeams": "Të gjitha skuadrat",
+      "allTeams": "Të gjitha ekipet",
       "allProjects": "Të gjitha projektet",
       "allEmployees": "Të gjithë punonjësit",
       "oneEmployee": "1 punonjës",
@@ -586,7 +586,7 @@
       "approvedWeeks": "{weeks} të miratuara",
       "noApprovedWeeks": "Ende asnjë javë e miratuar",
       "employees": "Punonjës",
-      "teams": "{count, plural, one {# skuadër} other {# skuadra}}",
+      "teams": "{count, plural, one {# ekip} other {# ekipe}}",
       "rows": "Rreshta"
     },
     "tableTruncated": "Pamje paraprake · {shown} të parët nga {total} rreshta",

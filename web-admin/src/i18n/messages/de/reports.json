@@ -72,8 +72,8 @@
       "use": "HR, Leitung"
     },
     "TEAM_HOURS": {
-      "name": "Stunden je Kolonne",
-      "description": "Erfasste und vertragliche Stunden je Kolonne",
+      "name": "Stunden je Team",
+      "description": "Erfasste und vertragliche Stunden je Team",
       "use": "Leitung"
     },
     "PROJECT_HOURS": {
@@ -90,7 +90,7 @@
   "columns": {
     "employeeNumber": "Personalnummer",
     "employeeName": "Name",
-    "team": "Kolonne",
+    "team": "Team",
     "from": "Von",
     "to": "Bis",
     "targetMinutes": "Vertraglich",
@@ -256,7 +256,7 @@
     "any": "Beliebiger Zeitraum"
   },
   "filters": {
-    "oneTeam": "1 Kolonne",
+    "oneTeam": "1 Team",
     "oneEmployee": "1 Person",
     "oneProject": "1 Projekt",
     "activeOnly": "Aktuelle Beschäftigte",
@@ -396,7 +396,7 @@
       "title": "Umfang",
       "description": "Lassen Sie einen Filter leer, um alles einzuschließen, was Sie sehen dürfen.",
       "employee": "Person",
-      "team": "Kolonne",
+      "team": "Team",
       "project": "Projekt",
       "active": "Beschäftigte",
       "activeOptions": {
@@ -409,7 +409,7 @@
       "any": "Alle",
       "search": "Name, Nummer oder E-Mail",
       "searchHint": "Nur passende Beschäftigte.",
-      "allTeams": "Alle Kolonnen",
+      "allTeams": "Alle Teams",
       "allProjects": "Alle Projekte",
       "allEmployees": "Alle Beschäftigten",
       "oneEmployee": "1 Person",
@@ -586,7 +586,7 @@
       "approvedWeeks": "{weeks} freigegeben",
       "noApprovedWeeks": "Noch keine Woche freigegeben",
       "employees": "Beschäftigte",
-      "teams": "{count, plural, one {# Kolonne} other {# Kolonnen}}",
+      "teams": "{count, plural, one {# Team} other {# Teams}}",
       "rows": "Zeilen"
     },
     "tableTruncated": "Vorschau · erste {shown} von {total} Zeilen",

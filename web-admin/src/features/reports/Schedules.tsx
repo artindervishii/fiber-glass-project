@@ -45,6 +45,9 @@ import { useFiltersText, useReportText } from './reportText';
 import { isClockTime } from '@/features/notifications/announcementView';
 import { type ReportSettings, scheduleParameters, schedulePeriods } from './reportView';
 
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
+
 const FREQUENCIES: readonly ScheduleFrequency[] = ['DAILY', 'WEEKLY', 'MONTHLY'];
 const WEEKDAYS: readonly Weekday[] = [
   'MONDAY',
@@ -157,9 +160,30 @@ export function ScheduleList() {
     ]);
   }, [format, t, text, whenText]);
 
+  const definitionOf = useCallback(
+    (schedule: ReportSchedule) => definitions.data?.find((item) => item.key === schedule.report),
+    [definitions.data],
+  );
+  // Stable: DataTable rebuilds its columns, and so every cell, when the row menu changes.
+  const rowActions = useCallback(
+    (row: ReportSchedule) => (
+      <>
+        <MenuItem
+          icon={<Pencil strokeWidth={1.75} />}
+          disabled={!definitionOf(row)}
+          onSelect={() => setEditing(row)}
+        >
+          {t('edit')}
+        </MenuItem>
+        <MenuItem danger icon={<Trash2 strokeWidth={1.75} />} onSelect={() => setDeleting(row)}>
+          {t('delete')}
+        </MenuItem>
+      </>
+    ),
+    [definitionOf, t],
+  );
+
   if (list.error instanceof ApiError && list.error.status === 403) return <ReportsDenied />;
-  const definitionOf = (schedule: ReportSchedule) =>
-    definitions.data?.find((item) => item.key === schedule.report);
 
   return (
     <ReportsShell tab="schedules">
@@ -169,7 +193,7 @@ export function ScheduleList() {
           // No toolbar above the header: a sticky header would sit over the first row inside the card.
           stickyHeader={false}
           columns={columns}
-          data={list.data?.items ?? []}
+          data={list.data?.items ?? NO_ROWS}
           getRowId={(row) => row.id}
           status={list.status}
           error={list.error}
@@ -183,20 +207,7 @@ export function ScheduleList() {
           itemsLabel={(total) => t('items', { count: total })}
           loadingLabel={t('loading')}
           fetching={list.isFetching && list.isPlaceholderData}
-          rowActions={(row) => (
-            <>
-              <MenuItem
-                icon={<Pencil strokeWidth={1.75} />}
-                disabled={!definitionOf(row)}
-                onSelect={() => setEditing(row)}
-              >
-                {t('edit')}
-              </MenuItem>
-              <MenuItem danger icon={<Trash2 strokeWidth={1.75} />} onSelect={() => setDeleting(row)}>
-                {t('delete')}
-              </MenuItem>
-            </>
-          )}
+          rowActions={rowActions}
           empty={
             <EmptyState
               icon={<CalendarClock strokeWidth={1.75} />}

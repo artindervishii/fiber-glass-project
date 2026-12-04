@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { EmptyState, NoResults } from '@/components/feedback/States';
@@ -32,6 +32,9 @@ import {
 import { useMayReadProjects } from './access';
 import { ArchiveProjectDialog, RestoreProjectDialog } from './dialogs';
 import { useTimeline } from './useTimeline';
+
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
 
 type View = ProjectStatus | 'ALL';
 const VIEWS: readonly View[] = ['ALL', ...PROJECT_STATUSES];
@@ -65,6 +68,31 @@ function Directory() {
   const [sort, setSort] = useState<SortState<ProjectSort>>({ field: 'name', direction: 'asc' });
   const [archiving, setArchiving] = useState<Project>();
   const [restoring, setRestoring] = useState<Project>();
+
+  // Stable: DataTable rebuilds its columns, and so every cell, when the row menu changes.
+  const rowActions = useCallback(
+    (row: Project) => (
+      <>
+        <MenuItem
+          icon={<FolderOpen aria-hidden strokeWidth={1.75} />}
+          onSelect={() => router.push(recordRoutes.project(row.id))}
+        >
+          {t('actions.open')}
+        </MenuItem>
+        {canManage && row.status !== 'ARCHIVED' ? (
+          <MenuItem icon={<Archive aria-hidden strokeWidth={1.75} />} onSelect={() => setArchiving(row)}>
+            {t('actions.archive')}
+          </MenuItem>
+        ) : null}
+        {canManage && row.status === 'ARCHIVED' ? (
+          <MenuItem icon={<RotateCcw aria-hidden strokeWidth={1.75} />} onSelect={() => setRestoring(row)}>
+            {t('actions.restore')}
+          </MenuItem>
+        ) : null}
+      </>
+    ),
+    [canManage, router, t],
+  );
 
   const term = search.trim();
   const list = useProjects({
@@ -193,38 +221,13 @@ function Directory() {
             />
           }
           columns={columns}
-          data={list.data?.items ?? []}
+          data={list.data?.items ?? NO_ROWS}
           getRowId={(row) => row.id}
           status={list.status}
           error={list.error}
           onRetry={() => void list.refetch()}
           onRowClick={(row) => router.push(recordRoutes.project(row.id))}
-          rowActions={(row) => (
-            <>
-              <MenuItem
-                icon={<FolderOpen aria-hidden strokeWidth={1.75} />}
-                onSelect={() => router.push(recordRoutes.project(row.id))}
-              >
-                {t('actions.open')}
-              </MenuItem>
-              {canManage && row.status !== 'ARCHIVED' ? (
-                <MenuItem
-                  icon={<Archive aria-hidden strokeWidth={1.75} />}
-                  onSelect={() => setArchiving(row)}
-                >
-                  {t('actions.archive')}
-                </MenuItem>
-              ) : null}
-              {canManage && row.status === 'ARCHIVED' ? (
-                <MenuItem
-                  icon={<RotateCcw aria-hidden strokeWidth={1.75} />}
-                  onSelect={() => setRestoring(row)}
-                >
-                  {t('actions.restore')}
-                </MenuItem>
-              ) : null}
-            </>
-          )}
+          rowActions={rowActions}
           sort={sort}
           onSortChange={(next) => {
             const field = SORTS.find((candidate) => candidate === next?.field);

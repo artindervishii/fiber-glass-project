@@ -29,7 +29,7 @@
     "audience": "Marrësit",
     "audiences": {
       "ALL": "Të gjithë punonjësit",
-      "TEAMS": "Skuadrat",
+      "TEAMS": "Ekipet",
       "EMPLOYEES": "Punonjës të veçantë"
     },
     "priority": "Përparësia",
@@ -65,7 +65,7 @@
   },
   "audience": {
     "all": "Të gjithë punonjësit",
-    "noTeams": "Asnjë skuadër e zgjedhur",
+    "noTeams": "Asnjë ekip i zgjedhur",
     "noEmployees": "Asnjë punonjës i zgjedhur",
     "employees": "{count, plural, one {# punonjës} other {# punonjës}}"
   },
@@ -87,11 +87,11 @@
     },
     "columns": {
       "employee": "Punonjësi",
-      "team": "Skuadra",
+      "team": "Ekipi",
       "status": "Statusi",
       "time": "Ora"
     },
-    "noTeam": "Pa skuadër",
+    "noTeam": "Pa ekip",
     "lastSync": "Sinkronizimi i fundit {when}",
     "noContact": "Ende pa kontakt me aplikacionin",
     "items": "{count, plural, one {marrës} other {marrës}}",
@@ -105,7 +105,7 @@
     "titleRequired": "Shkruani një titull.",
     "tooLong": "Përdorni jo më shumë se {max} karaktere.",
     "bodyRequired": "Shkruani mesazhin.",
-    "teamsRequired": "Zgjidhni të paktën një skuadër.",
+    "teamsRequired": "Zgjidhni të paktën një ekip.",
     "employeesRequired": "Zgjidhni të paktën një punonjës.",
     "dateRequired": "Zgjidhni ditën.",
     "timeInvalid": "Shkruani një orë si 07:00.",
@@ -136,10 +136,10 @@
     "messageTitle": "Mesazhi",
     "messageDescription": "Mbajeni të shkurtër: lexohet në kantier dhe nuk përkthehet.",
     "audienceTitle": "Marrësit",
-    "audienceDescription": "Të gjithë punonjësit, skuadra të tëra ose punonjës të veçantë.",
+    "audienceDescription": "Të gjithë punonjësit, ekipe të tëra ose punonjës të veçantë.",
     "audience": {
       "ALL": "Të gjithë",
-      "TEAMS": "Skuadrat",
+      "TEAMS": "Ekipet",
       "EMPLOYEES": "Një nga një"
     },
     "deliveryTitle": "Përparësia dhe dorëzimi",
@@ -148,12 +148,12 @@
     "reachLoading": "Po numërohen marrësit…",
     "reachFailed": "Marrësit nuk u numëruan: {reason}",
     "reach": "{recipients, plural, one {# punonjës} other {# punonjës}} · {reachable, plural, one {# pajisje} other {# pajisje}} të arritshme me push · {notSeen} pa u parë sot në aplikacion",
-    "chosenTeams": "Skuadrat e zgjedhura",
+    "chosenTeams": "Ekipet e zgjedhura",
     "removeTeam": "Hiq {team}",
-    "addTeam": "Shto skuadër",
-    "loadingTeams": "Po ngarkohen skuadrat…",
-    "teamsFailed": "Skuadrat nuk u ngarkuan",
-    "noTeams": "Nuk ka skuadra aktive.",
+    "addTeam": "Shto ekip",
+    "loadingTeams": "Po ngarkohen ekipet…",
+    "teamsFailed": "Ekipet nuk u ngarkuan",
+    "noTeams": "Nuk ka ekipe aktive.",
     "teamWithMembers": "{team} ({count, plural, one {# anëtar} other {# anëtarë}})",
     "chosenEmployees": "Punonjësit e zgjedhur",
     "removeEmployee": "Hiq {name}",
@@ -235,7 +235,7 @@
   },
   "tiles": {
     "recipients": "Marrësit",
-    "teams": "{count, plural, one {# skuadër} other {# skuadra}}",
+    "teams": "{count, plural, one {# ekip} other {# ekipe}}",
     "allEmployees": "Të gjithë punonjësit",
     "chosen": "Zgjedhur një nga një",
     "delivered": "Dorëzuar",

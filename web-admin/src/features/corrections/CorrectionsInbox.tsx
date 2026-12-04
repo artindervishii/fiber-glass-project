@@ -32,6 +32,9 @@ import {
 import { comparisonRows } from './correctionView';
 import { useCorrectionText } from './useCorrectionText';
 
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
+
 type View = CorrectionStatus | 'ALL';
 const VIEWS: readonly View[] = [...CORRECTION_STATUSES, 'ALL'];
 
@@ -228,7 +231,7 @@ function Inbox() {
             />
           }
           columns={columns}
-          data={list.data?.items ?? []}
+          data={list.data?.items ?? NO_ROWS}
           getRowId={(row) => row.id}
           status={list.status}
           error={list.error}

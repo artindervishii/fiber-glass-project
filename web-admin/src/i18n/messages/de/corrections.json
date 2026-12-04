@@ -99,7 +99,7 @@
     "stopLocation": "Standort beim Ausstempeln: {location}",
     "captured": "erfasst",
     "accuracy": "±{meters} m",
-    "crewTitle": "Kolonne auf derselben Baustelle",
+    "crewTitle": "Team auf derselben Baustelle",
     "crewBody": "Ausgestempelt um {time}",
     "target": "Tagessoll {value} Std."
   },

@@ -15,7 +15,7 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useTimeZone, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/button/Button';
 import { IconButton } from '@/components/button/IconButton';
 import { Card } from '@/components/data/Card';
@@ -63,6 +63,9 @@ import {
 } from './dialogs';
 import { assignmentPhase, isLocated, siteAddress, sortAssignments, teamsAtSite } from './projectView';
 import { useTimeline } from './useTimeline';
+
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
 
 function isProjectStatus(value: unknown): value is ProjectStatus {
   return typeof value === 'string' && (PROJECT_STATUSES as readonly string[]).includes(value);
@@ -149,19 +152,26 @@ function DetailPage({ project, initialSite }: { project: Project; initialSite?: 
   const archived = project.status === 'ARCHIVED';
   const editable = canManage && !archived;
 
-  const siteList = sites.data?.items ?? [];
+  const siteList = sites.data?.items ?? NO_ROWS;
   const assignments = useMemo(() => sortAssignments(teams.data ?? [], today), [teams.data, today]);
   const current = assignments.filter((assignment) => assignmentPhase(assignment, today) !== 'ended');
   const selected = siteList.find((site) => site.id === selectedSite);
   const span = timeline(project);
 
-  function selectSite(siteId: string | undefined) {
-    setSelectedSite(siteId);
-    const path = recordRoutes.project(project.id);
-    router.replace((siteId ? `${path}?site=${encodeURIComponent(siteId)}` : path) as Route, {
-      scroll: false,
-    });
-  }
+  const selectSite = useCallback(
+    (siteId: string | undefined) => {
+      setSelectedSite(siteId);
+      const path = recordRoutes.project(project.id);
+      router.replace((siteId ? `${path}?site=${encodeURIComponent(siteId)}` : path) as Route, {
+        scroll: false,
+      });
+    },
+    [project.id, router],
+  );
+  // Stable handlers for the job-site table, whose row menu is part of its columns.
+  const onSelectSite = useCallback((site: JobSite) => selectSite(site.id), [selectSite]);
+  const onEditSite = useCallback((site: JobSite) => setOpen({ kind: 'editSite', site }), []);
+  const onToggleSite = useCallback((site: JobSite) => setOpen({ kind: 'siteActive', site }), []);
 
   const close = () => setOpen(undefined);
   return (
@@ -277,10 +287,10 @@ function DetailPage({ project, initialSite }: { project: Project; initialSite?: 
             today={today}
             selectedId={selectedSite}
             editable={editable}
-            onSelect={(site) => selectSite(site.id)}
+            onSelect={onSelectSite}
             onAdd={() => setOpen({ kind: 'addSite' })}
-            onEdit={(site) => setOpen({ kind: 'editSite', site })}
-            onToggle={(site) => setOpen({ kind: 'siteActive', site })}
+            onEdit={onEditSite}
+            onToggle={onToggleSite}
           />
           <EmployeesCard query={employees} onPageChange={setEmployeesPage} />
         </div>
@@ -359,6 +369,22 @@ function SitesCard({
   onToggle: (site: JobSite) => void;
 }) {
   const t = useTranslations('projects');
+  const rows = useMemo(() => [...sites], [sites]);
+  // Stable: DataTable rebuilds its columns, and so every cell, when the row menu changes.
+  const rowActions = useCallback(
+    (row: JobSite) => (
+      <>
+        <MenuItem onSelect={() => onSelect(row)}>{t('sites.details')}</MenuItem>
+        {editable ? <MenuItem onSelect={() => onEdit(row)}>{t('sites.edit')}</MenuItem> : null}
+        {editable ? (
+          <MenuItem onSelect={() => onToggle(row)}>
+            {row.active ? t('siteActive.deactivate') : t('siteActive.activate')}
+          </MenuItem>
+        ) : null}
+      </>
+    ),
+    [editable, onEdit, onSelect, onToggle, t],
+  );
   const columns = useMemo(() => {
     const helper = dataTableColumns<JobSite>();
     return helper.columns([
@@ -432,7 +458,7 @@ function SitesCard({
       <DataTable
         label={t('sites.title')}
         columns={columns}
-        data={[...sites]}
+        data={rows}
         getRowId={(row) => row.id}
         status={status}
         error={error}
@@ -440,17 +466,7 @@ function SitesCard({
         onRowClick={onSelect}
         stickyHeader={false}
         loadingRows={3}
-        rowActions={(row) => (
-          <>
-            <MenuItem onSelect={() => onSelect(row)}>{t('sites.details')}</MenuItem>
-            {editable ? <MenuItem onSelect={() => onEdit(row)}>{t('sites.edit')}</MenuItem> : null}
-            {editable ? (
-              <MenuItem onSelect={() => onToggle(row)}>
-                {row.active ? t('siteActive.deactivate') : t('siteActive.activate')}
-              </MenuItem>
-            ) : null}
-          </>
-        )}
+        rowActions={rowActions}
         empty={
           <EmptyState
             icon={<MapPin strokeWidth={1.75} />}
@@ -522,7 +538,7 @@ function EmployeesCard({
       <DataTable
         label={t('employees.title')}
         columns={columns}
-        data={query.data?.items ?? []}
+        data={query.data?.items ?? NO_ROWS}
         getRowId={(row) => row.id}
         status={query.status}
         error={query.error}

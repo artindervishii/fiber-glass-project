@@ -29,7 +29,7 @@
     "audience": "Empfänger",
     "audiences": {
       "ALL": "Alle Mitarbeitenden",
-      "TEAMS": "Kolonnen",
+      "TEAMS": "Teams",
       "EMPLOYEES": "Einzelne Mitarbeitende"
     },
     "priority": "Priorität",
@@ -65,7 +65,7 @@
   },
   "audience": {
     "all": "Alle Mitarbeitenden",
-    "noTeams": "Keine Kolonne gewählt",
+    "noTeams": "Kein Team gewählt",
     "noEmployees": "Niemand gewählt",
     "employees": "{count, plural, one {# Person} other {# Personen}}"
   },
@@ -87,11 +87,11 @@
     },
     "columns": {
       "employee": "Mitarbeitende",
-      "team": "Kolonne",
+      "team": "Team",
       "status": "Status",
       "time": "Zeit"
     },
-    "noTeam": "Keine Kolonne",
+    "noTeam": "Kein Team",
     "lastSync": "Zuletzt synchronisiert {when}",
     "noContact": "Noch kein Kontakt mit der App",
     "items": "{count, plural, one {Empfänger} other {Empfänger}}",
@@ -105,7 +105,7 @@
     "titleRequired": "Geben Sie einen Titel ein.",
     "tooLong": "Verwenden Sie höchstens {max} Zeichen.",
     "bodyRequired": "Schreiben Sie die Nachricht.",
-    "teamsRequired": "Wählen Sie mindestens eine Kolonne.",
+    "teamsRequired": "Wählen Sie mindestens ein Team.",
     "employeesRequired": "Wählen Sie mindestens eine Person.",
     "dateRequired": "Wählen Sie den Tag.",
     "timeInvalid": "Geben Sie eine Uhrzeit wie 07:00 ein.",
@@ -136,10 +136,10 @@
     "messageTitle": "Nachricht",
     "messageDescription": "Kurz halten: Sie wird auf der Baustelle gelesen und nicht übersetzt.",
     "audienceTitle": "Empfänger",
-    "audienceDescription": "Alle Mitarbeitenden, ganze Kolonnen oder einzelne Personen.",
+    "audienceDescription": "Alle Mitarbeitenden, ganze Teams oder einzelne Personen.",
     "audience": {
       "ALL": "Alle",
-      "TEAMS": "Kolonnen",
+      "TEAMS": "Teams",
       "EMPLOYEES": "Einzeln"
     },
     "deliveryTitle": "Priorität und Zustellung",
@@ -148,12 +148,12 @@
     "reachLoading": "Empfänger werden gezählt…",
     "reachFailed": "Empfänger konnten nicht gezählt werden: {reason}",
     "reach": "{recipients, plural, one {# Person} other {# Personen}} · {reachable, plural, one {# Gerät} other {# Geräte}} per Push erreichbar · {notSeen} heute nicht in der App gesehen",
-    "chosenTeams": "Gewählte Kolonnen",
+    "chosenTeams": "Gewählte Teams",
     "removeTeam": "{team} entfernen",
-    "addTeam": "Kolonne hinzufügen",
-    "loadingTeams": "Kolonnen werden geladen…",
-    "teamsFailed": "Kolonnen konnten nicht geladen werden",
-    "noTeams": "Es gibt keine aktiven Kolonnen.",
+    "addTeam": "Team hinzufügen",
+    "loadingTeams": "Teams werden geladen…",
+    "teamsFailed": "Teams konnten nicht geladen werden",
+    "noTeams": "Es gibt keine aktiven Teams.",
     "teamWithMembers": "{team} ({count, plural, one {# Mitglied} other {# Mitglieder}})",
     "chosenEmployees": "Gewählte Personen",
     "removeEmployee": "{name} entfernen",
@@ -235,7 +235,7 @@
   },
   "tiles": {
     "recipients": "Empfänger",
-    "teams": "{count, plural, one {# Kolonne} other {# Kolonnen}}",
+    "teams": "{count, plural, one {# Team} other {# Teams}}",
     "allEmployees": "Alle Mitarbeitenden",
     "chosen": "Einzeln gewählt",
     "delivered": "Zugestellt",
