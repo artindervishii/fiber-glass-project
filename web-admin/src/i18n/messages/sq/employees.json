@@ -11,7 +11,7 @@
     "all": "Të gjithë"
   },
   "loading": "Po ngarkohen punonjësit…",
-  "items": "punonjës",
+  "items": "{count, plural, one {punonjës} other {punonjës}}",
   "search": "Kërko emër, numër ose email",
   "columns": {
     "employee": "Punonjësi",

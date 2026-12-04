@@ -82,7 +82,7 @@
     "missing": "Fehlt",
     "review": "Prüfung",
     "loading": "Stundenzettel werden geladen …",
-    "items": "Stundenzettel",
+    "items": "{total, plural, one {Stundenzettel} other {Stundenzettel}}",
     "search": "Mitarbeiter/in suchen",
     "team": "Team",
     "noResults": "Keine Stundenzettel passen zu diesen Filtern.",
