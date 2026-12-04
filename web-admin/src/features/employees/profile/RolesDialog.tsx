@@ -13,7 +13,7 @@ import { ConfirmDialog } from '@/components/overlay/Dialog';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/api/messages';
 import { type Employee, employeeKeys, useAssignRoles, useRoles } from '../api';
-import { useRoleName } from '../useEmployeeText';
+import { useRoleDescription, useRoleName } from '../useEmployeeText';
 
 /**
  * Mounted only while open, so each opening starts from the employee's current roles.
@@ -32,6 +32,7 @@ export function RolesDialog({
 }) {
   const t = useTranslations('employees.roles');
   const roleName = useRoleName();
+  const roleDescription = useRoleDescription();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const roles = useRoles(open);
@@ -98,9 +99,8 @@ export function RolesDialog({
                   label={
                     <span className="flex flex-col">
                       <span>{roleName(role)}</span>
-                      {/* Built-in roles are named in the reading language; only custom ones carry their own text. */}
-                      {!role.system && role.description ? (
-                        <span className="fga-caption text-admin-text-tertiary">{role.description}</span>
+                      {roleDescription(role) ? (
+                        <span className="fga-caption text-admin-text-tertiary">{roleDescription(role)}</span>
                       ) : null}
                     </span>
                   }

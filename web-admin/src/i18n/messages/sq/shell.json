@@ -117,6 +117,14 @@
     "PAYROLL": "Pagat / kontabiliteti",
     "EMPLOYEE": "Punonjës"
   },
+  "roleDescriptions": {
+    "SUPER_ADMIN": "Qasje e plotë, përfshirë dokumentet mjekësore dhe menaxhimin e roleve.",
+    "ADMIN": "Menaxhon organizatën, punonjësit dhe rregullat. Pa dokumente mjekësore.",
+    "HR_MANAGER": "Menaxhon punonjësit, pushimet, korrigjimet dhe vërtetimet mjekësore.",
+    "SUPERVISOR": "Sheh dhe miraton të dhënat e ekipeve që mbikëqyr.",
+    "PAYROLL": "Lexon orët e punës dhe pushimet e të gjithë punonjësve.",
+    "EMPLOYEE": "Vetëshërbim: prania, orët, korrigjimet, pushimet dhe dokumentet e veta."
+  },
   "languages": {
     "en": "English",
     "de": "Deutsch",

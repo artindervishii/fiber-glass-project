@@ -117,6 +117,14 @@
     "PAYROLL": "Payroll / accounting",
     "EMPLOYEE": "Employee"
   },
+  "roleDescriptions": {
+    "SUPER_ADMIN": "Full access, including medical documents and role management.",
+    "ADMIN": "Manages the organisation, employees and policies. No medical documents.",
+    "HR_MANAGER": "Manages employees, leave, corrections and medical certificates.",
+    "SUPERVISOR": "Sees and approves records of the teams they supervise.",
+    "PAYROLL": "Reads working hours and leave of all employees.",
+    "EMPLOYEE": "Self-service: own attendance, hours, corrections, leave and documents."
+  },
   "languages": {
     "en": "English",
     "de": "Deutsch",

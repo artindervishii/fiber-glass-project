@@ -117,6 +117,14 @@
     "PAYROLL": "Lohnbuchhaltung",
     "EMPLOYEE": "Mitarbeitende"
   },
+  "roleDescriptions": {
+    "SUPER_ADMIN": "Voller Zugriff, auch auf medizinische Dokumente und die Rollenverwaltung.",
+    "ADMIN": "Verwaltet Organisation, Mitarbeitende und Regeln. Keine medizinischen Dokumente.",
+    "HR_MANAGER": "Verwaltet Mitarbeitende, Urlaub, Korrekturen und ärztliche Bescheinigungen.",
+    "SUPERVISOR": "Sieht die Einträge der eigenen Teams und gibt sie frei.",
+    "PAYROLL": "Sieht Arbeitszeiten und Urlaub aller Mitarbeitenden.",
+    "EMPLOYEE": "Self-Service: eigene Anwesenheit, Stunden, Korrekturen, Urlaub und Dokumente."
+  },
   "languages": {
     "en": "English",
     "de": "Deutsch",
