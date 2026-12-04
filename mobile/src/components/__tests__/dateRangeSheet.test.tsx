@@ -91,3 +91,31 @@ describe('DateRangeSheet month changes', () => {
     expect(onMonthChange).toHaveBeenCalledWith(FIRST_OF_DECEMBER);
   });
 });
+
+describe('DateRangeSheet caption line', () => {
+  const HINT = 'Now pick the last day';
+
+  it('keeps the hint line in place while it is hidden, so the days do not move between taps', async () => {
+    await renderWithProviders(sheet());
+    // 14–18 Dec is complete: the hint is not shown, but its line is still laid out.
+    expect(screen.queryByText(HINT)).toBeNull();
+    expect(screen.getByText(HINT, { includeHiddenElements: true })).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('21'));
+    expect(screen.getByText(HINT)).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('23'));
+    expect(screen.queryByText(HINT)).toBeNull();
+  });
+
+  it('shows the hint over the note while the last day is being picked, in the note’s place', async () => {
+    const note = 'Weekends and public holidays are not counted.';
+    await renderWithProviders(sheet({ note }));
+    expect(screen.getByText(note)).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('21'));
+    expect(screen.getByText(HINT)).toBeTruthy();
+    expect(screen.queryByText(note)).toBeNull();
+    expect(screen.getByText(note, { includeHiddenElements: true })).toBeTruthy();
+  });
+});

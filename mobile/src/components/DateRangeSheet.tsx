@@ -117,6 +117,7 @@ export function DateRangeSheet({
     if (visible) reportMonth(month);
   }, [visible, month]);
 
+  const pickingEnd = Boolean(range.from && !range.to);
   const weeks = useMemo(() => buildMonthGrid(month), [month]);
   const language = isLanguage(i18n.language) ? i18n.language : undefined;
   const weekStart = startOfWeek(month, { weekStartsOn: WEEK_STARTS_ON });
@@ -283,21 +284,40 @@ export function DateRangeSheet({
         ))}
       </View>
 
-      {range.from && !range.to ? (
-        <Text variant="labelCaption" color="textSecondary">
-          {t('dateRange.pickEnd')}
-        </Text>
-      ) : note ? (
-        <Text variant="labelCaption" color="textSecondary">
-          {note}
-        </Text>
-      ) : null}
+      {/*
+        The line under the calendar keeps its height whether it shows the hint, the note or nothing, so the days
+        never move between the first and the second tap (a quick second tap used to land a row off).
+      */}
+      <View testID="date-range-sheet-caption">
+        <Caption text={note ?? t('dateRange.pickEnd')} shown={note ? !pickingEnd : pickingEnd} />
+        {note && pickingEnd ? (
+          <View style={StyleSheet.absoluteFill}>
+            <Caption text={t('dateRange.pickEnd')} shown />
+          </View>
+        ) : null}
+      </View>
     </BottomSheet>
+  );
+}
+
+/** A caption line under the calendar that keeps its space while hidden. */
+function Caption({ text, shown }: { text: string; shown: boolean }) {
+  return (
+    <Text
+      variant="labelCaption"
+      color="textSecondary"
+      style={shown ? undefined : styles.hidden}
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+    >
+      {text}
+    </Text>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  hidden: { opacity: 0 },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start' },
   monthRow: { flexDirection: 'row', alignItems: 'center' },
   week: { flexDirection: 'row' },
