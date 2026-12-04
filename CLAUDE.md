@@ -1,21 +1,56 @@
 # fiberglass-aa — shared rules for every session
 
-Workforce system for a fibre-optic construction company: an Expo employee app (`mobile/`), a Next.js admin dashboard (`web-admin/`, phase 2), and one Spring Boot modular monolith (`backend/`) with one PostgreSQL database serving both. Requirements: `.claude/requirements.md` (phase 1) and the phase-2 brief in your session. Do **not** create `website/` yet (its design doesn't exist), a second backend or database, temporary admin pages, extra Markdown docs or reports.
+Workforce system for a fibre-optic construction company: an Expo employee app (`mobile/`), a Next.js admin dashboard (`web-admin/`, phase 2), and one Spring Boot modular monolith (`backend/`) with one PostgreSQL database serving both. Requirements: `.claude/requirements.md` (phase 1) and the phase-2 brief in your session. Do **not** create `website/` yet (the user decided on 2026-12-04 that it waits), a second backend or database, temporary admin pages, extra Markdown docs or reports.
 
 ## Working in this repo
 - Each session works in its own git worktree and branch, and commits only to that branch. Do not push. Only the orchestrator merges into `main`.
 - Stay inside the files your brief says you own. Need a change elsewhere (a shared file, a dependency, the API contract, a migration outside your range)? Stop and ask the orchestrator; don't make it yourself.
 - Ask the user nothing directly: questions go to the orchestrator.
-- Before reporting done, the build and your tests must pass, and you must have checked your work against the design PNGs where your work has a UI.
+- Before reporting done, the build and your tests must pass. Where your work has a UI, you must have checked the rendered result (emulator or browser) in light and dark mode and in German for long labels.
 - No TODO comments, no swallowed exceptions, no `any` without a reason, no fake data outside dev-only mocks.
 
-## Design (source of truth for the UI)
+## Design (the foundation for the UI)
+- Phase 3 (user decision 2026-12-04): the drawings are the foundation, not a limit. Where "Visual direction" below differs from them, it wins. Improve layouts and components beyond the drawings where that clearly helps, without changing behaviour or business rules. Phase 3 uses no Lindi or other design tools: changes go straight into the code.
 - `design/` is a read-only export of the Lindi file (doc `cmx0m3d9100c8rerm6puy7xqz`). Only the design-export session uses the Lindi MCP; everyone else reads `design/`.
 - `design/tokens.json`: colours (light and dark), spacing, radius, sizes, elevation. `design/text-styles.json`: the `FG/` text styles. `design/screens/<area>/<slug>.png` + `.json` outline, indexed in `design/screens/index.json`. `design/handoff/` has the developer handoff boards as text (component specs, states, behaviour). `design/assets/` has SVG artwork.
 - Screen PNGs were rendered with fallback fonts: take typography from `FG/` styles, not from the pixels.
 - Screens are drawings: build them from tokens and shared components, never from screenshots or images of the design.
 - Dark mode is drawn for 11 screens and DE/SQ for 6 each. Every other screen still supports both themes and all three languages using the same tokens.
-- The admin dashboard's design is exported to `design/web-admin/` (same layout: `tokens.json`, `text-styles.json`, `screens/<section>/…` + `index.json`, `components/`, `handoff/`, `flows.json`, `assets/`). It is the source of truth for `web-admin/`; the mobile export stays the source for `mobile/`.
+- The admin dashboard's design is exported to `design/web-admin/` (same layout: `tokens.json`, `text-styles.json`, `screens/<section>/…` + `index.json`, `components/`, `handoff/`, `flows.json`, `assets/`). It is the foundation for `web-admin/`; the mobile export is the foundation for `mobile/`.
+
+## Visual direction (phase 3; wins over the drawings)
+The app and the dashboard share one brand, each at its own density. The app is simple and large, for gloves and sunlight. The dashboard is compact, for working with data all day.
+- **Colour.**
+  - Neutral backgrounds and surfaces do most of the work.
+  - Brand navy (the ink colour) is the primary action and the selected state. Cyan marks only focus, small selection details and the logo, never large fills.
+  - Semantic colours: green for success, amber for attention, red for destructive actions and errors, grey for neutral.
+  - Status is a small dot or icon plus a text label, never colour alone.
+  - One accent colour per view.
+  - Dark mode uses blue-grey surfaces in three tonal levels, never pure black or white. Text contrast is at least 4.5:1 (3:1 for large text and icons).
+- **Type.** Manrope for page and section titles, Inter for everything else.
+  - Weights: 600 for titles, 500 for labels and emphasis, 400 for body text. 700 only for the few numbers that matter.
+  - Use the theme's text roles, never raw sizes.
+  - Tabular numerals for timers, durations, totals, balances and table dates.
+- **Shape and depth.**
+  - Radius 6 px for web controls and small elements, 8 px for mobile buttons, inputs and menus, 12 px for cards, sheets and dialogs. Full rounding only for avatars, dots and switches. No pill-shaped buttons.
+  - Cards separate with a 1 px border or a tonal surface, with no shadow and no card inside a card. Shadows only on floating layers: menus, popovers, sheets, dialogs and toasts.
+- **Decoration.**
+  - Keep the logo. No decorative artwork, glows or gradients on data surfaces.
+  - Icons only where they help recognition, at text size, without tinted circles or squares.
+  - Empty, error and no-permission states: a small icon, one sentence and one action, with no illustration.
+- **Buttons.** Primary, secondary (tonal), outline, ghost, destructive and icon-only, with one primary per screen or dialog.
+  - Mobile: 48 px high, 56 px for Start, Stop, Break and Resume. Full width only for a screen's main action.
+  - Web: 32 px high, 36 px at page level, and only as wide as the label needs.
+  - Loading never changes the size. Disabled stays readable.
+  - Destructive is red text or outline, and solid red only in the confirming step.
+  - Every interactive element on the web has a visible focus ring.
+- **Spacing.** The theme's 4 px scale.
+  - Mobile: 20 px screen padding.
+  - Dashboard: 24 px page padding, 40 px table rows (36 px compact), 16 px between form fields, 32 px between sections.
+- **Motion.** 150–200 ms, for state changes, sheets and toasts only. Respect reduced motion.
+- **Reach.**
+  - Touch targets on mobile are at least 48 px.
+  - The dashboard works well from 1024 px and stays usable down to 390 px.
 
 ## Business defaults (approved by the user; keep them configurable, never hardcoded)
 - Labour rules: German ArbZG. 30 min break after 6 h, 45 min after 9 h, 10 h daily maximum. Overtime chip after the employee's daily target. Warning at 9:30, "Still working?" check at 10:00. Breaks under 1 minute are discarded.
@@ -93,12 +128,12 @@ Where the drawings and the rules disagree, this is what we build. Policy values 
 
   Priority: Normal is listed only, Important pushes silently, Urgent pushes with sound.
 - **Sync error reference.** Error screens show the problem `reference` when there is one; the drawn `SYNC-503` is only an example.
-- **Typography and colours.** `tokens.json`, `text-styles.json` and `design/handoff/` win over stale boards and component masters. Drawn sizes without an `FG/` style use the component text variants in `src/theme`.
+- **Typography and colours.** Since phase 3, each app's `src/theme` is the token source; the `tokens` generator scripts no longer regenerate it from `design/*.json`. "Visual direction" decides where the drawings and the theme disagree.
 
 ## Mobile conventions (`mobile/`)
 - Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router, development builds (not Expo Go).
 - Server state: TanStack Query. Global client state: Zustand, only for session and preferences. Forms: react-hook-form + zod. Storage: expo-secure-store (refresh token), expo-sqlite (outbox and cached attendance). i18n: i18next + expo-localization. Icons: lucide-react-native. Fonts: Manrope + Inter via `@expo-google-fonts`.
-- Layout: `app/` holds thin route files only; `src/theme` (tokens generated from `design/tokens.json`, typography, ThemeProvider); `src/components` (shared components from the handoff map); `src/features/<feature>` (screens, hooks, API calls, feature-local components); `src/offline` (SQLite, outbox, sync engine); `src/api` (client, generated types, error mapping); `src/i18n/locales/{en,de,sq}/<namespace>.json`.
+- Layout: `app/` holds thin route files only; `src/theme` (the token source, typography, ThemeProvider); `src/components` (shared components from the handoff map); `src/features/<feature>` (screens, hooks, API calls, feature-local components); `src/offline` (SQLite, outbox, sync engine); `src/api` (client, generated types, error mapping); `src/i18n/locales/{en,de,sq}/<namespace>.json`.
 - Never put hex colours, raw font sizes or magic spacing in components: use theme tokens and `FG/` text styles.
 - Every visible string goes through i18next. Each feature owns its namespace file in all three languages; keys must match across `en`, `de`, `sq`.
 - Screens render; hooks hold logic. Timers are derived from saved timestamps, never from a counter.
@@ -107,7 +142,7 @@ Where the drawings and the rules disagree, this is what we build. Policy values 
 
 ## Admin dashboard conventions (`web-admin/`, phase 2)
 - Next.js (App Router, latest stable), React, TypeScript strict, Tailwind CSS, TanStack Query, TanStack Table, react-hook-form + zod, Recharts, next-intl (EN/DE/SQ, keys matching across languages), Radix/shadcn primitives restyled to the design. Vitest + Testing Library; Playwright for browser tests. No monorepo tooling: `web-admin/` builds and deploys on its own.
-- Theme tokens are generated from `design/web-admin/tokens.json` into Tailwind; no hex colours, raw sizes or magic spacing in components. Light and dark mode as designed.
+- Theme tokens live in `src/theme` and feed Tailwind; no hex colours, raw sizes or magic spacing in components. Light and dark mode both follow "Visual direction".
 - Auth: the Next.js server is a thin pass-through (BFF). It logs in with `clientType: WEB`, keeps access and refresh tokens in HttpOnly, Secure, SameSite=Strict cookies (never readable by browser JavaScript), refreshes them, and forwards API calls to the backend. No business logic or hour/leave calculations in the web app: it shows what the backend returns. UI uses `GET /me/access` only to show/hide; the backend enforces every permission.
 - Protect state-changing BFF routes against CSRF (SameSite cookies plus Origin check); set security headers. Never log tokens or personal data.
 - API types are generated from `mobile/src/api/openapi.json` into `web-admin/src/api/schema.d.ts`; the orchestrator re-exports the contract after backend merges.
