@@ -69,7 +69,7 @@ describe('CompanyNewsScreen', () => {
     });
     await renderScreen(<CompanyNewsScreen id={ID} />);
 
-    expect(await screen.findByText(/· All crews$/)).toBeTruthy();
+    expect(await screen.findByText(/· All teams$/)).toBeTruthy();
     expect(screen.queryByTestId('news-priority')).toBeNull();
     expect(screen.queryByTestId('news-confirm')).toBeNull();
     expect(screen.getByTestId('news-got-it')).toBeTruthy();
