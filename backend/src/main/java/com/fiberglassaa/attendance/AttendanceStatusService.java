@@ -33,6 +33,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -113,6 +114,30 @@ public class AttendanceStatusService {
                 new TodaySummary(workDay, day.workedMinutes(), day.breakMinutes(), target, day.firstStartAt()),
                 timesheets.weekSummary(employee, workDay), day.flags(), issues,
                 lastCompleted(sessionsOfDay, now), suggestedJobSite(employee), rules(policy, target), now);
+    }
+
+    /**
+     * The current state of each given employee whose attendance the caller may read, as the live status shows it:
+     * WORKING or ON_BREAK with an open session (a session that crossed midnight still counts), NOT_WORKING
+     * otherwise. Employees outside the caller's attendance.read scope are left out. One query for all of them.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, AttendanceState> currentStates(Collection<UUID> employeeIds) {
+        EmployeeFilter filter = accessScope.filterFor(ScopedPermission.ATTENDANCE_READ);
+        Set<UUID> readable = new HashSet<>();
+        for (UUID employeeId : employeeIds) {
+            if (filter.allows(employeeId)) {
+                readable.add(employeeId);
+            }
+        }
+        Map<UUID, SessionView> open = records.openSessionsOf(readable);
+        Map<UUID, AttendanceState> states = new HashMap<>();
+        for (UUID employeeId : readable) {
+            SessionView session = open.get(employeeId);
+            states.put(employeeId, session == null ? AttendanceState.NOT_WORKING
+                    : session.onBreak() ? AttendanceState.ON_BREAK : AttendanceState.WORKING);
+        }
+        return states;
     }
 
     /** Live status of the employees the caller may see (attendance.read.team/all), by name. */
