@@ -27,12 +27,13 @@ const LOOKS: Record<Alert['type'], { icon: LucideIcon; tone: AlertTone }> = {
   REPORT_EXPORT_FAILED: { icon: CircleX, tone: 'danger' },
 };
 
+/** The icon's colour per tone: a 16 px icon at text size, without a tile. */
 export const toneClasses: Record<AlertTone, string> = {
-  warning: 'bg-status-warning-subtle text-status-warning-text',
-  danger: 'bg-status-danger-subtle text-status-danger-text',
-  success: 'bg-status-success-subtle text-status-success-text',
-  accent: 'bg-accent-subtle text-admin-accent-strong',
-  neutral: 'bg-status-neutral-subtle text-admin-text-secondary',
+  warning: 'text-status-warning-text',
+  danger: 'text-status-danger-text',
+  success: 'text-status-success-text',
+  accent: 'text-admin-accent-strong',
+  neutral: 'text-admin-text-tertiary',
 };
 
 export function alertLook(alert: Pick<Alert, 'type'>) {

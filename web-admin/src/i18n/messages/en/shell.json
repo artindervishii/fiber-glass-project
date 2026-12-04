@@ -103,9 +103,6 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "System",
-    "themeSwitch": "Theme",
-    "lightTheme": "Light theme",
-    "darkTheme": "Dark theme",
     "languageButton": "Language: {language}",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
@@ -124,11 +121,6 @@
     "en": "English",
     "de": "Deutsch",
     "sq": "Shqip"
-  },
-  "languageCodes": {
-    "en": "EN",
-    "de": "DE",
-    "sq": "SQ"
   },
   "unavailable": {
     "title": "The server can't be reached",

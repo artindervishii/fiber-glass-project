@@ -9,9 +9,8 @@ import type { SidebarPreference } from '@/lib/preferences/sidebar';
 import type { DashboardOverview, NavGroup, NavKey } from './navigation';
 
 /**
- * Classes per sidebar width: `auto` switches from the icon rail to full width at 1440 px (wide). On the rail
- * (Responsive · Laptop 1280) the group labels give way to a 24 px divider with 10 px above and below, and the
- * first item starts 12 px under the logo.
+ * Classes per sidebar width: `auto` switches from the icon rail to full width at 1280 px (desktop). On the rail
+ * the group labels give way to a short divider.
  */
 export const SIDEBAR_MODE = {
   expanded: {
@@ -20,11 +19,11 @@ export const SIDEBAR_MODE = {
     wideOnly: '',
     railOnly: 'hidden',
     tooltip: undefined,
-    firstGroup: 'pt-16',
-    group: 'pt-16',
-    firstHeading: 'h-16',
-    heading: 'h-16',
-    list: 'mt-6',
+    firstGroup: 'pt-12',
+    group: 'pt-20',
+    firstHeading: 'h-20',
+    heading: 'h-20',
+    list: 'mt-4',
   },
   collapsed: {
     width: 'w-sidebar-collapsed',
@@ -39,16 +38,16 @@ export const SIDEBAR_MODE = {
     list: '',
   },
   auto: {
-    width: 'w-sidebar-collapsed wide:w-sidebar-expanded',
-    label: 'sr-only wide:not-sr-only',
-    wideOnly: 'hidden wide:flex',
-    railOnly: 'wide:hidden',
-    tooltip: 'wide:hidden',
-    firstGroup: 'pt-12 wide:pt-16',
-    group: 'wide:pt-16',
-    firstHeading: 'h-0 wide:h-16',
-    heading: 'py-8 wide:h-16 wide:py-0',
-    list: 'wide:mt-6',
+    width: 'w-sidebar-collapsed desktop:w-sidebar-expanded',
+    label: 'sr-only desktop:not-sr-only',
+    wideOnly: 'hidden desktop:flex',
+    railOnly: 'desktop:hidden',
+    tooltip: 'desktop:hidden',
+    firstGroup: 'pt-12',
+    group: 'desktop:pt-20',
+    firstHeading: 'h-0 desktop:h-20',
+    heading: 'py-8 desktop:h-20 desktop:py-0',
+    list: 'desktop:mt-4',
   },
 } as const satisfies Record<
   SidebarPreference,
@@ -74,7 +73,7 @@ export interface NavListProps {
   onNavigate?: () => void;
 }
 
-/** The navigation groups of the dark sidebar, shared by the desktop sidebar and the phone/tablet drawer. */
+/** The navigation groups, shared by the sidebar and the drawer below 1024 px. Active: navy tint and ink text. */
 export function NavList({ groups, activeKey, counters, mode, onNavigate }: NavListProps) {
   const t = useTranslations('shell');
   const classes = SIDEBAR_MODE[mode];
@@ -90,17 +89,17 @@ export function NavList({ groups, activeKey, counters, mode, onNavigate }: NavLi
                 groupIndex === 0 ? classes.firstHeading : classes.heading,
               )}
             >
-              <h2 id={headingId} className={cn('fga-overline text-admin-sidebar-group-label', classes.label)}>
+              <h2 id={headingId} className={cn('fga-caption text-admin-sidebar-group-label', classes.label)}>
                 {t(`groups.${group.key}`)}
               </h2>
               {groupIndex > 0 ? (
                 <span
                   aria-hidden
-                  className={cn('-mx-2 h-px w-24 shrink-0 bg-admin-sidebar-divider', classes.railOnly)}
+                  className={cn('h-px w-16 shrink-0 bg-admin-sidebar-divider', classes.railOnly)}
                 />
               ) : null}
             </div>
-            <ul aria-labelledby={headingId} className={cn('flex flex-col', classes.list)}>
+            <ul aria-labelledby={headingId} className={cn('flex flex-col gap-2', classes.list)}>
               {group.items.map((item) => {
                 const active = item.key === activeKey;
                 const label = t(`nav.${item.key}`);
@@ -113,32 +112,23 @@ export function NavList({ groups, activeKey, counters, mode, onNavigate }: NavLi
                     aria-current={active ? 'page' : undefined}
                     onClick={onNavigate}
                     className={cn(
-                      'relative flex h-32 items-center gap-8 rounded-control px-12 transition-colors outline-none',
+                      'relative flex h-32 items-center gap-8 rounded-control px-12 transition-colors duration-150 outline-none',
                       'focus-visible:shadow-focus-ring',
                       active
-                        ? 'bg-admin-sidebar-item-active fga-body-strong text-text-on-brand'
-                        : 'fga-body-default font-medium text-admin-sidebar-text hover:bg-admin-sidebar-item-active hover:text-text-on-brand',
+                        ? 'bg-admin-sidebar-item-active fga-body-strong text-text-primary'
+                        : 'fga-body-default text-admin-sidebar-text hover:bg-status-neutral-subtle hover:text-text-primary',
                     )}
                   >
-                    {active ? (
-                      <span
-                        aria-hidden
-                        className="absolute -left-12 h-20 rounded-full border-l-3 border-brand-fiber-cyan"
-                      />
-                    ) : null}
                     <span className="relative flex shrink-0">
                       <Icon
                         aria-hidden
-                        className={cn(
-                          'size-16',
-                          active ? 'text-brand-fiber-cyan' : 'text-admin-sidebar-text',
-                        )}
-                        strokeWidth={1.75}
+                        className={cn('size-16', active ? 'text-text-primary' : 'text-admin-text-tertiary')}
+                        strokeWidth={active ? 2 : 1.75}
                       />
                       {pending ? (
                         <span
                           className={cn(
-                            'absolute -top-2 -right-2 size-6 rounded-full bg-status-warning',
+                            'absolute -top-2 -right-2 size-6 rounded-full bg-status-warning-text',
                             classes.railOnly,
                           )}
                         >

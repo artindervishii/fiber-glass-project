@@ -103,9 +103,7 @@ describe('AppShell', () => {
     expect(within(nav).getByRole('link', { name: /Time Corrections/ })).toHaveAccessibleName(
       /5 waiting for a decision/,
     );
-    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumbs' });
-    expect(within(crumbs).getByText('Workforce')).toBeInTheDocument();
-    expect(within(crumbs).getByText('Leave Management')).toHaveAttribute('aria-current', 'page');
+    expect(within(screen.getByRole('banner')).getByText('Leave Management')).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveTextContent('Page content');
   });
 
@@ -150,18 +148,20 @@ describe('AppShell', () => {
     expect(router.push).toHaveBeenCalledWith('/employees/new');
   });
 
-  it('switches the theme from the top bar', async () => {
+  it('switches the theme from the account menu', async () => {
     renderShell();
-    await userEvent.click(screen.getByRole('button', { name: 'Dark theme' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    const menu = await screen.findByRole('menu');
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Dark' }));
     expect(document.documentElement).toHaveClass('dark');
-    expect(screen.getByRole('button', { name: 'Dark theme' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(menu).getByRole('menuitemradio', { name: 'Dark' })).toHaveAttribute('aria-checked', 'true');
   });
 
   it('shows the account and signs out through the dashboard server', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', fetchMock);
     renderShell();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Account menu' })[0]!);
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     const menu = await screen.findByRole('menu');
     expect(within(menu).getByText('sabine.krueger@example.com')).toBeInTheDocument();
     expect(within(menu).getByText('Administrator')).toBeInTheDocument();
@@ -174,7 +174,7 @@ describe('AppShell', () => {
   it('keeps the user signed in and says so when sign-out fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     renderShell();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Account menu' })[0]!);
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
     expect(router.replace).not.toHaveBeenCalled();
     vi.unstubAllGlobals();

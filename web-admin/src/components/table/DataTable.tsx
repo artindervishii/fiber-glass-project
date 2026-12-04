@@ -290,7 +290,8 @@ export function DataTable<T extends RowData>({
             </span>
           </div>
         ) : null}
-        <div className={cn('overflow-x-auto', stickyHeader && 'laptop:overflow-x-visible')}>
+        {/* relative: absolutely placed parts of cells (screen-reader text) stay inside the scroll area. */}
+        <div className={cn('relative overflow-x-auto', stickyHeader && 'laptop:overflow-x-visible')}>
           <table
             aria-label={label}
             aria-busy={status === 'pending' || undefined}
@@ -407,7 +408,7 @@ export function DataTable<T extends RowData>({
                     className={cn(
                       rowHeight,
                       'border-b border-admin-border-default outline-none last:border-b-0 hover:bg-admin-surface-subtle',
-                      'focus-visible:bg-admin-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus',
+                      'focus-visible:bg-admin-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus focus-visible:outline-solid',
                       'data-[state=selected]:bg-accent-subtle data-[state=selected]:hover:bg-accent-subtle',
                       onRowClick && 'cursor-pointer',
                     )}

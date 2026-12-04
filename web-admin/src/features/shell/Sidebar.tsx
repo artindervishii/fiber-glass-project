@@ -14,10 +14,10 @@ import { NavList, SIDEBAR_MODE } from './NavList';
 
 /** What `auto` shows at the current width. */
 function autoWidth(): 'expanded' | 'collapsed' {
-  return window.matchMedia(`(min-width: ${breakpoints.wide}px)`).matches ? 'expanded' : 'collapsed';
+  return window.matchMedia(`(min-width: ${breakpoints.desktop}px)`).matches ? 'expanded' : 'collapsed';
 }
 
-/** Collapse or expand; a choice that equals the drawn default for this width goes back to `auto`. */
+/** Collapse or expand; a choice that equals the default for this width goes back to `auto`. */
 export function nextSidebarPreference(current: SidebarPreference, auto: 'expanded' | 'collapsed') {
   const shown = current === 'auto' ? auto : current;
   const next = shown === 'expanded' ? 'collapsed' : 'expanded';
@@ -32,7 +32,10 @@ export interface SidebarProps {
   onPreferenceChange: (preference: SidebarPreference) => void;
 }
 
-/** The dark sidebar from 1280 px: 256 px with labels, or the 64 px icon rail (shell-and-navigation handoff). */
+/**
+ * The sidebar from 1024 px: a neutral surface with a 1 px border, 232 px with labels or the 56 px icon rail with
+ * tooltips. `auto` shows the rail below 1280 px and labels from there.
+ */
 export function Sidebar({ groups, activeKey, counters, preference, onPreferenceChange }: SidebarProps) {
   const t = useTranslations('shell');
   const classes = SIDEBAR_MODE[preference];
@@ -47,7 +50,7 @@ export function Sidebar({ groups, activeKey, counters, preference, onPreferenceC
     <button
       type="button"
       onClick={toggle}
-      className="flex h-32 w-full items-center gap-8 rounded-control px-12 fga-body-default font-medium text-admin-sidebar-text transition-colors outline-none hover:bg-admin-sidebar-item-active hover:text-text-on-brand focus-visible:shadow-focus-ring"
+      className="flex h-32 w-full items-center gap-8 rounded-control px-12 fga-body-default text-admin-sidebar-text transition-colors duration-150 outline-none hover:bg-status-neutral-subtle hover:text-text-primary focus-visible:shadow-focus-ring"
     >
       <PanelLeft aria-hidden className="size-16 shrink-0" strokeWidth={1.75} />
       {preference === 'expanded' ? (
@@ -56,8 +59,8 @@ export function Sidebar({ groups, activeKey, counters, preference, onPreferenceC
         <span className="sr-only">{t('sidebar.expand')}</span>
       ) : (
         <>
-          <span className="sr-only wide:not-sr-only wide:truncate">{t('sidebar.collapse')}</span>
-          <span className="sr-only wide:hidden">{t('sidebar.expand')}</span>
+          <span className="sr-only desktop:not-sr-only desktop:truncate">{t('sidebar.collapse')}</span>
+          <span className="sr-only desktop:hidden">{t('sidebar.expand')}</span>
         </>
       )}
     </button>
@@ -66,21 +69,21 @@ export function Sidebar({ groups, activeKey, counters, preference, onPreferenceC
   return (
     <aside
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col bg-brand-navy px-12 desktop:flex',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-admin-border-default bg-surface-default px-8 laptop:flex',
         classes.width,
       )}
     >
       <Link
         href="/"
-        className="flex h-top-bar shrink-0 items-center gap-8 rounded-control px-8 text-text-on-brand outline-none focus-visible:shadow-focus-ring"
+        className="-mx-8 flex h-top-bar shrink-0 items-center gap-8 border-b border-admin-border-default px-20 text-text-primary outline-none focus-visible:shadow-focus-ring"
       >
-        <LogoMark />
+        <LogoMark className="size-24" />
         <Wordmark className={classes.label} />
       </Link>
-      <nav aria-label={t('sidebar.label')} className="-mx-12 min-h-0 flex-1 overflow-y-auto px-12 pb-16">
+      <nav aria-label={t('sidebar.label')} className="-mx-8 min-h-0 flex-1 overflow-y-auto px-8 pb-16">
         <NavList groups={groups} activeKey={activeKey} counters={counters} mode={preference} />
       </nav>
-      <div className="shrink-0 pt-6 pb-12">
+      <div className="-mx-8 shrink-0 border-t border-admin-border-default px-8 py-8">
         {classes.tooltip === undefined ? (
           toggleButton
         ) : (

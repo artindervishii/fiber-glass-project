@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-/** The white card of the sign-in pages: 430 px wide, 32 px inside, 20 px between its parts. */
+/** The card of the sign-in pages: 400 px wide, 32 px inside (24 on phones), 20 px between its parts. */
 export function AuthCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        'flex w-full max-w-auth-card flex-col gap-20 rounded-dialog border border-admin-border-default bg-surface-default p-24 shadow-card tablet:p-32',
+        'flex w-full max-w-auth-card flex-col gap-20 rounded-card border border-admin-border-default bg-surface-default p-24 tablet:p-32',
         className,
       )}
     >
@@ -15,13 +15,13 @@ export function AuthCard({ children, className }: { children: ReactNode; classNa
   );
 }
 
-const tileTones = {
-  accent: 'bg-accent-subtle text-admin-accent-strong',
-  warning: 'bg-status-warning-subtle text-status-warning-text',
-  success: 'bg-status-success-subtle text-status-success-text',
+const iconTones = {
+  accent: 'text-admin-accent-strong',
+  warning: 'text-status-warning-text',
+  success: 'text-status-success-text',
 } as const;
 
-/** Optional 36 px icon tile, the page title (the only h1) and one line below it. */
+/** An optional 20 px icon in the tone's colour (no tile), the page title (the only h1) and one line below it. */
 export function AuthHeading({
   title,
   subtitle,
@@ -31,23 +31,17 @@ export function AuthHeading({
   title: ReactNode;
   subtitle?: ReactNode;
   icon?: ReactNode;
-  tone?: keyof typeof tileTones;
+  tone?: keyof typeof iconTones;
 }) {
   return (
     <>
       {icon ? (
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-36 items-center justify-center rounded-card [&_svg]:size-16',
-            tileTones[tone],
-          )}
-        >
+        <span aria-hidden className={cn('-mb-8 flex [&_svg]:size-20', iconTones[tone])}>
           {icon}
         </span>
       ) : null}
-      <div className="flex flex-col gap-2">
-        <h1 className="fga-display-kpi text-text-primary">{title}</h1>
+      <div className="flex flex-col gap-4">
+        <h1 className="fga-heading-page text-text-primary">{title}</h1>
         {subtitle ? <p className="fga-body-default text-admin-text-tertiary">{subtitle}</p> : null}
       </div>
     </>
@@ -66,4 +60,4 @@ export function AuthNote({ icon, children }: { icon: ReactNode; children: ReactN
 
 /** A link-styled action in the card's bottom row ("Use a recovery code", "Back to sign in"). */
 export const authLinkClasses =
-  'rounded-cell fga-body-default font-medium text-text-accent underline-offset-2 outline-none hover:underline focus-visible:shadow-focus-ring disabled:pointer-events-none disabled:opacity-45';
+  'rounded-cell fga-body-strong text-text-accent underline-offset-2 outline-none hover:underline focus-visible:shadow-focus-ring disabled:pointer-events-none disabled:text-text-disabled';

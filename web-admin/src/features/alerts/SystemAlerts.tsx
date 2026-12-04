@@ -68,7 +68,7 @@ export function SystemAlerts() {
             setTab(next);
             setPage(0);
           }}
-          className="max-w-full overflow-x-auto"
+          className="relative max-w-full overflow-x-auto"
           options={[
             { value: 'ALL' as Tab, label: segment(t('center.tabs.ALL'), unread.data) },
             ...ALERT_CATEGORIES.map((c) => ({
@@ -93,7 +93,7 @@ export function SystemAlerts() {
               key={index}
               className="flex items-center gap-12 border-b border-admin-border-default px-16 py-12"
             >
-              <Skeleton className="size-32 shrink-0" />
+              <Skeleton className="size-16 shrink-0" />
               <span className="flex flex-1 flex-col gap-6">
                 <Skeleton className="h-12 w-1/3" />
                 <Skeleton className="h-8 w-1/2" />
