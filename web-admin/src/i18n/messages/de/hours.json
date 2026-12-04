@@ -1,1 +1,36 @@
-{}
+{
+  "day": {
+    "today": "Heute",
+    "now": "jetzt",
+    "target": "Soll {time}",
+    "inProgress": "Läuft",
+    "weekend": "Wochenende",
+    "dayOff": "Frei",
+    "holiday": "Feiertag",
+    "noRecord": "Nichts erfasst",
+    "leavePending": "{type} beantragt",
+    "leave": {
+      "ANNUAL": "Urlaub",
+      "SICK": "Krankheit",
+      "UNPAID": "Unbezahlter Urlaub",
+      "OTHER": "Sonstige Abwesenheit"
+    },
+    "statuses": {
+      "MISSING_CLOCK_OUT": "Ausstempeln fehlt",
+      "NEEDS_REVIEW": "Prüfung nötig",
+      "INCOMPLETE": "Unvollständig",
+      "CORRECTION_PENDING": "Korrektur offen"
+    }
+  },
+  "week": {
+    "label": "KW {week} · {range}",
+    "previous": "Vorherige Woche",
+    "next": "Nächste Woche"
+  },
+  "reviewStatus": {
+    "NOT_REVIEWED": "Nicht geprüft",
+    "APPROVED": "Freigegeben",
+    "CLARIFICATION_REQUESTED": "Rückfrage gestellt",
+    "REOPENED": "Wieder geöffnet"
+  }
+}

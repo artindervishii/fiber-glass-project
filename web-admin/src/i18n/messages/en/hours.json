@@ -1,1 +1,36 @@
-{}
+{
+  "day": {
+    "today": "Today",
+    "now": "now",
+    "target": "Target {time}",
+    "inProgress": "In progress",
+    "weekend": "Weekend",
+    "dayOff": "Day off",
+    "holiday": "Public holiday",
+    "noRecord": "Nothing recorded",
+    "leavePending": "{type} requested",
+    "leave": {
+      "ANNUAL": "Annual leave",
+      "SICK": "Sick leave",
+      "UNPAID": "Unpaid leave",
+      "OTHER": "Other leave"
+    },
+    "statuses": {
+      "MISSING_CLOCK_OUT": "Missing clock-out",
+      "NEEDS_REVIEW": "Needs review",
+      "INCOMPLETE": "Incomplete",
+      "CORRECTION_PENDING": "Correction pending"
+    }
+  },
+  "week": {
+    "label": "Week {week} · {range}",
+    "previous": "Previous week",
+    "next": "Next week"
+  },
+  "reviewStatus": {
+    "NOT_REVIEWED": "Not reviewed",
+    "APPROVED": "Approved",
+    "CLARIFICATION_REQUESTED": "Clarification requested",
+    "REOPENED": "Reopened"
+  }
+}
