@@ -193,18 +193,18 @@ describe('ScreenHeader', () => {
 
   async function renderHeader() {
     await renderWithProviders(
-      <ScreenHeader
-        title="Benachrichtigungen"
-        onBack={jest.fn()}
-        action={<Text>Alle gelesen</Text>}
-      />,
+      <ScreenHeader title="Benachrichtigungen" onBack={jest.fn()} action={<Text>Alle gelesen</Text>} />,
     );
   }
 
   it('keeps the title beside the action while it fits on one line', async () => {
     await renderHeader();
     await fireEvent(screen.getByTestId('screen-header-slot'), 'layout', layout(180));
-    await fireEvent(screen.getByTestId('screen-header-measure', { includeHiddenElements: true }), 'layout', layout(180));
+    await fireEvent(
+      screen.getByTestId('screen-header-measure', { includeHiddenElements: true }),
+      'layout',
+      layout(180),
+    );
     expect(screen.queryByTestId('screen-header-stacked')).toBeNull();
     expect(screen.getByRole('header', { name: 'Benachrichtigungen' })).toBeTruthy();
   });
@@ -212,7 +212,11 @@ describe('ScreenHeader', () => {
   it('moves a title that does not fit beside the action to its own line, whole', async () => {
     await renderHeader();
     await fireEvent(screen.getByTestId('screen-header-slot'), 'layout', layout(140));
-    await fireEvent(screen.getByTestId('screen-header-measure', { includeHiddenElements: true }), 'layout', layout(236));
+    await fireEvent(
+      screen.getByTestId('screen-header-measure', { includeHiddenElements: true }),
+      'layout',
+      layout(236),
+    );
     const stacked = screen.getByTestId('screen-header-stacked');
     expect(screen.getByRole('header', { name: 'Benachrichtigungen' })).toBeTruthy();
     expect(stacked).toContainElement(screen.getByTestId('screen-header-title'));
