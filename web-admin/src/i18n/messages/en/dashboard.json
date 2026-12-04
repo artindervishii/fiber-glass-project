@@ -7,5 +7,49 @@
     "anonymousAfternoon": "Good afternoon",
     "anonymousEvening": "Good evening"
   },
-  "today": "{date} · Week {week}"
+  "today": "{date} · Week {week}",
+  "empty": {
+    "title": "Nothing to show here",
+    "body": "Your role has no figures on the start page. Use the menu to open your sections."
+  },
+  "attention": {
+    "title": "Needs attention",
+    "loading": "Loading open items",
+    "failed": "Open items could not be loaded",
+    "none": "Nothing needs your attention right now.",
+    "label": {
+      "missingClockOuts": "{count, plural, one {# session without a clock-out} other {# sessions without a clock-out}}",
+      "attendanceReviews": "{count, plural, one {# attendance event to review} other {# attendance events to review}}",
+      "pendingCorrections": "{count, plural, one {# time correction waiting} other {# time corrections waiting}}",
+      "pendingLeave": "{count, plural, one {# leave request waiting} other {# leave requests waiting}}",
+      "readyToApprove": "{count, plural, one {# week ready to approve} other {# weeks ready to approve}}"
+    },
+    "hint": {
+      "missingClockOuts": "Sessions that were never ended",
+      "attendanceReviews": "Flagged when recorded, for example without a location",
+      "pendingCorrections": "Waiting for a decision",
+      "pendingLeave": "Waiting for a decision",
+      "readyToApprove": "Week {week} · {range}"
+    },
+    "approvedOf": "{approved} of {total} approved",
+    "waiting": "{count, plural, one {# waiting for an answer} other {# waiting for an answer}}",
+    "reopened": "{count, plural, one {# reopened} other {# reopened}}"
+  },
+  "now": {
+    "title": "Right now",
+    "loading": "Loading live attendance",
+    "updated": "Updated {time}",
+    "open": "Open attendance",
+    "label": "Attendance right now",
+    "upcomingLeave": "{count, plural, =0 {Nobody in the next 7 days} other {# in the next 7 days}}"
+  },
+  "week": {
+    "title": "This week · Week {week}",
+    "open": "Open working hours",
+    "failed": "This week's hours could not be loaded",
+    "worked": "Worked so far",
+    "missing": "Missing so far",
+    "running": "The week is still running.",
+    "complete": "The week is complete."
+  }
 }

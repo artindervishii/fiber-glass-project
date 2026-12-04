@@ -7,5 +7,49 @@
     "anonymousAfternoon": "Mirëdita",
     "anonymousEvening": "Mirëmbrëma"
   },
-  "today": "{date} · Java {week}"
+  "today": "{date} · Java {week}",
+  "empty": {
+    "title": "Nuk ka asgjë për të shfaqur",
+    "body": "Roli juaj nuk ka shifra në faqen kryesore. Hapni seksionet tuaja nga menyja."
+  },
+  "attention": {
+    "title": "Kërkon vëmendje",
+    "loading": "Po ngarkohen çështjet e hapura",
+    "failed": "Çështjet e hapura nuk u ngarkuan",
+    "none": "Tani asgjë nuk kërkon vëmendjen tuaj.",
+    "label": {
+      "missingClockOuts": "{count, plural, one {# seancë pa mbarim pune} other {# seanca pa mbarim pune}}",
+      "attendanceReviews": "{count, plural, one {# ngjarje pret shqyrtim} other {# ngjarje presin shqyrtim}}",
+      "pendingCorrections": "{count, plural, one {# korrigjim orari pret} other {# korrigjime orari presin}}",
+      "pendingLeave": "{count, plural, one {# kërkesë pushimi pret} other {# kërkesa pushimi presin}}",
+      "readyToApprove": "{count, plural, one {# javë gati për miratim} other {# javë gati për miratim}}"
+    },
+    "hint": {
+      "missingClockOuts": "Seanca që nuk u mbyllën kurrë",
+      "attendanceReviews": "Të shënuara gjatë regjistrimit, për shembull pa vendndodhje",
+      "pendingCorrections": "Presin një vendim",
+      "pendingLeave": "Presin një vendim",
+      "readyToApprove": "Java {week} · {range}"
+    },
+    "approvedOf": "{approved} nga {total} të miratuara",
+    "waiting": "{count, plural, one {# pret përgjigje} other {# presin përgjigje}}",
+    "reopened": "{count, plural, one {# e rihapur} other {# të rihapura}}"
+  },
+  "now": {
+    "title": "Tani",
+    "loading": "Po ngarkohet prezenca",
+    "updated": "Përditësuar {time}",
+    "open": "Hap prezencën",
+    "label": "Prezenca tani",
+    "upcomingLeave": "{count, plural, =0 {Askush në 7 ditët e ardhshme} other {# në 7 ditët e ardhshme}}"
+  },
+  "week": {
+    "title": "Kjo javë · Java {week}",
+    "open": "Hap orët e punës",
+    "failed": "Orët e kësaj jave nuk u ngarkuan",
+    "worked": "Punuar deri tani",
+    "missing": "Mungojnë deri tani",
+    "running": "Java është ende në vazhdim.",
+    "complete": "Java ka përfunduar."
+  }
 }
