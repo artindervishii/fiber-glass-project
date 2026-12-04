@@ -12,18 +12,18 @@
     "onBreak": "Në pushim",
     "completed": "Përfunduar",
     "onDevice": "Në pajisje",
-    "overtime": "Orë shtesë + {{duration}} orë"
+    "overtime": "Orë shtesë +\u00a0{{duration}}\u00a0orë"
   },
   "hero": {
     "workedToday": "Punuar sot",
     "workingTime": "Koha e punës",
     "breakTime": "Koha e pushimit",
     "hours": "orë",
-    "workingSubline": "Fillimi {{time}} · Pushim {{duration}} orë",
+    "workingSubline": "Fillimi {{time}} · Pushim {{duration}}\u00a0orë",
     "workingSublineNoBreak": "Fillimi {{time}} · Ende pa pushim",
     "workingSublineGps": "Fillimi {{time}} · Pozicioni GPS u ruajt",
-    "breakSubline": "Pushimi nga {{time}} · Punuar sot {{duration}} orë",
-    "completedSubline": "{{start}} – {{end}} · Pushim {{duration}} orë",
+    "breakSubline": "Pushimi nga {{time}} · Punuar sot {{duration}}\u00a0orë",
+    "completedSubline": "{{start}} –\u00a0{{end}} · Pushim {{duration}}\u00a0orë",
     "pausedTitle": "Koha e punës është ndalur",
     "pausedCaption_one": "Pushimet nën {{count}} minutë nuk regjistrohen.",
     "pausedCaption_other": "Pushimet nën {{count}} minuta nuk regjistrohen.",
@@ -51,7 +51,7 @@
     "leave": "Leje",
     "open": "Hapur",
     "a11yDay": "{{day}}, {{value}}",
-    "a11yHours": "{{value}} orë"
+    "a11yHours": "{{value}}\u00a0orë"
   },
   "actions": {
     "startWork": "Fillo punën",
@@ -78,8 +78,8 @@
     "retry": "Provo përsëri"
   },
   "breakDue": {
-    "title_one": "{{count}} orë pa pushim",
-    "title_other": "{{count}} orë pa pushim",
+    "title_one": "{{count}}\u00a0orë pa pushim",
+    "title_other": "{{count}}\u00a0orë pa pushim",
     "titleExtended": "Koha për një pushim më të gjatë",
     "body": "Tani kërkohet një pushim prej {{minutes}} minutash. Një prekje e fillon.",
     "bodyExtended": "Pas {{hours}} orësh, pushimet duhet të bëjnë gjithsej {{minutes}} minuta. Një prekje e fillon."
@@ -87,7 +87,7 @@
   "nearLimit": {
     "title_one": "{{count}} minutë deri në kufirin ditor",
     "title_other": "{{count}} minuta deri në kufirin ditor",
-    "body": "Maksimumi ligjor është {{hours}} orë në ditë. Përfundo dhe ndalo punën."
+    "body": "Maksimumi ligjor është {{hours}}\u00a0orë në ditë. Përfundo dhe ndalo punën."
   },
   "missed": {
     "title": "Harrove të përfundosh punën",
@@ -177,7 +177,7 @@
     "endSavedSynced": "Vendndodhja e mbarimit u ruajt · sinkronizuar {{time}}",
     "endMissingSynced": "U ruajt pa vendndodhje mbarimi · sinkronizuar {{time}}",
     "limitTitle": "U arrit kufiri ditor",
-    "limitCaption": "Orët shtesë + {{duration}} orë janë regjistruar.",
+    "limitCaption": "Orët shtesë +\u00a0{{duration}}\u00a0orë janë regjistruar.",
     "backHome": "Kthehu në Kreu",
     "viewDetails": "Shiko detajet e sotme"
   },
@@ -200,10 +200,10 @@
     "limitCheckTitle": "Ende në punë?",
     "limitCheckBody": "Koha jote arriti {{duration}} orë. Hap aplikacionin për të konfirmuar ose përfunduar.",
     "ongoingWorkingTitle": "Në punë · që nga {{time}}",
-    "ongoingWorkingBody": "{{worked}} orë sot",
-    "ongoingWorkingBodySite": "{{worked}} orë sot · {{site}}",
+    "ongoingWorkingBody": "{{worked}}\u00a0orë sot",
+    "ongoingWorkingBodySite": "{{worked}}\u00a0orë sot · {{site}}",
     "ongoingBreakTitle": "Në pushim · që nga {{time}}",
-    "ongoingBreakBody": "Punuar sot {{worked}} orë"
+    "ongoingBreakBody": "Punuar sot {{worked}}\u00a0orë"
   },
   "welcomeBack": "Mirë se u ktheve. Koha jote vazhdoi.",
   "a11y": {

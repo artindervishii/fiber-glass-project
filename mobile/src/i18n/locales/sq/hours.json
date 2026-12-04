@@ -12,18 +12,18 @@
   },
   "summary": {
     "percent": "{{value}} %",
-    "remaining": "Mbetur {{value}} orë",
-    "missing": "Mungojnë {{value}} orë",
-    "overtime": "Jashtë orarit {{value}} orë",
+    "remaining": "Mbetur {{value}}\u00a0orë",
+    "missing": "Mungojnë {{value}}\u00a0orë",
+    "overtime": "Jashtë orarit {{value}}\u00a0orë",
     "overtimeLabel": "Jashtë orarit",
     "missingLabel": "Mungojnë",
     "breaksLabel": "Pushimet",
     "workDaysLabel": "Ditë pune",
-    "plusValue": "+ {{value}} orë",
-    "minusValue": "– {{value}} orë",
-    "hoursValue": "{{value}} orë",
+    "plusValue": "+\u00a0{{value}}\u00a0orë",
+    "minusValue": "–\u00a0{{value}}\u00a0orë",
+    "hoursValue": "{{value}}\u00a0orë",
     "workDaysValue": "{{worked}} nga {{total}}",
-    "a11y": "{{counted}} nga {{target}} orë, {{percent}} përqind"
+    "a11y": "{{counted}} nga {{target}}\u00a0orë, {{percent}} përqind"
   },
   "day": {
     "now": "tani",
@@ -67,7 +67,7 @@
   "timeline": {
     "clockIn": "Hyrja",
     "clockOut": "Dalja",
-    "break": "Pushim · {{value}} orë",
+    "break": "Pushim · {{value}}\u00a0orë",
     "breakRunning": "Në pushim",
     "since": "Që nga {{time}}",
     "working": "Në punë tani",
@@ -100,7 +100,7 @@
     "reviewBody": "Përgjegjësi e kontrollon këtë regjistrim. Deri atëherë llogaritet në orët e tua.",
     "requestCorrection": "Kërko korrigjim",
     "requestAgainWith": "Kërko sërish me {{value}}",
-    "breakValue": "{{value}} orë pushim",
+    "breakValue": "{{value}}\u00a0orë pushim",
     "viewRequest": "Shiko kërkesën për korrigjim",
     "call": "Telefono {{name}}"
   }

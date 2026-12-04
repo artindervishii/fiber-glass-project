@@ -36,7 +36,7 @@
   "row": {
     "start": "Arbeitsbeginn · {{time}}",
     "stop": "Arbeitsende · {{time}}",
-    "break": "Pause · {{start}} – {{end}}",
+    "break": "Pause · {{start}} –\u00a0{{end}}",
     "breakStarted": "Pause begonnen · {{time}}",
     "breakEnded": "Pause beendet · {{time}}",
     "void": "Start rückgängig · {{time}}",

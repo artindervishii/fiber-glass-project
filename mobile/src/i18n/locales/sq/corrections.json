@@ -6,7 +6,7 @@
     "end": "Mbarimi",
     "break": "Pushimi",
     "missing": "Mungon",
-    "breakValue": "{{value}} orë",
+    "breakValue": "{{value}}\u00a0orë",
     "correctStart": "Fillimi i saktë",
     "correctEnd": "Mbarimi i saktë",
     "suggested": "Sugjerim: ekipi yt ndaloi në {{time}}. Prek orën për ta ndryshuar.",

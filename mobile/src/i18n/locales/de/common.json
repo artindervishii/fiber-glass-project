@@ -65,15 +65,15 @@
     "apply": "Daten übernehmen",
     "previousMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
-    "workingDays_one": "{{count}} Arbeitstag",
-    "workingDays_other": "{{count}} Arbeitstage",
+    "workingDays_one": "{{count}}\u00a0Arbeitstag",
+    "workingDays_other": "{{count}}\u00a0Arbeitstage",
     "pickEnd": "Wähle jetzt den letzten Tag"
   },
   "format": {
     "weekNumber": "KW {{week}}",
     "weekLabel": "KW {{week}} · {{range}}",
-    "hoursValue": "{{value}} Std.",
-    "ofTarget": "von {{value}} Std."
+    "hoursValue": "{{value}}\u00a0Std.",
+    "ofTarget": "von {{value}}\u00a0Std."
   },
   "a11y": {
     "notifications": "Benachrichtigungen",

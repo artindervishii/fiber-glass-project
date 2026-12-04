@@ -12,16 +12,16 @@
   },
   "summary": {
     "percent": "{{value}} %",
-    "remaining": "Remaining {{value}} h",
-    "missing": "Missing {{value}} h",
-    "overtime": "Overtime {{value}} h",
+    "remaining": "Remaining {{value}}\u00a0h",
+    "missing": "Missing {{value}}\u00a0h",
+    "overtime": "Overtime {{value}}\u00a0h",
     "overtimeLabel": "Overtime",
     "missingLabel": "Missing",
     "breaksLabel": "Breaks",
     "workDaysLabel": "Work days",
-    "plusValue": "+ {{value}} h",
-    "minusValue": "– {{value}} h",
-    "hoursValue": "{{value}} h",
+    "plusValue": "+\u00a0{{value}}\u00a0h",
+    "minusValue": "–\u00a0{{value}}\u00a0h",
+    "hoursValue": "{{value}}\u00a0h",
     "workDaysValue": "{{worked}} of {{total}}",
     "a11y": "{{counted}} of {{target}} hours, {{percent}} percent"
   },
@@ -67,7 +67,7 @@
   "timeline": {
     "clockIn": "Clock-in",
     "clockOut": "Clock-out",
-    "break": "Break · {{value}} h",
+    "break": "Break · {{value}}\u00a0h",
     "breakRunning": "On break",
     "since": "Since {{time}}",
     "working": "Working now",
@@ -100,7 +100,7 @@
     "reviewBody": "Your supervisor checks this entry. It counts toward your hours until then.",
     "requestCorrection": "Request Correction",
     "requestAgainWith": "Request again with {{value}}",
-    "breakValue": "{{value}} h break",
+    "breakValue": "{{value}}\u00a0h break",
     "viewRequest": "View correction request",
     "call": "Call {{name}}"
   }

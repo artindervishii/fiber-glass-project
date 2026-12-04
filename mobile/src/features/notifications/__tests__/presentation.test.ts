@@ -40,7 +40,7 @@ describe('notificationContent', () => {
       'en',
     );
     expect(content.title).toBe('Leave request approved');
-    expect(content.body).toBe('23 – 31 Dec · 6 working days · Approved by Markus Vogel');
+    expect(content.body).toBe('23 – 31 Dec · 6\u00a0working days · Approved by Markus Vogel');
     expect(content.iconColor).toBe('statusSuccessText');
   });
 

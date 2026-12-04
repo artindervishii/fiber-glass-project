@@ -12,16 +12,16 @@
   },
   "summary": {
     "percent": "{{value}} %",
-    "remaining": "Verbleibend {{value}} Std.",
-    "missing": "Fehlend {{value}} Std.",
-    "overtime": "Überstunden {{value}} Std.",
+    "remaining": "Verbleibend {{value}}\u00a0Std.",
+    "missing": "Fehlend {{value}}\u00a0Std.",
+    "overtime": "Überstunden {{value}}\u00a0Std.",
     "overtimeLabel": "Überstunden",
     "missingLabel": "Fehlend",
     "breaksLabel": "Pausen",
     "workDaysLabel": "Arbeitstage",
-    "plusValue": "+ {{value}} Std.",
-    "minusValue": "– {{value}} Std.",
-    "hoursValue": "{{value}} Std.",
+    "plusValue": "+\u00a0{{value}}\u00a0Std.",
+    "minusValue": "–\u00a0{{value}}\u00a0Std.",
+    "hoursValue": "{{value}}\u00a0Std.",
     "workDaysValue": "{{worked}} von {{total}}",
     "a11y": "{{counted}} von {{target}} Stunden, {{percent}} Prozent"
   },
@@ -67,7 +67,7 @@
   "timeline": {
     "clockIn": "Arbeitsbeginn",
     "clockOut": "Arbeitsende",
-    "break": "Pause · {{value}} Std.",
+    "break": "Pause · {{value}}\u00a0Std.",
     "breakRunning": "In der Pause",
     "since": "Seit {{time}}",
     "working": "Arbeitet gerade",
@@ -100,7 +100,7 @@
     "reviewBody": "Dieser Eintrag wird geprüft. Bis dahin zählt er zu deinen Stunden.",
     "requestCorrection": "Korrektur beantragen",
     "requestAgainWith": "Erneut mit {{value}} beantragen",
-    "breakValue": "{{value}} Std. Pause",
+    "breakValue": "{{value}}\u00a0Std. Pause",
     "viewRequest": "Korrekturantrag ansehen",
     "call": "{{name}} anrufen"
   }

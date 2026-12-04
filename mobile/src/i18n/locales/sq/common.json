@@ -65,15 +65,15 @@
     "apply": "Zbato datat",
     "previousMonth": "Muaji i kaluar",
     "nextMonth": "Muaji tjetër",
-    "workingDays_one": "{{count}} ditë pune",
-    "workingDays_other": "{{count}} ditë pune",
+    "workingDays_one": "{{count}}\u00a0ditë pune",
+    "workingDays_other": "{{count}}\u00a0ditë pune",
     "pickEnd": "Tani zgjidh ditën e fundit"
   },
   "format": {
     "weekNumber": "Java {{week}}",
     "weekLabel": "Java {{week}} · {{range}}",
-    "hoursValue": "{{value}} orë",
-    "ofTarget": "nga {{value}} orë"
+    "hoursValue": "{{value}}\u00a0orë",
+    "ofTarget": "nga {{value}}\u00a0orë"
   },
   "a11y": {
     "notifications": "Njoftimet",

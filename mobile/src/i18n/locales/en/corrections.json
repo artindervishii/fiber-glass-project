@@ -6,7 +6,7 @@
     "end": "End",
     "break": "Break",
     "missing": "Missing",
-    "breakValue": "{{value}} h",
+    "breakValue": "{{value}}\u00a0h",
     "correctStart": "Correct start",
     "correctEnd": "Correct end",
     "suggested": "Suggested: your team stopped at {{time}}. Tap the time to change it.",

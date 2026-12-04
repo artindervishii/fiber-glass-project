@@ -130,7 +130,7 @@ describe('leave dates', () => {
       '28 Dec 2026 – 4 Jan 2027',
     );
     expect(leaveRowCaption({ startDate: '2026-12-23', endDate: '2026-12-31', workingDays: 6 }, 'en')).toBe(
-      '23 – 31 Dec · 6 days',
+      '23 – 31 Dec · 6\u00a0days',
     );
   });
 
