@@ -14,7 +14,7 @@ import {
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { isLanguage } from '@/i18n';
 import { formatDate, formatDayRange, formatMonth, formatWeekdayShort, toIsoDate } from '@/i18n/format';
@@ -218,6 +218,18 @@ export function DateRangeSheet({
                 range.from && range.to && isAfter(day, range.from) && isBefore(day, range.to),
               );
               const endpoint = isFrom || isTo;
+              const spans = Boolean(range.from && range.to && !isSameDay(range.from, range.to));
+              // The band overlaps its neighbours by 1 px so fractional cell widths leave no seams, and runs
+              // half-way behind the first and last day so it meets them.
+              const outerLeft = di === 0 ? 0 : -1;
+              const outerRight = di === week.length - 1 ? 0 : -1;
+              const band: ViewStyle | null = inside
+                ? { left: outerLeft, right: outerRight }
+                : spans && isFrom
+                  ? { left: '50%', right: outerRight }
+                  : spans && isTo
+                    ? { left: outerLeft, right: '50%' }
+                    : null;
               return (
                 <Pressable
                   key={di}
@@ -227,21 +239,28 @@ export function DateRangeSheet({
                   accessibilityLabel={formatDate(day)}
                   accessibilityState={{ selected: endpoint || inside, disabled }}
                   hitSlop={{ top: theme.space[2], bottom: theme.space[2] }}
-                  style={[
-                    styles.cell,
-                    styles.day,
-                    {
-                      height: DAY_CELL,
-                      borderRadius: endpoint ? theme.radius.chip : 0,
-                      backgroundColor: endpoint
-                        ? theme.colors.actionPrimary
-                        : inside
-                          ? // A neutral tonal band one step above the sheet in both themes; cyan stays off large fills.
-                            theme.colors.actionSecondaryPressed
-                          : undefined,
-                    },
-                  ]}
+                  style={[styles.cell, styles.day, { height: DAY_CELL }]}
                 >
+                  {band ? (
+                    <View
+                      pointerEvents="none"
+                      style={[
+                        StyleSheet.absoluteFill,
+                        band,
+                        // A neutral tonal band one step above the sheet in both themes; cyan stays off large fills.
+                        { backgroundColor: theme.colors.actionSecondaryPressed },
+                      ]}
+                    />
+                  ) : null}
+                  {endpoint ? (
+                    <View
+                      pointerEvents="none"
+                      style={[
+                        StyleSheet.absoluteFill,
+                        { borderRadius: theme.radius.chip, backgroundColor: theme.colors.actionPrimary },
+                      ]}
+                    />
+                  ) : null}
                   <Text
                     variant="numeralBody"
                     color={
