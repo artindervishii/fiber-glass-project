@@ -111,12 +111,13 @@ export function usePushResponses(): void {
   }, [client]);
 }
 
-/** Queries a new notification may have changed (a decision on leave or a correction). */
-const AFFECTED_BY_DECISIONS = [['timesheets'], ['leave'], ['corrections']] as const;
+/** Queries a new notification may have changed (a decision on leave or a correction, an urgent announcement). */
+const AFFECTED_BY_DECISIONS = [['timesheets'], ['leave'], ['corrections'], notificationKeys.urgent] as const;
 
 /**
  * When the unread count goes up (a push arrived, or Home's bell refetched it on return to the app),
- * the hours, leave and correction screens refetch, so a supervisor's decision shows without a push.
+ * the hours, leave and correction screens and Home's urgent banner refetch, so a supervisor's decision
+ * or an urgent announcement shows without a push.
  */
 export function useRefreshOnNewNotifications(): void {
   const client = useQueryClient();

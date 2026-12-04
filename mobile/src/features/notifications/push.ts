@@ -16,6 +16,8 @@ import { getDeviceId } from '@/features/auth';
  */
 
 export const ANDROID_CHANNEL_ID = 'default';
+/** Pushes without sound (Important announcements) come on this channel; from Android 8 the channel decides. */
+export const ANDROID_QUIET_CHANNEL_ID = 'quiet';
 const REGISTRATION_KEY = 'notifications.registration';
 const REFRESH_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -54,7 +56,8 @@ export interface Presentation {
 /**
  * How a notification shows while the app is open. Attendance's local notifications (contract with
  * Home: `data.source === 'attendance'`) stay quiet when they are the ongoing "Working / On break"
- * notice and alert for reminders; pushes show as a banner without sound or badge.
+ * notice and alert for reminders; pushes show as a banner without badge, with sound only for Urgent
+ * announcements (`data.priority`).
  */
 export function presentationFor(data: unknown): Presentation {
   const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
@@ -64,7 +67,12 @@ export function presentationFor(data: unknown): Presentation {
   if (record.source === 'attendance' && record.presentation === 'reminder') {
     return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
   }
-  return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false };
+  return {
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: record.priority === 'URGENT',
+    shouldSetBadge: false,
+  };
 }
 
 /** The app's only notification handler. */
@@ -74,14 +82,26 @@ export function configureForegroundPresentation(): void {
   });
 }
 
-/** Android needs a channel before the first notification; its name shows in the system settings. */
-export async function ensureAndroidChannel(): Promise<void> {
+/**
+ * Android needs its channels before the first notification; their names show in the system settings.
+ * `default` rings (Urgent announcements, decisions); `quiet` pops up the same way without sound or
+ * vibration (Important announcements).
+ */
+export async function ensureAndroidChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
     name: t('notifications:channel.name'),
     importance: AndroidImportance.HIGH,
     lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
     showBadge: true,
+  });
+  await Notifications.setNotificationChannelAsync(ANDROID_QUIET_CHANNEL_ID, {
+    name: t('notifications:channel.quietName'),
+    importance: AndroidImportance.HIGH,
+    lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
+    showBadge: true,
+    sound: null,
+    enableVibrate: false,
   });
 }
 
@@ -114,7 +134,7 @@ async function getPushToken(): Promise<string | null> {
 export async function registerDeviceIfPermitted(userId: string, { force = false } = {}): Promise<boolean> {
   const { status } = await getPushPermission();
   if (status !== 'granted') return false;
-  await ensureAndroidChannel();
+  await ensureAndroidChannels();
   const pushToken = await getPushToken();
   const version = appVersion();
   const previous = readRegistration();

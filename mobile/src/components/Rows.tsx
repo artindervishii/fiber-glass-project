@@ -315,6 +315,8 @@ export interface NotificationRowProps {
   onPress?: () => void;
   /** Spoken unread state ("Unread"). */
   unreadLabel?: string;
+  /** Shown under the body, e.g. an announcement's priority StatusChip. */
+  chip?: ReactNode;
   testID?: string;
 }
 
@@ -330,6 +332,7 @@ export function NotificationRow({
   unread,
   onPress,
   unreadLabel,
+  chip,
   testID,
 }: NotificationRowProps) {
   const theme = useTheme();
@@ -374,6 +377,7 @@ export function NotificationRow({
               {body}
             </Text>
           ) : null}
+          {chip}
         </View>
       </View>
     </ListRow>

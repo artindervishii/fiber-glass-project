@@ -1,7 +1,17 @@
 import { initI18n } from '@/i18n';
 
-import { groupNotifications, groupOf, notificationContent, timeLabel } from '../presentation';
-import type { AppNotification } from '../types';
+import {
+  confirmedCaption,
+  groupNotifications,
+  groupOf,
+  isPinned,
+  notificationContent,
+  priorityChip,
+  splitPinned,
+  timeLabel,
+  urgentBanner,
+} from '../presentation';
+import type { AppNotification, NotificationPage } from '../types';
 
 beforeAll(() => {
   initI18n('en');
@@ -92,5 +102,123 @@ describe('grouping', () => {
     expect(groupOf(local(29, 23), now)).toBe('yesterday');
     expect(timeLabel(local(30, 9), 'today', 'en')).toBe('09:00');
     expect(timeLabel(new Date(2026, 5, 18, 16, 5).toISOString(), 'earlier', 'en')).toBe('18 Jun');
+  });
+});
+
+describe('priority chip', () => {
+  it('marks Important and Urgent, and nothing for Normal or system notifications', () => {
+    expect(priorityChip('URGENT', 'en')).toMatchObject({ label: 'Urgent', tone: 'danger' });
+    expect(priorityChip('IMPORTANT', 'en')).toMatchObject({ label: 'Important', tone: 'warning' });
+    expect(priorityChip('NORMAL', 'en')).toBeNull();
+    expect(priorityChip(undefined, 'en')).toBeNull();
+  });
+
+  it('is localized', () => {
+    expect(priorityChip('URGENT', 'de')?.label).toBe('Dringend');
+    expect(priorityChip('IMPORTANT', 'sq')?.label).toBe('E rëndësishme');
+  });
+});
+
+describe('pinned announcements', () => {
+  const now = new Date('2026-12-04T10:00:00Z');
+  const announcement = (id: string, createdAt: string, extra: Partial<AppNotification> = {}) =>
+    notification({
+      id,
+      type: 'ANNOUNCEMENT',
+      createdAt,
+      title: id,
+      target: { screen: 'ANNOUNCEMENT' },
+      ...extra,
+    });
+  const pinnedOne = announcement('pinned-old', '2026-12-03T12:00:00Z', {
+    priority: 'IMPORTANT',
+    pinnedUntil: '2026-12-04T12:00:00Z',
+  });
+  const pinnedTwo = announcement('pinned-new', '2026-12-04T08:00:00Z', {
+    priority: 'IMPORTANT',
+    pinnedUntil: '2026-12-05T08:00:00Z',
+  });
+  const expired = announcement('expired', '2026-12-02T09:00:00Z', {
+    priority: 'IMPORTANT',
+    pinnedUntil: '2026-12-03T09:00:00Z',
+  });
+  const normal = announcement('normal', '2026-12-04T09:00:00Z', { priority: 'NORMAL' });
+
+  it('keeps an Important one pinned only until its pinnedUntil', () => {
+    expect(isPinned(pinnedOne, now)).toBe(true);
+    expect(isPinned(expired, now)).toBe(false);
+    expect(isPinned({ ...normal, pinnedUntil: '2026-12-05T00:00:00Z' }, now)).toBe(false);
+  });
+
+  it('lifts pinned ones out of the day groups, newest first, without showing them twice', () => {
+    const { pinned, rest } = splitPinned([normal, pinnedTwo, pinnedOne, expired], [pinnedOne], now);
+    expect(pinned.map((n) => n.id)).toEqual(['pinned-new', 'pinned-old']);
+    expect(rest.map((n) => n.id)).toEqual(['normal', 'expired']);
+  });
+
+  it('shows pinned ones from the pinned list even when they are not on the loaded pages', () => {
+    const { pinned, rest } = splitPinned([normal], [pinnedOne], now);
+    expect(pinned.map((n) => n.id)).toEqual(['pinned-old']);
+    expect(rest.map((n) => n.id)).toEqual(['normal']);
+  });
+
+  it('has no Pinned group when nothing is pinned any more', () => {
+    expect(splitPinned([normal, expired], [], now).pinned).toEqual([]);
+  });
+});
+
+describe('urgent banner', () => {
+  const urgent = (id: string, extra: Partial<AppNotification> = {}) =>
+    notification({
+      id,
+      type: 'ANNOUNCEMENT',
+      priority: 'URGENT',
+      title: id,
+      target: { screen: 'ANNOUNCEMENT' },
+      ...extra,
+    });
+  const page = (items: AppNotification[], totalItems = items.length): NotificationPage => ({
+    items,
+    page: 0,
+    size: 20,
+    totalItems,
+    totalPages: 1,
+  });
+
+  it('shows the newest unread one and counts the others', () => {
+    expect(urgentBanner(page([urgent('a'), urgent('b'), urgent('c')]))).toMatchObject({
+      latest: { id: 'a' },
+      more: 2,
+    });
+    expect(urgentBanner(page([urgent('a')]))).toMatchObject({ latest: { id: 'a' }, more: 0 });
+  });
+
+  it('drops one read on this phone and counts ones beyond the page', () => {
+    const read = urgent('a', { readAt: '2026-12-04T10:00:00Z' });
+    expect(urgentBanner(page([read, urgent('b')]))).toMatchObject({ latest: { id: 'b' }, more: 0 });
+    expect(urgentBanner(page([urgent('a'), urgent('b')], 25))).toMatchObject({ more: 24 });
+  });
+
+  it('is gone when nothing urgent is unread', () => {
+    expect(urgentBanner(undefined)).toBeNull();
+    expect(urgentBanner(page([]))).toBeNull();
+    expect(urgentBanner(page([urgent('a', { readAt: '2026-12-04T10:00:00Z' })]))).toBeNull();
+  });
+});
+
+describe('confirmation caption', () => {
+  const options = {
+    timeZone: 'Europe/Berlin',
+    language: 'en' as const,
+    now: new Date('2026-12-04T15:00:00Z'),
+  };
+
+  it('says when it was confirmed, in the employee’s time zone', () => {
+    expect(confirmedCaption('2026-12-04T13:05:00Z', options)).toBe(
+      'You confirmed reading it today at 14:05.',
+    );
+    expect(confirmedCaption('2026-12-02T07:30:00Z', options)).toBe(
+      'You confirmed reading it on 2 Dec at 08:30.',
+    );
   });
 });
