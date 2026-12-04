@@ -16,9 +16,6 @@
     "description" : "Leave review and balances (leave.read.*, leave.approve.*, leave.balances.manage.all).",
     "name" : "Leave management"
   }, {
-    "description" : "Company announcements and team updates. Publishing requires announcements.publish.",
-    "name" : "Announcements"
-  }, {
     "description" : "Login, two-step sign-in, token refresh, logout, password change and reset.",
     "name" : "Auth"
   }, {
@@ -63,6 +60,9 @@
   }, {
     "description" : "Own time correction requests.",
     "name" : "Time corrections"
+  }, {
+    "description" : "Company announcements and team updates. Writing, scheduling and the history require announcements.publish. Publishers reach whom they may see: with employees.read.all everybody, with employees.read.team the teams they supervise and their members (FORBIDDEN otherwise).",
+    "name" : "Announcements"
   }, {
     "description" : "Uploads such as medical certificates. Stored outside any web root; every access is audited.",
     "name" : "Documents"
@@ -362,9 +362,70 @@
     },
     "/api/v1/announcements" : {
       "get" : {
-        "description" : "History for publishers (announcements.publish), newest first. Sort: publishedAt.",
+        "description" : "Sent, scheduled and draft announcements, newest first by the time they are listed with: sent, scheduled for, or last saved. Filters: status (repeatable; the tabs: SENT and SCHEDULED, SCHEDULED, DRAFT, with totalItems as the count), audience, teamId (announcements to that team), priority, from/to (days in the company time zone, inclusive) and search (title or text). Sort: publishedAt (that time).",
         "operationId" : "listAnnouncements",
         "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string",
+              "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
+            },
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "audience",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "priority",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "NORMAL", "IMPORTANT", "URGENT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
           "description" : "Zero-based page index (0..N)",
           "in" : "query",
           "name" : "page",
@@ -428,11 +489,11 @@
             "description" : "Server error."
           }
         },
-        "summary" : "List published announcements",
+        "summary" : "List announcements",
         "tags" : [ "Announcements" ]
       },
       "post" : {
-        "description" : "Creates a notification for every recipient and sends a push with a generic heading and the title, which can appear on lock screens. The body is shown only inside the app.",
+        "description" : "status SENT (default) sends it now: a notification for every recipient and, by priority, a push with a generic heading and the title, which can appear on lock screens. The body is shown only inside the app. SCHEDULED sends it at scheduledFor; DRAFT only saves it.",
         "operationId" : "publishAnnouncement",
         "requestBody" : {
           "content" : {
@@ -449,7 +510,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AnnouncementResponse"
+                  "$ref" : "#/components/schemas/PublishedAnnouncementResponse"
                 }
               }
             },
@@ -476,13 +537,103 @@
             "description" : "Server error."
           }
         },
-        "summary" : "Publish an announcement",
+        "summary" : "Send, schedule or save an announcement as a draft",
+        "tags" : [ "Announcements" ]
+      }
+    },
+    "/api/v1/announcements/audience-preview" : {
+      "post" : {
+        "description" : "Counts for \"24 employees · 23 devices reachable · 1 last seen yesterday\" while writing: recipients if it were sent now, those with a phone registered for push, and those whose app has not been in contact today. Teams or employees may still be missing (zero).",
+        "operationId" : "previewAnnouncementAudience",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnouncementAudienceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnouncementAudiencePreview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Preview an audience",
         "tags" : [ "Announcements" ]
       }
     },
     "/api/v1/announcements/{announcementId}" : {
+      "delete" : {
+        "description" : "CONFLICT once it was sent.",
+        "operationId" : "deleteAnnouncement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Delete a draft or scheduled announcement",
+        "tags" : [ "Announcements" ]
+      },
       "get" : {
-        "description" : "Requires announcements.publish.",
+        "description" : "Any status. Requires announcements.publish.",
         "operationId" : "getAnnouncement",
         "parameters" : [ {
           "in" : "path",
@@ -525,13 +676,119 @@
             "description" : "Server error."
           }
         },
-        "summary" : "Get a published announcement with its recipient and read counts",
+        "summary" : "Get an announcement with its recipient and read counts",
+        "tags" : [ "Announcements" ]
+      },
+      "put" : {
+        "description" : "Also turns it into a draft, (re)schedules or sends it (status). CONFLICT once it was sent or when version is outdated.",
+        "operationId" : "updateAnnouncement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAnnouncementRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublishedAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Edit a draft or scheduled announcement",
+        "tags" : [ "Announcements" ]
+      }
+    },
+    "/api/v1/announcements/{announcementId}/cancel" : {
+      "post" : {
+        "description" : "It goes back to the drafts. CONFLICT unless it is scheduled (e.g. it was just sent).",
+        "operationId" : "cancelAnnouncement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "announcementId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublishedAnnouncementResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Cancel a scheduled announcement",
         "tags" : [ "Announcements" ]
       }
     },
     "/api/v1/announcements/{announcementId}/recipients" : {
       "get" : {
-        "description" : "WAITING: the app has not been in contact since publishing (lastAppContactAt shows when it was, if known). DELIVERED: it has, but the notification is unread. READ, CONFIRMED. Filter by status (repeatable) and the recipient's current team. Sort: team (default, then name), name, status. Requires announcements.publish.",
+        "description" : "WAITING: the app has not been in contact since publishing (lastAppContactAt shows when it was, if known). DELIVERED: it has, but the notification is unread. READ, CONFIRMED. Filter by status (repeatable) and the recipient's current team. Sort: team (default, then name), name, status. Empty before it is sent. Requires announcements.publish.",
         "operationId" : "listRecipients",
         "parameters" : [ {
           "in" : "path",
@@ -631,7 +888,7 @@
     },
     "/api/v1/announcements/{announcementId}/reminders" : {
       "post" : {
-        "description" : "Pushes the announcement again (generic heading and title) to active recipients who have not read it, or not confirmed it when confirmation was requested. Nothing new appears in their notification list. Requires announcements.publish.",
+        "description" : "Pushes the announcement again (generic heading and title) to active recipients who have not read it, or not confirmed it when confirmation was requested; with sound only when it is URGENT. Nothing new appears in their notification list. CONFLICT before it is sent. Requires announcements.publish.",
         "operationId" : "sendReminder",
         "parameters" : [ {
           "in" : "path",
@@ -5393,11 +5650,26 @@
     },
     "/api/v1/me/notifications" : {
       "get" : {
-        "description" : "Newest first.",
+        "description" : "Newest first. Filters: unreadOnly; priority (announcements of that priority, e.g. unread URGENT ones for Home); pinned=true (IMPORTANT announcements still within pinnedUntil).",
         "operationId" : "listMyNotifications",
         "parameters" : [ {
           "in" : "query",
           "name" : "unreadOnly",
+          "required" : false,
+          "schema" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "priority",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "NORMAL", "IMPORTANT", "URGENT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "pinned",
           "required" : false,
           "schema" : {
             "type" : [ "boolean", "null" ]
@@ -6906,6 +7178,56 @@
         "tags" : [ "Public holidays" ]
       }
     },
+    "/api/v1/reports/approval-weeks" : {
+      "post" : {
+        "description" : "For the export settings of MONTHLY_TIMESHEETS and PAYROLL_PREPARATION (report NOT_ALLOWED for others): every ISO week of the period with its review status over the report's employees, and how many of its timesheets parameters.approval includes. The same checks as the report, without running it. Not audited.",
+        "operationId" : "listReportApprovalWeeks",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportApprovalWeeksRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportApprovalWeeks"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Weeks of a report's period and the approval option",
+        "tags" : [ "Reports" ]
+      }
+    },
     "/api/v1/reports/attendance.csv" : {
       "get" : {
         "description" : "One row per session of the employees GET /timesheets/summary lists for the same filters (timesheets.read team/all), with the day view's minutes and flags. Start/stop locations only for employees whose attendance the caller may read (attendance.read); empty otherwise.",
@@ -7464,7 +7786,7 @@
     },
     "/api/v1/reports/preview" : {
       "post" : {
-        "description" : "Same checks and figures as the export, plus `summary`: totals over the whole report for the preview's tiles (employees, teams, the sum of each minutes and days column, rows per status value). Not audited (nothing leaves the dashboard).",
+        "description" : "Same checks and figures as the export, plus `summary`: totals over the whole report for the preview's tiles (employees, teams, the sum of each minutes and days column, rows per status value), and for MONTHLY_TIMESHEETS and PAYROLL_PREPARATION `approvalWeeks`. Not audited (nothing leaves the dashboard).",
         "operationId" : "previewReport",
         "requestBody" : {
           "content" : {
@@ -9997,6 +10319,62 @@
         },
         "required" : [ "type" ]
       },
+      "AnnouncementAudiencePreview" : {
+        "type" : "object",
+        "description" : "Who an announcement would reach if it were sent now (\"24 employees · 23 devices reachable · 1 last seen yesterday\"). Counts only.",
+        "properties" : {
+          "notSeenTodayCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Recipients whose app has not been in contact today (company time zone), or never within the last 30 days.",
+            "example" : 1
+          },
+          "pushReachableCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Recipients with a phone registered for push notifications.",
+            "example" : 23
+          },
+          "recipientCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Active employees in the audience; the author is not part of it.",
+            "example" : 24
+          }
+        },
+        "required" : [ "notSeenTodayCount", "pushReachableCount", "recipientCount" ]
+      },
+      "AnnouncementAudienceRequest" : {
+        "type" : "object",
+        "description" : "An audience to preview while writing an announcement.",
+        "properties" : {
+          "audience" : {
+            "type" : "string",
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
+          },
+          "employeeIds" : {
+            "type" : "array",
+            "description" : "EMPLOYEES only.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "teamIds" : {
+            "type" : "array",
+            "description" : "TEAMS only.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "audience" ]
+      },
       "AnnouncementAuthor" : {
         "type" : "object",
         "description" : "Who published an announcement.",
@@ -10072,11 +10450,11 @@
       },
       "AnnouncementResponse" : {
         "type" : "object",
-        "description" : "Company announcement or team update (Company news detail).",
+        "description" : "An announcement I received (Company news detail).",
         "properties" : {
           "audience" : {
             "type" : "string",
-            "enum" : [ "ALL", "TEAMS" ]
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
           },
           "body" : {
             "type" : "string"
@@ -10108,6 +10486,10 @@
           "locationName" : {
             "type" : "string"
           },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "NORMAL", "IMPORTANT", "URGENT" ]
+          },
           "publishedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -10120,14 +10502,9 @@
             "type" : "string",
             "example" : "Markus Vogel"
           },
-          "recipientCount" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "Management responses only."
-          },
           "teams" : {
             "type" : "array",
-            "description" : "Target teams for TEAMS; empty for ALL (\"All crews\").",
+            "description" : "Target teams for TEAMS; empty for ALL (\"All crews\") and EMPLOYEES (chosen one by one).",
             "items" : {
               "$ref" : "#/components/schemas/IdName"
             }
@@ -10136,7 +10513,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "audience", "body", "confirmationRequested", "id", "publishedAt", "teams", "title" ]
+        "required" : [ "audience", "body", "confirmationRequested", "id", "priority", "publishedAt", "teams", "title" ]
       },
       "ApproveTimeCorrectionRequest" : {
         "type" : "object",
@@ -11093,19 +11470,31 @@
       },
       "CreateAnnouncementRequest" : {
         "type" : "object",
+        "description" : "A new announcement, sent now (status absent or SENT), scheduled (SCHEDULED with scheduledFor) or saved as a draft (DRAFT: the body and the audience's teams or employees may still be missing).",
         "properties" : {
           "audience" : {
             "type" : "string",
-            "enum" : [ "ALL", "TEAMS" ]
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
           },
           "body" : {
             "type" : "string",
+            "description" : "Required unless DRAFT.",
             "maxLength" : 2000,
             "minLength" : 0
           },
           "confirmationRequested" : {
             "type" : "boolean",
             "description" : "Ask recipients to confirm that they have read it. Absent means no."
+          },
+          "employeeIds" : {
+            "type" : "array",
+            "description" : "EMPLOYEES only (active employees); required unless DRAFT.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
           },
           "eventEndsAt" : {
             "type" : "string",
@@ -11128,9 +11517,24 @@
             "maxLength" : 150,
             "minLength" : 0
           },
+          "priority" : {
+            "type" : "string",
+            "description" : "NORMAL: listed in the app, no push. IMPORTANT: push, pinned at the top of the app's list for 24 h. URGENT: push with sound. Absent means IMPORTANT.",
+            "enum" : [ "NORMAL", "IMPORTANT", "URGENT" ]
+          },
+          "scheduledFor" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "SCHEDULED only; in the future."
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "What to do with it: SENT (default) sends it now, SCHEDULED at scheduledFor, DRAFT only saves it.",
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
+          },
           "teamIds" : {
             "type" : "array",
-            "description" : "Required for TEAMS.",
+            "description" : "TEAMS only; required unless DRAFT.",
             "items" : {
               "type" : "string",
               "format" : "uuid"
@@ -11145,7 +11549,7 @@
             "minLength" : 0
           }
         },
-        "required" : [ "audience", "body", "title" ]
+        "required" : [ "audience", "title" ]
       },
       "CreateAssignmentRequest" : {
         "type" : "object",
@@ -13119,6 +13523,16 @@
             },
             "description" : "Safe values for the localized text, e.g. {\"startDate\": \"2026-12-21\"}. Never medical details."
           },
+          "pinnedUntil" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "IMPORTANT announcements only: keep it at the top of the list until then."
+          },
+          "priority" : {
+            "type" : "string",
+            "description" : "Announcements and team updates only.",
+            "enum" : [ "NORMAL", "IMPORTANT", "URGENT" ]
+          },
           "readAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -14248,14 +14662,15 @@
       },
       "PublishedAnnouncementResponse" : {
         "type" : "object",
-        "description" : "A published announcement as the publishers see it in the history (announcements.publish).",
+        "description" : "An announcement as publishers see it (announcements.publish): sent, scheduled or a draft.",
         "properties" : {
           "audience" : {
             "type" : "string",
-            "enum" : [ "ALL", "TEAMS" ]
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
           },
           "body" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Empty only in a draft without text yet."
           },
           "confirmationRequested" : {
             "type" : "boolean",
@@ -14267,11 +14682,22 @@
             "description" : "Recipients who confirmed that they have read it.",
             "example" : 12
           },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "deliveredCount" : {
             "type" : "integer",
             "format" : "int32",
             "description" : "Recipients whose app has been in contact since it was published, or who read it.",
             "example" : 41
+          },
+          "employees" : {
+            "type" : "array",
+            "description" : "EMPLOYEES: the chosen employees; empty otherwise.",
+            "items" : {
+              "$ref" : "#/components/schemas/EmployeeRef"
+            }
           },
           "eventEndsAt" : {
             "type" : "string",
@@ -14296,12 +14722,18 @@
           "locationName" : {
             "type" : "string"
           },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "NORMAL", "IMPORTANT", "URGENT" ]
+          },
           "publishedAt" : {
             "type" : "string",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "When it was sent; absent before."
           },
           "publishedBy" : {
-            "$ref" : "#/components/schemas/AnnouncementAuthor"
+            "$ref" : "#/components/schemas/AnnouncementAuthor",
+            "description" : "Who last saved, scheduled or sent it."
           },
           "readCount" : {
             "type" : "integer",
@@ -14312,21 +14744,39 @@
           "recipientCount" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Audience size when it was published (the author is not part of it).",
+            "description" : "SENT: the audience when it was sent. Before: the audience as it is now. The author is not part of it.",
             "example" : 42
+          },
+          "scheduledFor" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "SCHEDULED: when it goes out. Kept after a scheduled announcement was sent."
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
           },
           "teams" : {
             "type" : "array",
-            "description" : "Target teams with their names as published; empty for ALL.",
+            "description" : "TEAMS: the teams, with their names as sent (or as now, before sending); empty otherwise.",
             "items" : {
               "$ref" : "#/components/schemas/IdName"
             }
           },
           "title" : {
             "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Send it back with an edit (PUT)."
           }
         },
-        "required" : [ "audience", "body", "confirmationRequested", "confirmedCount", "deliveredCount", "id", "publishedAt", "publishedBy", "readCount", "recipientCount", "teams", "title" ]
+        "required" : [ "audience", "body", "confirmationRequested", "confirmedCount", "createdAt", "deliveredCount", "employees", "id", "priority", "publishedBy", "readCount", "recipientCount", "status", "teams", "title", "updatedAt", "version" ]
       },
       "QuietHours" : {
         "type" : "object",
@@ -14480,6 +14930,138 @@
             "minLength" : 0
           }
         }
+      },
+      "ReportApprovalWeek" : {
+        "type" : "object",
+        "description" : "One ISO week of the period.",
+        "properties" : {
+          "approved" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 0
+          },
+          "clarificationRequested" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 0
+          },
+          "ended" : {
+            "type" : "boolean",
+            "description" : "False while the week is still running (its Sunday is today or later in the company time zone)."
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "First day of the week within the period.",
+            "example" : "2026-11-23"
+          },
+          "includedTimesheets" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Timesheets of this week the approval option includes.",
+            "example" : 0
+          },
+          "inclusion" : {
+            "type" : "string",
+            "enum" : [ "INCLUDED", "PARTLY_INCLUDED", "EXCLUDED" ]
+          },
+          "notReviewed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 48
+          },
+          "reopened" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Approved before, then changed: waiting for review again.",
+            "example" : 0
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPROVED", "PARTLY_APPROVED", "NOT_APPROVED" ]
+          },
+          "timesheets" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Employees of the report, one timesheet each.",
+            "example" : 48
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Last day of the week within the period.",
+            "example" : "2026-11-29"
+          },
+          "week" : {
+            "type" : "string",
+            "description" : "ISO week.",
+            "example" : "2026-W48"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Its Monday, possibly before the period.",
+            "example" : "2026-11-23"
+          }
+        },
+        "required" : [ "approved", "clarificationRequested", "ended", "from", "includedTimesheets", "inclusion", "notReviewed", "reopened", "status", "timesheets", "to", "week", "weekStart" ]
+      },
+      "ReportApprovalWeeks" : {
+        "type" : "object",
+        "description" : "The weeks of the period: review status over the report's employees and whether the chosen approval option includes them. A timesheet is one employee's week.",
+        "properties" : {
+          "approval" : {
+            "type" : "string",
+            "description" : "The approval option the figures are for (the default when none was chosen).",
+            "enum" : [ "APPROVED_ONLY", "APPROVED_AND_WAITING", "ALL_RECORDED" ]
+          },
+          "approvedTimesheets" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Of those, approved ones.",
+            "example" : 144
+          },
+          "employees" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Employees of the report.",
+            "example" : 48
+          },
+          "includedTimesheets" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Of those, timesheets the approval option includes.",
+            "example" : 144
+          },
+          "timesheets" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Timesheets of the period: employees times weeks.",
+            "example" : 240
+          },
+          "weeks" : {
+            "type" : "array",
+            "description" : "Every ISO week touching the period, oldest first.",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportApprovalWeek"
+            }
+          }
+        },
+        "required" : [ "approval", "approvedTimesheets", "employees", "includedTimesheets", "timesheets", "weeks" ]
+      },
+      "ReportApprovalWeeksRequest" : {
+        "type" : "object",
+        "properties" : {
+          "parameters" : {
+            "$ref" : "#/components/schemas/ReportParameters"
+          },
+          "report" : {
+            "type" : "string",
+            "description" : "MONTHLY_TIMESHEETS or PAYROLL_PREPARATION: the reports with an approval option.",
+            "enum" : [ "TIMESHEET_SUMMARY", "ATTENDANCE_SESSIONS", "LEAVE_REQUESTS", "LEAVE_BALANCES", "WORKING_HOURS", "OVERTIME", "BREAK_DURATIONS", "MONTHLY_TIMESHEETS", "ABSENCES", "TEAM_HOURS", "PROJECT_HOURS", "PAYROLL_PREPARATION" ]
+          }
+        },
+        "required" : [ "parameters", "report" ]
       },
       "ReportColumn" : {
         "type" : "object",
@@ -14780,6 +15362,10 @@
         "type" : "object",
         "description" : "The first rows of a report, exactly as the files will hold them.",
         "properties" : {
+          "approvalWeeks" : {
+            "$ref" : "#/components/schemas/ReportApprovalWeeks",
+            "description" : "MONTHLY_TIMESHEETS and PAYROLL_PREPARATION: the weeks of the period with their review status and whether the approval option includes them."
+          },
           "columns" : {
             "type" : "array",
             "items" : {
@@ -16115,6 +16701,90 @@
           }
         },
         "required" : [ "count" ]
+      },
+      "UpdateAnnouncementRequest" : {
+        "type" : "object",
+        "description" : "Edits a draft or scheduled announcement, with the same fields as a new one. status: absent keeps it as it is, DRAFT turns a scheduled one back into a draft, SCHEDULED (re)schedules it, SENT sends it now. scheduledFor: absent keeps the scheduled time.",
+        "properties" : {
+          "audience" : {
+            "type" : "string",
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
+          },
+          "body" : {
+            "type" : "string",
+            "description" : "Required unless DRAFT.",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "confirmationRequested" : {
+            "type" : "boolean",
+            "description" : "Absent means no."
+          },
+          "employeeIds" : {
+            "type" : "array",
+            "description" : "EMPLOYEES only (active employees); required unless DRAFT.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "eventEndsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "eventStartsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "locationAddress" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "locationName" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "priority" : {
+            "type" : "string",
+            "description" : "Absent means IMPORTANT.",
+            "enum" : [ "NORMAL", "IMPORTANT", "URGENT" ]
+          },
+          "scheduledFor" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "SCHEDULED only; in the future."
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
+          },
+          "teamIds" : {
+            "type" : "array",
+            "description" : "TEAMS only; required unless DRAFT.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "example" : "Winter safety briefing",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The version this edit is based on; CONFLICT when someone changed it meanwhile."
+          }
+        },
+        "required" : [ "audience", "title", "version" ]
       },
       "UpdateAssignmentRequest" : {
         "type" : "object",

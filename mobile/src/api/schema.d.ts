@@ -106,16 +106,36 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List published announcements
-         * @description History for publishers (announcements.publish), newest first. Sort: publishedAt.
+         * List announcements
+         * @description Sent, scheduled and draft announcements, newest first by the time they are listed with: sent, scheduled for, or last saved. Filters: status (repeatable; the tabs: SENT and SCHEDULED, SCHEDULED, DRAFT, with totalItems as the count), audience, teamId (announcements to that team), priority, from/to (days in the company time zone, inclusive) and search (title or text). Sort: publishedAt (that time).
          */
         get: operations["listAnnouncements"];
         put?: never;
         /**
-         * Publish an announcement
-         * @description Creates a notification for every recipient and sends a push with a generic heading and the title, which can appear on lock screens. The body is shown only inside the app.
+         * Send, schedule or save an announcement as a draft
+         * @description status SENT (default) sends it now: a notification for every recipient and, by priority, a push with a generic heading and the title, which can appear on lock screens. The body is shown only inside the app. SCHEDULED sends it at scheduledFor; DRAFT only saves it.
          */
         post: operations["publishAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/announcements/audience-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview an audience
+         * @description Counts for "24 employees · 23 devices reachable · 1 last seen yesterday" while writing: recipients if it were sent now, those with a phone registered for push, and those whose app has not been in contact today. Teams or employees may still be missing (zero).
+         */
+        post: operations["previewAnnouncementAudience"];
         delete?: never;
         options?: never;
         head?: never;
@@ -130,12 +150,40 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get a published announcement with its recipient and read counts
-         * @description Requires announcements.publish.
+         * Get an announcement with its recipient and read counts
+         * @description Any status. Requires announcements.publish.
          */
         get: operations["getAnnouncement"];
-        put?: never;
+        /**
+         * Edit a draft or scheduled announcement
+         * @description Also turns it into a draft, (re)schedules or sends it (status). CONFLICT once it was sent or when version is outdated.
+         */
+        put: operations["updateAnnouncement"];
         post?: never;
+        /**
+         * Delete a draft or scheduled announcement
+         * @description CONFLICT once it was sent.
+         */
+        delete: operations["deleteAnnouncement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/announcements/{announcementId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a scheduled announcement
+         * @description It goes back to the drafts. CONFLICT unless it is scheduled (e.g. it was just sent).
+         */
+        post: operations["cancelAnnouncement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -151,7 +199,7 @@ export interface paths {
         };
         /**
          * Delivery and read status per recipient
-         * @description WAITING: the app has not been in contact since publishing (lastAppContactAt shows when it was, if known). DELIVERED: it has, but the notification is unread. READ, CONFIRMED. Filter by status (repeatable) and the recipient's current team. Sort: team (default, then name), name, status. Requires announcements.publish.
+         * @description WAITING: the app has not been in contact since publishing (lastAppContactAt shows when it was, if known). DELIVERED: it has, but the notification is unread. READ, CONFIRMED. Filter by status (repeatable) and the recipient's current team. Sort: team (default, then name), name, status. Empty before it is sent. Requires announcements.publish.
          */
         get: operations["listRecipients"];
         put?: never;
@@ -173,7 +221,7 @@ export interface paths {
         put?: never;
         /**
          * Send a reminder
-         * @description Pushes the announcement again (generic heading and title) to active recipients who have not read it, or not confirmed it when confirmation was requested. Nothing new appears in their notification list. Requires announcements.publish.
+         * @description Pushes the announcement again (generic heading and title) to active recipients who have not read it, or not confirmed it when confirmation was requested; with sound only when it is URGENT. Nothing new appears in their notification list. CONFLICT before it is sent. Requires announcements.publish.
          */
         post: operations["sendReminder"];
         delete?: never;
@@ -1522,7 +1570,7 @@ export interface paths {
         };
         /**
          * List my notifications
-         * @description Newest first.
+         * @description Newest first. Filters: unreadOnly; priority (announcements of that priority, e.g. unread URGENT ones for Home); pinned=true (IMPORTANT announcements still within pinnedUntil).
          */
         get: operations["listMyNotifications"];
         put?: never;
@@ -1966,6 +2014,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/approval-weeks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Weeks of a report's period and the approval option
+         * @description For the export settings of MONTHLY_TIMESHEETS and PAYROLL_PREPARATION (report NOT_ALLOWED for others): every ISO week of the period with its review status over the report's employees, and how many of its timesheets parameters.approval includes. The same checks as the report, without running it. Not audited.
+         */
+        post: operations["listReportApprovalWeeks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/attendance.csv": {
         parameters: {
             query?: never;
@@ -2119,7 +2187,7 @@ export interface paths {
         put?: never;
         /**
          * Preview the first rows of a report
-         * @description Same checks and figures as the export, plus `summary`: totals over the whole report for the preview's tiles (employees, teams, the sum of each minutes and days column, rows per status value). Not audited (nothing leaves the dashboard).
+         * @description Same checks and figures as the export, plus `summary`: totals over the whole report for the preview's tiles (employees, teams, the sum of each minutes and days column, rows per status value), and for MONTHLY_TIMESHEETS and PAYROLL_PREPARATION `approvalWeeks`. Not audited (nothing leaves the dashboard).
          */
         post: operations["previewReport"];
         delete?: never;
@@ -2718,6 +2786,36 @@ export interface components {
             /** @enum {string} */
             type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK" | "REPORT_EXPORT";
         };
+        /** @description Who an announcement would reach if it were sent now ("24 employees · 23 devices reachable · 1 last seen yesterday"). Counts only. */
+        AnnouncementAudiencePreview: {
+            /**
+             * Format: int32
+             * @description Recipients whose app has not been in contact today (company time zone), or never within the last 30 days.
+             * @example 1
+             */
+            notSeenTodayCount: number;
+            /**
+             * Format: int32
+             * @description Recipients with a phone registered for push notifications.
+             * @example 23
+             */
+            pushReachableCount: number;
+            /**
+             * Format: int32
+             * @description Active employees in the audience; the author is not part of it.
+             * @example 24
+             */
+            recipientCount: number;
+        };
+        /** @description An audience to preview while writing an announcement. */
+        AnnouncementAudienceRequest: {
+            /** @enum {string} */
+            audience: "ALL" | "TEAMS" | "EMPLOYEES";
+            /** @description EMPLOYEES only. */
+            employeeIds?: string[];
+            /** @description TEAMS only. */
+            teamIds?: string[];
+        };
         /** @description Who published an announcement. */
         AnnouncementAuthor: {
             /**
@@ -2763,10 +2861,10 @@ export interface components {
              */
             remindedCount: number;
         };
-        /** @description Company announcement or team update (Company news detail). */
+        /** @description An announcement I received (Company news detail). */
         AnnouncementResponse: {
             /** @enum {string} */
-            audience: "ALL" | "TEAMS";
+            audience: "ALL" | "TEAMS" | "EMPLOYEES";
             body: string;
             /** @description Recipients are asked to confirm that they have read it (POST /me/announcements/{id}/confirm). */
             confirmationRequested: boolean;
@@ -2783,18 +2881,15 @@ export interface components {
             id: string;
             locationAddress?: string;
             locationName?: string;
+            /** @enum {string} */
+            priority: "NORMAL" | "IMPORTANT" | "URGENT";
             /** Format: date-time */
             publishedAt: string;
             /** @example Site Supervisor */
             publishedByJobTitle?: string;
             /** @example Markus Vogel */
             publishedByName?: string;
-            /**
-             * Format: int32
-             * @description Management responses only.
-             */
-            recipientCount?: number;
-            /** @description Target teams for TEAMS; empty for ALL ("All crews"). */
+            /** @description Target teams for TEAMS; empty for ALL ("All crews") and EMPLOYEES (chosen one by one). */
             teams: components["schemas"]["IdName"][];
             title: string;
         };
@@ -3333,12 +3428,16 @@ export interface components {
             /** @enum {string} */
             type: "MISSING_START" | "MISSING_END" | "WRONG_TIMES" | "WRONG_BREAK";
         };
+        /** @description A new announcement, sent now (status absent or SENT), scheduled (SCHEDULED with scheduledFor) or saved as a draft (DRAFT: the body and the audience's teams or employees may still be missing). */
         CreateAnnouncementRequest: {
             /** @enum {string} */
-            audience: "ALL" | "TEAMS";
-            body: string;
+            audience: "ALL" | "TEAMS" | "EMPLOYEES";
+            /** @description Required unless DRAFT. */
+            body?: string;
             /** @description Ask recipients to confirm that they have read it. Absent means no. */
             confirmationRequested?: boolean;
+            /** @description EMPLOYEES only (active employees); required unless DRAFT. */
+            employeeIds?: string[];
             /** Format: date-time */
             eventEndsAt?: string;
             /**
@@ -3350,7 +3449,22 @@ export interface components {
             locationAddress?: string;
             /** @example Leipzig depot */
             locationName?: string;
-            /** @description Required for TEAMS. */
+            /**
+             * @description NORMAL: listed in the app, no push. IMPORTANT: push, pinned at the top of the app's list for 24 h. URGENT: push with sound. Absent means IMPORTANT.
+             * @enum {string}
+             */
+            priority?: "NORMAL" | "IMPORTANT" | "URGENT";
+            /**
+             * Format: date-time
+             * @description SCHEDULED only; in the future.
+             */
+            scheduledFor?: string;
+            /**
+             * @description What to do with it: SENT (default) sends it now, SCHEDULED at scheduledFor, DRAFT only saves it.
+             * @enum {string}
+             */
+            status?: "DRAFT" | "SCHEDULED" | "SENT";
+            /** @description TEAMS only; required unless DRAFT. */
             teamIds?: string[];
             /** @example Winter safety briefing */
             title: string;
@@ -4531,6 +4645,16 @@ export interface components {
             params: {
                 [key: string]: string;
             };
+            /**
+             * Format: date-time
+             * @description IMPORTANT announcements only: keep it at the top of the list until then.
+             */
+            pinnedUntil?: string;
+            /**
+             * @description Announcements and team updates only.
+             * @enum {string}
+             */
+            priority?: "NORMAL" | "IMPORTANT" | "URGENT";
             /** Format: date-time */
             readAt?: string;
             target: components["schemas"]["NotificationTarget"];
@@ -5294,10 +5418,11 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        /** @description A published announcement as the publishers see it in the history (announcements.publish). */
+        /** @description An announcement as publishers see it (announcements.publish): sent, scheduled or a draft. */
         PublishedAnnouncementResponse: {
             /** @enum {string} */
-            audience: "ALL" | "TEAMS";
+            audience: "ALL" | "TEAMS" | "EMPLOYEES";
+            /** @description Empty only in a draft without text yet. */
             body: string;
             /** @description Recipients are asked to confirm that they have read it. */
             confirmationRequested: boolean;
@@ -5307,12 +5432,16 @@ export interface components {
              * @example 12
              */
             confirmedCount: number;
+            /** Format: date-time */
+            createdAt: string;
             /**
              * Format: int32
              * @description Recipients whose app has been in contact since it was published, or who read it.
              * @example 41
              */
             deliveredCount: number;
+            /** @description EMPLOYEES: the chosen employees; empty otherwise. */
+            employees: components["schemas"]["EmployeeRef"][];
             /** Format: date-time */
             eventEndsAt?: string;
             /** Format: date-time */
@@ -5326,8 +5455,14 @@ export interface components {
             lastRemindedAt?: string;
             locationAddress?: string;
             locationName?: string;
-            /** Format: date-time */
-            publishedAt: string;
+            /** @enum {string} */
+            priority: "NORMAL" | "IMPORTANT" | "URGENT";
+            /**
+             * Format: date-time
+             * @description When it was sent; absent before.
+             */
+            publishedAt?: string;
+            /** @description Who last saved, scheduled or sent it. */
             publishedBy: components["schemas"]["AnnouncementAuthor"];
             /**
              * Format: int32
@@ -5337,13 +5472,27 @@ export interface components {
             readCount: number;
             /**
              * Format: int32
-             * @description Audience size when it was published (the author is not part of it).
+             * @description SENT: the audience when it was sent. Before: the audience as it is now. The author is not part of it.
              * @example 42
              */
             recipientCount: number;
-            /** @description Target teams with their names as published; empty for ALL. */
+            /**
+             * Format: date-time
+             * @description SCHEDULED: when it goes out. Kept after a scheduled announcement was sent.
+             */
+            scheduledFor?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SCHEDULED" | "SENT";
+            /** @description TEAMS: the teams, with their names as sent (or as now, before sending); empty otherwise. */
             teams: components["schemas"]["IdName"][];
             title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: int64
+             * @description Send it back with an edit (PUT).
+             */
+            version: number;
         };
         /** @description Mutes pushes in this local-time window. Timer reminders still come through. */
         QuietHours: {
@@ -5416,6 +5565,113 @@ export interface components {
             /** @description Values the reviewer would accept. */
             proposal?: components["schemas"]["TimeValues"];
             response?: string;
+        };
+        /** @description One ISO week of the period. */
+        ReportApprovalWeek: {
+            /**
+             * Format: int32
+             * @example 0
+             */
+            approved: number;
+            /**
+             * Format: int32
+             * @example 0
+             */
+            clarificationRequested: number;
+            /** @description False while the week is still running (its Sunday is today or later in the company time zone). */
+            ended: boolean;
+            /**
+             * Format: date
+             * @description First day of the week within the period.
+             * @example 2026-11-23
+             */
+            from: string;
+            /**
+             * Format: int32
+             * @description Timesheets of this week the approval option includes.
+             * @example 0
+             */
+            includedTimesheets: number;
+            /** @enum {string} */
+            inclusion: "INCLUDED" | "PARTLY_INCLUDED" | "EXCLUDED";
+            /**
+             * Format: int32
+             * @example 48
+             */
+            notReviewed: number;
+            /**
+             * Format: int32
+             * @description Approved before, then changed: waiting for review again.
+             * @example 0
+             */
+            reopened: number;
+            /** @enum {string} */
+            status: "APPROVED" | "PARTLY_APPROVED" | "NOT_APPROVED";
+            /**
+             * Format: int32
+             * @description Employees of the report, one timesheet each.
+             * @example 48
+             */
+            timesheets: number;
+            /**
+             * Format: date
+             * @description Last day of the week within the period.
+             * @example 2026-11-29
+             */
+            to: string;
+            /**
+             * @description ISO week.
+             * @example 2026-W48
+             */
+            week: string;
+            /**
+             * Format: date
+             * @description Its Monday, possibly before the period.
+             * @example 2026-11-23
+             */
+            weekStart: string;
+        };
+        /** @description The weeks of the period: review status over the report's employees and whether the chosen approval option includes them. A timesheet is one employee's week. */
+        ReportApprovalWeeks: {
+            /**
+             * @description The approval option the figures are for (the default when none was chosen).
+             * @enum {string}
+             */
+            approval: "APPROVED_ONLY" | "APPROVED_AND_WAITING" | "ALL_RECORDED";
+            /**
+             * Format: int64
+             * @description Of those, approved ones.
+             * @example 144
+             */
+            approvedTimesheets: number;
+            /**
+             * Format: int64
+             * @description Employees of the report.
+             * @example 48
+             */
+            employees: number;
+            /**
+             * Format: int64
+             * @description Of those, timesheets the approval option includes.
+             * @example 144
+             */
+            includedTimesheets: number;
+            /**
+             * Format: int64
+             * @description Timesheets of the period: employees times weeks.
+             * @example 240
+             */
+            timesheets: number;
+            /** @description Every ISO week touching the period, oldest first. */
+            weeks: components["schemas"]["ReportApprovalWeek"][];
+        };
+        ReportApprovalWeeksRequest: {
+            parameters: components["schemas"]["ReportParameters"];
+            /**
+             * @description MONTHLY_TIMESHEETS or PAYROLL_PREPARATION: the reports with an approval option.
+             * @enum {string}
+             */
+            report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
         };
         /** @description A column of a report. The dashboard localises the header from the key; files use the key as header (CSV) or the English label (XLSX, PDF). */
         ReportColumn: {
@@ -5588,6 +5844,8 @@ export interface components {
         };
         /** @description The first rows of a report, exactly as the files will hold them. */
         ReportPreviewResponse: {
+            /** @description MONTHLY_TIMESHEETS and PAYROLL_PREPARATION: the weeks of the period with their review status and whether the approval option includes them. */
+            approvalWeeks?: components["schemas"]["ReportApprovalWeeks"];
             columns: components["schemas"]["ReportColumn"][];
             /** @enum {string} */
             report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";
@@ -6384,6 +6642,44 @@ export interface components {
              */
             count: number;
         };
+        /** @description Edits a draft or scheduled announcement, with the same fields as a new one. status: absent keeps it as it is, DRAFT turns a scheduled one back into a draft, SCHEDULED (re)schedules it, SENT sends it now. scheduledFor: absent keeps the scheduled time. */
+        UpdateAnnouncementRequest: {
+            /** @enum {string} */
+            audience: "ALL" | "TEAMS" | "EMPLOYEES";
+            /** @description Required unless DRAFT. */
+            body?: string;
+            /** @description Absent means no. */
+            confirmationRequested?: boolean;
+            /** @description EMPLOYEES only (active employees); required unless DRAFT. */
+            employeeIds?: string[];
+            /** Format: date-time */
+            eventEndsAt?: string;
+            /** Format: date-time */
+            eventStartsAt?: string;
+            locationAddress?: string;
+            locationName?: string;
+            /**
+             * @description Absent means IMPORTANT.
+             * @enum {string}
+             */
+            priority?: "NORMAL" | "IMPORTANT" | "URGENT";
+            /**
+             * Format: date-time
+             * @description SCHEDULED only; in the future.
+             */
+            scheduledFor?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "SCHEDULED" | "SENT";
+            /** @description TEAMS only; required unless DRAFT. */
+            teamIds?: string[];
+            /** @example Winter safety briefing */
+            title: string;
+            /**
+             * Format: int64
+             * @description The version this edit is based on; CONFLICT when someone changed it meanwhile.
+             */
+            version: number;
+        };
         UpdateAssignmentRequest: {
             /** Format: uuid */
             jobSiteId?: string;
@@ -7059,6 +7355,13 @@ export interface operations {
     listAnnouncements: {
         parameters: {
             query?: {
+                status?: ("DRAFT" | "SCHEDULED" | "SENT")[] | null;
+                audience?: "ALL" | "TEAMS" | "EMPLOYEES" | null;
+                teamId?: string | null;
+                priority?: "NORMAL" | "IMPORTANT" | "URGENT" | null;
+                from?: string | null;
+                to?: string | null;
+                search?: string | null;
                 /** @description Zero-based page index (0..N) */
                 page?: number;
                 /** @description The size of the page to be returned */
@@ -7120,7 +7423,49 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnnouncementResponse"];
+                    "application/json": components["schemas"]["PublishedAnnouncementResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    previewAnnouncementAudience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementAudienceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementAudiencePreview"];
                 };
             };
             /** @description Client error (see `code`). */
@@ -7144,6 +7489,128 @@ export interface operations {
         };
     };
     getAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedAnnouncementResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAnnouncementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedAnnouncementResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    cancelAnnouncement: {
         parameters: {
             query?: never;
             header?: never;
@@ -10757,6 +11224,8 @@ export interface operations {
         parameters: {
             query?: {
                 unreadOnly?: boolean | null;
+                priority?: "NORMAL" | "IMPORTANT" | "URGENT" | null;
+                pinned?: boolean | null;
                 /** @description Zero-based page index (0..N) */
                 page?: number;
                 /** @description The size of the page to be returned */
@@ -11962,6 +12431,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listReportApprovalWeeks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportApprovalWeeksRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportApprovalWeeks"];
+                };
             };
             /** @description Client error (see `code`). */
             "4XX": {

@@ -85,6 +85,13 @@ Where the drawings and the rules disagree, this is what we build. Policy values 
 - **Login attempts.** `AUTH_INVALID_CREDENTIALS` may carry an optional `remainingAttempts` (shown as "3 attempts left" when 3 or fewer remain). Failures are counted per normalised login whether or not the account exists, so responses don't reveal which accounts exist.
 - **Sick certificate deadline.** `certificateDueOn` = the Nth working day after the sick leave ends (policy `sickCertificateDueWorkingDays`, default 1). It is shown in the app; nothing changes automatically when it passes.
 - **Notification Undo.** `POST /me/notifications/{id}/unread` → 204 undoes "mark as read".
+- **Announcements in the app** (user decision 2026-12-04). The mobile design draws none of these, so they are built from existing components and tokens:
+  - the priority chip;
+  - Important announcements pinned for 24 h;
+  - unread Urgent announcements on Home;
+  - the "Confirm" button when the office asks for a read confirmation.
+
+  Priority: Normal is listed only, Important pushes silently, Urgent pushes with sound.
 - **Sync error reference.** Error screens show the problem `reference` when there is one; the drawn `SYNC-503` is only an example.
 - **Typography and colours.** `tokens.json`, `text-styles.json` and `design/handoff/` win over stale boards and component masters. Drawn sizes without an `FG/` style use the component text variants in `src/theme`.
 
