@@ -29,7 +29,7 @@ export function Breadcrumbs({ crumbs, className }: { crumbs: readonly Crumb[]; c
           return (
             <Fragment key={`${crumb.label}-${index}`}>
               {index > 0 ? (
-                <li aria-hidden className="flex shrink-0 text-text-disabled">
+                <li aria-hidden className="flex shrink-0 text-text-disabled max-tablet:hidden">
                   <ChevronRight className="size-12" strokeWidth={2} />
                 </li>
               ) : null}

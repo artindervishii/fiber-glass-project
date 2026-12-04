@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { parseTheme, THEME_COOKIE, themeClass } from '@/lib/preferences/theme';
+import { AlbanianDatesProvider } from '@/i18n/AlbanianDatesProvider';
 import { Providers } from './providers';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,9 +29,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} className={themeClass(theme)} suppressHydrationWarning>
       <body>
-        <NextIntlClientProvider>
-          <Providers theme={theme}>{children}</Providers>
-        </NextIntlClientProvider>
+        <AlbanianDatesProvider>
+          <NextIntlClientProvider>
+            <Providers theme={theme}>{children}</Providers>
+          </NextIntlClientProvider>
+        </AlbanianDatesProvider>
       </body>
     </html>
   );

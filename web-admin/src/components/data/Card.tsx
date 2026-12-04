@@ -19,7 +19,9 @@ export interface CardProps {
 
 /**
  * A card: surface, 1 px border, radius 12, no shadow, and an optional header with a divider. Never put a card
- * inside a card; group rows inside one card with dividers instead.
+ * inside a card; group rows inside one card with dividers instead. It clips its content to the rounded corners
+ * without becoming a scroll container (overflow: clip), so a table's sticky header inside it sticks under the top
+ * bar instead of covering the first row.
  */
 export function Card({
   title,
@@ -36,7 +38,7 @@ export function Card({
     <Tag
       aria-label={ariaLabel}
       className={cn(
-        'flex min-w-0 flex-col overflow-hidden rounded-card border border-admin-border-default bg-surface-default',
+        'flex min-w-0 flex-col overflow-clip rounded-card border border-admin-border-default bg-surface-default',
         className,
       )}
     >
