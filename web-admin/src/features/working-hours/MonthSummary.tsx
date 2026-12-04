@@ -154,71 +154,68 @@ export function MonthSummary({ from, to }: { from: string; to: string }) {
 
   return (
     <div className="flex flex-col gap-16">
-      {/* The table's scroll area isn't positioned, so its hidden "Row actions" label would widen the page. */}
-      <div className="relative min-w-0 overflow-x-clip">
-        <DataTable<SummaryRow>
-          label={t('label')}
-          columns={columns}
-          data={rows}
-          getRowId={(row) => row.employee.id}
-          status={list.status}
-          error={list.error}
-          onRetry={() => void list.refetch()}
-          fetching={list.isFetching && list.isPlaceholderData}
-          loadingLabel={tTable('loading')}
-          page={list.data}
-          onPageChange={(next) => params.set({ page: next || undefined })}
-          onPageSizeChange={(next) => params.set({ size: next, page: undefined })}
-          itemsLabel={(total) => t('items', { total })}
-          onRowClick={(row) => router.push(recordRoutes.employeeHours(row.employee.id, from))}
-          rowActions={(row) => (
-            <>
-              <MenuItem
-                icon={<ExternalLink strokeWidth={1.75} />}
-                onSelect={() => router.push(recordRoutes.employeeHours(row.employee.id, from))}
-              >
-                {tActions('open')}
-              </MenuItem>
-              <MenuItem
-                icon={<UserRound strokeWidth={1.75} />}
-                onSelect={() => router.push(recordRoutes.employee(row.employee.id))}
-              >
-                {tActions('openEmployee')}
-              </MenuItem>
-            </>
-          )}
-          toolbar={
-            <FilterBar
-              search={{ value: text, onValueChange: setText, label: tTable('search') }}
-              filters={
-                <ChoiceFilter
-                  label={tTable('team')}
-                  value={teamId}
-                  options={teamOptions}
-                  loading={teams.isPending}
-                  failed={teams.isError}
-                  onChange={(value) => params.set({ team: value, page: undefined })}
-                />
-              }
-            />
-          }
-          empty={
-            filtered ? (
-              <NoResults
-                query={search}
-                onClear={() => {
-                  setText('');
-                  params.set({ q: undefined, team: undefined, page: undefined });
-                }}
-              >
-                {tTable('noResults')}
-              </NoResults>
-            ) : (
-              <EmptyState title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
-            )
-          }
-        />
-      </div>
+      <DataTable<SummaryRow>
+        label={t('label')}
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.employee.id}
+        status={list.status}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+        fetching={list.isFetching && list.isPlaceholderData}
+        loadingLabel={tTable('loading')}
+        page={list.data}
+        onPageChange={(next) => params.set({ page: next || undefined })}
+        onPageSizeChange={(next) => params.set({ size: next, page: undefined })}
+        itemsLabel={(total) => t('items', { total })}
+        onRowClick={(row) => router.push(recordRoutes.employeeHours(row.employee.id, from))}
+        rowActions={(row) => (
+          <>
+            <MenuItem
+              icon={<ExternalLink strokeWidth={1.75} />}
+              onSelect={() => router.push(recordRoutes.employeeHours(row.employee.id, from))}
+            >
+              {tActions('open')}
+            </MenuItem>
+            <MenuItem
+              icon={<UserRound strokeWidth={1.75} />}
+              onSelect={() => router.push(recordRoutes.employee(row.employee.id))}
+            >
+              {tActions('openEmployee')}
+            </MenuItem>
+          </>
+        )}
+        toolbar={
+          <FilterBar
+            search={{ value: text, onValueChange: setText, label: tTable('search') }}
+            filters={
+              <ChoiceFilter
+                label={tTable('team')}
+                value={teamId}
+                options={teamOptions}
+                loading={teams.isPending}
+                failed={teams.isError}
+                onChange={(value) => params.set({ team: value, page: undefined })}
+              />
+            }
+          />
+        }
+        empty={
+          filtered ? (
+            <NoResults
+              query={search}
+              onClear={() => {
+                setText('');
+                params.set({ q: undefined, team: undefined, page: undefined });
+              }}
+            >
+              {tTable('noResults')}
+            </NoResults>
+          ) : (
+            <EmptyState title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
+          )
+        }
+      />
       <p className="flex items-start gap-8 px-4 fga-caption text-admin-text-tertiary">
         <Info aria-hidden className="mt-2 size-12 shrink-0" strokeWidth={2} />
         {t('note')}
