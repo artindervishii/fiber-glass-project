@@ -36,18 +36,40 @@ export interface WeekStrandProps {
 
 const MARKER = 14;
 const TRACK = 2;
+const RING = 2;
 
+/**
+ * Day marker on the strand. Each kind has its own shape, and the day's value text says the same thing, so
+ * colour never carries the meaning alone:
+ * - `recorded`: solid ink dot. `off` / `future`: hollow ring.
+ * - `today`: accent ring (a small selection detail). `break`: amber ring.
+ * - `leave`: grey diamond. `attention`: red ring with an exclamation mark (an open day).
+ */
 export function StrandMarker({ kind }: { kind: StrandDayKind }) {
   const { colors } = useTheme();
   const c = MARKER / 2;
+  const ringRadius = c - RING / 2;
   switch (kind) {
     case 'recorded':
+      return (
+        <Svg width={MARKER} height={MARKER}>
+          <Circle cx={c} cy={c} r={c} fill={colors.surfaceDefault} />
+          <Circle cx={c} cy={c} r={c - RING} fill={colors.textPrimary} />
+        </Svg>
+      );
     case 'off':
     case 'future':
       return (
         <Svg width={MARKER} height={MARKER}>
-          <Circle cx={c} cy={c} r={c} fill={kind === 'recorded' ? colors.textPrimary : colors.borderStrong} />
-          <Circle cx={c} cy={c} r={c - 1} stroke={colors.surfaceDefault} strokeWidth={2} fill="none" />
+          <Circle cx={c} cy={c} r={c} fill={colors.surfaceDefault} />
+          <Circle
+            cx={c}
+            cy={c}
+            r={ringRadius - 1}
+            stroke={colors.borderStrong}
+            strokeWidth={RING / 2 + 0.5}
+            fill="none"
+          />
         </Svg>
       );
     case 'today':
@@ -58,23 +80,37 @@ export function StrandMarker({ kind }: { kind: StrandDayKind }) {
           <Circle
             cx={c}
             cy={c}
-            r={c - 1.5}
+            r={ringRadius}
             stroke={kind === 'today' ? colors.accentDefault : colors.statusWarning}
-            strokeWidth={3}
+            strokeWidth={RING}
             fill="none"
+          />
+          <Circle
+            cx={c}
+            cy={c}
+            r={RING}
+            fill={kind === 'today' ? colors.accentDefault : colors.statusWarning}
           />
         </Svg>
       );
     case 'leave':
       return (
         <Svg width={MARKER} height={MARKER}>
-          <Path d="M7 0 L14 7 L7 14 L0 7 Z" fill={colors.accentDefault} />
+          <Path
+            d="M7 1 L13 7 L7 13 L1 7 Z"
+            fill={colors.statusNeutral}
+            stroke={colors.surfaceDefault}
+            strokeWidth={1}
+          />
         </Svg>
       );
     case 'attention':
       return (
         <Svg width={MARKER} height={MARKER}>
-          <Path d="M7 1 L14 13 L0 13 Z" fill={colors.statusDanger} />
+          <Circle cx={c} cy={c} r={c} fill={colors.surfaceDefault} />
+          <Circle cx={c} cy={c} r={ringRadius} stroke={colors.statusDanger} strokeWidth={RING} fill="none" />
+          <Path d="M7 4 L7 7.6" stroke={colors.statusDanger} strokeWidth={RING} strokeLinecap="round" />
+          <Circle cx={c} cy={10} r={1.1} fill={colors.statusDanger} />
         </Svg>
       );
   }
@@ -84,7 +120,7 @@ function valueColor(kind: StrandDayKind): ColorName {
   return kind === 'attention' ? 'statusDangerText' : 'textPrimary';
 }
 
-/** "This week" card with the fibre strand of seven day markers (handoff 2 "Strand / Week"). */
+/** "This week" card: the week total against its target and the strand of seven day markers. */
 export function WeekStrand({
   title,
   total,
@@ -95,14 +131,14 @@ export function WeekStrand({
   testID,
 }: WeekStrandProps) {
   const theme = useTheme();
-  const body = (
+  const body = (pressed: boolean) => (
     <View
       style={[
         styles.card,
         {
           borderRadius: theme.radius.card,
           borderColor: theme.colors.borderDefault,
-          backgroundColor: theme.colors.surfaceDefault,
+          backgroundColor: pressed ? theme.colors.surfacePressed : theme.colors.surfaceDefault,
           padding: theme.space[16],
           gap: theme.space[12],
         },
@@ -113,7 +149,7 @@ export function WeekStrand({
           {title}
         </Text>
         <Text variant="numeralRow">{total}</Text>
-        <Text variant="labelCaption" color="textTertiary">
+        <Text variant="labelCaption" color="textSecondary">
           {target}
         </Text>
       </View>
@@ -137,7 +173,7 @@ export function WeekStrand({
               accessibilityLabel={day.accessibilityLabel ?? [day.label, day.value].filter(Boolean).join(', ')}
             >
               <StrandMarker kind={day.kind} />
-              <Text variant="labelStrandDay" color="textTertiary">
+              <Text variant="labelStrandDay" color="textSecondary">
                 {day.label}
               </Text>
               {day.value ? (
@@ -152,7 +188,7 @@ export function WeekStrand({
     </View>
   );
 
-  if (!onPress) return <View testID={testID}>{body}</View>;
+  if (!onPress) return <View testID={testID}>{body(false)}</View>;
   return (
     <Pressable
       testID={testID}
@@ -160,7 +196,7 @@ export function WeekStrand({
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${total} ${target}`}
     >
-      {body}
+      {({ pressed }) => body(pressed)}
     </Pressable>
   );
 }

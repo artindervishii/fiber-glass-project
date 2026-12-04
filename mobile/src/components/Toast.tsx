@@ -78,11 +78,12 @@ export function showToast(options: ToastOptions): void {
   useToastStore.getState().show(options);
 }
 
+/** Toasts sit on the inverse surface (navy in light, off-white in dark); icons use the inverse tones. */
 const TONES: Record<ToastTone, { icon: LucideIcon; color: ColorName }> = {
-  success: { icon: CircleCheck, color: 'statusLiveDot' },
-  saved: { icon: Smartphone, color: 'navigationActiveIcon' },
-  error: { icon: TriangleAlert, color: 'statusDanger' },
-  info: { icon: Info, color: 'navigationActiveIcon' },
+  success: { icon: CircleCheck, color: 'inverseSuccess' },
+  saved: { icon: Smartphone, color: 'inverseTextSecondary' },
+  error: { icon: TriangleAlert, color: 'inverseDanger' },
+  info: { icon: Info, color: 'inverseTextSecondary' },
 };
 
 function ToastView({ entry, bottomOffset }: { entry: ToastEntry; bottomOffset: number }) {
@@ -132,17 +133,18 @@ function ToastView({ entry, bottomOffset }: { entry: ToastEntry; bottomOffset: n
         style={[
           styles.toast,
           {
-            backgroundColor: theme.colors.surfaceBrand,
+            backgroundColor: theme.colors.inverseSurface,
             borderRadius: theme.radius.control,
-            paddingVertical: theme.space[12] + theme.space[2],
+            minHeight: theme.size.touchMinimum,
+            paddingVertical: theme.space[12],
             paddingHorizontal: theme.space[16],
             gap: theme.space[12],
             boxShadow: theme.elevation.toast,
           },
         ]}
       >
-        <Icon icon={tone.icon} size={theme.size.icon} color={theme.colors[tone.color]} />
-        <Text variant="labelField" color="textOnBrand" style={styles.message}>
+        <Icon icon={tone.icon} size={theme.size.iconMd} color={theme.colors[tone.color]} />
+        <Text variant="labelField" color="inverseText" style={styles.message}>
           {entry.message}
         </Text>
         {entry.action ? (
@@ -152,9 +154,9 @@ function ToastView({ entry, bottomOffset }: { entry: ToastEntry; bottomOffset: n
               dismiss(entry.id);
             }}
             accessibilityRole="button"
-            hitSlop={12}
+            hitSlop={theme.space[12]}
           >
-            <Text variant="titleBanner" color="navigationActiveIcon">
+            <Text variant="titleBanner" color="inverseText" style={styles.underline}>
               {entry.action.label}
             </Text>
           </Pressable>
@@ -178,4 +180,5 @@ const styles = StyleSheet.create({
   wrapper: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 480 },
   message: { flex: 1 },
+  underline: { textDecorationLine: 'underline' },
 });

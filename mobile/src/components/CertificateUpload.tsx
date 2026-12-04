@@ -43,14 +43,14 @@ export interface CertificateUploadProps {
 }
 
 const PROGRESS_HEIGHT = 4;
-const DASHED = 1.5;
+const DASHED = 1;
 /** Attached thumbnail and its placeholder page lines (design/screens/leave/certificate-attached). */
 const THUMB_WIDTH = 56;
 const THUMB_HEIGHT = 72;
 const PAGE_LINE_HEIGHT = 4;
 const PAGE_LINES = ['100%', '70%', '100%', '50%', '80%'] as const;
 
-/** Certificate upload (board "Upload"): empty, uploading (text + bar), attached, failed with retry. */
+/** Certificate upload: empty (dashed outline), uploading (text and bar), attached, failed with retry. */
 export function CertificateUpload({
   state,
   file,
@@ -85,12 +85,12 @@ export function CertificateUpload({
           { borderColor: theme.colors.borderStrong, borderWidth: DASHED, gap: theme.space[12] },
         ]}
       >
-        <Icon icon={File} size={theme.size.icon} color={theme.colors.textAccent} />
+        <Icon icon={File} size={theme.size.icon} color={theme.colors.textSecondary} />
         <View style={{ gap: theme.space[2] }}>
           <Text variant="bodyStrong" align="center">
             {title ?? t('upload.emptyTitle')}
           </Text>
-          <Text variant="labelCaption" color="textTertiary" align="center">
+          <Text variant="labelCaption" color="textSecondary" align="center">
             {t('upload.emptyHint')}
           </Text>
         </View>
@@ -131,7 +131,7 @@ export function CertificateUpload({
             <Text variant="bodyStrong" numberOfLines={1}>
               {file.name}
             </Text>
-            <Text variant="labelCaption" color="textTertiary">
+            <Text variant="labelCaption" color="textSecondary">
               {t('upload.progress', { done: uploadedLabel ?? '', total: file.sizeLabel, percent })}
             </Text>
           </View>
@@ -140,7 +140,7 @@ export function CertificateUpload({
               onPress={onCancel}
               accessibilityRole="button"
               accessibilityLabel={t('upload.cancelUpload')}
-              hitSlop={12}
+              hitSlop={theme.space[12]}
             >
               <Icon icon={X} size={theme.size.icon} color={theme.colors.textPrimary} />
             </Pressable>
@@ -149,10 +149,10 @@ export function CertificateUpload({
         <View
           accessibilityRole="progressbar"
           accessibilityValue={{ min: 0, max: 100, now: percent }}
-          style={[styles.track, { backgroundColor: theme.colors.surfaceSunken }]}
+          style={[styles.track, { backgroundColor: theme.colors.borderDefault }]}
         >
           <View
-            style={[styles.track, { width: `${percent}%`, backgroundColor: theme.colors.accentDefault }]}
+            style={[styles.track, { width: `${percent}%`, backgroundColor: theme.colors.actionPrimary }]}
           />
         </View>
       </View>
@@ -216,7 +216,7 @@ export function CertificateUpload({
           <Text variant="bodyStrong" numberOfLines={1}>
             {file.name}
           </Text>
-          <Text variant="labelCaption" color="textTertiary">
+          <Text variant="labelCaption" color="textSecondary">
             {file.sizeLabel}
           </Text>
           <StatusChip tone="success" icon={Check} label={t('upload.uploaded')} />
@@ -245,7 +245,7 @@ export function CertificateUpload({
         <IconTile icon={TriangleAlert} background="statusDangerSubtle" color="statusDangerText" />
         <View style={styles.flex}>
           <Text variant="titleRow">{t('upload.failed')}</Text>
-          <Text variant="labelCaption" color="textTertiary">
+          <Text variant="labelCaption" color="textSecondary">
             {`${file.name} · ${failedHint ?? t('upload.failedHint')}`}
           </Text>
         </View>

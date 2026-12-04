@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 
-import { useTheme, withAlpha, type ColorName } from '@/theme';
+import { useTheme, type ColorName } from '@/theme';
 
 import { AppButton } from './AppButton';
 import { SHEET_DURATION_MS } from './BottomSheet';
@@ -23,7 +23,7 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
   /** `danger`: destructive action first in Status/Danger (log out, cancel request). */
   tone?: ConfirmTone;
-  /** Icon tile above the title (default log out); `null` for none, as on the cancel-request dialog. */
+  /** Text-size icon above the title (default log out); `null` for none, as on the cancel-request dialog. */
   icon?: LucideIcon | null;
   /** Shows the confirm button as loading and blocks dismissal. */
   confirming?: boolean;
@@ -33,11 +33,12 @@ export interface ConfirmDialogProps {
 }
 
 const DIALOG_WIDTH = 342;
-const ENTER_OFFSET = 24;
-/** Dialog shadow: 0 16 48, scrim colour at 30 % (design/screens/profile/log-out-dialog). */
-const SHADOW_ALPHA = 0.3;
+const ENTER_OFFSET = 16;
 
-/** Confirmation dialog (board "Dialog"): destructive action first, the safe action below. */
+/**
+ * Confirmation dialog: the raised surface with radius 12 and the overlay shadow, the confirming action first
+ * (solid red when it destroys something) and the safe action below.
+ */
 export function ConfirmDialog({
   visible,
   title,
@@ -64,8 +65,7 @@ export function ConfirmDialog({
 
   if (!mounted) return null;
 
-  const tileBackground: ColorName = tone === 'danger' ? 'statusDangerSubtle' : 'accentSubtle';
-  const tileColor: ColorName = tone === 'danger' ? 'statusDangerText' : 'textAccent';
+  const iconColor: ColorName = tone === 'danger' ? 'statusDangerText' : 'textSecondary';
   const dismiss = () => {
     if (!confirming) onCancel();
   };
@@ -95,12 +95,12 @@ export function ConfirmDialog({
               backgroundColor: theme.colors.surfaceRaised,
               borderRadius: theme.radius.sheet,
               padding: theme.space[24],
-              boxShadow: `0px 16px 48px ${withAlpha(theme.colors.overlayScrim.slice(0, 7), SHADOW_ALPHA)}`,
+              boxShadow: theme.elevation.overlay,
             },
             dialogStyle,
           ]}
         >
-          {icon ? <IconTile icon={icon} size={48} background={tileBackground} color={tileColor} /> : null}
+          {icon ? <IconTile icon={icon} size={48} color={iconColor} /> : null}
           <View style={{ gap: theme.space[8], marginTop: icon ? theme.space[12] : 0 }}>
             <Text variant="headingH2" accessibilityRole="header">
               {title}

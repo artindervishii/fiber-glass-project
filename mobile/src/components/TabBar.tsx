@@ -22,15 +22,19 @@ const TABS: Record<
   profile: { icon: User, label: 'tabs.profile' },
 };
 
-const PILL_WIDTH = 60;
-const PILL_HEIGHT = 32;
-const PILL_RADIUS = 10;
+const INDICATOR_WIDTH = 32;
+const INDICATOR_HEIGHT = 3;
+const BADGE = 18;
 
 function isTabKey(name: string): name is TabKey {
   return name in TABS;
 }
 
-/** Bottom navigation (handoff 2 "Tab bar"): 54 px plus the bottom inset, active pill, tabs switch instantly. */
+/**
+ * Bottom navigation: 56 px plus the bottom inset on the card surface. The active tab shows its icon and
+ * label in the ink colour, the label at 600, and a short accent indicator on the top edge, so the state
+ * never rests on colour alone. Tabs switch instantly.
+ */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
   const { t } = useTranslation('common');
@@ -41,7 +45,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
       style={[
         styles.bar,
         {
-          paddingTop: theme.space[8],
           paddingHorizontal: theme.space[8],
           paddingBottom: insets.bottom,
           minHeight: theme.size.tabBar + insets.bottom,
@@ -74,23 +77,36 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
             style={[styles.tab, { gap: theme.space[2], minHeight: theme.size.tabBar }]}
           >
-            <View style={styles.pill} collapsable={false}>
-              {focused ? (
-                // Its own view, mounted with the radius: on Android, changing the background colour of
-                // a rounded view on a tab switch drew the active pill with square corners.
-                <View
-                  testID={`tab-${route.name}-pill`}
-                  style={[styles.pillFill, { backgroundColor: theme.colors.navigationActivePill }]}
-                />
-              ) : null}
+            {focused ? (
+              // Mounted only on the focused tab: on Android, recolouring a rounded view on a tab switch
+              // drew it with square corners.
+              <View
+                testID={`tab-${route.name}-indicator`}
+                style={[
+                  styles.indicator,
+                  { backgroundColor: theme.colors.accentDefault, borderRadius: INDICATOR_HEIGHT / 2 },
+                ]}
+              />
+            ) : null}
+            <View>
               <Icon
                 icon={tab.icon}
                 size={theme.size.icon}
-                color={focused ? theme.colors.navigationActiveIcon : theme.colors.textTertiary}
+                color={focused ? theme.colors.textPrimary : theme.colors.textTertiary}
               />
               {badge !== undefined ? (
-                <View style={[styles.badge, { backgroundColor: theme.colors.statusDanger }]}>
-                  <Text variant="labelBadge" color="textOnBrand">
+                <View
+                  style={[
+                    styles.badge,
+                    {
+                      top: -theme.space[6],
+                      left: theme.size.icon - theme.space[8],
+                      paddingHorizontal: theme.space[4],
+                      backgroundColor: theme.colors.statusDanger,
+                    },
+                  ]}
+                >
+                  <Text variant="labelBadge" color="statusOnDanger" maxFontSizeMultiplier={1}>
                     {String(badge)}
                   </Text>
                 </View>
@@ -100,7 +116,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
               variant="labelTab"
               color={focused ? 'textPrimary' : 'textTertiary'}
               numberOfLines={1}
-              style={focused ? withWeight('labelTab', 700) : null}
+              style={focused ? withWeight('labelTab', 600) : null}
             >
               {label}
             </Text>
@@ -113,29 +129,19 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: 1 },
-  tab: { flex: 1, alignItems: 'center' },
-  pill: {
-    width: PILL_WIDTH,
-    height: PILL_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pillFill: {
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  indicator: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    width: PILL_WIDTH,
-    height: PILL_HEIGHT,
-    borderRadius: PILL_RADIUS,
+    top: -1,
+    alignSelf: 'center',
+    width: INDICATOR_WIDTH,
+    height: INDICATOR_HEIGHT,
   },
   badge: {
     position: 'absolute',
-    top: -2,
-    right: 10,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
+    minWidth: BADGE,
+    height: BADGE,
+    borderRadius: BADGE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

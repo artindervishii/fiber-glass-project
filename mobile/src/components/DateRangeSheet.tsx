@@ -154,7 +154,7 @@ export function DateRangeSheet({
     >
       <View style={[styles.headerRow, { gap: theme.space[8] }]}>
         <View style={styles.flex}>
-          <Text variant="labelCaption" color="textTertiary">
+          <Text variant="labelCaption" color="textSecondary">
             {t('dateRange.title')}
           </Text>
           <Text variant="headingH2" accessibilityLiveRegion="polite">
@@ -223,6 +223,7 @@ export function DateRangeSheet({
                   accessibilityRole="button"
                   accessibilityLabel={formatDate(day)}
                   accessibilityState={{ selected: endpoint || inside, disabled }}
+                  hitSlop={{ top: theme.space[2], bottom: theme.space[2] }}
                   style={[
                     styles.cell,
                     styles.day,
@@ -232,13 +233,14 @@ export function DateRangeSheet({
                       backgroundColor: endpoint
                         ? theme.colors.actionPrimary
                         : inside
-                          ? theme.colors.accentSubtle
+                          ? // A neutral tonal band one step above the sheet in both themes; cyan stays off large fills.
+                            theme.colors.actionSecondaryPressed
                           : undefined,
                     },
                   ]}
                 >
                   <Text
-                    variant="bodyStrong"
+                    variant="numeralBody"
                     color={
                       endpoint
                         ? 'actionOnPrimary'
@@ -260,11 +262,11 @@ export function DateRangeSheet({
       </View>
 
       {range.from && !range.to ? (
-        <Text variant="labelCaption" color="textTertiary">
+        <Text variant="labelCaption" color="textSecondary">
           {t('dateRange.pickEnd')}
         </Text>
       ) : note ? (
-        <Text variant="labelCaption" color="textTertiary">
+        <Text variant="labelCaption" color="textSecondary">
           {note}
         </Text>
       ) : null}

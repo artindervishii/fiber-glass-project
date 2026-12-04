@@ -11,6 +11,7 @@ import { Text } from './Text';
 
 const HOME_HEADER_HEIGHT = 64;
 const BADGE = 18;
+const BADGE_RING = 2;
 const MAX_BADGE = 9;
 
 // ---------------------------------------------------------------- IconButton
@@ -25,7 +26,7 @@ export interface IconButtonProps {
   children?: ReactNode;
 }
 
-/** 48 × 48 icon button (board 2 "Icon buttons"). */
+/** 48 × 48 icon button: bare (ghost) or outlined on the card surface (`bordered`, the bell on Home). */
 export function IconButton({
   icon,
   accessibilityLabel,
@@ -91,16 +92,15 @@ export function HomeHeader({ date, greeting, unreadCount, onBellPress }: HomeHea
         styles.homeHeader,
         {
           minHeight: HOME_HEADER_HEIGHT,
-          paddingLeft: theme.size.screenMargin,
-          paddingRight: theme.space[12] + theme.space[2],
-          paddingTop: theme.space[6],
-          paddingBottom: theme.space[8] + theme.space[2],
+          paddingHorizontal: theme.size.screenMargin,
+          paddingTop: theme.space[8],
+          paddingBottom: theme.space[12],
           gap: theme.space[12],
         },
       ]}
     >
       <View style={styles.flex}>
-        <Text variant="labelCaption" color="textTertiary" numberOfLines={1}>
+        <Text variant="labelCaption" color="textSecondary" numberOfLines={1}>
           {date}
         </Text>
         <Text variant="headingH2" numberOfLines={2} accessibilityRole="header">
@@ -109,8 +109,20 @@ export function HomeHeader({ date, greeting, unreadCount, onBellPress }: HomeHea
       </View>
       <IconButton icon={Bell} accessibilityLabel={label} onPress={onBellPress} bordered testID="home-bell">
         {unreadCount > 0 ? (
-          <View style={[styles.badge, { backgroundColor: theme.colors.statusDanger }]} pointerEvents="none">
-            <Text variant="labelBadge" color="textOnBrand" maxFontSizeMultiplier={1}>
+          <View
+            style={[
+              styles.badge,
+              {
+                top: theme.space[4],
+                left: theme.size.touchMinimum / 2,
+                paddingHorizontal: theme.space[4],
+                backgroundColor: theme.colors.statusDanger,
+                borderColor: theme.colors.surfaceDefault,
+              },
+            ]}
+            pointerEvents="none"
+          >
+            <Text variant="labelBadge" color="statusOnDanger" maxFontSizeMultiplier={1}>
               {unreadCount > MAX_BADGE ? `${MAX_BADGE}+` : String(unreadCount)}
             </Text>
           </View>
@@ -132,7 +144,7 @@ export interface ScreenHeaderProps {
   showDivider?: boolean;
 }
 
-/** Title bar (56, back button 48 × 48, FG/Heading/Screen) or tab-screen large title. */
+/** Title bar (56, back button 48 × 48, Heading/Screen 18) or the tab-screen title (Title/Large 24). */
 export function ScreenHeader({ title, onBack, action, showDivider = false }: ScreenHeaderProps) {
   const theme = useTheme();
   const { t } = useTranslation('common');
@@ -142,7 +154,7 @@ export function ScreenHeader({ title, onBack, action, showDivider = false }: Scr
         styles.screenHeader,
         {
           minHeight: theme.size.header,
-          paddingLeft: onBack ? theme.space[6] : theme.size.screenMargin,
+          paddingLeft: onBack ? theme.space[8] : theme.size.screenMargin,
           paddingRight: action ? theme.space[8] : theme.size.screenMargin,
           gap: theme.space[4],
           borderBottomColor: theme.colors.borderDefault,
@@ -179,12 +191,10 @@ const styles = StyleSheet.create({
   screenHeader: { flexDirection: 'row', alignItems: 'center' },
   badge: {
     position: 'absolute',
-    top: 6,
-    left: 24,
-    minWidth: BADGE,
-    height: BADGE,
-    borderRadius: BADGE / 2,
-    paddingHorizontal: 3,
+    minWidth: BADGE + BADGE_RING * 2,
+    height: BADGE + BADGE_RING * 2,
+    borderRadius: (BADGE + BADGE_RING * 2) / 2,
+    borderWidth: BADGE_RING,
     alignItems: 'center',
     justifyContent: 'center',
   },
