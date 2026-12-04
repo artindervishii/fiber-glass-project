@@ -2,6 +2,7 @@
   "day": {
     "today": "Heute",
     "now": "jetzt",
+    "since": "ab {time}",
     "target": "Soll {time}",
     "inProgress": "Läuft",
     "weekend": "Wochenende",
@@ -32,5 +33,218 @@
     "APPROVED": "Freigegeben",
     "CLARIFICATION_REQUESTED": "Rückfrage gestellt",
     "REOPENED": "Wieder geöffnet"
+  },
+  "page": {
+    "title": "Arbeitszeiten",
+    "description": "Von der mobilen App erfasst und Woche für Woche geprüft.",
+    "denied": "Ihre Rolle umfasst keine Arbeitszeiten anderer Mitarbeitender.",
+    "viewLabel": "Zeitraum",
+    "views": {
+      "week": "Woche",
+      "month": "Monat"
+    }
+  },
+  "overview": {
+    "label": "Summen der Woche",
+    "worked": "Gearbeitet",
+    "ofTarget": "von {target}",
+    "credited": "Dazu {credited} angerechnet für Urlaub und Feiertage",
+    "missing": "Fehlstunden",
+    "incompleteDays": "{count, plural, =0 {Keine unvollständigen Tage} one {# unvollständiger Tag} other {# unvollständige Tage}}",
+    "overtime": "Überstunden",
+    "overtimeCaption": "{count, plural, =0 {Niemand} one {# Person} other {# Personen}} · nach der Überstundenregel des Unternehmens",
+    "review": "Freigegeben",
+    "reviewValue": "{approved} von {total}",
+    "readyCaption": "{count, plural, =0 {Keine bereit zur Freigabe} one {# bereit zur Freigabe} other {# bereit zur Freigabe}}"
+  },
+  "banner": {
+    "runningTitle": "Woche {week} läuft noch",
+    "runningBody": "Wochen können jetzt freigegeben werden; später erfasste Zeit öffnet sie wieder.",
+    "pending": "{count, plural, one {Bei # Person ist eine Zeitkorrektur offen; diese Woche kann nach der Entscheidung freigegeben werden.} other {Bei # Personen ist eine Zeitkorrektur offen; ihre Wochen können nach der Entscheidung freigegeben werden.}}",
+    "completeTitle": "Woche {week} ist abgeschlossen",
+    "completeBody": "{count, plural, =0 {Keine Stundenzettel sind bereit zur Freigabe.} one {# Stundenzettel ist bereit zur Freigabe.} other {# Stundenzettel sind bereit zur Freigabe.}}"
+  },
+  "tabs": {
+    "label": "Prüfstatus",
+    "all": "Alle",
+    "NOT_REVIEWED": "Nicht geprüft",
+    "REOPENED": "Wieder geöffnet",
+    "CLARIFICATION_REQUESTED": "Rückfrage",
+    "APPROVED": "Freigegeben"
+  },
+  "table": {
+    "label": "Stundenzettel der Woche {week}",
+    "employee": "Mitarbeiter/in",
+    "worked": "Gearbeitet",
+    "credited": "+{credited} angerechnet",
+    "ofTarget": "von {target}",
+    "overtime": "Überstunden",
+    "missing": "Fehlt",
+    "review": "Prüfung",
+    "loading": "Stundenzettel werden geladen …",
+    "items": "{total, plural, one {# Stundenzettel} other {# Stundenzettel}}",
+    "search": "Mitarbeiter/in suchen",
+    "team": "Team",
+    "noResults": "Keine Stundenzettel passen zu diesen Filtern.",
+    "emptyTabTitle": "Keine Stundenzettel mit diesem Status",
+    "emptyTabBody": "Noch keine Woche hat diesen Prüfstatus.",
+    "showAll": "Alle anzeigen",
+    "emptyTitle": "Keine Stundenzettel in dieser Woche",
+    "emptyBody": "Mitarbeitende Ihrer Teams erscheinen hier, sobald sie einen Arbeitszeitplan haben.",
+    "pendingCorrections": "{count, plural, one {# Korrektur offen} other {# Korrekturen offen}}",
+    "openIssues": "{count, plural, one {# Tag zu prüfen} other {# Tage zu prüfen}}",
+    "weekRunning": "Woche läuft"
+  },
+  "actions": {
+    "open": "Stundenzettel öffnen",
+    "openEmployee": "Mitarbeiter/in öffnen",
+    "approve": "Woche freigeben",
+    "clarify": "Rückfrage stellen",
+    "approveSelected": "{count, plural, one {# Woche freigeben} other {# Wochen freigeben}}"
+  },
+  "cell": {
+    "leaveShort": {
+      "ANNUAL": "UR",
+      "SICK": "KR",
+      "UNPAID": "UU",
+      "OTHER": "SO"
+    },
+    "holidayShort": "FT",
+    "missingEntry": "Fehlt",
+    "nothing": "nichts erfasst",
+    "describe": "{day}: {value}",
+    "describeState": "{day}: {value}, {state}"
+  },
+  "legend": {
+    "label": "Bedeutung der Markierungen",
+    "worked": "Gearbeitet",
+    "running": "Läuft heute",
+    "pending": "Korrektur offen oder Prüfung nötig",
+    "missingClockOut": "Arbeitsende fehlt",
+    "missingEntry": "Kein Eintrag an einem Arbeitstag",
+    "leave": "Abwesenheit",
+    "holiday": "Feiertag"
+  },
+  "month": {
+    "label": "Monatssummen",
+    "worked": "Gearbeitet",
+    "ofTarget": "von {target}",
+    "meter": "{worked} von {target} gearbeitet",
+    "credited": "Angerechnet",
+    "noCredited": "Keine",
+    "overtime": "Überstunden",
+    "missing": "Fehlt",
+    "breaks": "Pausen",
+    "days": "Arbeitstage",
+    "daysValue": "{worked} von {working}",
+    "issues": "Zu prüfen",
+    "items": "{total, plural, one {# Mitarbeiter/in} other {# Mitarbeitende}}",
+    "emptyTitle": "Keine Stundenzettel in diesem Monat",
+    "emptyBody": "Aktive Mitarbeitende Ihrer Teams erscheinen hier.",
+    "note": "Summen, wie das Backend sie berechnet. Angerechnete Zeit stammt aus Urlaub und Feiertagen; Überstunden folgen der Überstundenregel des Unternehmens.",
+    "issue": {
+      "missingClockOut": "{count, plural, one {# fehlendes Arbeitsende} other {# fehlende Arbeitsenden}}",
+      "needsReview": "{count, plural, one {# Tag zu prüfen} other {# Tage zu prüfen}}",
+      "incomplete": "{count, plural, one {# unvollständiger Tag} other {# unvollständige Tage}}",
+      "correctionPending": "{count, plural, one {# Korrektur offen} other {# Korrekturen offen}}",
+      "none": "Nichts zu prüfen"
+    }
+  },
+  "approve": {
+    "title": "{count, plural, one {Diese Woche freigeben?} other {# Wochen freigeben?}}",
+    "subtitle": "Freigegebene Stunden stehen für Lohnexporte bereit. Nichts wird gesperrt: Eine genehmigte Korrektur oder später erfasste Zeit öffnet die Woche wieder.",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "confirm": "{count, plural, one {Woche freigeben} other {# Wochen freigeben}}",
+    "approved": "{count, plural, one {Woche von {name} freigegeben} other {# Wochen freigegeben}}",
+    "changedSince": "sie hat sich seit dem Laden der Liste geändert",
+    "failedTitle": "{count, plural, one {Eine Woche wurde nicht freigegeben} other {# Wochen wurden nicht freigegeben}}",
+    "failedRow": "{name}: {reason}",
+    "period": "Zeitraum",
+    "employee": "Mitarbeiter/in",
+    "worked": "Gearbeitet",
+    "workedValue": "{worked} von {target}",
+    "overtime": "Überstunden",
+    "missing": "Fehlt",
+    "timesheets": "Stundenzettel",
+    "more": "und {count} weitere",
+    "issuesTitle": "{count, plural, one {# Tag sollte noch geprüft werden} other {# Tage sollten noch geprüft werden}}",
+    "issuesBody": "Ein fehlendes Arbeitsende oder ein zu prüfendes Ereignis kann die Stunden noch ändern. Sie können jetzt freigeben oder zuerst nachfragen.",
+    "runningTitle": "Diese Woche läuft noch",
+    "runningBody": "Nach der Freigabe erfasste Zeit öffnet die Woche wieder.",
+    "note": "Notiz",
+    "noteHint": "Wird im Verlauf der Woche gespeichert."
+  },
+  "clarify": {
+    "title": "Rückfrage stellen",
+    "subtitle": "Die Woche bleibt offen, bis sie freigegeben wird.",
+    "cancel": "Abbrechen",
+    "send": "Rückfrage senden",
+    "sent": "Rückfrage an {name} gesendet",
+    "failed": "Die Rückfrage konnte nicht gesendet werden",
+    "summary": "{worked} von {target} gearbeitet",
+    "missing": "{missing} fehlen",
+    "topics": "Was soll geklärt werden?",
+    "topic": {
+      "missingEntry": "Fehlender Eintrag",
+      "shortDay": "Kurzer Tag",
+      "longBreak": "Lange Pause",
+      "wrongJobSite": "Falsche Baustelle"
+    },
+    "template": {
+      "missingEntry": "Ein Arbeitstag dieser Woche hat keinen Eintrag. Haben Sie an diesem Tag gearbeitet? Bitte senden Sie eine Zeitkorrektur.",
+      "shortDay": "Ein Tag dieser Woche ist kürzer als geplant. Sind Sie früher gegangen oder fehlt ein Arbeitsbeginn?",
+      "longBreak": "Eine Pause dieser Woche ist ungewöhnlich lang. Wurde sie in der App beendet?",
+      "wrongJobSite": "Eine Sitzung dieser Woche ist auf einer anderen Baustelle erfasst. Bitte prüfen Sie das und senden Sie bei Bedarf eine Korrektur."
+    },
+    "message": "Nachricht an die Person",
+    "messageRequired": "Schreiben Sie die Frage an die Person.",
+    "messageHint": "Bis zu 1.000 Zeichen.",
+    "notified": "{name} sieht diese Frage in der mobilen App."
+  },
+  "entry": {
+    "denied": "Ihre Rolle umfasst nicht die Arbeitszeiten dieser Person.",
+    "loading": "Stundenzettel wird geladen",
+    "notFoundTitle": "Mitarbeiter/in nicht gefunden",
+    "notFoundBody": "Diese Person gibt es nicht oder sie gehört nicht zu Ihren Teams.",
+    "back": "Zurück zu den Arbeitszeiten",
+    "failed": "Der Stundenzettel konnte nicht geladen werden",
+    "openEmployee": "Mitarbeiter/in öffnen",
+    "clarify": "Rückfrage stellen",
+    "approve": "Woche freigeben",
+    "weekLabel": "Woche {week}",
+    "weekDays": "Tage der Woche {week}",
+    "openAttendance": "In Anwesenheit öffnen",
+    "loadingDay": "Tag wird geladen",
+    "dayFailed": "Der Tag konnte nicht geladen werden",
+    "review": {
+      "title": "Wochenprüfung",
+      "worked": "Gearbeitet",
+      "ofTarget": "{worked} von {target}",
+      "credited": "Angerechnet (Urlaub, Feiertage)",
+      "overtime": "Überstunden",
+      "missing": "Fehlt",
+      "breaks": "Pausen",
+      "overtimeRule": "Überstunden folgen der Überstundenregel des Unternehmens.",
+      "pendingTitle": "{count, plural, one {Eine Zeitkorrektur ist offen} other {# Zeitkorrekturen sind offen}}",
+      "pendingBody": "Die Woche kann freigegeben werden, sobald über die Korrektur entschieden ist.",
+      "reopenedTitle": "Am {date} wieder geöffnet",
+      "reopenedBody": "Die Stunden haben sich nach der Freigabe geändert.",
+      "questionTitle": "Rückfrage an die Person",
+      "running": "Die Woche läuft noch; die Summen können sich ändern.",
+      "history": "Verlauf",
+      "historyEmpty": "Noch nicht geprüft.",
+      "by": "{name} · {date}",
+      "system": "System",
+      "action": {
+        "APPROVED": "Freigegeben",
+        "CLARIFICATION_REQUESTED": "Rückfrage gestellt",
+        "REOPENED": "Wieder geöffnet"
+      },
+      "reopenReason": {
+        "CORRECTION_APPROVED": "Eine Zeitkorrektur wurde genehmigt.",
+        "ATTENDANCE_CHANGED": "Die erfasste Zeit hat sich geändert."
+      }
+    }
   }
 }

@@ -2,6 +2,7 @@
   "day": {
     "today": "Sot",
     "now": "tani",
+    "since": "nga {time}",
     "target": "Objektivi {time}",
     "inProgress": "Në vazhdim",
     "weekend": "Fundjavë",
@@ -32,5 +33,218 @@
     "APPROVED": "E miratuar",
     "CLARIFICATION_REQUESTED": "Kërkohet sqarim",
     "REOPENED": "E rihapur"
+  },
+  "page": {
+    "title": "Orët e punës",
+    "description": "Të regjistruara nga aplikacioni celular dhe të shqyrtuara javë pas jave.",
+    "denied": "Roli juaj nuk përfshin orët e punës së punonjësve të tjerë.",
+    "viewLabel": "Periudha",
+    "views": {
+      "week": "Java",
+      "month": "Muaji"
+    }
+  },
+  "overview": {
+    "label": "Totalet e javës",
+    "worked": "Punuar",
+    "ofTarget": "nga {target}",
+    "credited": "Plus {credited} të llogaritura për pushime dhe festa",
+    "missing": "Orë që mungojnë",
+    "incompleteDays": "{count, plural, =0 {Asnjë ditë e paplotë} one {# ditë e paplotë} other {# ditë të paplota}}",
+    "overtime": "Orë shtesë",
+    "overtimeCaption": "{count, plural, =0 {Askush} one {# punonjës} other {# punonjës}} · sipas rregullit të orëve shtesë të kompanisë",
+    "review": "Miratuar",
+    "reviewValue": "{approved} nga {total}",
+    "readyCaption": "{count, plural, =0 {Asnjë gati për miratim} one {# gati për miratim} other {# gati për miratim}}"
+  },
+  "banner": {
+    "runningTitle": "Java {week} është ende në vazhdim",
+    "runningBody": "Javët mund të miratohen tani; koha e regjistruar më vonë i rihap ato.",
+    "pending": "{count, plural, one {# punonjës ka një korrigjim kohe në pritje; ajo javë mund të miratohet pasi të vendoset.} other {# punonjës kanë një korrigjim kohe në pritje; javët e tyre mund të miratohen pasi të vendoset.}}",
+    "completeTitle": "Java {week} ka përfunduar",
+    "completeBody": "{count, plural, =0 {Asnjë fletë orësh nuk është gati për miratim.} one {# fletë orësh është gati për miratim.} other {# fletë orësh janë gati për miratim.}}"
+  },
+  "tabs": {
+    "label": "Statusi i shqyrtimit",
+    "all": "Të gjitha",
+    "NOT_REVIEWED": "Pa shqyrtuar",
+    "REOPENED": "Rihapur",
+    "CLARIFICATION_REQUESTED": "Sqarim",
+    "APPROVED": "Miratuar"
+  },
+  "table": {
+    "label": "Fletët e orëve të javës {week}",
+    "employee": "Punonjësi",
+    "worked": "Punuar",
+    "credited": "+{credited} të llogaritura",
+    "ofTarget": "nga {target}",
+    "overtime": "Orë shtesë",
+    "missing": "Mungon",
+    "review": "Shqyrtimi",
+    "loading": "Po ngarkohen fletët e orëve…",
+    "items": "{total, plural, one {# fletë orësh} other {# fletë orësh}}",
+    "search": "Kërko punonjës",
+    "team": "Ekipi",
+    "noResults": "Asnjë fletë orësh nuk përputhet me këta filtra.",
+    "emptyTabTitle": "Asnjë fletë orësh me këtë status",
+    "emptyTabBody": "Asnjë javë nuk e ka ende këtë status shqyrtimi.",
+    "showAll": "Shfaq të gjitha",
+    "emptyTitle": "Asnjë fletë orësh këtë javë",
+    "emptyBody": "Punonjësit e ekipeve tuaja shfaqen këtu sapo të kenë një orar pune.",
+    "pendingCorrections": "{count, plural, one {# korrigjim në pritje} other {# korrigjime në pritje}}",
+    "openIssues": "{count, plural, one {# ditë për t’u kontrolluar} other {# ditë për t’u kontrolluar}}",
+    "weekRunning": "Java në vazhdim"
+  },
+  "actions": {
+    "open": "Hap fletën e orëve",
+    "openEmployee": "Hap punonjësin",
+    "approve": "Mirato javën",
+    "clarify": "Kërko sqarim",
+    "approveSelected": "{count, plural, one {Mirato # javë} other {Mirato # javë}}"
+  },
+  "cell": {
+    "leaveShort": {
+      "ANNUAL": "PV",
+      "SICK": "PS",
+      "UNPAID": "PP",
+      "OTHER": "TJ"
+    },
+    "holidayShort": "FZ",
+    "missingEntry": "Mungon",
+    "nothing": "asgjë e regjistruar",
+    "describe": "{day}: {value}",
+    "describeState": "{day}: {value}, {state}"
+  },
+  "legend": {
+    "label": "Çfarë tregojnë shenjat",
+    "worked": "Punuar",
+    "running": "Në vazhdim sot",
+    "pending": "Korrigjim në pritje ose duhet shqyrtuar",
+    "missingClockOut": "Mungon mbarimi i punës",
+    "missingEntry": "Asnjë regjistrim në ditë pune",
+    "leave": "Pushim",
+    "holiday": "Festë zyrtare"
+  },
+  "month": {
+    "label": "Totalet mujore",
+    "worked": "Punuar",
+    "ofTarget": "nga {target}",
+    "meter": "{worked} nga {target} punuar",
+    "credited": "Të llogaritura",
+    "noCredited": "Asnjë",
+    "overtime": "Orë shtesë",
+    "missing": "Mungon",
+    "breaks": "Pushimet",
+    "days": "Ditë pune",
+    "daysValue": "{worked} nga {working}",
+    "issues": "Për kontroll",
+    "items": "{total, plural, one {# punonjës} other {# punonjës}}",
+    "emptyTitle": "Asnjë fletë orësh këtë muaj",
+    "emptyBody": "Punonjësit aktivë të ekipeve tuaja shfaqen këtu.",
+    "note": "Totalet siç i llogarit backend-i. Koha e llogaritur vjen nga pushimet dhe festat zyrtare; orët shtesë ndjekin rregullin e kompanisë.",
+    "issue": {
+      "missingClockOut": "{count, plural, one {# mbarim pune mungon} other {# mbarime pune mungojnë}}",
+      "needsReview": "{count, plural, one {# ditë duhet shqyrtuar} other {# ditë duhen shqyrtuar}}",
+      "incomplete": "{count, plural, one {# ditë e paplotë} other {# ditë të paplota}}",
+      "correctionPending": "{count, plural, one {# korrigjim në pritje} other {# korrigjime në pritje}}",
+      "none": "Asgjë për kontroll"
+    }
+  },
+  "approve": {
+    "title": "{count, plural, one {Të miratohet kjo javë?} other {Të miratohen # javë?}}",
+    "subtitle": "Orët e miratuara janë gati për eksportet e pagave. Asgjë nuk bllokohet: një korrigjim i miratuar ose koha e regjistruar më vonë e rihap javën.",
+    "close": "Mbyll",
+    "cancel": "Anulo",
+    "confirm": "{count, plural, one {Mirato javën} other {Mirato # javë}}",
+    "approved": "{count, plural, one {Java e {name} u miratua} other {# javë u miratuan}}",
+    "changedSince": "ka ndryshuar që kur u ngarkua lista",
+    "failedTitle": "{count, plural, one {Një javë nuk u miratua} other {# javë nuk u miratuan}}",
+    "failedRow": "{name}: {reason}",
+    "period": "Periudha",
+    "employee": "Punonjësi",
+    "worked": "Punuar",
+    "workedValue": "{worked} nga {target}",
+    "overtime": "Orë shtesë",
+    "missing": "Mungon",
+    "timesheets": "Fletët e orëve",
+    "more": "dhe {count} të tjerë",
+    "issuesTitle": "{count, plural, one {# ditë duhet ende parë} other {# ditë duhen ende parë}}",
+    "issuesBody": "Një mbarim pune që mungon ose një ngjarje për shqyrtim mund t’i ndryshojë ende orët. Mund ta miratoni tani ose të pyesni më parë.",
+    "runningTitle": "Kjo javë është ende në vazhdim",
+    "runningBody": "Koha e regjistruar pas miratimit e rihap javën.",
+    "note": "Shënim",
+    "noteHint": "Ruhet në historikun e javës."
+  },
+  "clarify": {
+    "title": "Kërko sqarim",
+    "subtitle": "Java mbetet e hapur derisa të miratohet.",
+    "cancel": "Anulo",
+    "send": "Dërgo kërkesën",
+    "sent": "U kërkua sqarim nga {name}",
+    "failed": "Kërkesa nuk mund të dërgohej",
+    "summary": "{worked} punuar nga {target}",
+    "missing": "{missing} mungojnë",
+    "topics": "Çfarë duhet sqaruar?",
+    "topic": {
+      "missingEntry": "Regjistrim që mungon",
+      "shortDay": "Ditë e shkurtër",
+      "longBreak": "Pushim i gjatë",
+      "wrongJobSite": "Kantier i gabuar"
+    },
+    "template": {
+      "missingEntry": "Një ditë pune e kësaj jave nuk ka regjistrim. A keni punuar atë ditë? Ju lutemi dërgoni një korrigjim kohe.",
+      "shortDay": "Një ditë e kësaj jave është më e shkurtër se e planifikuara. A ikët më herët, apo mungon një fillim pune?",
+      "longBreak": "Një pushim i kësaj jave është jashtëzakonisht i gjatë. A u mbyll në aplikacion?",
+      "wrongJobSite": "Një seancë e kësaj jave është regjistruar në një kantier tjetër. Ju lutemi kontrollojeni dhe dërgoni një korrigjim nëse duhet."
+    },
+    "message": "Mesazh për punonjësin",
+    "messageRequired": "Shkruani pyetjen për punonjësin.",
+    "messageHint": "Deri në 1.000 karaktere.",
+    "notified": "{name} e sheh këtë pyetje në aplikacionin celular."
+  },
+  "entry": {
+    "denied": "Roli juaj nuk përfshin orët e punës të këtij punonjësi.",
+    "loading": "Po ngarkohet fleta e orëve",
+    "notFoundTitle": "Punonjësi nuk u gjet",
+    "notFoundBody": "Ky punonjës nuk ekziston ose nuk është në ekipet tuaja.",
+    "back": "Kthehu te orët e punës",
+    "failed": "Fleta e orëve nuk mund të ngarkohej",
+    "openEmployee": "Hap punonjësin",
+    "clarify": "Kërko sqarim",
+    "approve": "Mirato javën",
+    "weekLabel": "Java {week}",
+    "weekDays": "Ditët e javës {week}",
+    "openAttendance": "Hap te prania",
+    "loadingDay": "Po ngarkohet dita",
+    "dayFailed": "Dita nuk mund të ngarkohej",
+    "review": {
+      "title": "Shqyrtimi i javës",
+      "worked": "Punuar",
+      "ofTarget": "{worked} nga {target}",
+      "credited": "Të llogaritura (pushime, festa)",
+      "overtime": "Orë shtesë",
+      "missing": "Mungon",
+      "breaks": "Pushimet",
+      "overtimeRule": "Orët shtesë ndjekin rregullin e orëve shtesë të kompanisë.",
+      "pendingTitle": "{count, plural, one {Një korrigjim kohe është në pritje} other {# korrigjime kohe janë në pritje}}",
+      "pendingBody": "Java mund të miratohet sapo të vendoset për korrigjimin.",
+      "reopenedTitle": "Rihapur më {date}",
+      "reopenedBody": "Orët ndryshuan pasi java u miratua.",
+      "questionTitle": "Pyetje për punonjësin",
+      "running": "Java është ende në vazhdim; totalet mund të ndryshojnë.",
+      "history": "Historiku",
+      "historyEmpty": "Ende pa shqyrtuar.",
+      "by": "{name} · {date}",
+      "system": "Sistemi",
+      "action": {
+        "APPROVED": "Miratuar",
+        "CLARIFICATION_REQUESTED": "U kërkua sqarim",
+        "REOPENED": "Rihapur"
+      },
+      "reopenReason": {
+        "CORRECTION_APPROVED": "U miratua një korrigjim kohe.",
+        "ATTENDANCE_CHANGED": "Koha e regjistruar ndryshoi."
+      }
+    }
   }
 }

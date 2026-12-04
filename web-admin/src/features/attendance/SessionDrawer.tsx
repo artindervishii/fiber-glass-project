@@ -135,7 +135,7 @@ export function SessionDrawer({
   );
 }
 
-function DayDetails({
+export function DayDetails({
   day,
   employeeId,
   highlightEvent,
