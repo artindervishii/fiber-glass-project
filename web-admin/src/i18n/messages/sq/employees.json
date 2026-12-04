@@ -19,7 +19,9 @@
     "jobTitle": "Pozicioni",
     "team": "Ekipi",
     "supervisor": "Mbikëqyrësi",
-    "status": "Statusi"
+    "weekly": "Orë javore",
+    "status": "Statusi",
+    "today": "Sot"
   },
   "none": "Asnjë",
   "noTeam": "Pa ekip",
@@ -32,6 +34,8 @@
   "filters": {
     "team": "Ekipi",
     "role": "Roli",
+    "invitation": "Ftesa",
+    "noInvitation": "Pa ftesë",
     "loadingOptions": "Po ngarkohet…",
     "optionsFailed": "Opsionet nuk u ngarkuan.",
     "noOptions": "Asnjë opsion"
@@ -459,5 +463,7 @@
     "emptyBody": "Ndryshimet në regjistrin e këtij punonjësi shfaqen këtu.",
     "by": "nga {name}",
     "openInAudit": "Hap në regjistrin e auditimit"
-  }
+  },
+  "weeklyValue": "{hours} orë",
+  "notWorking": "Nuk punon"
 }

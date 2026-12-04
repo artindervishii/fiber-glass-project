@@ -19,7 +19,9 @@
     "jobTitle": "Tätigkeit",
     "team": "Team",
     "supervisor": "Vorgesetzte",
-    "status": "Status"
+    "weekly": "Wochenstunden",
+    "status": "Status",
+    "today": "Heute"
   },
   "none": "Keine",
   "noTeam": "Kein Team",
@@ -32,6 +34,8 @@
   "filters": {
     "team": "Team",
     "role": "Rolle",
+    "invitation": "Einladung",
+    "noInvitation": "Keine Einladung",
     "loadingOptions": "Wird geladen …",
     "optionsFailed": "Die Auswahl konnte nicht geladen werden.",
     "noOptions": "Keine Auswahl"
@@ -459,5 +463,7 @@
     "emptyBody": "Änderungen am Datensatz dieses Mitarbeiters erscheinen hier.",
     "by": "von {name}",
     "openInAudit": "Im Audit-Log öffnen"
-  }
+  },
+  "weeklyValue": "{hours} Std.",
+  "notWorking": "Arbeitet nicht"
 }

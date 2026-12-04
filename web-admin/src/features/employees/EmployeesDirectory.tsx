@@ -8,7 +8,7 @@ import { useTimeZone, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/button/Button';
 import { EmptyState, NoResults } from '@/components/feedback/States';
-import { StatusBadge } from '@/components/feedback/StatusBadge';
+import { StatusBadge, StatusMark } from '@/components/feedback/StatusBadge';
 import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
 import { Tabs } from '@/components/navigation/Tabs';
 import { BulkBar } from '@/components/table/BulkBar';
@@ -23,11 +23,14 @@ import { useAccess, useCan } from '@/lib/auth/AccessProvider';
 import { recordRoutes } from '@/lib/routes/records';
 import { todayIn } from '@/components/date/dates';
 import { useTeamOptions } from '../teams/api';
+import { useDurationFormat } from '../working-hours/format';
 import { ActivateDialog, DeactivateDialog } from './AccountDialogs';
 import {
   EMPLOYEE_SORT_FIELDS,
   type EmployeeSortField,
   type EmployeeSummary,
+  INVITATION_FILTERS,
+  type InvitationFilter,
   useEmployeeCount,
   useEmployees,
   useRoles,
@@ -39,7 +42,7 @@ import { useQueryParams, useSearchParam } from './useQueryParams';
 type StatusTab = 'active' | 'inactive' | 'all';
 const STATUS_TABS: readonly StatusTab[] = ['active', 'inactive', 'all'];
 const DEFAULT_SORT: SortState<EmployeeSortField> = { field: 'lastName', direction: 'asc' };
-const HIDEABLE = ['employeeNumber', 'jobTitle', 'team', 'supervisor', 'status'] as const;
+const HIDEABLE = ['employeeNumber', 'jobTitle', 'team', 'supervisor', 'weekly', 'status', 'today'] as const;
 
 /** Employees (04): the directory with status tabs, search, team and role filters, and bulk actions. */
 export function EmployeesDirectory() {
@@ -68,12 +71,20 @@ function Directory() {
   const canManage = can('employees.manage');
   const canManageTeams = can('teams.manage');
   const canSeeHours = can('timesheets.read', 'TEAM');
+  // The backend adds today's state only to rows whose attendance the account may read.
+  const canSeeAttendance = can('attendance.read', 'TEAM');
+  const tAccount = useTranslations('employees.account.invitationStatus');
+  const { duration } = useDurationFormat();
 
   const status = (STATUS_TABS as readonly string[]).includes(params.get('status') ?? '')
     ? (params.get('status') as StatusTab)
     : 'active';
   const teamId = params.get('team');
   const role = params.get('role');
+  const invitationParam = params.get('invitation');
+  const invitation = (INVITATION_FILTERS as readonly string[]).includes(invitationParam ?? '')
+    ? (invitationParam as InvitationFilter)
+    : undefined;
   const page = params.getNumber('page', 0);
   const size = params.getNumber('size', DEFAULT_PAGE_SIZE);
   const sort = fromSortParam(params.get('sort'), EMPLOYEE_SORT_FIELDS) ?? DEFAULT_SORT;
@@ -96,6 +107,7 @@ function Directory() {
     search: searchApplied || undefined,
     teamId,
     role,
+    invitation,
     active: status === 'all' ? undefined : status === 'active',
   };
   const list = useEmployees(query);
@@ -104,14 +116,6 @@ function Directory() {
   const teams = useTeamOptions();
   const roles = useRoles(canManage || can('roles.manage'));
 
-  const supervisorsByTeam = useMemo(
-    () =>
-      new Map(
-        (teams.data ?? []).map((team) => [team.id, team.supervisors.map((s) => s.displayName).join(', ')]),
-      ),
-    [teams.data],
-  );
-
   const setFilter = (changes: Record<string, string | number | undefined>) => {
     setSelection({});
     params.set({ ...changes, page: undefined });
@@ -119,7 +123,7 @@ function Directory() {
 
   const rows = list.data?.items ?? [];
   const selectedRows = rows.filter((row) => selection[row.id]);
-  const filtered = Boolean(searchApplied || teamId || role);
+  const filtered = Boolean(searchApplied || teamId || role || invitation);
 
   const columns = useMemo(() => {
     const helper = dataTableColumns<EmployeeSummary>();
@@ -161,24 +165,54 @@ function Directory() {
       helper.display({
         id: 'supervisor',
         header: t('columns.supervisor'),
-        cell: ({ row }) => {
-          const names = row.original.team ? supervisorsByTeam.get(row.original.team.id) : undefined;
-          return names ? (
-            <span className="whitespace-nowrap">{names}</span>
+        cell: ({ row }) =>
+          row.original.supervisor ? (
+            <span className="whitespace-nowrap">{row.original.supervisor.displayName}</span>
           ) : (
             <EmptyValue label={t('none')} />
-          );
-        },
+          ),
+      }),
+      helper.display({
+        id: 'weekly',
+        header: t('columns.weekly'),
+        meta: { align: 'right' },
+        cell: ({ row }) =>
+          row.original.workSchedule ? (
+            <span className="whitespace-nowrap" title={row.original.workSchedule.name}>
+              {t('weeklyValue', { hours: duration(row.original.workSchedule.weeklyMinutes) })}
+            </span>
+          ) : (
+            <EmptyValue label={t('none')} />
+          ),
       }),
       helper.display({
         id: 'status',
         header: t('columns.status'),
         cell: ({ row }) => <StatusBadge status={row.original.active ? 'ACTIVE' : 'INACTIVE'} />,
       }),
+      ...(canSeeAttendance
+        ? [
+            helper.display({
+              id: 'today',
+              header: t('columns.today'),
+              cell: ({ row }) => {
+                const state = row.original.attendanceState;
+                if (!state || !row.original.active) return <EmptyValue label={t('none')} />;
+                return state === 'NOT_WORKING' ? (
+                  <StatusMark tone="neutral" hollow>
+                    {t('notWorking')}
+                  </StatusMark>
+                ) : (
+                  <StatusBadge status={state} />
+                );
+              },
+            }),
+          ]
+        : []),
     ]);
-  }, [supervisorsByTeam, t]);
+  }, [canSeeAttendance, duration, t]);
 
-  const columnLabels = HIDEABLE.map((id) => ({
+  const columnLabels = HIDEABLE.filter((id) => id !== 'today' || canSeeAttendance).map((id) => ({
     id,
     label: t(`columns.${id === 'employeeNumber' ? 'number' : id}`),
   }));
@@ -198,6 +232,10 @@ function Directory() {
     hint: team.supervisors.map((s) => s.displayName).join(', ') || undefined,
   }));
   const roleOptions = (roles.data ?? []).map((r) => ({ value: r.code, label: r.name }));
+  const invitationOptions = INVITATION_FILTERS.map((value) => ({
+    value,
+    label: value === 'NONE' ? t('filters.noInvitation') : tAccount(value),
+  }));
   const bulkEnabled = canManage || canManageTeams;
 
   return (
@@ -305,11 +343,19 @@ function Directory() {
                     onChange={(value) => setFilter({ role: value })}
                   />
                 ) : null}
+                {canManage ? (
+                  <ChoiceFilter
+                    label={t('filters.invitation')}
+                    value={invitation}
+                    options={invitationOptions}
+                    onChange={(value) => setFilter({ invitation: value })}
+                  />
+                ) : null}
               </>
             }
             onClearAll={() => {
               setSearchText('');
-              setFilter({ q: undefined, team: undefined, role: undefined });
+              setFilter({ q: undefined, team: undefined, role: undefined, invitation: undefined });
             }}
             actions={
               <ColumnsMenu
@@ -346,7 +392,7 @@ function Directory() {
               query={searchApplied || undefined}
               onClear={() => {
                 setSearchText('');
-                setFilter({ q: undefined, team: undefined, role: undefined });
+                setFilter({ q: undefined, team: undefined, role: undefined, invitation: undefined });
               }}
             >
               {status === 'active' ? t('noResultsActive') : t('noResults')}

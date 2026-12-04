@@ -36,11 +36,15 @@ export const DOCUMENT_CATEGORIES: readonly DocumentCategory[] = [
 export const DOCUMENT_ACCEPT = 'application/pdf,image/jpeg,image/png,image/heic,.heic';
 export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
+export const INVITATION_FILTERS = ['PENDING', 'EXPIRED', 'ACCEPTED', 'REVOKED', 'NONE'] as const;
+export type InvitationFilter = (typeof INVITATION_FILTERS)[number];
+
 export interface EmployeeListQuery extends PageRequest<EmployeeSortField> {
   search?: string;
   teamId?: string;
   active?: boolean;
   role?: string;
+  invitation?: InvitationFilter;
 }
 
 export const employeeKeys = {
@@ -66,6 +70,7 @@ function listParams(query: EmployeeListQuery) {
     ...(query.teamId ? { teamId: query.teamId } : {}),
     ...(query.active !== undefined ? { active: query.active } : {}),
     ...(query.role ? { role: query.role } : {}),
+    ...(query.invitation ? { invitation: query.invitation } : {}),
   };
 }
 

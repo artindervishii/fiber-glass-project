@@ -19,7 +19,9 @@
     "jobTitle": "Job title",
     "team": "Team",
     "supervisor": "Supervisor",
-    "status": "Status"
+    "weekly": "Weekly hours",
+    "status": "Status",
+    "today": "Today"
   },
   "none": "None",
   "noTeam": "No team",
@@ -32,6 +34,8 @@
   "filters": {
     "team": "Team",
     "role": "Role",
+    "invitation": "Invitation",
+    "noInvitation": "No invitation",
     "loadingOptions": "Loading…",
     "optionsFailed": "The options could not be loaded.",
     "noOptions": "No options"
@@ -459,5 +463,7 @@
     "emptyBody": "Changes to this employee's record appear here.",
     "by": "by {name}",
     "openInAudit": "Open in audit log"
-  }
+  },
+  "weeklyValue": "{hours} h",
+  "notWorking": "Not working"
 }
