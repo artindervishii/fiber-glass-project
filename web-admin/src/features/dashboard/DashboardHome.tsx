@@ -189,7 +189,7 @@ function AttentionRow({
       className={cn(
         'flex min-h-56 items-center gap-12 px-16 py-8 transition-colors duration-150 outline-none',
         'hover:bg-admin-surface-subtle focus-visible:bg-admin-surface-subtle',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus focus-visible:outline-solid',
       )}
     >
       <span aria-hidden className={cn('flex shrink-0 [&_svg]:size-16', ICON_TONES[item.tone])}>
