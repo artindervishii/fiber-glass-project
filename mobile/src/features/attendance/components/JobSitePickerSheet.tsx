@@ -151,17 +151,17 @@ export function JobSitePickerSheet({
                   <View
                     style={[
                       styles.outer,
-                      { borderColor: selected ? theme.colors.accentDefault : theme.colors.borderStrong },
+                      { borderColor: selected ? theme.colors.actionPrimary : theme.colors.borderStrong },
                     ]}
                   >
                     {selected ? (
-                      <View style={[styles.inner, { backgroundColor: theme.colors.accentDefault }]} />
+                      <View style={[styles.inner, { backgroundColor: theme.colors.actionPrimary }]} />
                     ) : null}
                   </View>
                   <View style={styles.flex}>
                     <Text variant="bodyStrong">{site.name}</Text>
                     {subline ? (
-                      <Text variant="labelCaption" color="textTertiary">
+                      <Text variant="labelCaption" color="textSecondary">
                         {subline}
                       </Text>
                     ) : null}
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
-  divider: { height: StyleSheet.hairlineWidth * 2 },
+  divider: { height: 1 },
   outer: {
     width: OUTER,
     height: OUTER,

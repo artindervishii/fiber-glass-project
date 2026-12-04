@@ -1,10 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
-import { Check, MapPin, MapPinOff, RefreshCw, Smartphone, TriangleAlert } from 'lucide-react-native';
+import { CircleCheck, MapPin, MapPinOff, RefreshCw, Smartphone, TriangleAlert } from 'lucide-react-native';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AppButton, HeroCard, IconTile, Screen, Text, WeekStrand, type HeroFooter } from '@/components';
+import { AppButton, HeroCard, Icon, Screen, Text, WeekStrand, type HeroFooter } from '@/components';
 import { useCurrentUser } from '@/features/auth';
 import { useMyProfile } from '@/features/profile/api';
 import { formatDuration, formatTime, formatWeekdayDate } from '@/i18n/format';
@@ -101,16 +101,16 @@ export function WorkCompletedScreen() {
           <AppButton label={t('completed.backHome')} onPress={goHome} testID="completed-home" />
           <AppButton
             label={t('completed.viewDetails')}
-            variant="text"
+            variant="ghost"
             onPress={() => router.push({ pathname: '/hours/day/[date]', params: { date: derived.today } })}
             testID="completed-details"
           />
         </>
       }
     >
-      <View style={[styles.title, { gap: theme.space[16], paddingTop: theme.space[12] }]}>
-        <IconTile icon={Check} background="statusSuccess" color="statusOnSuccess" size={56} round />
-        <View style={styles.flex}>
+      <View style={{ gap: theme.space[12], paddingTop: theme.space[12] }}>
+        <Icon icon={CircleCheck} size={theme.size.icon} color={theme.colors.statusSuccessText} />
+        <View>
           <Text variant="headingH1" accessibilityRole="header">
             {t('completed.title')}
           </Text>
@@ -153,8 +153,3 @@ export function WorkCompletedScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { flexDirection: 'row', alignItems: 'center' },
-  flex: { flex: 1 },
-});

@@ -41,11 +41,13 @@ export function StopWorkSheet({
 }: StopWorkSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation('attendance');
-  const rows: { label: string; value: string; big?: boolean }[] = [
-    { label: t('stop.worked'), value: worked, big: true },
-    { label: t('stop.range'), value: range },
-    { label: t('stop.break'), value: breakTotal },
-    ...(jobSiteName ? [{ label: t('stop.jobSite'), value: jobSiteName }] : []),
+  const rows: { label: string; value: string; variant: 'displayStat' | 'numeralBody' | 'bodyStrong' }[] = [
+    { label: t('stop.worked'), value: worked, variant: 'displayStat' },
+    { label: t('stop.range'), value: range, variant: 'numeralBody' },
+    { label: t('stop.break'), value: breakTotal, variant: 'numeralBody' },
+    ...(jobSiteName
+      ? [{ label: t('stop.jobSite'), value: jobSiteName, variant: 'bodyStrong' as const }]
+      : []),
   ];
 
   let note: React.ReactNode;
@@ -63,9 +65,9 @@ export function StopWorkSheet({
     note = (
       <View style={[styles.row, { gap: theme.space[8] }]}>
         {location.kind === 'locating' ? (
-          <Spinner size={20} color={theme.colors.textAccent} />
+          <Spinner size={theme.size.iconMd} color={theme.colors.textSecondary} />
         ) : (
-          <Icon icon={MapPin} size={20} color={theme.colors.textAccent} />
+          <Icon icon={MapPin} size={theme.size.iconMd} color={theme.colors.textSecondary} />
         )}
         <Text variant="bodySmall" color="textSecondary" style={styles.flex}>
           {location.kind === 'locating'
@@ -126,7 +128,7 @@ export function StopWorkSheet({
                 <Text variant="bodyDefault" color="textSecondary">
                   {row.label}
                 </Text>
-                <Text variant={row.big ? 'headingH2' : 'bodyStrong'} numberOfLines={1} style={styles.value}>
+                <Text variant={row.variant} numberOfLines={1} style={styles.value}>
                   {row.value}
                 </Text>
               </View>
@@ -140,10 +142,10 @@ export function StopWorkSheet({
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: StyleSheet.hairlineWidth * 2 },
+  card: { borderWidth: 1 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   value: { flexShrink: 1, textAlign: 'right' },
-  divider: { height: StyleSheet.hairlineWidth * 2 },
+  divider: { height: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   flex: { flex: 1 },
 });

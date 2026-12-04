@@ -118,7 +118,6 @@
     "autoClose": "Closes by itself in 3 seconds.",
     "undo": "Started by mistake? Undo",
     "undone": "Start undone.",
-    "mapLabel": "Your position when you started",
     "noLocationCaption": "The time is recorded."
   },
   "stop": {

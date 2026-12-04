@@ -1,6 +1,5 @@
 import {
   Check,
-  Circle,
   Clock,
   CloudCheck,
   Coffee,
@@ -10,7 +9,6 @@ import {
   RefreshCw,
   Smartphone,
   TriangleAlert,
-  createLucideIcon,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -19,9 +17,6 @@ import { formatDuration, formatTime, formatTimer } from '@/i18n/format';
 
 import { daySummary, type JobSiteRef } from '../derive';
 import type { AttendanceModel } from '../useAttendanceModel';
-
-/** The small green "live" dot of the Working chip (drawn as a dot, not a play glyph). */
-const LiveDot = createLucideIcon('LiveDot', [['circle', { cx: '12', cy: '12', r: '5', key: 'dot' }]]);
 
 export interface HomeHeroProps {
   model: AttendanceModel;
@@ -112,7 +107,7 @@ export function HomeHero({
       <HeroCard
         testID="home-hero"
         state="break"
-        chips={<StatusChip tone="onWarning" icon={Coffee} label={t('chip.onBreak')} />}
+        chips={<StatusChip tone="warning" icon={Coffee} label={t('chip.onBreak')} testID="home-chip" />}
         label={t('hero.breakTime')}
         value={formatTimer(totals.currentBreakSec)}
         subline={t('hero.breakSubline', {
@@ -163,23 +158,18 @@ export function HomeHero({
         state="working"
         chips={
           <>
-            <StatusChip
-              tone="brand"
-              icon={LiveDot}
-              iconFilled
-              iconColor="statusLiveDot"
-              label={t('chip.working')}
-            />
+            {/* The live state: a green dot and the label. Overtime is the one amber detail beside it. */}
+            <StatusChip tone="success" label={t('chip.working')} testID="home-chip" />
             {flags.flags.has('OVERTIME') ? (
               <StatusChip
-                tone="brand"
+                tone="warning"
                 icon={Clock}
-                iconColor="statusWarning"
                 label={t('chip.overtime', { duration: formatDuration(flags.overtimeSec / 60) })}
+                testID="home-chip-overtime"
               />
             ) : null}
             {sync === 'onDevice' ? (
-              <StatusChip tone="brand" icon={Smartphone} label={t('chip.onDevice')} />
+              <StatusChip tone="neutral" icon={Smartphone} label={t('chip.onDevice')} />
             ) : null}
           </>
         }
@@ -210,7 +200,15 @@ export function HomeHero({
       <HeroCard
         testID="home-hero"
         state="completed"
-        chips={<StatusChip tone="brand" icon={Check} iconColor="statusLiveDot" label={t('chip.completed')} />}
+        chips={
+          <StatusChip
+            tone="neutral"
+            icon={Check}
+            iconColor="statusSuccess"
+            label={t('chip.completed')}
+            testID="home-chip"
+          />
+        }
         label={t('hero.workedToday')}
         value={formatDuration(totals.workedTodaySec / 60)}
         unit={t('hero.hours')}
@@ -235,9 +233,9 @@ export function HomeHero({
       state={starting ? 'starting' : 'idle'}
       chips={
         starting ? (
-          <StatusChip tone="brand" icon={LocateFixed} label={t('chip.starting')} />
+          <StatusChip tone="neutral" icon={LocateFixed} label={t('chip.starting')} testID="home-chip" />
         ) : (
-          <StatusChip tone="brand" icon={Circle} label={t('chip.notWorking')} />
+          <StatusChip tone="neutral" label={t('chip.notWorking')} testID="home-chip" />
         )
       }
       label={t('hero.workedToday')}

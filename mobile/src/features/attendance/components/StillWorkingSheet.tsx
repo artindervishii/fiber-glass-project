@@ -2,7 +2,7 @@ import { Clock, Square } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AppButton, BottomSheet, IconTile, Text } from '@/components';
+import { AppButton, BottomSheet, Icon, Text } from '@/components';
 import { useTheme } from '@/theme';
 
 export interface StillWorkingSheetProps {
@@ -61,7 +61,7 @@ export function StillWorkingSheet({
           />
           <AppButton
             label={t('limit.stillWorking')}
-            variant="text"
+            variant="ghost"
             loading={busy === 'confirm'}
             disabled={busy !== null && busy !== 'confirm'}
             onPress={onStillWorking}
@@ -76,7 +76,7 @@ export function StillWorkingSheet({
       }
     >
       <View style={{ gap: theme.space[12] }}>
-        <IconTile icon={Clock} background="statusWarningSubtle" color="statusWarningText" size={56} />
+        <Icon icon={Clock} size={theme.size.icon} color={theme.colors.statusWarningText} />
         <Text variant="headingH2" accessibilityRole="header">
           {t('limit.title')}
         </Text>
