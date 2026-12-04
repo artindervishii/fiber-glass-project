@@ -49,9 +49,9 @@ export function SegmentedControl<V extends string>({
           value={option.value}
           aria-label={option['aria-label']}
           className={cn(
-            'inline-flex h-full items-center justify-center gap-6 rounded-cell fga-body-default font-medium text-admin-text-tertiary transition-colors outline-none',
-            'hover:text-text-primary focus-visible:shadow-focus-ring [&_svg]:size-14',
-            'data-[state=on]:bg-surface-default data-[state=on]:text-text-primary data-[state=on]:shadow-card',
+            'inline-flex h-full items-center justify-center gap-6 rounded-cell border border-transparent fga-body-strong text-admin-text-tertiary transition-colors duration-150 outline-none',
+            'hover:text-text-primary focus-visible:shadow-focus-ring [&_svg]:size-16',
+            'data-[state=on]:border-admin-border-default data-[state=on]:bg-surface-raised data-[state=on]:text-text-primary',
             size === 'default' ? 'px-12' : 'px-8',
           )}
         >

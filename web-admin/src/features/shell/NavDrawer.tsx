@@ -32,20 +32,20 @@ export function NavDrawer({ open, onOpenChange, groups, activeKey, counters }: N
           className="fixed inset-y-0 left-0 z-50 flex w-nav-drawer max-w-full flex-col bg-brand-navy px-12 outline-none motion-safe:animate-slide-in-left"
         >
           <DialogPrimitive.Title className="sr-only">{t('sidebar.drawerTitle')}</DialogPrimitive.Title>
-          <div className="flex h-top-bar shrink-0 items-center gap-10">
+          <div className="flex h-top-bar shrink-0 items-center gap-8">
             <Link
               href="/"
               onClick={close}
-              className="flex min-w-0 flex-1 items-center gap-10 rounded-control px-8 text-text-on-brand outline-none focus-visible:shadow-focus-ring"
+              className="flex min-w-0 flex-1 items-center gap-8 rounded-control px-8 text-text-on-brand outline-none focus-visible:shadow-focus-ring"
             >
               <LogoMark />
               <Wordmark />
             </Link>
             <DialogPrimitive.Close
               aria-label={t('sidebar.close')}
-              className="flex size-34 shrink-0 items-center justify-center rounded-control text-admin-sidebar-text outline-none hover:bg-admin-sidebar-item-active hover:text-text-on-brand focus-visible:shadow-focus-ring"
+              className="flex size-32 shrink-0 items-center justify-center rounded-control text-admin-sidebar-text outline-none hover:bg-admin-sidebar-item-active hover:text-text-on-brand focus-visible:shadow-focus-ring"
             >
-              <X aria-hidden className="size-18" strokeWidth={1.75} />
+              <X aria-hidden className="size-16" strokeWidth={1.75} />
             </DialogPrimitive.Close>
           </div>
           {/* The drawn drawer reuses the 256 px sidebar column inside its 300 px panel. */}
@@ -61,7 +61,7 @@ export function NavDrawer({ open, onOpenChange, groups, activeKey, counters }: N
               onNavigate={close}
             />
           </nav>
-          <div className="flex shrink-0 items-center gap-12 px-10 py-16">
+          <div className="flex shrink-0 items-center gap-12 px-12 py-16">
             <Avatar name={account.name} size="medium" />
             <div className="min-w-0">
               <p className="truncate fga-body-strong text-text-on-brand">{account.name}</p>

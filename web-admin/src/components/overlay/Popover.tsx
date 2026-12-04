@@ -32,7 +32,7 @@ export function PopoverContent({
         collisionPadding={8}
         aria-label={label}
         className={cn(
-          'z-50 rounded-card border border-admin-border-default bg-surface-default shadow-overlay outline-none motion-safe:animate-fade-in',
+          'z-50 rounded-menu border border-admin-border-default bg-surface-raised shadow-overlay outline-none motion-safe:animate-fade-in',
           className,
         )}
       >

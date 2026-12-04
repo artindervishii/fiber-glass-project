@@ -1,28 +1,32 @@
 /*
- * Component widths drawn on the admin boards and screens that tokens.json has no size for. Named here so
- * components use `max-w-dialog`, `w-drawer`, ... instead of raw pixel values. Keep in step with layout.ts.
+ * Component and layout widths, so components use `max-w-dialog`, `w-drawer`, ... instead of raw pixel values.
+ * Keep in step with layout.ts (tokens.test.ts checks both).
  */
 @theme {
   --container-menu: 220px; /* Dropdown menus, Columns and Sort by panels */
-  --container-account-menu: 320px; /* Account menu in the top bar */
-  --container-dialog: 440px; /* Decision dialogs */
-  --container-dialog-wide: 640px; /* Dialogs with a form */
+  --container-account-menu: 280px; /* Account menu in the top bar */
+  --container-dialog: 420px; /* Decision dialogs (ConfirmDialog) */
+  --container-dialog-wide: 600px; /* Dialogs with a form */
   --container-drawer: 440px; /* Review drawers (Working session) */
   --container-drawer-wide: 520px; /* Record drawers (Audit entry) */
-  --container-panel: 420px; /* Notification center */
-  --container-quick-actions: 268px; /* New (quick actions) menu */
+  --container-panel: 400px; /* Notification center */
+  --container-quick-actions: 260px; /* New (quick actions) menu */
   --container-search: 640px; /* Global search dialog */
-  --container-search-trigger: 280px; /* Search box in the top bar */
-  --container-nav-drawer: 300px; /* Navigation drawer below 1280 px */
-  --container-auth-card: 430px; /* Sign-in card */
-  --container-auth-panel: 560px; /* Navy brand panel on the sign-in pages */
-  --container-state: 480px; /* Text column of empty, error and permission states */
-  --container-qr: 168px; /* QR code on the two-step setup step (not drawn) */
-  --container-state-card: 560px; /* Card of the permission-denied state */
-  --container-settings-nav: 208px; /* Section list on the Settings pages */
+  --container-search-trigger: 260px; /* Search box in the top bar */
+  --container-nav-drawer: 280px; /* Navigation drawer below 1024 px */
+  --container-auth-card: 400px; /* Sign-in form column */
+  --container-auth-panel: 480px; /* Navy brand panel on the sign-in pages */
+  --container-state: 400px; /* Text column of empty, error and permission states */
+  --container-qr: 168px; /* QR code on the two-step setup step */
+  --container-state-card: 520px; /* Card of the permission-denied state */
+  --container-settings-nav: 200px; /* Section list on the Settings pages */
   --container-setting-control: 220px; /* Select on the right of a settings row */
   --container-setting-number: 104px; /* Number or duration field with its unit on a settings row */
   --container-setting-number-wide: 140px; /* Number field with a long unit (characters, attempts) */
   --container-roles-list: 248px; /* Roles list beside the permission matrix */
-  --container-logo-tile: 72px; /* Company logo tile on Settings · Company */
+  --container-logo-tile: 64px; /* Company logo tile on Settings · Company */
+  --container-filter-popover: 320px; /* "Filters" popover of a filter bar */
+  --container-search-field: 280px; /* Search field at the start of a filter bar */
+  --container-readable: 960px; /* Forms and settings: a line length people can read */
+  --container-content: 1600px; /* Page content on very wide screens */
 }

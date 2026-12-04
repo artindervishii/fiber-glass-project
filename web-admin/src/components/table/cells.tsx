@@ -4,7 +4,8 @@ import { cn } from '@/lib/cn';
 import { Avatar } from '../data/Avatar';
 
 /*
- * Cell types (Cell types board): use the same cell for the same kind of data on every page.
+ * Cell types: use the same cell for the same kind of data on every page. Numbers, durations, totals and dates
+ * use tabular digits.
  */
 
 /** Avatar, name and a secondary line (employee number). */
@@ -18,7 +19,7 @@ export function PersonCell({
   className?: string;
 }) {
   return (
-    <div className={cn('flex min-w-0 items-center gap-10', className)}>
+    <div className={cn('flex min-w-0 items-center gap-8', className)}>
       <Avatar name={name} />
       <div className="min-w-0">
         <p className="truncate fga-body-strong text-text-primary">{name}</p>

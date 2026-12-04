@@ -104,8 +104,8 @@ export function HolidaysCard({
         {query.isPending ? (
           Array.from({ length: 4 }, (_, index) => (
             <div key={index} className="flex items-center gap-24 px-16 py-12">
-              <Skeleton className="h-14 w-120" />
-              <Skeleton className="h-14 w-1/3" />
+              <Skeleton className="h-12 w-120" />
+              <Skeleton className="h-12 w-1/3" />
             </div>
           ))
         ) : query.isError ? (
@@ -231,7 +231,7 @@ function HolidayDialog({
       busy={save.isPending}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={save.isPending}>
+          <Button onClick={() => onOpenChange(false)} disabled={save.isPending}>
             {tCommon('cancel')}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={save.isPending}>

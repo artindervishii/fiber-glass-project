@@ -201,7 +201,7 @@ function ManageTwoStep({ status, onDone }: { status: MfaStatus; onDone: () => vo
           {t('newCodes')}
         </Button>
         <Button
-          variant="dangerTonal"
+          variant="destructive"
           icon={<ShieldOff strokeWidth={1.75} />}
           loading={disable.isPending}
           disabled={pending || status.required}
@@ -274,7 +274,7 @@ export function ResetTwoStepDialog({
       busy={reset.isPending}
       footer={
         <>
-          <Button variant="secondary" onClick={() => close(false)} disabled={reset.isPending}>
+          <Button onClick={() => close(false)} disabled={reset.isPending}>
             {tCommon('cancel')}
           </Button>
           <Button
@@ -383,7 +383,7 @@ function EmployeePicker({
                   aria-pressed={selected}
                   onClick={() => onPick(employee)}
                   className={cn(
-                    'flex w-full items-center gap-10 px-12 py-8 text-left outline-none',
+                    'flex w-full items-center gap-8 px-12 py-8 text-left outline-none',
                     'hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring',
                     selected && 'bg-accent-subtle',
                   )}

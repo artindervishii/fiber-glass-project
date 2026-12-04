@@ -199,7 +199,7 @@ function RoleList({
                 disabled={disabled && !active}
                 onClick={() => onSelect(role)}
                 className={cn(
-                  'flex w-full items-center gap-8 px-16 py-10 text-left outline-none',
+                  'flex w-full items-center gap-8 px-16 py-8 text-left outline-none',
                   'hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-45',
                   active && 'bg-accent-subtle hover:bg-accent-subtle',
                 )}
@@ -292,7 +292,7 @@ function ScopePill({ value }: { value: CellValue }) {
     return <span className="fga-body-default text-admin-text-tertiary">{t('NONE')}</span>;
   }
   return (
-    <span className={cn('inline-flex h-22 items-center rounded-control px-6 fga-label', PILL[value])}>
+    <span className={cn('inline-flex h-20 items-center rounded-control px-6 fga-label', PILL[value])}>
       {t(value)}
     </span>
   );
@@ -413,8 +413,8 @@ function RoleDetail({
         }
       >
         {locked ? (
-          <p className="flex items-center gap-8 border-b border-admin-border-default bg-admin-surface-subtle px-16 py-10 fga-body-default text-admin-text-secondary">
-            <Lock aria-hidden className="size-14 shrink-0" strokeWidth={1.75} />
+          <p className="flex items-center gap-8 border-b border-admin-border-default bg-admin-surface-subtle px-16 py-8 fga-body-default text-admin-text-secondary">
+            <Lock aria-hidden className="size-16 shrink-0" strokeWidth={1.75} />
             {t('superAdmin')}
           </p>
         ) : null}
@@ -522,7 +522,7 @@ function AreaRow({
           {area.sensitive ? (
             <ShieldAlert
               aria-label={t('sensitive')}
-              className="size-14 text-admin-text-tertiary"
+              className="size-16 text-admin-text-tertiary"
               strokeWidth={1.75}
             />
           ) : null}
@@ -611,7 +611,7 @@ function ScopeLegend() {
         </span>
       ))}
       <span className="inline-flex items-center gap-6 fga-caption text-admin-text-tertiary">
-        <ShieldAlert aria-hidden className="size-14" strokeWidth={1.75} />
+        <ShieldAlert aria-hidden className="size-16" strokeWidth={1.75} />
         {t('sensitive')}
       </span>
     </div>
@@ -688,7 +688,7 @@ function NewRoleDialog({
       busy={create.isPending}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={create.isPending}>
+          <Button onClick={() => onOpenChange(false)} disabled={create.isPending}>
             {tCommon('cancel')}
           </Button>
           <Button type="submit" form={NEW_ROLE_FORM} variant="primary" loading={create.isPending}>

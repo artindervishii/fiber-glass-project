@@ -35,7 +35,7 @@ export function PermissionDenied({ area, children, headingLevel: Heading = 'h1' 
       role="status"
       className="mx-auto mt-24 flex w-full max-w-state-card flex-col items-center gap-20 rounded-card border border-admin-border-default bg-surface-default px-24 py-40 text-center shadow-card tablet:mt-56 tablet:py-56"
     >
-      <div className="flex flex-col items-center gap-14">
+      <div className="flex flex-col items-center gap-12">
         <span
           aria-hidden
           className="flex size-44 items-center justify-center rounded-dialog bg-surface-sunken text-admin-text-secondary [&_svg]:size-20"
@@ -51,7 +51,7 @@ export function PermissionDenied({ area, children, headingLevel: Heading = 'h1' 
           </p>
         </div>
       </div>
-      <div className="flex max-w-full items-center gap-12 rounded-card border border-admin-border-default px-12 py-10 text-left">
+      <div className="flex max-w-full items-center gap-12 rounded-card border border-admin-border-default px-12 py-8 text-left">
         <Avatar name={account.name} size="medium" />
         <div className="flex min-w-0 flex-col">
           <p className="truncate fga-body-default text-text-primary">

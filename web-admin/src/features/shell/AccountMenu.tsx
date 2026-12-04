@@ -45,7 +45,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         className={cn(
           'flex shrink-0 items-center rounded-control transition-colors outline-none focus-visible:shadow-focus-ring',
           compact
-            ? 'size-34 justify-center'
+            ? 'size-32 justify-center'
             : 'min-w-0 gap-8 py-4 pr-6 pl-4 hover:bg-surface-sunken data-[state=open]:bg-surface-sunken',
         )}
       >
@@ -58,7 +58,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
                 <span className="truncate ui-micro text-admin-text-tertiary">{account.role}</span>
               ) : null}
             </span>
-            <ChevronDown aria-hidden className="size-14 shrink-0 text-text-primary" strokeWidth={1.75} />
+            <ChevronDown aria-hidden className="size-16 shrink-0 text-text-primary" strokeWidth={1.75} />
           </>
         )}
       </MenuTrigger>
@@ -66,8 +66,8 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         align="end"
         className="w-account-menu max-w-(--radix-dropdown-menu-content-available-width)"
       >
-        <div className="flex flex-col items-start gap-10 px-10 pt-10 pb-12">
-          <div className="flex w-full items-center gap-10">
+        <div className="flex flex-col items-start gap-8 px-12 pt-8 pb-12">
+          <div className="flex w-full items-center gap-8">
             <Avatar name={account.name} size="large" />
             <div className="min-w-0 flex-1">
               <p className="truncate fga-body-strong text-text-primary">{account.name}</p>
@@ -91,7 +91,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
             <LanguageOptions value={locale} onChange={setLocale} />
           </MenuSubContent>
         </MenuSub>
-        <div className="flex min-h-control-large items-center gap-10 px-10">
+        <div className="flex min-h-control-large items-center gap-8 px-12">
           <span id={appearanceId} className="min-w-0 flex-1 truncate fga-body-default text-text-primary">
             {t('account.appearance')}
           </span>
@@ -110,7 +110,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
                 value={value}
                 onSelect={(event) => event.preventDefault()}
                 className={cn(
-                  'flex h-control-small cursor-default items-center rounded-cell px-10 fga-body-default text-admin-text-tertiary outline-none select-none',
+                  'flex h-control-small cursor-default items-center rounded-cell px-12 fga-body-default text-admin-text-tertiary outline-none select-none',
                   'data-[highlighted]:text-text-primary data-[highlighted]:shadow-focus-ring',
                   'data-[state=checked]:bg-surface-default data-[state=checked]:text-text-primary data-[state=checked]:shadow-card',
                 )}

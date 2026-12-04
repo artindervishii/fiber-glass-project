@@ -19,7 +19,7 @@ export function AuthFrame({ year, children }: { year: number; children: ReactNod
       <BrandPanel />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-16 px-16 py-20 tablet:px-40">
-          <span className="mr-auto flex items-center gap-10 text-text-primary desktop:hidden">
+          <span className="mr-auto flex items-center gap-8 text-text-primary desktop:hidden">
             <LogoMark />
             <Wordmark />
           </span>
@@ -56,7 +56,7 @@ function BrandPanel() {
             <li key={point} className="flex items-center gap-12 fg-body-small text-text-on-brand-secondary">
               <CircleCheck
                 aria-hidden
-                className="size-18 shrink-0 text-brand-fiber-cyan"
+                className="size-16 shrink-0 text-brand-fiber-cyan"
                 strokeWidth={1.75}
               />
               {t(`points.${point}`)}

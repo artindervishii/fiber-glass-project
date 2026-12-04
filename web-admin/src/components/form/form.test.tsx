@@ -28,7 +28,7 @@ describe('Button', () => {
 
   it('renders its child with button styles when asChild is set', () => {
     renderWithProviders(
-      <Button asChild variant="secondary">
+      <Button asChild variant="outline">
         <a href="/employees">Employees</a>
       </Button>,
     );

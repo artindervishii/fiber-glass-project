@@ -47,9 +47,9 @@ export function Sidebar({ groups, activeKey, counters, preference, onPreferenceC
     <button
       type="button"
       onClick={toggle}
-      className="flex h-34 w-full items-center gap-10 rounded-control px-10 fga-body-default font-medium text-admin-sidebar-text transition-colors outline-none hover:bg-admin-sidebar-item-active hover:text-text-on-brand focus-visible:shadow-focus-ring"
+      className="flex h-32 w-full items-center gap-8 rounded-control px-12 fga-body-default font-medium text-admin-sidebar-text transition-colors outline-none hover:bg-admin-sidebar-item-active hover:text-text-on-brand focus-visible:shadow-focus-ring"
     >
-      <PanelLeft aria-hidden className="size-18 shrink-0" strokeWidth={1.75} />
+      <PanelLeft aria-hidden className="size-16 shrink-0" strokeWidth={1.75} />
       {preference === 'expanded' ? (
         <span className="truncate">{t('sidebar.collapse')}</span>
       ) : preference === 'collapsed' ? (
@@ -72,7 +72,7 @@ export function Sidebar({ groups, activeKey, counters, preference, onPreferenceC
     >
       <Link
         href="/"
-        className="flex h-top-bar shrink-0 items-center gap-10 rounded-control px-8 text-text-on-brand outline-none focus-visible:shadow-focus-ring"
+        className="flex h-top-bar shrink-0 items-center gap-8 rounded-control px-8 text-text-on-brand outline-none focus-visible:shadow-focus-ring"
       >
         <LogoMark />
         <Wordmark className={classes.label} />

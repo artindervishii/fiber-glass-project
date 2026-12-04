@@ -96,7 +96,7 @@ export function SystemAlerts() {
               <Skeleton className="size-32 shrink-0" />
               <span className="flex flex-1 flex-col gap-6">
                 <Skeleton className="h-12 w-1/3" />
-                <Skeleton className="h-10 w-1/2" />
+                <Skeleton className="h-8 w-1/2" />
               </span>
             </li>
           ))}

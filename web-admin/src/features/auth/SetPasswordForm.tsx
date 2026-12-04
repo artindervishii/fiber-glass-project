@@ -261,7 +261,7 @@ function LinkInvalid({ purpose }: { purpose: LinkPurpose }) {
           <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
             <Link href={AUTH_ROUTES.forgotPassword}>{t('requestNewLink')}</Link>
           </Button>
-          <Button asChild variant="secondary" size="large" fullWidth className="fg-body-small">
+          <Button asChild size="large" fullWidth>
             <Link href={AUTH_ROUTES.signIn}>{t('goToSignIn')}</Link>
           </Button>
         </>

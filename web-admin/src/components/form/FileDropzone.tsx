@@ -50,18 +50,18 @@ export function FileDropzone({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn(
-        'flex flex-col items-center gap-4 rounded-card border border-dashed border-admin-border-input bg-admin-surface-subtle px-16 py-20 text-center',
+        'flex flex-col items-center gap-4 rounded-menu border border-dashed border-admin-border-input bg-admin-surface-subtle px-16 py-20 text-center transition-colors duration-150',
         dragging && 'border-border-focus bg-accent-subtle',
-        disabled && 'opacity-45',
+        disabled && 'opacity-60',
         className,
       )}
     >
-      <UploadCloud aria-hidden className="mb-4 size-20 text-admin-text-tertiary" strokeWidth={1.75} />
+      <UploadCloud aria-hidden className="mb-4 size-16 text-admin-text-tertiary" strokeWidth={1.75} />
       <p className="fga-body-default text-text-primary">
         {t('drop')}{' '}
         <label
           htmlFor={inputId}
-          className="cursor-pointer font-semibold text-text-accent underline-offset-2 hover:underline has-[:focus-visible]:shadow-focus-ring"
+          className="cursor-pointer font-medium text-text-accent underline-offset-2 hover:underline has-[:focus-visible]:shadow-focus-ring"
         >
           {t('browse')}
         </label>
@@ -106,7 +106,7 @@ export function FileRow({
   return (
     <div
       className={cn(
-        'flex items-center gap-10 rounded-card border px-12 py-8',
+        'flex items-center gap-8 rounded-control border px-12 py-8',
         failed
           ? 'border-status-danger/30 bg-status-danger-subtle'
           : 'border-admin-border-default bg-surface-default',
@@ -118,7 +118,7 @@ export function FileRow({
         <FileText aria-hidden className="size-16 shrink-0 text-admin-text-tertiary" strokeWidth={1.75} />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate fga-body-default font-medium text-text-primary">{name}</p>
+        <p className="truncate fga-body-strong text-text-primary">{name}</p>
         {state.kind === 'uploading' ? (
           <span
             role="progressbar"
@@ -128,7 +128,7 @@ export function FileRow({
             aria-valuemax={100}
             className="mt-4 block h-4 overflow-hidden rounded-full bg-surface-sunken"
           >
-            <span className="block h-full bg-brand-fiber-cyan" style={{ width: `${state.percent}%` }} />
+            <span className="block h-full bg-action-primary" style={{ width: `${state.percent}%` }} />
           </span>
         ) : state.kind === 'uploaded' ? (
           <p className="fga-caption text-admin-text-tertiary">
@@ -151,7 +151,7 @@ export function FileRow({
           type="button"
           onClick={onRemove}
           aria-label={t('remove', { name })}
-          className="inline-flex size-control-small shrink-0 items-center justify-center rounded-control text-admin-text-tertiary outline-none hover:bg-surface-sunken hover:text-text-primary focus-visible:shadow-focus-ring [&_svg]:size-14"
+          className="inline-flex size-control-small shrink-0 items-center justify-center rounded-control text-admin-text-tertiary outline-none hover:bg-status-neutral-subtle hover:text-text-primary focus-visible:shadow-focus-ring [&_svg]:size-16"
         >
           <X aria-hidden strokeWidth={1.75} />
         </button>

@@ -105,10 +105,16 @@ export interface DataTableProps<T extends RowData> {
   onRowClick?: (row: T) => void;
   /** Secondary actions for the row's "…" menu (MenuItems). */
   rowActions?: (row: T) => ReactNode;
-  /** Filter bar above the header (search, filter chips, Columns, Export). */
+  /** The FilterBar above the header (search, filters, Columns, Export). */
   toolbar?: ReactNode;
-  /** Bulk bar shown above the table while rows are selected. */
+  /** A BulkBar; it takes the toolbar's place while rows are selected. */
   bulkBar?: ReactNode;
+  /**
+   * From 1024 px the header sticks under the top bar while the page scrolls (default). Tables with more columns
+   * than fit at 1024 px turn this off to keep horizontal scrolling at every width; below 1024 px every table
+   * scrolls horizontally.
+   */
+  stickyHeader?: boolean;
   density?: keyof typeof rowHeights;
   /** Number of skeleton rows while loading. */
   loadingRows?: number;
@@ -120,9 +126,10 @@ export interface DataTableProps<T extends RowData> {
 }
 
 /**
- * The data table (Data table · anatomy): filter bar, sticky 36 px header with sorting, 48 px rows (hover
- * Surface/Subtle, selected Accent/Subtle), numbers right aligned, row click opens the record, a row menu for
- * secondary actions, and pagination. Loading, empty and error states use the table frame.
+ * The data table: filter bar (or bulk bar while rows are selected), sticky 36 px header with sort indicators,
+ * 40 px rows (36 compact; hover tint, selected navy tint), numbers right aligned with tabular digits, row click
+ * opens the record, one "…" menu per row for its actions, and pagination. Skeleton rows while loading; the empty,
+ * no-results and error states sit in the table frame.
  */
 export function DataTable<T extends RowData>({
   label,
@@ -149,6 +156,7 @@ export function DataTable<T extends RowData>({
   toolbar,
   bulkBar,
   density = 'default',
+  stickyHeader = true,
   loadingRows = 5,
   loadingLabel,
   fetching = false,
@@ -211,7 +219,7 @@ export function DataTable<T extends RowData>({
                   <button
                     type="button"
                     aria-label={t('rowActions')}
-                    className="inline-flex size-control-default items-center justify-center rounded-control text-admin-text-tertiary outline-none hover:bg-surface-sunken hover:text-text-primary focus-visible:shadow-focus-ring"
+                    className="inline-flex size-control-small items-center justify-center rounded-control text-admin-text-tertiary outline-none hover:bg-status-neutral-subtle hover:text-text-primary focus-visible:shadow-focus-ring aria-expanded:bg-status-neutral-subtle aria-expanded:text-text-primary"
                   >
                     <MoreHorizontal aria-hidden className="size-16" strokeWidth={1.75} />
                   </button>
@@ -248,6 +256,8 @@ export function DataTable<T extends RowData>({
   });
 
   const visibleColumnCount = table.getVisibleLeafColumns().length;
+  const selectedCount = rowSelection ? Object.values(rowSelection).filter(Boolean).length : 0;
+  const showBulkBar = bulkBar !== undefined && selectedCount > 0;
   const rows = table.getRowModel().rows;
   const rowHeight = rowHeights[density];
 
@@ -260,11 +270,12 @@ export function DataTable<T extends RowData>({
   }
 
   return (
-    <div className={cn('flex min-w-0 flex-col gap-12', className)}>
-      {bulkBar}
-      <div className="min-w-0 overflow-hidden rounded-card border border-admin-border-default bg-surface-default shadow-card">
-        {toolbar ? (
-          <div className="flex flex-wrap items-center gap-8 border-b border-admin-border-default px-16 py-12">
+    <div className={cn('flex min-w-0 flex-col', className)}>
+      {/* overflow-clip (not hidden) rounds the corners without making a scroll container, so the header can stick. */}
+      <div className="min-w-0 overflow-clip rounded-card border border-admin-border-default bg-surface-default">
+        {showBulkBar ? bulkBar : null}
+        {toolbar && !showBulkBar ? (
+          <div className="flex flex-wrap items-center gap-8 border-b border-admin-border-default px-12 py-12 tablet:px-16">
             {toolbar}
             <span
               role="status"
@@ -272,22 +283,27 @@ export function DataTable<T extends RowData>({
             >
               {status === 'pending' || fetching ? (
                 <>
-                  <Spinner className="size-14" />
+                  <Spinner />
                   {loadingLabel ?? tCommon('loading')}
                 </>
               ) : null}
             </span>
           </div>
         ) : null}
-        <div className="overflow-x-auto">
+        <div className={cn('overflow-x-auto', stickyHeader && 'laptop:overflow-x-visible')}>
           <table
             aria-label={label}
             aria-busy={status === 'pending' || undefined}
             className="w-full border-collapse"
           >
-            <thead className="sticky top-0 z-10 bg-admin-surface-subtle">
+            <thead
+              className={cn(
+                'z-10 bg-admin-surface-subtle',
+                stickyHeader && 'laptop:sticky laptop:top-top-bar',
+              )}
+            >
               {table.getHeaderGroups().map((group) => (
-                <tr key={group.id} className="h-36 border-b border-admin-border-default">
+                <tr key={group.id} className="h-table-row-compact border-b border-admin-border-default">
                   {group.headers.map((header) => {
                     const meta = header.column.columnDef.meta;
                     const sorted = header.column.getIsSorted();
@@ -321,7 +337,11 @@ export function DataTable<T extends RowData>({
                             ) : sorted === 'desc' ? (
                               <ChevronDown aria-hidden className="size-12" strokeWidth={2} />
                             ) : (
-                              <ChevronsUpDown aria-hidden className="size-12 opacity-60" strokeWidth={2} />
+                              <ChevronsUpDown
+                                aria-hidden
+                                className="size-12 text-text-disabled"
+                                strokeWidth={2}
+                              />
                             )}
                           </button>
                         ) : (
@@ -343,12 +363,9 @@ export function DataTable<T extends RowData>({
                     {table.getVisibleLeafColumns().map((column, columnIndex) => (
                       <td key={column.id} className="px-12 first:pl-16 last:pr-16">
                         {columnIndex === (selectable ? 1 : 0) ? (
-                          <span className="flex items-center gap-12">
-                            <Skeleton round className="size-28 shrink-0" />
-                            <span className="flex flex-1 flex-col gap-6">
-                              <Skeleton className="h-10 w-3/4" />
-                              <Skeleton className="h-8 w-1/2" />
-                            </span>
+                          <span className="flex items-center gap-8">
+                            <Skeleton round className="size-24 shrink-0" />
+                            <Skeleton className="h-12 w-2/3" />
                           </span>
                         ) : column.id.startsWith('__') ? null : (
                           <Skeleton className="h-12 w-2/3" />
@@ -391,7 +408,7 @@ export function DataTable<T extends RowData>({
                       rowHeight,
                       'border-b border-admin-border-default outline-none last:border-b-0 hover:bg-admin-surface-subtle',
                       'focus-visible:bg-admin-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus',
-                      'data-[state=selected]:bg-accent-subtle',
+                      'data-[state=selected]:bg-accent-subtle data-[state=selected]:hover:bg-accent-subtle',
                       onRowClick && 'cursor-pointer',
                     )}
                   >
@@ -444,9 +461,7 @@ export function ColumnsMenu({ columns, visibility, onVisibilityChange, onReset }
   return (
     <Menu>
       <MenuTrigger asChild>
-        <Button variant="secondary" icon={<Columns3 strokeWidth={1.75} />}>
-          {t('columns')}
-        </Button>
+        <Button icon={<Columns3 strokeWidth={1.75} />}>{t('columns')}</Button>
       </MenuTrigger>
       <MenuContent label={t('columns')}>
         <MenuLabel>{t('columns')}</MenuLabel>
@@ -462,9 +477,7 @@ export function ColumnsMenu({ columns, visibility, onVisibilityChange, onReset }
             </MenuCheckboxItem>
           ))}
         <MenuSeparator />
-        <MenuItem onSelect={onReset} className="font-medium text-text-accent">
-          {t('resetColumns')}
-        </MenuItem>
+        <MenuItem onSelect={onReset}>{t('resetColumns')}</MenuItem>
       </MenuContent>
     </Menu>
   );

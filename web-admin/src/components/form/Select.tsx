@@ -84,24 +84,24 @@ export function Select<V extends string = string>({
           sideOffset={4}
           className={cn(
             'z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden',
-            'rounded-card border border-admin-border-default bg-surface-default shadow-overlay motion-safe:animate-fade-in',
+            'rounded-menu border border-admin-border-default bg-surface-raised shadow-overlay motion-safe:animate-fade-in',
             contentClassName,
           )}
         >
-          <SelectPrimitive.Viewport className="p-6">
+          <SelectPrimitive.Viewport className="p-4">
             {options.map((option) => (
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
                 disabled={option.disabled}
                 className={cn(
-                  'flex h-control-default cursor-default items-center justify-between gap-10 rounded-cell px-10 fga-body-default text-text-primary outline-none select-none',
-                  'data-[disabled]:opacity-45 data-[highlighted]:bg-surface-sunken data-[state=checked]:bg-surface-sunken',
+                  'flex h-control-default cursor-default items-center justify-between gap-8 rounded-control px-8 fga-body-default text-text-primary outline-none select-none',
+                  'data-[disabled]:text-text-disabled data-[highlighted]:bg-status-neutral-subtle data-[state=checked]:fga-body-strong',
                 )}
               >
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator className="flex items-center">
-                  <Check aria-hidden className="size-16 text-admin-text-tertiary" strokeWidth={1.75} />
+                  <Check aria-hidden className="size-16 text-text-primary" strokeWidth={2} />
                 </SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>
             ))}

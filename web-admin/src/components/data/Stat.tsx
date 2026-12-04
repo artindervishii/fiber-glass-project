@@ -49,7 +49,7 @@ export function StatCard({ action, className, ...stat }: StatCardProps) {
   return (
     <div
       className={cn(
-        'flex min-w-0 items-start justify-between gap-12 rounded-card border border-admin-border-default bg-surface-default p-16 shadow-card',
+        'flex min-w-0 items-start justify-between gap-12 rounded-card border border-admin-border-default bg-surface-default p-16',
         className,
       )}
     >
@@ -75,7 +75,7 @@ export function StatusBar({ segments, label }: { segments: readonly StatusBarSeg
     <div
       role="img"
       aria-label={`${label}. ${summary}`}
-      className="flex h-10 gap-2 overflow-hidden rounded-full"
+      className="flex h-8 gap-2 overflow-hidden rounded-full"
     >
       {total === 0 ? (
         <span className="flex-1 bg-surface-sunken" />

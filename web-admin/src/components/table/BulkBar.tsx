@@ -4,10 +4,12 @@ import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { Button } from '../button/Button';
 
 /**
- * The bulk bar floats above the table while rows are selected (Bulk actions board): navy bar with the count,
- * the actions and a clear button. Actions inside use `bulkActionClasses` or Button variant "success".
+ * The bulk bar: while rows are selected it takes the filter bar's place at the top of the table (pass it as the
+ * DataTable's `bulkBar`). A navy tint with the count, the actions (Buttons: one primary at most, the rest outline)
+ * and Clear selection. It keeps the filter bar's height, so the table does not jump.
  */
 export function BulkBar({
   count,
@@ -27,26 +29,17 @@ export function BulkBar({
       role="region"
       aria-label={t('bulkActions')}
       className={cn(
-        'flex flex-wrap items-center gap-8 rounded-card bg-brand-navy px-16 py-8 text-text-on-brand shadow-overlay',
+        'flex flex-wrap items-center gap-8 border-b border-admin-accent-border bg-accent-subtle px-12 py-12 tablet:px-16',
         className,
       )}
     >
-      <p className="pr-8 fga-body-strong" aria-live="polite">
+      <p className="pr-8 fga-body-strong text-admin-accent-strong tabular-nums" aria-live="polite">
         {t('selected', { count })}
       </p>
       <div className="flex flex-1 flex-wrap items-center gap-8">{children}</div>
-      <button
-        type="button"
-        onClick={onClear}
-        aria-label={t('clearSelection')}
-        className="inline-flex size-control-default items-center justify-center rounded-control text-text-on-brand-muted outline-none hover:text-text-on-brand focus-visible:shadow-focus-ring [&_svg]:size-16"
-      >
-        <X aria-hidden strokeWidth={1.75} />
-      </button>
+      <Button variant="ghost" icon={<X strokeWidth={1.75} />} onClick={onClear}>
+        {t('clearSelection')}
+      </Button>
     </div>
   );
 }
-
-/** A secondary action on the navy bulk bar ("Request clarification", "Export"). */
-export const bulkActionClasses =
-  'inline-flex h-control-default items-center gap-6 rounded-control border border-overlay-on-brand-divider px-12 fga-body-default font-medium text-text-on-brand outline-none hover:bg-admin-sidebar-item-active focus-visible:shadow-focus-ring disabled:opacity-45 [&_svg]:size-16';

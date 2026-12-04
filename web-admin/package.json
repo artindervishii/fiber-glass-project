@@ -16,8 +16,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "e2e": "playwright test",
-    "api:types": "openapi-typescript ../mobile/src/api/openapi.json -o src/api/schema.d.ts",
-    "tokens": "node scripts/generate-tokens.mjs"
+    "api:types": "openapi-typescript ../mobile/src/api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

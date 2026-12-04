@@ -39,7 +39,7 @@ export function AuthHeading({
         <span
           aria-hidden
           className={cn(
-            'flex size-36 items-center justify-center rounded-card [&_svg]:size-18',
+            'flex size-36 items-center justify-center rounded-card [&_svg]:size-16',
             tileTones[tone],
           )}
         >
@@ -57,7 +57,7 @@ export function AuthHeading({
 /** "🔒 Accounts are created by your administrator." under the sign-in button. */
 export function AuthNote({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <p className="flex items-center justify-center gap-6 text-center fga-caption text-admin-text-tertiary [&_svg]:size-14 [&_svg]:shrink-0">
+    <p className="flex items-center justify-center gap-6 text-center fga-caption text-admin-text-tertiary [&_svg]:size-16 [&_svg]:shrink-0">
       {icon}
       {children}
     </p>

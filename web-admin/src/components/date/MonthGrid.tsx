@@ -85,7 +85,7 @@ export function MonthGrid({
   }
 
   const navButton =
-    'inline-flex size-control-small items-center justify-center rounded-control text-admin-text-secondary outline-none hover:bg-surface-sunken focus-visible:shadow-focus-ring [&_svg]:size-16';
+    'inline-flex size-control-small items-center justify-center rounded-control text-admin-text-secondary outline-none hover:bg-status-neutral-subtle hover:text-text-primary focus-visible:shadow-focus-ring [&_svg]:size-16';
 
   return (
     <div className={cn('flex flex-col gap-8', className)}>
@@ -114,11 +114,7 @@ export function MonthGrid({
         <thead>
           <tr>
             {weekDays().map((day) => (
-              <th
-                key={day.toISOString()}
-                scope="col"
-                className="h-28 fga-caption font-medium text-admin-text-tertiary"
-              >
+              <th key={day.toISOString()} scope="col" className="h-28 fga-label text-admin-text-tertiary">
                 <abbr title={format.dateTime(day, { weekday: 'long' })} className="no-underline">
                   {format.dateTime(day, { weekday: 'narrow' })}
                 </abbr>
@@ -145,12 +141,12 @@ export function MonthGrid({
                         range.to &&
                         day === range.from &&
                         range.from !== range.to &&
-                        'rounded-l-full bg-accent-subtle',
+                        'rounded-l-control bg-accent-subtle',
                       range?.from &&
                         range.to &&
                         day === range.to &&
                         range.from !== range.to &&
-                        'rounded-r-full bg-accent-subtle',
+                        'rounded-r-control bg-accent-subtle',
                     )}
                   >
                     <button
@@ -166,12 +162,14 @@ export function MonthGrid({
                       }}
                       onKeyDown={(event) => onKeyDown(event, day)}
                       className={cn(
-                        'mx-auto inline-flex size-32 flex-col items-center justify-center rounded-full fga-body-default tabular-nums outline-none',
-                        'hover:bg-surface-sunken focus-visible:shadow-focus-ring disabled:pointer-events-none disabled:opacity-45',
+                        'mx-auto inline-flex size-32 flex-col items-center justify-center rounded-control fga-body-default tabular-nums outline-none',
+                        'hover:bg-status-neutral-subtle focus-visible:shadow-focus-ring disabled:pointer-events-none disabled:text-text-disabled disabled:line-through',
                         outside ? 'text-text-disabled' : 'text-text-primary',
-                        day === today && !isEndpoint && 'font-semibold text-text-accent',
+                        day === today &&
+                          !isEndpoint &&
+                          'font-medium ring-1 ring-admin-border-strong ring-inset',
                         isEndpoint &&
-                          'bg-action-primary font-semibold text-action-on-primary hover:bg-action-primary-pressed',
+                          'bg-action-primary font-medium text-action-on-primary hover:bg-action-primary-pressed',
                       )}
                     >
                       {toDate(day).getDate()}

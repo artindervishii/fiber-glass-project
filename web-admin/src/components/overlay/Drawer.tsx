@@ -24,8 +24,9 @@ export interface DrawerProps {
 }
 
 /**
- * Drawers are for quick review without leaving the list (Working session drawer): a 56 px header with the
- * title and Close, a scrolling body, and a footer bar on Surface/Subtle.
+ * Drawers are for reviewing or editing one record without leaving the list: 440 px (520 wide), a 48 px header with
+ * the title and Close, a scrolling body, and a footer that stays in view. Focus is trapped while it is modal and
+ * Escape closes it.
  */
 export function Drawer({
   open,
@@ -57,7 +58,7 @@ export function Drawer({
             className,
           )}
         >
-          <div className="flex h-top-bar shrink-0 items-center gap-8 border-b border-admin-border-default pr-12 pl-20">
+          <div className="flex h-top-bar shrink-0 items-center gap-8 border-b border-admin-border-default pr-8 pl-20">
             <DialogPrimitive.Title className="min-w-0 truncate fga-heading-dialog text-text-primary">
               {title}
             </DialogPrimitive.Title>
@@ -68,7 +69,7 @@ export function Drawer({
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-20">{children}</div>
           {footer ? (
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-8 border-t border-admin-border-default bg-admin-surface-subtle px-20 py-14">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-8 border-t border-admin-border-default bg-admin-surface-subtle px-20 py-12">
               {footer}
             </div>
           ) : null}

@@ -1,4 +1,4 @@
-/** Names of the widths in layout.css, for tailwind-merge. */
+/** Names of the widths in layout.css, for tailwind-merge and tokens.test.ts. */
 export const containerKeys = [
   'menu',
   'account-menu',
@@ -22,4 +22,8 @@ export const containerKeys = [
   'setting-number-wide',
   'roles-list',
   'logo-tile',
+  'filter-popover',
+  'search-field',
+  'readable',
+  'content',
 ] as const;

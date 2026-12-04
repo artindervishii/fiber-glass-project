@@ -17,7 +17,7 @@ export function visibleCrumbs(crumbs: readonly Crumb[]): Crumb[] {
   return crumbs.length <= 3 ? [...crumbs] : [crumbs[0]!, ...crumbs.slice(-2)];
 }
 
-/** Breadcrumbs in the top bar: tertiary links, chevrons, and the current page in FGA/Body/Strong. */
+/** Breadcrumbs above a page title: tertiary links, small chevrons, and the current page in FGA/Body/Strong. */
 export function Breadcrumbs({ crumbs, className }: { crumbs: readonly Crumb[]; className?: string }) {
   const t = useTranslations('shell');
   const shown = visibleCrumbs(crumbs);
@@ -30,7 +30,7 @@ export function Breadcrumbs({ crumbs, className }: { crumbs: readonly Crumb[]; c
             <Fragment key={`${crumb.label}-${index}`}>
               {index > 0 ? (
                 <li aria-hidden className="flex shrink-0 text-text-disabled">
-                  <ChevronRight className="size-14" strokeWidth={1.75} />
+                  <ChevronRight className="size-12" strokeWidth={2} />
                 </li>
               ) : null}
               <li className={cn('min-w-0 truncate', last ? 'shrink' : 'shrink-0 max-tablet:hidden')}>
@@ -41,12 +41,12 @@ export function Breadcrumbs({ crumbs, className }: { crumbs: readonly Crumb[]; c
                 ) : crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="rounded-cell fga-body-default font-medium text-admin-text-tertiary outline-none hover:text-text-primary focus-visible:shadow-focus-ring"
+                    className="rounded-cell fga-body-default text-admin-text-tertiary outline-none hover:text-text-primary hover:underline focus-visible:shadow-focus-ring"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="fga-body-default font-medium text-admin-text-tertiary">{crumb.label}</span>
+                  <span className="fga-body-default text-admin-text-tertiary">{crumb.label}</span>
                 )}
               </li>
             </Fragment>

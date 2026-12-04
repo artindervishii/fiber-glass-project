@@ -106,7 +106,7 @@ export function SearchInput({ value, onValueChange, size = 'filter', ...props }:
             type="button"
             onClick={() => onValueChange('')}
             aria-label={t('clear')}
-            className="flex size-18 items-center justify-center rounded-full outline-none hover:text-text-primary focus-visible:shadow-focus-ring [&_svg]:size-14"
+            className="-mr-4 flex size-24 items-center justify-center rounded-control outline-none hover:text-text-primary focus-visible:shadow-focus-ring [&_svg]:size-16"
           >
             <X aria-hidden strokeWidth={1.75} />
           </button>

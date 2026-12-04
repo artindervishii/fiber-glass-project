@@ -46,7 +46,7 @@ export function ScheduleDialog({
       busy={save.isPending}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={save.isPending}>
+          <Button onClick={() => onOpenChange(false)} disabled={save.isPending}>
             {tCommon('cancel')}
           </Button>
           <Button type="submit" form={FORM_ID} variant="primary" loading={save.isPending}>

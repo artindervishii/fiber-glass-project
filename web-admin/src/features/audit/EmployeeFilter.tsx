@@ -68,7 +68,7 @@ export function EmployeeFilter({
                       setOpen(false);
                       setText('');
                     }}
-                    className="flex w-full items-center gap-10 rounded-cell px-6 py-6 text-left outline-none hover:bg-surface-sunken focus-visible:shadow-focus-ring"
+                    className="flex w-full items-center gap-8 rounded-cell px-6 py-6 text-left outline-none hover:bg-surface-sunken focus-visible:shadow-focus-ring"
                   >
                     <Avatar name={employee.displayName} size="small" />
                     <span className="flex min-w-0 flex-col">

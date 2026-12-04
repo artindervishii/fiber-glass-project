@@ -118,7 +118,7 @@ export function DateRangePicker({
                 onClick={() => choose(presetRange(preset, today))}
                 className={cn(
                   'w-full justify-start',
-                  activePreset === preset && 'bg-surface-sunken font-semibold text-text-primary',
+                  activePreset === preset && 'bg-accent-subtle text-admin-accent-strong',
                 )}
               >
                 {t(`presets.${preset}`)}
@@ -134,7 +134,7 @@ export function DateRangePicker({
                 'w-full justify-start',
                 value !== undefined &&
                   activePreset === undefined &&
-                  'bg-surface-sunken font-semibold text-text-primary',
+                  'bg-accent-subtle text-admin-accent-strong',
               )}
               onClick={() => setDraftStart(undefined)}
             >

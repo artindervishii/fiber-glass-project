@@ -22,7 +22,7 @@ export interface TooltipProps {
   className?: string;
 }
 
-/** The dark tooltip from the overlays board: navy surface, white text, short labels only. */
+/** The tooltip: the inverted ink (navy with white text, off-white with navy text in dark mode), short labels only. */
 export function Tooltip({ content, children, side = 'top', shortcut, className }: TooltipProps) {
   return (
     <TooltipPrimitive.Root>
@@ -32,7 +32,7 @@ export function Tooltip({ content, children, side = 'top', shortcut, className }
           side={side}
           sideOffset={6}
           className={cn(
-            'z-50 flex items-center gap-8 rounded-control bg-action-primary px-8 py-6 fga-label text-action-on-primary shadow-overlay motion-safe:animate-fade-in',
+            'z-50 flex items-center gap-8 rounded-control bg-action-primary px-8 py-4 fga-label text-action-on-primary shadow-overlay motion-safe:animate-fade-in',
             className,
           )}
         >

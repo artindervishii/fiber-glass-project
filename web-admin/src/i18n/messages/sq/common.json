@@ -55,7 +55,10 @@
     "all": "Të gjitha",
     "label": "Filtrat",
     "remove": "Hiq filtrin {filter}",
-    "add": "Shto filtër"
+    "add": "Shto filtër",
+    "clearAll": "Pastro të gjitha",
+    "activeCount": "{count} aktivë",
+    "active": "Filtrat aktivë"
   },
   "date": {
     "pick": "Zgjidh një datë",

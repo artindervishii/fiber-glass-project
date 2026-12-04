@@ -157,7 +157,7 @@ export function SetupSteps({
 
   return (
     <>
-      <section className="flex flex-col gap-10">
+      <section className="flex flex-col gap-8">
         <h2 className="fga-heading-card text-text-primary">{t('step1')}</h2>
         <p className="fga-body-default text-admin-text-secondary">{t('step1Body')}</p>
         <div className="flex justify-center rounded-card border border-admin-border-default p-12">
@@ -182,7 +182,7 @@ export function SetupSteps({
           })}
         </p>
         <a href={setup.otpauthUri} className={`inline-flex items-center gap-6 self-start ${authLinkClasses}`}>
-          <ExternalLink aria-hidden className="size-14" strokeWidth={1.75} />
+          <ExternalLink aria-hidden className="size-16" strokeWidth={1.75} />
           {t('openApp')}
         </a>
       </section>
