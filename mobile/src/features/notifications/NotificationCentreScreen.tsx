@@ -20,8 +20,15 @@ import { QueryView } from '@/features/hours/components/QueryView';
 import { isLanguage } from '@/i18n';
 import { useTheme } from '@/theme';
 
-import { useMarkAllRead, useMarkRead, useMarkUnread, useNotifications } from './api';
-import { groupNotifications, notificationContent, timeLabel, type NotificationGroup } from './presentation';
+import { useMarkAllRead, useMarkRead, useMarkUnread, useNotifications, usePinnedNotifications } from './api';
+import {
+  groupNotifications,
+  groupOf,
+  notificationContent,
+  splitPinned,
+  timeLabel,
+  type NotificationGroup,
+} from './presentation';
 import { PushSoftPrompt } from './PushSoftPrompt';
 import { routeForTarget } from './targets';
 import type { AppNotification } from './types';
@@ -33,9 +40,14 @@ export function NotificationCentreScreen() {
   const router = useRouter();
   const message = useErrorMessage();
   const notifications = useNotifications();
+  const pinnedList = usePinnedNotifications();
   const markAllRead = useMarkAllRead();
   const markUnread = useMarkUnread();
-  const items = notifications.data?.pages.flatMap((page) => page.items) ?? [];
+  const { pinned, rest } = splitPinned(
+    notifications.data?.pages.flatMap((page) => page.items) ?? [],
+    pinnedList.data?.items ?? [],
+  );
+  const items = [...pinned, ...rest];
   const unreadIds = items.filter((n) => !n.readAt).map((n) => n.id);
 
   const readAll = () => {
@@ -85,8 +97,13 @@ export function NotificationCentreScreen() {
       }
       refreshControl={
         <RefreshControl
-          refreshing={notifications.isRefetching && !notifications.isFetchingNextPage}
-          onRefresh={() => void notifications.refetch()}
+          refreshing={
+            (notifications.isRefetching && !notifications.isFetchingNextPage) || pinnedList.isRefetching
+          }
+          onRefresh={() => {
+            void notifications.refetch();
+            void pinnedList.refetch();
+          }}
           tintColor={theme.colors.accentDefault}
           colors={[theme.colors.accentDefault]}
         />
@@ -117,7 +134,7 @@ export function NotificationCentreScreen() {
             </View>
           ) : (
             <>
-              <NotificationGroups items={items} />
+              <NotificationGroups pinned={pinned} rest={rest} />
               {notifications.hasNextPage ? (
                 <AppButton
                   label={t('more')}
@@ -135,7 +152,13 @@ export function NotificationCentreScreen() {
   );
 }
 
-function NotificationGroups({ items }: { items: readonly AppNotification[] }) {
+function NotificationGroups({
+  pinned,
+  rest,
+}: {
+  pinned: readonly AppNotification[];
+  rest: readonly AppNotification[];
+}) {
   const { t, i18n } = useTranslation('notifications');
   const theme = useTheme();
   const router = useRouter();
@@ -150,31 +173,38 @@ function NotificationGroups({ items }: { items: readonly AppNotification[] }) {
     router.push(routeForTarget(notification.target));
   };
 
+  const row = (notification: AppNotification, group: NotificationGroup) => {
+    const content = notificationContent(notification, language);
+    return (
+      <NotificationRow
+        key={notification.id}
+        icon={content.icon}
+        iconColor={content.iconColor}
+        title={content.title}
+        body={content.body}
+        time={timeLabel(notification.createdAt, group, language)}
+        unread={!notification.readAt}
+        unreadLabel={t('unread')}
+        onPress={() => open(notification)}
+        testID={`notification-${notification.id}`}
+      />
+    );
+  };
+
   return (
     <View style={{ gap: theme.space[20] }}>
-      {groupNotifications(items).map(({ group, items: groupItems }) => (
+      {pinned.length > 0 ? (
+        <ListGroup title={t('group.pinned')} testID="notifications-pinned">
+          {pinned.map((notification) => row(notification, groupOf(notification.createdAt)))}
+        </ListGroup>
+      ) : null}
+      {groupNotifications(rest).map(({ group, items: groupItems }) => (
         <ListGroup
           key={group}
           title={titleFor(group, groupItems.filter((n) => !n.readAt).length)}
           testID={`notifications-${group}`}
         >
-          {groupItems.map((notification) => {
-            const content = notificationContent(notification, language);
-            return (
-              <NotificationRow
-                key={notification.id}
-                icon={content.icon}
-                iconColor={content.iconColor}
-                title={content.title}
-                body={content.body}
-                time={timeLabel(notification.createdAt, group, language)}
-                unread={!notification.readAt}
-                unreadLabel={t('unread')}
-                onPress={() => open(notification)}
-                testID={`notification-${notification.id}`}
-              />
-            );
-          })}
+          {groupItems.map((notification) => row(notification, group))}
         </ListGroup>
       ))}
     </View>

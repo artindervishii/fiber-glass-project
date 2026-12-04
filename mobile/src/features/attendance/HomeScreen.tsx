@@ -16,7 +16,7 @@ import {
   WeekStrand,
 } from '@/components';
 import { useCurrentUser } from '@/features/auth';
-import { notificationKeys, useUnreadCount } from '@/features/notifications';
+import { notificationKeys, UrgentAnnouncementBanner, useUnreadCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile/api';
 import {
   formatDuration,
@@ -313,6 +313,7 @@ export function HomeScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <View onLayout={fit.onContentLayout} style={{ gap: theme.space[16] }} testID="home-content">
+          <UrgentAnnouncementBanner />
           {issue ? (
             <MissedClockOutCard
               date={formatWeekdayShortDate(parseLocalDate(issue.date))}

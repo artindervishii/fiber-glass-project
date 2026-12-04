@@ -1,22 +1,26 @@
 import { getFixedT } from 'i18next';
 import {
+  CircleAlert,
   CircleCheck,
   CircleX,
   Megaphone,
   Pencil,
   RefreshCw,
+  Siren,
   TriangleAlert,
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
 
+import { zonedIsoDate } from '@/features/hours/datetime';
+import { formatListDate } from '@/features/hours/presentation';
 import { formatDateRange } from '@/features/leave/presentation';
 import { isLeaveType } from '@/features/leave/types';
 import type { Language } from '@/i18n';
 import { formatShortDate, formatTime, formatWeekdayShortDate, parseLocalDate } from '@/i18n/format';
 import type { ColorName } from '@/theme';
 
-import type { AppNotification } from './types';
+import type { AppNotification, NotificationPage } from './types';
 
 export interface NotificationContent {
   icon: LucideIcon;
@@ -157,6 +161,82 @@ export function groupOf(createdAt: string, now: Date = new Date()): Notification
 /** Today and yesterday show the time, older ones the date ("18 Jun"). */
 export function timeLabel(createdAt: string, group: NotificationGroup, language?: Language): string {
   return group === 'earlier' ? formatShortDate(new Date(createdAt), language) : formatTime(createdAt);
+}
+
+export type Priority = NonNullable<AppNotification['priority']>;
+
+export interface PriorityChip {
+  label: string;
+  tone: 'warning' | 'danger';
+  icon: LucideIcon;
+}
+
+/** Chip for Important and Urgent announcements; Normal ones and system notifications show none. */
+export function priorityChip(priority: Priority | undefined, language?: Language): PriorityChip | null {
+  const t = getFixedT(language ?? null, 'notifications');
+  if (priority === 'URGENT') return { label: t('priority.URGENT'), tone: 'danger', icon: Siren };
+  if (priority === 'IMPORTANT') return { label: t('priority.IMPORTANT'), tone: 'warning', icon: CircleAlert };
+  return null;
+}
+
+/** "You confirmed reading it today at 14:05." in the employee's time zone; the date when not today. */
+export function confirmedCaption(
+  confirmedAt: string,
+  { timeZone, language, now = new Date() }: { timeZone?: string; language?: Language; now?: Date } = {},
+): string {
+  const t = getFixedT(language ?? null, 'notifications');
+  const day = zonedIsoDate(confirmedAt, timeZone);
+  const time = formatTime(confirmedAt, timeZone);
+  return day === zonedIsoDate(now, timeZone)
+    ? t('news.confirmedToday', { time })
+    : t('news.confirmedOn', { date: formatListDate(parseLocalDate(day), language), time });
+}
+
+/** An Important announcement stays at the top of the centre until its `pinnedUntil`. */
+export function isPinned(notification: AppNotification, now: Date = new Date()): boolean {
+  return (
+    notification.priority === 'IMPORTANT' &&
+    notification.pinnedUntil !== undefined &&
+    Date.parse(notification.pinnedUntil) > now.getTime()
+  );
+}
+
+/**
+ * The centre's Pinned group, newest first, from the pinned list and the loaded pages (a copy in the
+ * pinned list wins), and the loaded pages without them, so nothing shows twice.
+ */
+export function splitPinned(
+  items: readonly AppNotification[],
+  pinnedItems: readonly AppNotification[],
+  now: Date = new Date(),
+): { pinned: AppNotification[]; rest: AppNotification[] } {
+  const pinned = new Map<string, AppNotification>();
+  for (const notification of [...pinnedItems, ...items]) {
+    if (isPinned(notification, now) && !pinned.has(notification.id))
+      pinned.set(notification.id, notification);
+  }
+  return {
+    pinned: [...pinned.values()].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+    rest: items.filter((notification) => !pinned.has(notification.id)),
+  };
+}
+
+/**
+ * Home's urgent banner: the newest unread Urgent announcement and how many more are unread. Ones read
+ * since the list loaded (on this phone) no longer count, and the server's total covers any beyond the page.
+ */
+export function urgentBanner(
+  page: NotificationPage | undefined,
+): { latest: AppNotification; more: number } | null {
+  if (!page) return null;
+  const unread = page.items.filter(
+    (notification) =>
+      notification.type === 'ANNOUNCEMENT' && notification.priority === 'URGENT' && !notification.readAt,
+  );
+  const latest = unread[0];
+  if (!latest) return null;
+  const notCounted = page.items.length - unread.length;
+  return { latest, more: Math.max(unread.length, page.totalItems - notCounted) - 1 };
 }
 
 /** Notifications split into Today / Yesterday / Earlier, keeping the server's order inside each. */

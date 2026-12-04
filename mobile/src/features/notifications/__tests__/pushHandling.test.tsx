@@ -38,7 +38,11 @@ jest.mock('@/features/auth', () => ({
 }));
 jest.mock('../api', () => ({
   markReadQuietly: (...args: unknown[]) => mockMarkRead(...(args as [])),
-  notificationKeys: { all: ['notifications'], unreadCount: ['notifications', 'unread-count'] },
+  notificationKeys: {
+    all: ['notifications'],
+    unreadCount: ['notifications', 'unread-count'],
+    urgent: ['notifications', 'urgent'],
+  },
 }));
 jest.mock('@/features/leave/certificates/viewer', () => ({ clearViewedDocuments: jest.fn() }));
 
@@ -98,6 +102,21 @@ describe('presentationFor (the app’s notification handler)', () => {
     ).toEqual(push);
     expect(presentationFor(undefined)).toEqual(push);
     expect(presentationFor({ source: 'attendance' })).toEqual(push);
+    expect(presentationFor({ screen: 'ANNOUNCEMENT', id: NOTIFICATION_ID, priority: 'IMPORTANT' })).toEqual(
+      push,
+    );
+    expect(presentationFor({ screen: 'ANNOUNCEMENT', id: NOTIFICATION_ID, priority: 'NORMAL' })).toEqual(
+      push,
+    );
+  });
+
+  it('rings only for an Urgent announcement', () => {
+    expect(presentationFor({ screen: 'ANNOUNCEMENT', id: NOTIFICATION_ID, priority: 'URGENT' })).toEqual({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    });
   });
 });
 
@@ -160,6 +179,7 @@ describe('useRefreshOnNewNotifications', () => {
       ['timesheets'],
       ['leave'],
       ['corrections'],
+      ['notifications', 'urgent'],
     ]);
     client.clear();
   });

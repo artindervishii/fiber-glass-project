@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { installFetch, jsonResponse } from '@/api/__tests__/testServer';
 import { useToastStore } from '@/components';
@@ -76,6 +76,74 @@ describe('NotificationCentreScreen', () => {
     expect(screen.getByText('Leave request approved')).toBeTruthy();
     expect(screen.getByText('23 – 31 Dec · 6 working days · Approved by Markus Vogel')).toBeTruthy();
     expect(screen.getByLabelText(/^Unread, You forgot to stop work/)).toBeTruthy();
+    expect(screen.queryByTestId('notifications-pinned')).toBeNull();
+  });
+
+  it('pins an Important announcement above the day groups and shows it only there', async () => {
+    const briefing: AppNotification = {
+      id: 'n-brief',
+      type: 'ANNOUNCEMENT',
+      priority: 'IMPORTANT',
+      title: 'Safety briefing at 07:00',
+      body: 'At the yard, before the crews leave.',
+      createdAt: new Date(2026, 10, 29, 16, 0).toISOString(),
+      pinnedUntil: new Date(2026, 10, 30, 16, 0).toISOString(),
+      params: {},
+      target: { screen: 'ANNOUNCEMENT', id: LEAVE_ID },
+    };
+    const server = installFetch({
+      'GET /api/v1/me/notifications': (request) =>
+        jsonResponse(
+          200,
+          new URL(request.url).searchParams.get('pinned') === 'true'
+            ? page([briefing])
+            : page([...items.filter((n) => n.id !== 'n2'), briefing]),
+        ),
+    });
+    await renderScreen(<NotificationCentreScreen />);
+
+    const pinned = await screen.findByTestId('notifications-pinned');
+    expect(within(pinned).getByText('Safety briefing at 07:00')).toBeTruthy();
+    expect(screen.getAllByText('Safety briefing at 07:00')).toHaveLength(1);
+    expect(
+      within(screen.getByTestId('notifications-yesterday')).queryByText('Safety briefing at 07:00'),
+    ).toBeNull();
+    const headings = screen
+      .getAllByText(/^(Pinned|Today · 1 new|Yesterday)$/)
+      .map((node) => node.props.children);
+    expect(headings).toEqual(['Pinned', 'Today · 1 new', 'Yesterday']);
+    expect(server.calls.some((call) => new URL(call.url).searchParams.get('pinned') === 'true')).toBe(true);
+  });
+
+  it('lets a pin run out: the announcement goes back to its day and the Pinned group disappears', async () => {
+    const expired: AppNotification = {
+      id: 'n-brief',
+      type: 'ANNOUNCEMENT',
+      priority: 'IMPORTANT',
+      title: 'Safety briefing at 07:00',
+      createdAt: new Date(2026, 10, 29, 8, 0).toISOString(),
+      pinnedUntil: new Date(2026, 10, 30, 8, 0).toISOString(),
+      readAt: new Date(2026, 10, 29, 9, 0).toISOString(),
+      params: {},
+      target: { screen: 'ANNOUNCEMENT', id: LEAVE_ID },
+    };
+    installFetch({
+      'GET /api/v1/me/notifications': (request) =>
+        jsonResponse(
+          200,
+          new URL(request.url).searchParams.get('pinned') === 'true'
+            ? page([])
+            : page([...items.filter((n) => n.id === 'n1'), expired]),
+        ),
+    });
+    await renderScreen(<NotificationCentreScreen />);
+
+    expect(
+      await within(await screen.findByTestId('notifications-yesterday')).findByText(
+        'Safety briefing at 07:00',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByTestId('notifications-pinned')).toBeNull();
   });
 
   it('opens the screen a notification is about and marks it read', async () => {
