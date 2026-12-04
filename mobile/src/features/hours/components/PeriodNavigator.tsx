@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react-native'
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { haptics, Icon, Text } from '@/components';
-import { useTheme, withWeight } from '@/theme';
+import { useTheme } from '@/theme';
 
 export interface PeriodNavigatorProps {
   /** "KW 48 · 23 – 29 Nov" or "November 2026". */
@@ -30,10 +30,10 @@ export function PeriodNavigator({
     <View style={[styles.row, { minHeight: theme.size.touchMinimum }]} testID={testID}>
       <Arrow icon={ChevronLeft} label={previousLabel} onPress={onPrevious} testID="period-previous" />
       <Text
-        variant="bodyInput"
-        style={[styles.flex, withWeight('bodyInput', 700)]}
+        variant="headingTitle"
+        style={styles.flex}
         align="center"
-        numberOfLines={1}
+        numberOfLines={2}
         accessibilityRole="header"
         accessibilityLiveRegion="polite"
       >

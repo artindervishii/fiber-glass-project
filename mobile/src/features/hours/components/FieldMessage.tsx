@@ -6,7 +6,7 @@ import { useTheme } from '@/theme';
 
 /**
  * Line under a custom field, matching TextField: an error (Status/Danger Text, warning icon) or a
- * confirmation such as the suggested time (Text/Accent On Subtle, check icon).
+ * confirmation such as the suggested time (Status/Success Text, check icon).
  */
 export function FieldMessage({
   message,
@@ -18,10 +18,14 @@ export function FieldMessage({
   testID?: string;
 }) {
   const theme = useTheme();
-  const color = tone === 'error' ? 'statusDangerText' : 'textAccentOnSubtle';
+  const color = tone === 'error' ? 'statusDangerText' : 'statusSuccessText';
   return (
     <View style={[styles.row, { gap: theme.space[6] }]} accessibilityLiveRegion="polite" testID={testID}>
-      <Icon icon={tone === 'error' ? TriangleAlert : Check} size={16} color={theme.colors[color]} />
+      <Icon
+        icon={tone === 'error' ? TriangleAlert : Check}
+        size={theme.size.iconSm}
+        color={theme.colors[color]}
+      />
       <Text variant="labelCaption" color={color} style={styles.text}>
         {message}
       </Text>

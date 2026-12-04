@@ -79,7 +79,7 @@ export function DayDetailsScreen({ date }: { date: string }) {
 function dayChip(day: TimesheetDay, t: TFunction<['hours', 'leave']>): DayChip {
   const status = primaryStatus(day.statuses);
   const open = day.sessions.some((s) => !s.endedAt) && day.kind === 'TODAY';
-  if (open) return { label: t('hours:day.todayWorking'), tone: 'accent', icon: Clock };
+  if (open) return { label: t('hours:day.todayWorking'), tone: 'success', icon: Clock };
   if (status === 'MISSING_CLOCK_OUT' || status === 'INCOMPLETE')
     return { label: t('hours:status.INCOMPLETE'), tone: 'danger', icon: TriangleAlert };
   if (status) return statusChip(status, t);

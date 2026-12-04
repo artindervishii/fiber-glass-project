@@ -39,8 +39,9 @@ export function LeaveOverviewScreen() {
             void balance.refetch();
             void requests.refetch();
           }}
-          tintColor={theme.colors.accentDefault}
-          colors={[theme.colors.accentDefault]}
+          tintColor={theme.colors.textSecondary}
+          colors={[theme.colors.textPrimary]}
+          progressBackgroundColor={theme.colors.surfaceRaised}
         />
       }
       testID="leave-overview"

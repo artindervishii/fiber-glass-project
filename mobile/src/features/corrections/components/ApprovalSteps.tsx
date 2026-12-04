@@ -20,9 +20,11 @@ function StepMarker({ state }: { state: StepState }) {
   const { colors } = useTheme();
   if (state === 'done' || state === 'failed') {
     const fill = state === 'done' ? colors.statusSuccess : colors.statusDanger;
+    // The "on" colour of each status keeps the mark readable in both themes.
+    const mark = state === 'done' ? colors.statusOnSuccess : colors.statusOnDanger;
     return (
       <View style={[styles.dot, { backgroundColor: fill }]}>
-        <Icon icon={state === 'done' ? Check : X} size={16} color={colors.textOnBrand} />
+        <Icon icon={state === 'done' ? Check : X} size={16} color={mark} />
       </View>
     );
   }
