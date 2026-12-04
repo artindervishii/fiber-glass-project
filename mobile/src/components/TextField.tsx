@@ -45,11 +45,14 @@ export interface TextFieldProps extends Omit<
 
 const BORDER = 1;
 const BORDER_ACTIVE = 2;
-const MULTILINE_MIN_HEIGHT = 84;
-/** Inner padding of a field (handoff 2). */
-const FIELD_PADDING = 14;
+const MULTILINE_MIN_HEIGHT = 88;
+/** Inner side padding of a field. */
+const FIELD_PADDING = 12;
 
-/** Text field (handoff 2): default, focused, filled, error, disabled and read-only states. */
+/**
+ * Text field: 48 px, radius 8, a control border (3:1), cyan only while focused, red with a message on error.
+ * States: default, focused, filled, error, disabled and read-only.
+ */
 export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldProps>(function TextField(
   {
     label,
@@ -105,7 +108,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
   };
 
   return (
-    <View style={[styles.container, { gap: theme.space[6] }, containerStyle]}>
+    <View style={[styles.container, { gap: theme.space[8] }, containerStyle]}>
       <Text variant="labelField" color={disabled ? 'textTertiary' : 'textPrimary'}>
         {label}
       </Text>
@@ -118,7 +121,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
             borderColor,
             borderWidth,
             paddingHorizontal,
-            gap: theme.space[8] + theme.space[2],
+            gap: theme.space[8],
             backgroundColor: inactive ? theme.colors.surfaceSunken : theme.colors.surfaceDefault,
             alignItems: multiline ? 'flex-start' : 'center',
             paddingVertical: multiline ? theme.space[12] : 0,
@@ -128,7 +131,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
         {leading ? (
           <Icon
             icon={leading}
-            size={20}
+            size={theme.size.iconMd}
             color={inactive ? theme.colors.textDisabled : theme.colors.textTertiary}
           />
         ) : null}
@@ -162,19 +165,23 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
             accessibilityRole="button"
             accessibilityLabel={revealed ? t('field.hidePassword') : t('field.showPassword')}
             hitSlop={12}
-            style={styles.trailing}
+            style={[styles.trailing, { minWidth: theme.size.icon, minHeight: theme.size.icon }]}
           >
-            <Icon icon={revealed ? EyeOff : Eye} size={24} color={theme.colors.textSecondary} />
+            <Icon
+              icon={revealed ? EyeOff : Eye}
+              size={theme.size.iconMd}
+              color={theme.colors.textSecondary}
+            />
           </Pressable>
         ) : null}
         {hasMessage && !showToggle ? (
-          <Icon icon={CircleAlert} size={24} color={theme.colors.statusDanger} />
+          <Icon icon={CircleAlert} size={theme.size.iconMd} color={theme.colors.statusDanger} />
         ) : null}
         {right}
       </View>
       {hasMessage ? (
         <View style={[styles.message, { gap: theme.space[6] }]} accessibilityLiveRegion="polite">
-          <Icon icon={TriangleAlert} size={16} color={theme.colors.statusDangerText} />
+          <Icon icon={TriangleAlert} size={theme.size.iconSm} color={theme.colors.statusDangerText} />
           <Text variant="labelCaption" color="statusDangerText" style={styles.messageText}>
             {error}
           </Text>
@@ -200,7 +207,7 @@ const styles = StyleSheet.create({
   field: { flexDirection: 'row' },
   input: { flex: 1, paddingVertical: 0, includeFontPadding: false },
   multiline: { textAlignVertical: 'top', minHeight: 60 },
-  trailing: { minWidth: 24, minHeight: 24, alignItems: 'center', justifyContent: 'center' },
+  trailing: { alignItems: 'center', justifyContent: 'center' },
   message: { flexDirection: 'row', alignItems: 'flex-start' },
   messageText: { flex: 1 },
 });

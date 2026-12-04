@@ -1,5 +1,5 @@
 import type { Route } from 'next';
-import type { BadgeTone } from '@/components/feedback/StatusBadge';
+import type { StatusTone } from '@/components/feedback/StatusBadge';
 import { recordRoutes } from '@/lib/routes/records';
 import type { AuditEvent } from './api';
 
@@ -47,13 +47,13 @@ const SENSITIVE = new Set([
 ]);
 
 /** Colour of an action's badge, from what kind of change it is (as drawn: approvals green, corrections amber…). */
-export function actionTone(action: string): BadgeTone {
+export function actionTone(action: string): StatusTone {
   if (SENSITIVE.has(action)) return 'danger';
   if (/_(DELETED|DEACTIVATED|REJECTED|REVOKED|REMOVED)$/.test(action)) return 'danger';
   if (/_(APPROVED|ACTIVATED|ACCEPTED|COMPLETED|RESOLVED|ENABLED)$/.test(action)) return 'success';
   if (/_(CORRECTED|ADJUSTED|REOPENED|CANCELLED|CLARIFICATION_REQUESTED)$/.test(action)) return 'warning';
   if (action === 'LEAVE_BALANCE_UPDATED') return 'warning';
-  if (/_(CREATED|SENT|PUBLISHED|REQUESTED|UPLOADED|ATTACHED|ASSIGNED|ADDED)$/.test(action)) return 'accent';
+  if (/_(CREATED|SENT|PUBLISHED|REQUESTED|UPLOADED|ATTACHED|ASSIGNED|ADDED)$/.test(action)) return 'info';
   return 'neutral';
 }
 

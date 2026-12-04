@@ -41,9 +41,10 @@ export function Card({
       )}
     >
       {title || actions ? (
-        <header className="flex min-h-48 items-center gap-12 border-b border-admin-border-default px-16 py-8">
+        // The title keeps its natural width; actions that do not fit beside it move to a second line.
+        <header className="flex min-h-48 flex-wrap items-center gap-x-12 gap-y-8 border-b border-admin-border-default px-16 py-8">
           {title ? (
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-w-0 flex-auto flex-col">
               <h2 className="truncate fga-heading-card text-text-primary">{title}</h2>
               {description ? <p className="fga-caption text-admin-text-tertiary">{description}</p> : null}
             </div>

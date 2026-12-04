@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'r
 import { useColorScheme } from 'react-native';
 
 import { useThemePreferenceStore, type ThemePreference } from './themePreference';
-import { elevation, palettes, radius, size, space, type Palette } from './tokens';
+import { elevations, palettes, radius, size, space, type Elevation, type Palette } from './tokens';
 import { textStyles } from './typography';
 
 export type ColorScheme = 'light' | 'dark';
@@ -15,12 +15,21 @@ export interface Theme {
   space: typeof space;
   radius: typeof radius;
   size: typeof size;
-  elevation: typeof elevation;
+  /** Shadows for floating layers only (sheets, dialogs, menus, toasts). */
+  elevation: Elevation;
   text: typeof textStyles;
 }
 
 export function buildTheme(scheme: ColorScheme): Theme {
-  return { scheme, colors: palettes[scheme], space, radius, size, elevation, text: textStyles };
+  return {
+    scheme,
+    colors: palettes[scheme],
+    space,
+    radius,
+    size,
+    elevation: elevations[scheme],
+    text: textStyles,
+  };
 }
 
 const lightTheme = buildTheme('light');

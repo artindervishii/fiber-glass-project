@@ -17,6 +17,7 @@ export const containerKeys = [
   'qr',
   'state-card',
   'settings-nav',
+  'setting-label',
   'setting-control',
   'setting-number',
   'setting-number-wide',

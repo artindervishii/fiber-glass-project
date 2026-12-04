@@ -64,6 +64,21 @@ public class TeamDirectory implements TeamScopeLookup {
         return List.copyOf(new LinkedHashSet<>(teams.findSupervisorsOf(employeeId)));
     }
 
+    /**
+     * Supervisors of many employees' (active) teams in one query, never the employee themself; employees without
+     * one are left out.
+     */
+    public Map<UUID, Set<UUID>> supervisorsOfAll(Collection<UUID> employeeIds) {
+        Map<UUID, Set<UUID>> result = new HashMap<>();
+        if (employeeIds.isEmpty()) {
+            return result;
+        }
+        for (Object[] row : teams.findSupervisorsOfMembers(Set.copyOf(employeeIds))) {
+            result.computeIfAbsent((UUID) row[0], member -> new LinkedHashSet<>()).add((UUID) row[1]);
+        }
+        return result;
+    }
+
     /** ID and name of the given teams, active or not, without a permission check; unknown IDs are left out. */
     public Map<UUID, IdName> refs(Collection<UUID> teamIds) {
         Map<UUID, IdName> result = new HashMap<>();

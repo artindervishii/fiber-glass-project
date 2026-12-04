@@ -14,6 +14,7 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 @IntegrationTest
@@ -33,6 +34,9 @@ class AccessEndpointTest {
     @Autowired
     TestTokens tokens;
 
+    @Autowired
+    JdbcTemplate jdbc;
+
     @Test
     void anEmployeeSeesOwnScopesAndNoDashboard() throws Exception {
         Account employee = data.account("EMPLOYEE");
@@ -46,7 +50,8 @@ class AccessEndpointTest {
                 .andExpect(jsonPath("$.permissions[?(@.code == 'attendance.record')]", Matchers.hasSize(1)))
                 .andExpect(jsonPath("$.permissions[?(@.code == 'attendance.record')].scope").isEmpty())
                 .andExpect(jsonPath("$.permissions[?(@.code == 'leave.approve')]").isEmpty())
-                .andExpect(jsonPath("$.canUseDashboard").value(false));
+                .andExpect(jsonPath("$.canUseDashboard").value(false))
+                .andExpect(jsonPath("$.policies").doesNotExist());
     }
 
     @Test
@@ -58,7 +63,10 @@ class AccessEndpointTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.permissions[?(@.code == 'leave.approve')].scope").value(Matchers.contains("TEAM")))
                 .andExpect(jsonPath("$.permissions[?(@.code == 'leave.read')].scope").value(Matchers.contains("TEAM")))
-                .andExpect(jsonPath("$.canUseDashboard").value(true));
+                .andExpect(jsonPath("$.canUseDashboard").value(true))
+                // Read-only for labels, without settings.manage.
+                .andExpect(jsonPath("$.permissions[?(@.code == 'settings.manage')]").isEmpty())
+                .andExpect(jsonPath("$.policies.overtimeRule").value(overtimeRule()));
         mvc.perform(get(URL).header(HttpHeaders.AUTHORIZATION, bearer(hr, "EMPLOYEE", "SUPERVISOR", "HR_MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles").value(Matchers.contains("EMPLOYEE", "HR_MANAGER", "SUPERVISOR")))
@@ -76,12 +84,17 @@ class AccessEndpointTest {
                 .andExpect(jsonPath("$.userId").value(admin.toString()))
                 .andExpect(jsonPath("$.employeeId").doesNotExist())
                 .andExpect(jsonPath("$.permissions[?(@.code == 'documents.medical.read')]").isEmpty())
-                .andExpect(jsonPath("$.canUseDashboard").value(true));
+                .andExpect(jsonPath("$.canUseDashboard").value(true))
+                .andExpect(jsonPath("$.policies.overtimeRule").value(overtimeRule()));
     }
 
     @Test
     void needsAToken() throws Exception {
         mvc.perform(get(URL)).andExpect(status().isUnauthorized());
+    }
+
+    private String overtimeRule() {
+        return jdbc.queryForObject("select overtime_rule from company_settings", String.class);
     }
 
     private String bearer(Account account, String... roles) {

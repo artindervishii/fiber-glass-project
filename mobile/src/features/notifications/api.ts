@@ -9,14 +9,18 @@ import {
 
 import { api, unwrap } from '@/api';
 
-import type { AppNotification, NotificationPage } from './types';
+import type { Announcement, AppNotification, NotificationPage } from './types';
 
 const PAGE_SIZE = 30;
+/** Pinned and unread urgent ones are a handful at most; one page covers them. */
+const SHORT_LIST_SIZE = 20;
 
-/** `unreadCount` is shared with Home's bell. */
+/** `unreadCount` is shared with Home's bell, `urgent` with Home's banner. */
 export const notificationKeys = {
   all: ['notifications'] as const,
   list: ['notifications', 'list'] as const,
+  pinned: ['notifications', 'pinned'] as const,
+  urgent: ['notifications', 'urgent'] as const,
   unreadCount: ['notifications', 'unread-count'] as const,
   announcement: (id: string) => ['announcements', id] as const,
 };
@@ -33,6 +37,40 @@ export function useNotifications() {
         }),
       ),
     getNextPageParam: (last) => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
+  });
+}
+
+/** `GET /me/notifications?pinned=true`: Important announcements still pinned, for the centre's Pinned group. */
+export function usePinnedNotifications() {
+  return useQuery({
+    queryKey: notificationKeys.pinned,
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/v1/me/notifications', {
+          params: { query: { pinned: true, page: 0, size: SHORT_LIST_SIZE, sort: ['createdAt,desc'] } },
+        }),
+      ),
+  });
+}
+
+/** `GET /me/notifications?unreadOnly=true&priority=URGENT`, newest first, for Home's banner. */
+export function useUnreadUrgent() {
+  return useQuery({
+    queryKey: notificationKeys.urgent,
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/v1/me/notifications', {
+          params: {
+            query: {
+              unreadOnly: true,
+              priority: 'URGENT',
+              page: 0,
+              size: SHORT_LIST_SIZE,
+              sort: ['createdAt,desc'],
+            },
+          },
+        }),
+      ),
   });
 }
 
@@ -55,7 +93,32 @@ export function useAnnouncement(id: string) {
   });
 }
 
+/** `POST /me/announcements/{id}/confirm`: "I've read it", when the office asked for it. Marks it read too. */
+export function useConfirmAnnouncement(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(
+        api.POST('/api/v1/me/announcements/{announcementId}/confirm', {
+          params: { path: { announcementId: id } },
+        }),
+      ),
+    onSuccess: () => {
+      const confirmedAt = new Date().toISOString();
+      client.setQueryData<Announcement>(notificationKeys.announcement(id), (announcement) =>
+        announcement && !announcement.confirmedAt ? { ...announcement, confirmedAt } : announcement,
+      );
+      // The server keeps the first confirmation time and marks the notification read.
+      void client.invalidateQueries({ queryKey: notificationKeys.announcement(id) });
+      void client.invalidateQueries({ queryKey: notificationKeys.all });
+    },
+  });
+}
+
 type ListData = InfiniteData<NotificationPage, number>;
+
+/** Every cached copy of the notifications: the centre's pages, its Pinned group and Home's urgent banner. */
+const PAGE_KEYS = [notificationKeys.pinned, notificationKeys.urgent] as const;
 
 /** Applies `change` to every cached notification and adjusts the unread count by `countDelta`. */
 function patchCache(
@@ -71,18 +134,25 @@ function patchCache(
         }
       : data,
   );
+  for (const key of PAGE_KEYS) {
+    client.setQueryData<NotificationPage>(key, (page) =>
+      page ? { ...page, items: page.items.map(change) } : page,
+    );
+  }
   client.setQueryData<number>(notificationKeys.unreadCount, (count) =>
     count === undefined ? count : Math.max(0, countDelta(count)),
   );
 }
 
 async function snapshot(client: QueryClient) {
-  await Promise.all([
-    client.cancelQueries({ queryKey: notificationKeys.list }),
-    client.cancelQueries({ queryKey: notificationKeys.unreadCount }),
-  ]);
+  await Promise.all(
+    [notificationKeys.list, ...PAGE_KEYS, notificationKeys.unreadCount].map((queryKey) =>
+      client.cancelQueries({ queryKey }),
+    ),
+  );
   return {
     list: client.getQueryData<ListData>(notificationKeys.list),
+    pages: PAGE_KEYS.map((key) => client.getQueryData<NotificationPage>(key)),
     count: client.getQueryData<number>(notificationKeys.unreadCount),
   };
 }
@@ -102,6 +172,7 @@ function useOptimistic<TVariables>(
     onError: (_error, _variables, previous) => {
       if (!previous) return;
       client.setQueryData(notificationKeys.list, previous.list);
+      PAGE_KEYS.forEach((key, index) => client.setQueryData(key, previous.pages[index]));
       client.setQueryData(notificationKeys.unreadCount, previous.count);
     },
     onSettled: () => {

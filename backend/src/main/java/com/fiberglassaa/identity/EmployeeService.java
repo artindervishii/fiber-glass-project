@@ -1,6 +1,9 @@
 package com.fiberglassaa.identity;
 
+import com.fiberglassaa.attendance.AttendanceStatusService;
+import com.fiberglassaa.attendance.api.AttendanceState;
 import com.fiberglassaa.audit.AuditService;
+import com.fiberglassaa.common.api.EmployeeRef;
 import com.fiberglassaa.common.api.IdName;
 import com.fiberglassaa.common.api.PageResponse;
 import com.fiberglassaa.common.api.Pagination;
@@ -24,6 +27,7 @@ import com.fiberglassaa.identity.api.CreateEmployeeRequest;
 import com.fiberglassaa.identity.api.EmployeeCreatedResponse;
 import com.fiberglassaa.identity.api.EmployeeResponse;
 import com.fiberglassaa.identity.api.EmployeeSummaryResponse;
+import com.fiberglassaa.identity.api.InvitationFilter;
 import com.fiberglassaa.identity.api.InvitationResponse;
 import com.fiberglassaa.identity.api.InvitationStatus;
 import com.fiberglassaa.identity.api.OnboardingMethod;
@@ -39,6 +43,9 @@ import com.fiberglassaa.scheduling.WorkCalendarService;
 import com.fiberglassaa.scheduling.WorkScheduleInfo;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,6 +55,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -80,6 +88,7 @@ public class EmployeeService {
     private final AuditService audit;
     private final MfaService mfa;
     private final PasswordTokenService passwordTokens;
+    private final AttendanceStatusService attendance;
     private final Clock clock;
 
     public EmployeeService(EmployeeRepository employees, UserRepository users, RoleRepository roles,
@@ -87,7 +96,8 @@ public class EmployeeService {
                            CurrentUserProvider currentUser, TeamDirectory teamDirectory, TeamService teamService,
                            WorkCalendarService calendar, CompanySettingsService companySettings,
                            PasswordEncoder passwordEncoder, ApplicationEventPublisher events, AuditService audit,
-                           MfaService mfa, PasswordTokenService passwordTokens, Clock clock) {
+                           MfaService mfa, PasswordTokenService passwordTokens, AttendanceStatusService attendance,
+                           Clock clock) {
         this.employees = employees;
         this.users = users;
         this.roles = roles;
@@ -103,13 +113,18 @@ public class EmployeeService {
         this.audit = audit;
         this.mfa = mfa;
         this.passwordTokens = passwordTokens;
+        this.attendance = attendance;
         this.clock = clock;
     }
 
+    /**
+     * Employees the caller may read, with their schedule, supervisor and, where the caller may read their attendance,
+     * current state: a fixed number of queries per page, whatever its size.
+     */
     @Transactional(readOnly = true)
     public PageResponse<EmployeeSummaryResponse> list(@Nullable String search, @Nullable UUID teamId,
                                                       @Nullable Boolean active, @Nullable String role,
-                                                      Pageable pageable) {
+                                                      @Nullable InvitationFilter invitation, Pageable pageable) {
         EmployeeFilter filter = accessScope.filterFor(ScopedPermission.EMPLOYEES_READ);
         Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
         if (filter.isEmpty()) {
@@ -118,9 +133,37 @@ public class EmployeeService {
         Set<UUID> teamMembers = teamId == null ? Set.of(NO_ID) : withPlaceholder(teamDirectory.membersOf(List.of(teamId)));
         Page<Employee> result = employees.search(filter.all(), withPlaceholder(filter.employeeIds()), teamId != null,
                 teamMembers, active, role == null || role.isBlank() ? null : role.strip(),
-                Search.containsPattern(search), page);
-        Map<UUID, IdName> teams = teamDirectory.teamsOf(result.map(Employee::getId).getContent());
-        return PageResponse.of(result, employee -> IdentityMapper.summary(employee, teams.get(employee.getId())));
+                Search.containsPattern(search), invitation == null ? null : invitation.name(), clock.instant(), page);
+        List<UUID> ids = result.map(Employee::getId).getContent();
+        Map<UUID, IdName> teams = teamDirectory.teamsOf(ids);
+        Map<UUID, WorkScheduleInfo> schedules = calendar.schedules(result.stream()
+                .map(Employee::getWorkScheduleId).collect(Collectors.toSet()));
+        Map<UUID, EmployeeRef> supervisors = firstSupervisors(ids);
+        Map<UUID, AttendanceState> states = attendance.currentStates(ids);
+        return PageResponse.of(result, employee -> {
+            WorkScheduleInfo schedule = schedules.get(employee.getWorkScheduleId());
+            return IdentityMapper.summary(employee, teams.get(employee.getId()), schedule == null ? null
+                            : new WorkScheduleRef(schedule.id(), schedule.name(), schedule.weeklyMinutes()),
+                    supervisors.get(employee.getId()), states.get(employee.getId()));
+        });
+    }
+
+    /** The first supervisor (by last and first name) of each employee's active team, in two queries. */
+    private Map<UUID, EmployeeRef> firstSupervisors(Collection<UUID> employeeIds) {
+        Map<UUID, Set<UUID>> supervisorIds = teamDirectory.supervisorsOfAll(employeeIds);
+        Map<UUID, Employee> supervisors = new HashMap<>();
+        Set<UUID> wanted = new HashSet<>();
+        supervisorIds.values().forEach(wanted::addAll);
+        if (!wanted.isEmpty()) {
+            employees.findAllByIdIn(wanted).forEach(supervisor -> supervisors.put(supervisor.getId(), supervisor));
+        }
+        Comparator<Employee> byName = Comparator.comparing(Employee::getLastName).thenComparing(Employee::getFirstName);
+        Map<UUID, EmployeeRef> result = new HashMap<>();
+        supervisorIds.forEach((employeeId, ids) -> ids.stream().map(supervisors::get).filter(Objects::nonNull)
+                .min(byName)
+                .ifPresent(first -> result.put(employeeId, new EmployeeRef(first.getId(), first.getEmployeeNumber(),
+                        first.displayName()))));
+        return result;
     }
 
     @Transactional(readOnly = true)

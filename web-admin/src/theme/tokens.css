@@ -96,6 +96,7 @@
   --shadow-overlay: var(--fg-shadow-overlay);
   --shadow-focus-ring: 0 0 0 2px var(--fg-color-surface-default), 0 0 0 4px var(--fg-color-border-focus);
   --shadow-input-focus-ring: 0 0 0 3px color-mix(in srgb, var(--fg-color-border-focus) 22%, transparent);
+  --shadow-tab-rule: inset 0 -1px 0 0 var(--fg-color-admin-border-default); /* The bottom rule under a row of tabs */
 }
 
 @theme {
@@ -209,7 +210,8 @@
   --fg-color-navigation-active-pill: light-dark(#eef1f6, #1f2939);
   --fg-color-navigation-active-icon: light-dark(#0b1426, #e7ebf1);
 
-  /* Navigation */
+  /* Navigation: the sidebar and drawer sit on surface-default in both modes (never navy); hover is
+     status-neutral-subtle with text-primary. Text at least 4.5:1, icons and dots at least 3:1 in both modes. */
   --fg-color-admin-sidebar-text: light-dark(#344054, #aeb7c4);
   --fg-color-admin-sidebar-group-label: light-dark(#667085, #8d98a9);
   --fg-color-admin-sidebar-item-active: light-dark(#eef1f6, #1f2939);

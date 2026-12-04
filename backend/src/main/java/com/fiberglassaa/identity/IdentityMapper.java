@@ -1,5 +1,7 @@
 package com.fiberglassaa.identity;
 
+import com.fiberglassaa.attendance.api.AttendanceState;
+import com.fiberglassaa.common.api.EmployeeRef;
 import com.fiberglassaa.common.api.IdName;
 import com.fiberglassaa.identity.api.AccountInfo;
 import com.fiberglassaa.identity.api.InvitationResponse;
@@ -23,10 +25,12 @@ final class IdentityMapper {
     private IdentityMapper() {
     }
 
-    static EmployeeSummaryResponse summary(Employee employee, @Nullable IdName team) {
+    static EmployeeSummaryResponse summary(Employee employee, @Nullable IdName team,
+                                           @Nullable WorkScheduleRef schedule, @Nullable EmployeeRef supervisor,
+                                           @Nullable AttendanceState attendanceState) {
         return new EmployeeSummaryResponse(employee.getId(), employee.getEmployeeNumber(), employee.getFirstName(),
                 employee.getLastName(), employee.displayName(), employee.getEmail(), employee.getJobTitle(), team,
-                employee.isActive());
+                employee.isActive(), schedule, supervisor, attendanceState);
     }
 
     static EmployeeResponse employee(Employee employee, @Nullable User user, WorkScheduleRef schedule,

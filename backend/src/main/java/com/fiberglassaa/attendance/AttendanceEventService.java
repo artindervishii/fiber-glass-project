@@ -18,6 +18,7 @@ import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.CurrentUserProvider;
 import com.fiberglassaa.common.security.EmployeeFilter;
+import com.fiberglassaa.common.security.Scope;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
@@ -109,6 +110,26 @@ public class AttendanceEventService {
         }
         return PageResponse.of(new PageImpl<>(toResponses(result.getContent()), page,
                 result.getTotalElements()));
+    }
+
+    /**
+     * One event, as in the list, for links to it. Needs attendance.read for the team or all employees (FORBIDDEN
+     * otherwise); an event of an employee outside that scope is NOT_FOUND, like one that does not exist. Viewing
+     * someone else's event is audited as the list is.
+     */
+    @Transactional(readOnly = true)
+    public AttendanceEventResponse get(UUID eventId) {
+        if (accessScope.scopeOf(ScopedPermission.ATTENDANCE_READ).orElse(Scope.SELF) == Scope.SELF) {
+            throw ApiException.forbidden();
+        }
+        AttendanceEvent event = events.findById(eventId)
+                .filter(found -> accessScope.can(ScopedPermission.ATTENDANCE_READ, found.getEmployeeId()))
+                .orElseThrow(() -> ApiException.notFound("Attendance event not found."));
+        if (!event.getEmployeeId().equals(currentUser.current().employeeId())) {
+            audit.recordAccess("ATTENDANCE_EVENTS_VIEWED", "ATTENDANCE_EVENT", event.getId(), event.getEmployeeId(),
+                    Map.of("events", 1));
+        }
+        return toResponses(List.of(event)).getFirst();
     }
 
     /**

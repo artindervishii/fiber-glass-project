@@ -5,7 +5,6 @@ import { useTheme } from '@/theme';
 
 import { haptics } from './haptics';
 import { Icon, type LucideIcon } from './icons';
-import { IconTile } from './IconTile';
 import { useInListGroup } from './ListGroup';
 import { Text } from './Text';
 import { Toggle } from './Toggle';
@@ -29,7 +28,10 @@ export interface SettingsRowProps {
   testID?: string;
 }
 
-/** Settings list row (handoff 2 "List / Settings row"). Inside a ListGroup it renders as a plain row. */
+/**
+ * Settings row: a text-size icon, the label (and caption), the value and a chevron or switch. Inside a
+ * ListGroup it is a plain 56 px row; on its own it draws its own outlined card.
+ */
 export function SettingsRow({
   icon,
   label,
@@ -49,7 +51,7 @@ export function SettingsRow({
     <View
       style={[
         styles.row,
-        { gap: theme.space[12], minHeight: theme.size.button, paddingVertical: theme.space[8] },
+        { gap: theme.space[12], minHeight: theme.size.listRow, paddingVertical: theme.space[8] },
         grouped
           ? null
           : {
@@ -57,31 +59,35 @@ export function SettingsRow({
               borderRadius: theme.radius.card,
               borderColor: theme.colors.borderDefault,
               paddingHorizontal: theme.space[16],
-              minHeight: theme.size.button + theme.space[8],
+              minHeight: theme.size.listRow,
             },
         grouped
           ? null
           : { backgroundColor: pressed ? theme.colors.surfacePressed : theme.colors.surfaceDefault },
       ]}
     >
-      {grouped ? <Icon icon={icon} size={24} color={theme.colors.textSecondary} /> : <IconTile icon={icon} />}
+      <Icon
+        icon={icon}
+        size={theme.size.iconMd}
+        color={theme.colors[disabled ? 'textDisabled' : 'textSecondary']}
+      />
       <View style={styles.texts}>
         <Text variant="bodyStrong" color={disabled ? 'textDisabled' : 'textPrimary'}>
           {label}
         </Text>
         {caption ? (
-          <Text variant="labelCaption" color="textTertiary">
+          <Text variant="labelCaption" color="textSecondary">
             {caption}
           </Text>
         ) : null}
       </View>
       {value ? (
-        <Text variant="valueSetting" color="textTertiary" numberOfLines={1} style={styles.value}>
+        <Text variant="valueSetting" color="textSecondary" numberOfLines={1} style={styles.value}>
           {value}
         </Text>
       ) : null}
       {control === 'chevron' ? (
-        <Icon icon={ChevronRight} size={20} color={theme.colors.textTertiary} />
+        <Icon icon={ChevronRight} size={theme.size.iconMd} color={theme.colors.textTertiary} />
       ) : null}
       {control === 'toggle' ? (
         <Toggle

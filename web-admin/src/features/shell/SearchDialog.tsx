@@ -70,7 +70,8 @@ interface Option {
   select: () => void;
 }
 
-const tileClasses = 'flex size-32 shrink-0 items-center justify-center rounded-control [&_svg]:size-16';
+/** A 16 px icon in a 32 px slot, so icons line up with the people's avatars; no tinted tile. */
+const tileClasses = 'flex size-32 shrink-0 items-center justify-center [&_svg]:size-16';
 
 function Tile({ tone, children }: { tone: 'plain' | 'accent' | 'warning'; children: ReactNode }) {
   return (
@@ -78,9 +79,9 @@ function Tile({ tone, children }: { tone: 'plain' | 'accent' | 'warning'; childr
       aria-hidden
       className={cn(
         tileClasses,
-        tone === 'accent' && 'bg-accent-subtle text-admin-accent-strong',
-        tone === 'warning' && 'bg-status-warning-subtle text-status-warning-text',
-        tone === 'plain' && 'bg-admin-surface-subtle text-admin-text-secondary',
+        tone === 'accent' && 'text-admin-accent-strong',
+        tone === 'warning' && 'text-status-warning-text',
+        tone === 'plain' && 'text-admin-text-tertiary',
       )}
     >
       {children}
@@ -368,7 +369,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                       onClick={option.select}
                       className={cn(
                         'mx-6 flex min-h-48 cursor-pointer items-center gap-12 rounded-control px-12 py-6',
-                        selected && 'bg-surface-sunken',
+                        selected && 'bg-status-neutral-subtle',
                       )}
                     >
                       {option.icon}

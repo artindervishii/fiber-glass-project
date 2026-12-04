@@ -160,10 +160,10 @@ export function SetupSteps({
       <section className="flex flex-col gap-8">
         <h2 className="fga-heading-card text-text-primary">{t('step1')}</h2>
         <p className="fga-body-default text-admin-text-secondary">{t('step1Body')}</p>
-        <div className="flex justify-center rounded-card border border-admin-border-default p-12">
+        <div className="flex justify-center rounded-menu border border-admin-border-default p-12">
           <QrCode value={setup.otpauthUri} label={t('qrLabel')} />
         </div>
-        <div className="flex items-center gap-8 rounded-card border border-admin-border-default bg-admin-surface-subtle py-6 pr-6 pl-12">
+        <div className="flex items-center gap-8 rounded-menu bg-admin-surface-subtle py-4 pr-4 pl-12">
           <span className="min-w-0 flex-1 fga-body-strong break-all text-text-primary tabular-nums select-all">
             {formatSecret(setup.secret)}
           </span>
@@ -198,14 +198,7 @@ export function SetupSteps({
             disabled={confirm.isPending}
           />
         </Field>
-        <Button
-          type="submit"
-          variant="primary"
-          size="large"
-          fullWidth
-          loading={confirm.isPending}
-          className="fg-body-small"
-        >
+        <Button type="submit" variant="primary" size="large" fullWidth loading={confirm.isPending}>
           {confirm.isPending ? t('confirming') : t('confirm')}
         </Button>
       </form>
@@ -253,7 +246,7 @@ export function RecoveryCodes({
     <>
       <ul
         aria-label={t('recoveryListLabel')}
-        className="grid grid-cols-2 gap-x-16 gap-y-8 rounded-card border border-admin-border-default bg-admin-surface-subtle p-12"
+        className="grid grid-cols-2 gap-x-16 gap-y-8 rounded-menu bg-admin-surface-subtle p-12"
       >
         {codes.map((code) => (
           <li key={code} className="fga-body-strong text-text-primary tabular-nums select-all">
@@ -287,7 +280,6 @@ export function RecoveryCodes({
         disabled={!saved}
         loading={continuing}
         onClick={onContinue}
-        className="fg-body-small"
       >
         {continuing ? t('continuing') : t('continue')}
       </Button>

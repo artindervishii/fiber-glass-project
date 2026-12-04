@@ -1,1 +1,250 @@
-{}
+{
+  "day": {
+    "today": "Today",
+    "now": "now",
+    "since": "from {time}",
+    "target": "Target {time}",
+    "inProgress": "In progress",
+    "weekend": "Weekend",
+    "dayOff": "Day off",
+    "holiday": "Public holiday",
+    "noRecord": "Nothing recorded",
+    "leavePending": "{type} requested",
+    "leave": {
+      "ANNUAL": "Annual leave",
+      "SICK": "Sick leave",
+      "UNPAID": "Unpaid leave",
+      "OTHER": "Other leave"
+    },
+    "statuses": {
+      "MISSING_CLOCK_OUT": "Missing clock-out",
+      "NEEDS_REVIEW": "Needs review",
+      "INCOMPLETE": "Incomplete",
+      "CORRECTION_PENDING": "Correction pending"
+    }
+  },
+  "week": {
+    "label": "Week {week} · {range}",
+    "previous": "Previous week",
+    "next": "Next week"
+  },
+  "reviewStatus": {
+    "NOT_REVIEWED": "Not reviewed",
+    "APPROVED": "Approved",
+    "CLARIFICATION_REQUESTED": "Clarification requested",
+    "REOPENED": "Reopened"
+  },
+  "page": {
+    "title": "Working hours",
+    "description": "Recorded by the mobile app and reviewed week by week.",
+    "denied": "Your role doesn't include other employees' working hours.",
+    "viewLabel": "Period",
+    "views": {
+      "week": "Week",
+      "month": "Month"
+    }
+  },
+  "overview": {
+    "label": "Totals of the week",
+    "worked": "Worked",
+    "ofTarget": "of {target}",
+    "credited": "Plus {credited} credited for leave and holidays",
+    "missing": "Missing hours",
+    "incompleteDays": "{count, plural, =0 {No incomplete days} one {# incomplete day} other {# incomplete days}}",
+    "overtime": "Overtime",
+    "overtimeCaption": "{count, plural, =0 {Nobody} one {# employee} other {# employees}} · under the company's overtime rule",
+    "review": "Approved",
+    "reviewValue": "{approved} of {total}",
+    "readyCaption": "{count, plural, =0 {None ready to approve} one {# ready to approve} other {# ready to approve}}"
+  },
+  "banner": {
+    "runningTitle": "Week {week} is still running",
+    "runningBody": "Weeks can be approved now; time recorded later reopens them.",
+    "pending": "{count, plural, one {# employee has a pending time correction; that week can be approved once it is decided.} other {# employees have a pending time correction; their weeks can be approved once it is decided.}}",
+    "completeTitle": "Week {week} is complete",
+    "completeBody": "{count, plural, =0 {No timesheets are ready to approve.} one {# timesheet is ready to approve.} other {# timesheets are ready to approve.}}"
+  },
+  "tabs": {
+    "label": "Review status",
+    "all": "All",
+    "NOT_REVIEWED": "Not reviewed",
+    "REOPENED": "Reopened",
+    "CLARIFICATION_REQUESTED": "Clarification",
+    "APPROVED": "Approved"
+  },
+  "table": {
+    "label": "Timesheets of week {week}",
+    "employee": "Employee",
+    "worked": "Worked",
+    "credited": "+{credited} credited",
+    "ofTarget": "of {target}",
+    "overtime": "Overtime",
+    "missing": "Missing",
+    "review": "Review",
+    "loading": "Loading timesheets…",
+    "items": "{total, plural, one {# timesheet} other {# timesheets}}",
+    "search": "Search employee",
+    "team": "Team",
+    "noResults": "No timesheets match these filters.",
+    "emptyTabTitle": "No timesheets with this status",
+    "emptyTabBody": "No week has this review status yet.",
+    "showAll": "Show all",
+    "emptyTitle": "No timesheets this week",
+    "emptyBody": "Employees in your teams appear here once they have a work schedule.",
+    "pendingCorrections": "{count, plural, one {# correction pending} other {# corrections pending}}",
+    "openIssues": "{count, plural, one {# day to check} other {# days to check}}",
+    "weekRunning": "Week running"
+  },
+  "actions": {
+    "open": "Open timesheet",
+    "openEmployee": "Open employee",
+    "approve": "Approve week",
+    "clarify": "Request clarification",
+    "approveSelected": "{count, plural, one {Approve # week} other {Approve # weeks}}"
+  },
+  "cell": {
+    "leaveShort": {
+      "ANNUAL": "AL",
+      "SICK": "SL",
+      "UNPAID": "UL",
+      "OTHER": "OL"
+    },
+    "holidayShort": "PH",
+    "missingEntry": "Missing",
+    "nothing": "nothing recorded",
+    "describe": "{day}: {value}",
+    "describeState": "{day}: {value}, {state}"
+  },
+  "legend": {
+    "label": "What the marks mean",
+    "worked": "Worked",
+    "running": "Running today",
+    "pending": "Correction pending or needs review",
+    "missingClockOut": "Missing clock-out",
+    "missingEntry": "No entry on a workday",
+    "leave": "Leave",
+    "holiday": "Public holiday"
+  },
+  "month": {
+    "label": "Monthly totals",
+    "worked": "Worked",
+    "ofTarget": "of {target}",
+    "meter": "{worked} of {target} worked",
+    "credited": "Credited",
+    "noCredited": "None",
+    "overtime": "Overtime",
+    "missing": "Missing",
+    "breaks": "Breaks",
+    "days": "Days worked",
+    "daysValue": "{worked} of {working}",
+    "issues": "To check",
+    "items": "{total, plural, one {# employee} other {# employees}}",
+    "emptyTitle": "No timesheets this month",
+    "emptyBody": "Active employees in your teams appear here.",
+    "note": "Totals as the backend calculates them. Credited time comes from leave and public holidays; overtime follows the company's overtime rule.",
+    "issue": {
+      "missingClockOut": "{count, plural, one {# missing clock-out} other {# missing clock-outs}}",
+      "needsReview": "{count, plural, one {# day needs review} other {# days need review}}",
+      "incomplete": "{count, plural, one {# incomplete day} other {# incomplete days}}",
+      "correctionPending": "{count, plural, one {# correction pending} other {# corrections pending}}",
+      "none": "Nothing to check"
+    }
+  },
+  "approve": {
+    "title": "{count, plural, one {Approve this week?} other {Approve # weeks?}}",
+    "subtitle": "Approved hours are ready for payroll exports. Nothing is locked: an approved correction or later recorded time reopens the week.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "{count, plural, one {Approve week} other {Approve # weeks}}",
+    "approved": "{count, plural, one {Week approved for {name}} other {# weeks approved}}",
+    "changedSince": "it changed since the list was loaded",
+    "failedTitle": "{count, plural, one {One week was not approved} other {# weeks were not approved}}",
+    "failedRow": "{name}: {reason}",
+    "period": "Period",
+    "employee": "Employee",
+    "worked": "Worked",
+    "workedValue": "{worked} of {target}",
+    "overtime": "Overtime",
+    "missing": "Missing",
+    "timesheets": "Timesheets",
+    "more": "and {count} more",
+    "issuesTitle": "{count, plural, one {# day still needs a look} other {# days still need a look}}",
+    "issuesBody": "A missing clock-out or an event to review can still change the hours. You can approve now or ask first.",
+    "runningTitle": "This week is still running",
+    "runningBody": "Time recorded after approval reopens the week.",
+    "note": "Note",
+    "noteHint": "Saved in the week's history."
+  },
+  "clarify": {
+    "title": "Request clarification",
+    "subtitle": "The week stays open until it is approved.",
+    "cancel": "Cancel",
+    "send": "Send request",
+    "sent": "Clarification requested from {name}",
+    "failed": "The request couldn't be sent",
+    "summary": "{worked} worked of {target}",
+    "missing": "{missing} missing",
+    "topics": "What needs clarifying?",
+    "topic": {
+      "missingEntry": "Missing entry",
+      "shortDay": "Short day",
+      "longBreak": "Long break",
+      "wrongJobSite": "Wrong job site"
+    },
+    "template": {
+      "missingEntry": "A workday this week has no entry. Did you work that day? Please send a time correction.",
+      "shortDay": "One day this week is shorter than planned. Did you leave early, or is a clock-in missing?",
+      "longBreak": "A break this week is unusually long. Was it ended in the app?",
+      "wrongJobSite": "A session this week is recorded at a different job site. Please check it and send a correction if needed."
+    },
+    "message": "Message to the employee",
+    "messageRequired": "Write the question for the employee.",
+    "messageHint": "Up to 1,000 characters.",
+    "notified": "{name} sees this question in the mobile app."
+  },
+  "entry": {
+    "denied": "Your role doesn't include this employee's working hours.",
+    "loading": "Loading the timesheet",
+    "notFoundTitle": "Employee not found",
+    "notFoundBody": "This employee doesn't exist or isn't in your teams.",
+    "back": "Back to working hours",
+    "failed": "The timesheet couldn't be loaded",
+    "openEmployee": "Open employee",
+    "clarify": "Request clarification",
+    "approve": "Approve week",
+    "weekLabel": "Week {week}",
+    "weekDays": "Days of week {week}",
+    "openAttendance": "Open in attendance",
+    "loadingDay": "Loading the day",
+    "dayFailed": "The day couldn't be loaded",
+    "review": {
+      "title": "Week review",
+      "worked": "Worked",
+      "ofTarget": "{worked} of {target}",
+      "credited": "Credited (leave, holidays)",
+      "overtime": "Overtime",
+      "missing": "Missing",
+      "breaks": "Breaks",
+      "overtimeRule": "Overtime follows the company's overtime rule.",
+      "pendingTitle": "{count, plural, one {A time correction is pending} other {# time corrections are pending}}",
+      "pendingBody": "The week can be approved once the correction is decided.",
+      "reopenedTitle": "Reopened on {date}",
+      "reopenedBody": "The hours changed after the week was approved.",
+      "questionTitle": "Question to the employee",
+      "running": "The week is still running; the totals can change.",
+      "history": "History",
+      "historyEmpty": "Not reviewed yet.",
+      "by": "{name} · {date}",
+      "system": "System",
+      "action": {
+        "APPROVED": "Approved",
+        "CLARIFICATION_REQUESTED": "Clarification requested",
+        "REOPENED": "Reopened"
+      },
+      "reopenReason": {
+        "CORRECTION_APPROVED": "A time correction was approved.",
+        "ATTENDANCE_CHANGED": "Recorded time changed."
+      }
+    }
+  }
+}

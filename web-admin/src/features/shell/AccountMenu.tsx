@@ -1,12 +1,11 @@
 'use client';
 
-import { ChevronDown, Globe, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronsUpDown, Globe, LogOut, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { DropdownMenu as MenuPrimitive } from 'radix-ui';
 import { useId } from 'react';
 import { Spinner } from '@/components/button/Spinner';
 import { Avatar } from '@/components/data/Avatar';
-import { Badge } from '@/components/feedback/StatusBadge';
 import {
   Menu,
   MenuContent,
@@ -28,10 +27,10 @@ const THEMES = ['light', 'dark', 'system'] as const satisfies readonly ThemePref
 const THEME_LABEL = { light: 'themeLight', dark: 'themeDark', system: 'themeSystem' } as const;
 
 /**
- * Account button and menu (Dashboard · Account menu): who is signed in, language, appearance and sign out.
- * `compact` shows only the avatar (tablet and phone top bar).
+ * The account menu: who is signed in, language, appearance and sign out. Its trigger is the avatar in the top bar,
+ * or a row with avatar, name and role at the bottom of the navigation drawer.
  */
-export function AccountMenu({ compact = false }: { compact?: boolean }) {
+export function AccountMenu({ variant = 'avatar' }: { variant?: 'avatar' | 'row' }) {
   const t = useTranslations('shell');
   const account = useAccountLabels();
   const { locale, setLocale, theme, setTheme } = usePreferences();
@@ -43,44 +42,46 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
       <MenuTrigger
         aria-label={t('account.label')}
         className={cn(
-          'flex shrink-0 items-center rounded-control transition-colors outline-none focus-visible:shadow-focus-ring',
-          compact
-            ? 'size-32 justify-center'
-            : 'min-w-0 gap-8 py-4 pr-6 pl-4 hover:bg-surface-sunken data-[state=open]:bg-surface-sunken',
+          'flex shrink-0 items-center rounded-control transition-colors duration-150 outline-none hover:bg-status-neutral-subtle focus-visible:shadow-focus-ring data-[state=open]:bg-status-neutral-subtle',
+          variant === 'avatar' ? 'size-control-default justify-center' : 'w-full gap-8 p-4 text-left',
         )}
       >
-        <Avatar name={account.name} />
-        {compact ? null : (
+        <Avatar name={account.name} size={variant === 'avatar' ? 'default' : 'medium'} />
+        {variant === 'row' ? (
           <>
-            <span className="flex min-w-0 flex-col text-left">
-              <span className="truncate fg-label-tab text-text-primary">{account.name}</span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate fga-body-strong text-text-primary">{account.name}</span>
               {account.role ? (
-                <span className="truncate ui-micro text-admin-text-tertiary">{account.role}</span>
+                <span className="truncate fga-caption text-admin-text-tertiary">{account.role}</span>
               ) : null}
             </span>
-            <ChevronDown aria-hidden className="size-16 shrink-0 text-text-primary" strokeWidth={1.75} />
+            <ChevronsUpDown
+              aria-hidden
+              className="size-16 shrink-0 text-admin-text-tertiary"
+              strokeWidth={1.75}
+            />
           </>
-        )}
+        ) : null}
       </MenuTrigger>
       <MenuContent
         align="end"
+        side={variant === 'row' ? 'top' : 'bottom'}
         className="w-account-menu max-w-(--radix-dropdown-menu-content-available-width)"
       >
-        <div className="flex flex-col items-start gap-8 px-12 pt-8 pb-12">
-          <div className="flex w-full items-center gap-8">
-            <Avatar name={account.name} size="large" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate fga-body-strong text-text-primary">{account.name}</p>
-              {account.email ? (
-                <p className="truncate fga-caption text-admin-text-tertiary">{account.email}</p>
-              ) : null}
-            </div>
+        <div className="flex items-center gap-12 px-8 pt-8 pb-12">
+          <Avatar name={account.name} size="large" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate fga-body-strong text-text-primary">{account.name}</p>
+            {account.email ? (
+              <p className="truncate fga-caption text-admin-text-tertiary">{account.email}</p>
+            ) : null}
+            {account.role ? (
+              <p className="mt-4 flex items-center gap-4 fga-caption text-admin-text-secondary">
+                <ShieldCheck aria-hidden className="size-12 shrink-0" strokeWidth={2} />
+                <span className="truncate">{account.role}</span>
+              </p>
+            ) : null}
           </div>
-          {account.role ? (
-            <Badge tone="accent" icon={ShieldCheck}>
-              {account.role}
-            </Badge>
-          ) : null}
         </div>
         <MenuSeparator />
         <MenuSub>
@@ -91,7 +92,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
             <LanguageOptions value={locale} onChange={setLocale} />
           </MenuSubContent>
         </MenuSub>
-        <div className="flex min-h-control-large items-center gap-8 px-12">
+        <div className="flex min-h-control-large items-center gap-8 px-8">
           <span id={appearanceId} className="min-w-0 flex-1 truncate fga-body-default text-text-primary">
             {t('account.appearance')}
           </span>
@@ -110,9 +111,9 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
                 value={value}
                 onSelect={(event) => event.preventDefault()}
                 className={cn(
-                  'flex h-control-small cursor-default items-center rounded-cell px-12 fga-body-default text-admin-text-tertiary outline-none select-none',
+                  'flex h-24 cursor-default items-center rounded-cell border border-transparent px-8 fga-label text-admin-text-tertiary outline-none select-none',
                   'data-[highlighted]:text-text-primary data-[highlighted]:shadow-focus-ring',
-                  'data-[state=checked]:bg-surface-default data-[state=checked]:text-text-primary data-[state=checked]:shadow-card',
+                  'data-[state=checked]:border-admin-border-default data-[state=checked]:bg-surface-raised data-[state=checked]:text-text-primary',
                 )}
               >
                 {t(`account.${THEME_LABEL[value]}`)}

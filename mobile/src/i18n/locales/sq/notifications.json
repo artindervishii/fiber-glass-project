@@ -14,7 +14,8 @@
     "todayNew_one": "Sot · {{count}} i ri",
     "todayNew_other": "Sot · {{count}} të rinj",
     "yesterday": "Dje",
-    "earlier": "Më herët"
+    "earlier": "Më herët",
+    "pinned": "Të fiksuara"
   },
   "workingDays_one": "{{count}} ditë pune",
   "workingDays_other": "{{count}} ditë pune",
@@ -56,10 +57,17 @@
     "title": "Lajme nga kompania",
     "company": "Kompania jote",
     "allCrews": "Të gjitha ekipet",
-    "gotIt": "E kuptova"
+    "gotIt": "E kuptova",
+    "sentToYou": "Dërguar ty",
+    "confirmPrompt": "Të lutem konfirmo që e ke lexuar.",
+    "confirm": "Konfirmo që e lexova",
+    "confirmedToday": "Konfirmove sot në {{time}} që e lexove.",
+    "confirmedOn": "Konfirmove më {{date}} në {{time}} që e lexove.",
+    "confirmOffline": "Je pa internet. Për ta konfirmuar duhet lidhje."
   },
   "channel": {
-    "name": "Përditësime"
+    "name": "Përditësime",
+    "quietName": "Përditësime pa zë"
   },
   "softPrompt": {
     "leave": "Merr njoftim kur të vendoset",
@@ -67,5 +75,14 @@
     "centre": "Aktivizo njoftimet",
     "body": "Miratimet dhe kujtesat të arrijnë edhe kur aplikacioni është i mbyllur.",
     "action": "Aktivizo"
+  },
+  "priority": {
+    "IMPORTANT": "E rëndësishme",
+    "URGENT": "Urgjente"
+  },
+  "urgent": {
+    "one": "Njoftim urgjent · Prek për ta lexuar",
+    "more_one": "Urgjente · +{{count}} tjetër",
+    "more_other": "Urgjente · +{{count}} të tjera"
   }
 }

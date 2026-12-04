@@ -19,19 +19,25 @@ export interface ToggleProps {
   testID?: string;
 }
 
-const TRACK_WIDTH = 52;
-const TRACK_HEIGHT = 32;
-const KNOB = 26;
+const TRACK_WIDTH = 48;
+const TRACK_HEIGHT = 28;
+const KNOB = 22;
 const INSET = (TRACK_HEIGHT - KNOB) / 2;
 
-/** On/off switch from the selection controls board (52 × 32, Status/Success when on), 48 px tap target. */
+/**
+ * On/off switch: 48 × 28, the brand ink when on (navy, off-white in dark mode), the control border when off;
+ * 48 px tap target through the hit slop. Moves in 150 ms, instantly with reduce motion.
+ */
 export function Toggle({ value, onValueChange, disabled = false, accessibilityLabel, testID }: ToggleProps) {
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(value ? 1 : 0);
+  const slop = (theme.size.touchMinimum - TRACK_HEIGHT) / 2;
+  // The knob stays light on the grey track when off, and takes the label colour of the primary when on.
+  const knobOff = theme.scheme === 'dark' ? theme.colors.textPrimary : theme.colors.surfaceDefault;
 
   useEffect(() => {
-    progress.set(reduceMotion ? (value ? 1 : 0) : withTiming(value ? 1 : 0, { duration: 200 }));
+    progress.set(reduceMotion ? (value ? 1 : 0) : withTiming(value ? 1 : 0, { duration: 150 }));
   }, [value, reduceMotion, progress]);
 
   const knobStyle = useAnimatedStyle(() => ({
@@ -49,19 +55,25 @@ export function Toggle({ value, onValueChange, disabled = false, accessibilityLa
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value, disabled }}
       testID={testID}
-      hitSlop={8}
+      hitSlop={{ top: slop, bottom: slop }}
       style={[
         styles.track,
         {
           backgroundColor: disabled
             ? theme.colors.actionDisabled
             : value
-              ? theme.colors.statusSuccess
+              ? theme.colors.actionPrimary
               : theme.colors.borderStrong,
         },
       ]}
     >
-      <Animated.View style={[styles.knob, { backgroundColor: theme.colors.surfaceDefault }, knobStyle]} />
+      <Animated.View
+        style={[
+          styles.knob,
+          { backgroundColor: value && !disabled ? theme.colors.actionOnPrimary : knobOff },
+          knobStyle,
+        ]}
+      />
     </Pressable>
   );
 }

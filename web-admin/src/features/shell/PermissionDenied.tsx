@@ -33,16 +33,13 @@ export function PermissionDenied({ area, children, headingLevel: Heading = 'h1' 
   return (
     <section
       role="status"
-      className="mx-auto mt-24 flex w-full max-w-state-card flex-col items-center gap-20 rounded-card border border-admin-border-default bg-surface-default px-24 py-40 text-center shadow-card tablet:mt-56 tablet:py-56"
+      className="mx-auto mt-24 flex w-full max-w-state-card flex-col items-center gap-20 rounded-card border border-admin-border-default bg-surface-default px-24 py-40 text-center tablet:mt-48"
     >
       <div className="flex flex-col items-center gap-12">
-        <span
-          aria-hidden
-          className="flex size-44 items-center justify-center rounded-dialog bg-surface-sunken text-admin-text-secondary [&_svg]:size-20"
-        >
+        <span aria-hidden className="flex text-admin-text-tertiary [&_svg]:size-20">
           <Lock strokeWidth={1.75} />
         </span>
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           <Heading className="fg-body-strong text-text-primary">
             {area ? t('title', { area }) : tCommon('forbiddenTitle')}
           </Heading>
@@ -51,7 +48,7 @@ export function PermissionDenied({ area, children, headingLevel: Heading = 'h1' 
           </p>
         </div>
       </div>
-      <div className="flex max-w-full items-center gap-12 rounded-card border border-admin-border-default px-12 py-8 text-left">
+      <div className="flex max-w-full items-center gap-12 rounded-menu bg-admin-surface-subtle px-12 py-8 text-left">
         <Avatar name={account.name} size="medium" />
         <div className="flex min-w-0 flex-col">
           <p className="truncate fga-body-default text-text-primary">
@@ -60,7 +57,7 @@ export function PermissionDenied({ area, children, headingLevel: Heading = 'h1' 
           {meta ? <p className="truncate fga-caption text-admin-text-tertiary">{meta}</p> : null}
         </div>
       </div>
-      <Button asChild variant="primary">
+      <Button asChild>
         <Link href="/">{t('backToDashboard')}</Link>
       </Button>
     </section>

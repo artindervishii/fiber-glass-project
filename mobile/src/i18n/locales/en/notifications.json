@@ -14,7 +14,8 @@
     "todayNew_one": "Today · {{count}} new",
     "todayNew_other": "Today · {{count}} new",
     "yesterday": "Yesterday",
-    "earlier": "Earlier"
+    "earlier": "Earlier",
+    "pinned": "Pinned"
   },
   "workingDays_one": "{{count}} working day",
   "workingDays_other": "{{count}} working days",
@@ -56,10 +57,17 @@
     "title": "Company news",
     "company": "Your company",
     "allCrews": "All crews",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "sentToYou": "Sent to you",
+    "confirmPrompt": "Please confirm that you’ve read this.",
+    "confirm": "Confirm I’ve read it",
+    "confirmedToday": "You confirmed reading it today at {{time}}.",
+    "confirmedOn": "You confirmed reading it on {{date}} at {{time}}.",
+    "confirmOffline": "You’re offline. Confirming needs a connection."
   },
   "channel": {
-    "name": "Updates"
+    "name": "Updates",
+    "quietName": "Silent updates"
   },
   "softPrompt": {
     "leave": "Get notified when it’s decided",
@@ -67,5 +75,14 @@
     "centre": "Turn on notifications",
     "body": "Approvals and reminders reach you even when the app is closed.",
     "action": "Turn on"
+  },
+  "priority": {
+    "IMPORTANT": "Important",
+    "URGENT": "Urgent"
+  },
+  "urgent": {
+    "one": "Urgent announcement · Tap to read",
+    "more_one": "Urgent · +{{count}} more",
+    "more_other": "Urgent · +{{count}} more"
   }
 }

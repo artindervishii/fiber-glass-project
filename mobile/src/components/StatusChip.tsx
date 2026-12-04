@@ -1,48 +1,51 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { useTheme, withAlpha, type ColorName } from '@/theme';
+import { useTheme, type ColorName } from '@/theme';
 
 import { Icon, type LucideIcon } from './icons';
 import { Text } from './Text';
 
 /**
- * - `brand`: on the navy hero card (white text on Overlay/On Brand Chip);
- * - `onWarning`: on the orange break hero (navy text on navy 14 %);
- * - the rest are the subtle fills from board 2.
+ * Semantic tones: `success`, `warning`, `danger`, `neutral` and `accent` (information). `brand` and
+ * `onWarning` are earlier names for the chips on the Home card; they draw `neutral` and `warning`.
  */
-export type StatusChipTone = 'brand' | 'onWarning' | 'success' | 'warning' | 'danger' | 'neutral' | 'accent';
+export type StatusChipTone = 'success' | 'warning' | 'danger' | 'neutral' | 'accent' | 'brand' | 'onWarning';
 
 export interface StatusChipProps {
   label: string;
   tone: StatusChipTone;
-  /** Status is never colour alone: always pass an icon. */
-  icon: LucideIcon;
+  /** An icon that helps recognise the status; without one the chip shows a small dot. */
+  icon?: LucideIcon;
   iconFilled?: boolean;
-  /** Icon colour override (e.g. Status/Live Dot in the Working chip). */
+  /** Icon or dot colour override (e.g. Status/Live Dot in the Working chip). */
   iconColor?: ColorName;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-const TONES: Record<Exclude<StatusChipTone, 'onWarning'>, { fill: ColorName; text: ColorName }> = {
-  brand: { fill: 'overlayOnBrandChip', text: 'textOnBrand' },
-  success: { fill: 'statusSuccessSubtle', text: 'statusSuccessText' },
-  warning: { fill: 'statusWarningSubtle', text: 'statusWarningText' },
-  danger: { fill: 'statusDangerSubtle', text: 'statusDangerText' },
-  neutral: { fill: 'statusNeutralSubtle', text: 'textSecondary' },
-  accent: { fill: 'accentSubtle', text: 'textAccent' },
+type Tone = 'success' | 'warning' | 'danger' | 'neutral' | 'accent';
+
+const TONES: Record<Tone, { fill: ColorName; text: ColorName; mark: ColorName }> = {
+  success: { fill: 'statusSuccessSubtle', text: 'statusSuccessText', mark: 'statusSuccess' },
+  warning: { fill: 'statusWarningSubtle', text: 'statusWarningText', mark: 'statusWarning' },
+  danger: { fill: 'statusDangerSubtle', text: 'statusDangerText', mark: 'statusDanger' },
+  neutral: { fill: 'statusNeutralSubtle', text: 'textSecondary', mark: 'statusNeutral' },
+  accent: { fill: 'accentSubtle', text: 'textAccentOnSubtle', mark: 'accentDefault' },
 };
 
-const ON_WARNING_ALPHA = 0.14;
+function toneOf(tone: StatusChipTone): Tone {
+  if (tone === 'brand') return 'neutral';
+  if (tone === 'onWarning') return 'warning';
+  return tone;
+}
 
-/** Non-interactive status label: 28 high, radius 8, 16 px icon + FG/Label/Section. */
+const DOT = 8;
+
+/** Non-interactive status label: a subtle tint, a dot or small icon, and the text. Never colour alone. */
 export function StatusChip({ label, tone, icon, iconFilled, iconColor, style, testID }: StatusChipProps) {
   const theme = useTheme();
-  const fill =
-    tone === 'onWarning'
-      ? withAlpha(theme.colors.brandNavy, ON_WARNING_ALPHA)
-      : theme.colors[TONES[tone].fill];
-  const text: ColorName = tone === 'onWarning' ? 'brandNavy' : TONES[tone].text;
+  const spec = TONES[toneOf(tone)];
+  const markColor = theme.colors[iconColor ?? (icon ? spec.text : spec.mark)];
   return (
     <View
       testID={testID}
@@ -53,16 +56,19 @@ export function StatusChip({ label, tone, icon, iconFilled, iconColor, style, te
         {
           minHeight: theme.size.statusChip,
           borderRadius: theme.radius.chip,
-          paddingLeft: theme.space[8],
-          paddingRight: tone === 'brand' || tone === 'onWarning' ? theme.space[12] : theme.space[8] + 2,
+          paddingHorizontal: theme.space[8],
           gap: theme.space[6],
-          backgroundColor: fill,
+          backgroundColor: theme.colors[spec.fill],
         },
         style,
       ]}
     >
-      <Icon icon={icon} filled={iconFilled} size={16} color={theme.colors[iconColor ?? text]} />
-      <Text variant="labelSection" color={text} numberOfLines={1}>
+      {icon ? (
+        <Icon icon={icon} filled={iconFilled} size={theme.size.iconSm} color={markColor} />
+      ) : (
+        <View style={[styles.dot, { backgroundColor: markColor }]} />
+      )}
+      <Text variant="labelSection" color={spec.text} numberOfLines={1} style={styles.label}>
         {label}
       </Text>
     </View>
@@ -71,4 +77,6 @@ export function StatusChip({ label, tone, icon, iconFilled, iconColor, style, te
 
 const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
+  label: { flexShrink: 1 },
 });

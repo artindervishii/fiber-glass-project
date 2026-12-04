@@ -12,7 +12,7 @@
   --container-panel: 400px; /* Notification center */
   --container-quick-actions: 260px; /* New (quick actions) menu */
   --container-search: 640px; /* Global search dialog */
-  --container-search-trigger: 260px; /* Search box in the top bar */
+  --container-search-trigger: 320px; /* Search box in the top bar */
   --container-nav-drawer: 280px; /* Navigation drawer below 1024 px */
   --container-auth-card: 400px; /* Sign-in form column */
   --container-auth-panel: 480px; /* Navy brand panel on the sign-in pages */
@@ -20,6 +20,7 @@
   --container-qr: 168px; /* QR code on the two-step setup step */
   --container-state-card: 520px; /* Card of the permission-denied state */
   --container-settings-nav: 200px; /* Section list on the Settings pages */
+  --container-setting-label: 200px; /* Narrowest label of a settings row before its control wraps below */
   --container-setting-control: 220px; /* Select on the right of a settings row */
   --container-setting-number: 104px; /* Number or duration field with its unit on a settings row */
   --container-setting-number-wide: 140px; /* Number field with a long unit (characters, attempts) */

@@ -1023,6 +1023,55 @@
         "tags" : [ "Attendance management" ]
       }
     },
+    "/api/v1/attendance/events/{eventId}" : {
+      "get" : {
+        "description" : "The same item as the list, for links to an event. Needs attendance.read for the team or all employees; an event outside the caller's scope is NOT_FOUND. Viewing is audited.",
+        "operationId" : "getAttendanceEvent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "eventId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttendanceEventResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Get one stored attendance event",
+        "tags" : [ "Attendance management" ]
+      }
+    },
     "/api/v1/attendance/events/{eventId}/resolve" : {
       "post" : {
         "description" : "Recomputes the affected day. CONFLICT unless the event needs review; a system stop can only be accepted.",
@@ -2560,7 +2609,7 @@
     },
     "/api/v1/employees" : {
       "get" : {
-        "description" : "Scoped: supervisors see their teams, HR/admin everyone. Sort: lastName, firstName, employeeNumber.",
+        "description" : "Scoped: supervisors see their teams, HR/admin everyone. Each row has the work schedule, the team's supervisor and, where the caller may read the employee's attendance, the current attendanceState. Sort: lastName, firstName, employeeNumber.",
         "operationId" : "listEmployees",
         "parameters" : [ {
           "description" : "Matches name, employee number or email.",
@@ -2592,6 +2641,15 @@
           "required" : false,
           "schema" : {
             "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Status of the newest invitation (PENDING, ACCEPTED, EXPIRED, REVOKED) or NONE: never invited.",
+          "in" : "query",
+          "name" : "invitation",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "PENDING", "ACCEPTED", "EXPIRED", "REVOKED", "NONE" ]
           }
         }, {
           "description" : "Zero-based page index (0..N)",
@@ -10118,6 +10176,18 @@
   },
   "components" : {
     "schemas" : {
+      "AccessPolicies" : {
+        "type" : "object",
+        "description" : "Company policies that change how the dashboard labels figures. Read-only; they are changed under company settings.",
+        "properties" : {
+          "overtimeRule" : {
+            "type" : "string",
+            "description" : "Whether overtime counts beyond the daily or the weekly target, e.g. for labelling overtime \"daily\" or \"weekly\".",
+            "enum" : [ "AFTER_DAILY_TARGET", "AFTER_WEEKLY_TARGET" ]
+          }
+        },
+        "required" : [ "overtimeRule" ]
+      },
       "AccessResponse" : {
         "type" : "object",
         "description" : "What the signed-in account may do. Only for showing or hiding UI: the server checks every request itself.",
@@ -10137,6 +10207,10 @@
             "items" : {
               "$ref" : "#/components/schemas/EffectivePermission"
             }
+          },
+          "policies" : {
+            "$ref" : "#/components/schemas/AccessPolicies",
+            "description" : "Present when canUseDashboard is true."
           },
           "roles" : {
             "type" : "array",
@@ -12291,6 +12365,11 @@
           "active" : {
             "type" : "boolean"
           },
+          "attendanceState" : {
+            "type" : "string",
+            "description" : "Current state, as on the live attendance status (a session that crossed midnight still counts). Present only when the caller may read this employee's attendance.",
+            "enum" : [ "NOT_WORKING", "WORKING", "ON_BREAK" ]
+          },
           "displayName" : {
             "type" : "string",
             "example" : "Arben Krasniqi"
@@ -12317,8 +12396,16 @@
             "type" : "string",
             "example" : "Krasniqi"
           },
+          "supervisor" : {
+            "$ref" : "#/components/schemas/EmployeeRef",
+            "description" : "The first supervisor of the employee's active team, by name; absent without one."
+          },
           "team" : {
             "$ref" : "#/components/schemas/IdName"
+          },
+          "workSchedule" : {
+            "$ref" : "#/components/schemas/WorkScheduleRef",
+            "description" : "The work schedule the targets come from."
           }
         },
         "required" : [ "active", "displayName", "employeeNumber", "firstName", "id", "lastName" ]

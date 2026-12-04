@@ -45,6 +45,11 @@ public interface TeamRepository extends JpaRepository<Team, UUID> {
             where m = :employeeId and s <> :employeeId and t.active = true""")
     List<UUID> findSupervisorsOf(@Param("employeeId") UUID employeeId);
 
+    @Query("""
+            select distinct m, s from Team t join t.memberIds m join t.supervisorIds s
+            where m in :employeeIds and s <> m and t.active = true""")
+    List<Object[]> findSupervisorsOfMembers(@Param("employeeIds") Collection<UUID> employeeIds);
+
     @Query("select t.id, t.name from Team t where t.id in :teamIds")
     List<Object[]> findNames(@Param("teamIds") Collection<UUID> teamIds);
 

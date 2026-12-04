@@ -60,6 +60,7 @@ jest.mock('../api', () => ({
   }),
 }));
 jest.mock('@/features/notifications', () => ({
+  UrgentAnnouncementBanner: () => null,
   useUnreadCount: () => ({ data: 3, refetch: jest.fn() }),
   requestPushPermission: jest.fn(async () => false),
 }));

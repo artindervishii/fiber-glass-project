@@ -6,9 +6,12 @@ import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +40,16 @@ public class WorkCalendarService {
     public WorkScheduleInfo schedule(UUID scheduleId) {
         return schedules.findById(scheduleId).map(WorkScheduleInfo::of)
                 .orElseThrow(() -> ApiException.notFound("Work schedule not found."));
+    }
+
+    /** Several schedules in one query; unknown IDs are left out. */
+    public Map<UUID, WorkScheduleInfo> schedules(Collection<UUID> scheduleIds) {
+        Map<UUID, WorkScheduleInfo> result = new HashMap<>();
+        if (!scheduleIds.isEmpty()) {
+            schedules.findWithDaysByIdIn(Set.copyOf(scheduleIds))
+                    .forEach(schedule -> result.put(schedule.getId(), WorkScheduleInfo.of(schedule)));
+        }
+        return result;
     }
 
     public WorkScheduleInfo scheduleOfEmployee(UUID employeeId) {
