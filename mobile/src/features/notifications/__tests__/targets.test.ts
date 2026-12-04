@@ -1,4 +1,4 @@
-import { parsePushData, routeForTarget } from '../targets';
+import { parsePushData, queriesForTarget, routeForTarget } from '../targets';
 
 const ID = '3f2a9c10-4b7d-4e21-9a55-0c1d2e3f4a5b';
 
@@ -57,5 +57,21 @@ describe('parsePushData', () => {
 
   it('drops a malformed notification id but keeps the target', () => {
     expect(parsePushData({ notificationId: 42, screen: 'HOME' })).toEqual({ target: { screen: 'HOME' } });
+  });
+});
+
+describe('queriesForTarget', () => {
+  it('refreshes the leave screens and the hours after a leave decision', () => {
+    expect(queriesForTarget('LEAVE_REQUEST')).toEqual([['leave'], ['timesheets']]);
+  });
+
+  it('refreshes the corrections and the hours after a correction decision', () => {
+    expect(queriesForTarget('TIME_CORRECTION')).toEqual([['corrections'], ['timesheets']]);
+  });
+
+  it('leaves everything else alone', () => {
+    expect(queriesForTarget('ANNOUNCEMENT')).toEqual([]);
+    expect(queriesForTarget('HOME')).toEqual([]);
+    expect(queriesForTarget(undefined)).toEqual([]);
   });
 });
