@@ -199,6 +199,13 @@ describe('urgent banner', () => {
     expect(urgentBanner(page([urgent('a'), urgent('b')], 25))).toMatchObject({ more: 24 });
   });
 
+  it('includes Urgent announcements sent to a team (TEAM_UPDATE)', () => {
+    const team = urgent('t', { type: 'TEAM_UPDATE', createdAt: '2026-12-04T22:36:21Z' });
+    expect(urgentBanner(page([team, urgent('a')]))).toMatchObject({ latest: { id: 't' }, more: 1 });
+    // A leave decision opens its request, never the banner, whatever its fields.
+    expect(urgentBanner(page([notification({ priority: 'URGENT' })]))).toBeNull();
+  });
+
   it('is gone when nothing urgent is unread', () => {
     expect(urgentBanner(undefined)).toBeNull();
     expect(urgentBanner(page([]))).toBeNull();

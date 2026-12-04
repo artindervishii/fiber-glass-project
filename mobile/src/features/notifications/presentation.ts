@@ -224,6 +224,8 @@ export function splitPinned(
 /**
  * Home's urgent banner: the newest unread Urgent announcement and how many more are unread. Ones read
  * since the list loaded (on this phone) no longer count, and the server's total covers any beyond the page.
+ * Announcements to teams arrive as TEAM_UPDATE, to everyone or to people as ANNOUNCEMENT; both open the
+ * announcement, so the target tells them apart from other notifications.
  */
 export function urgentBanner(
   page: NotificationPage | undefined,
@@ -231,7 +233,9 @@ export function urgentBanner(
   if (!page) return null;
   const unread = page.items.filter(
     (notification) =>
-      notification.type === 'ANNOUNCEMENT' && notification.priority === 'URGENT' && !notification.readAt,
+      notification.target.screen === 'ANNOUNCEMENT' &&
+      notification.priority === 'URGENT' &&
+      !notification.readAt,
   );
   const latest = unread[0];
   if (!latest) return null;

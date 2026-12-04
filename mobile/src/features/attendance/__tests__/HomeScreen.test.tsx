@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
+import { queryClient } from '@/api';
 import { renderWithProviders } from '@/components/__tests__/renderWithProviders';
 import { setDatabaseForTests } from '@/offline/db';
 import { appendEvent, listEvents, type OutboxEvent } from '@/offline/outbox';
@@ -60,6 +61,7 @@ jest.mock('../api', () => ({
   }),
 }));
 jest.mock('@/features/notifications', () => ({
+  notificationKeys: { unreadCount: ['notifications', 'unread-count'], urgent: ['notifications', 'urgent'] },
   UrgentAnnouncementBanner: () => null,
   useUnreadCount: () => ({ data: 3, refetch: jest.fn() }),
   requestPushPermission: jest.fn(async () => false),
@@ -139,6 +141,25 @@ afterEach(() => {
   db.close();
   jest.useRealTimers();
   mockPush.mockReset();
+});
+
+describe('Home refresh', () => {
+  it('pull to refresh also reloads the urgent announcement banner (no push in between)', async () => {
+    at('2026-11-27T06:10:00Z');
+    setup(snapshotFixture());
+    const refetch = jest.spyOn(queryClient, 'refetchQueries').mockResolvedValue(undefined);
+    try {
+      await renderHome();
+      await act(async () => {
+        // The scroll view holds Home's RefreshControl; pulling down calls its onRefresh.
+        const [scroll] = screen.container.queryAll((node) => node.props.refreshControl != null);
+        await scroll?.props.refreshControl.props.onRefresh();
+      });
+      expect(refetch).toHaveBeenCalledWith({ queryKey: ['notifications', 'urgent'], type: 'active' });
+    } finally {
+      refetch.mockRestore();
+    }
+  });
 });
 
 describe('Home states', () => {
