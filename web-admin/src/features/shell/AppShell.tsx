@@ -7,6 +7,7 @@ import type { Crumb } from '@/components/navigation/Breadcrumbs';
 import type { Access, Me } from '@/lib/auth/access';
 import { AccessProvider } from '@/lib/auth/AccessProvider';
 import type { SidebarPreference } from '@/lib/preferences/sidebar';
+import { IdleSignOut } from './IdleSignOut';
 import { activeNavItem, NAV_GROUPS, visibleNavigation } from './navigation';
 import { NavDrawer } from './NavDrawer';
 import { PageMetaProvider, usePageMeta } from './PageMeta';
@@ -19,13 +20,16 @@ export interface AppShellProps {
   access: Access;
   profile?: Me;
   sidebar: SidebarPreference;
+  /** The session's inactivity window in minutes; the browser signs out after it without input. */
+  idleMinutes?: number;
   children: ReactNode;
 }
 
 /** The dashboard frame: sidebar or drawer, top bar, global search (Ctrl K) and the page. */
-export function AppShell({ access, profile, sidebar, children }: AppShellProps) {
+export function AppShell({ access, profile, sidebar, idleMinutes, children }: AppShellProps) {
   return (
     <AccessProvider access={access} profile={profile}>
+      {idleMinutes ? <IdleSignOut minutes={idleMinutes} /> : null}
       <PageMetaProvider>
         <ShellFrame access={access} initialSidebar={sidebar}>
           {children}

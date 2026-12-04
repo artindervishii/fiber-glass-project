@@ -10,6 +10,7 @@ import { CompanySection } from './CompanySection';
 import { durationText, parseDuration, parseWholeNumber } from './fields';
 import { cellValue, changeCount, scopesFor, setCell, visibleAreas } from './permissionMatrix';
 import { RolesSection } from './RolesSection';
+import { SecuritySection } from './SecuritySection';
 import { visibleSections } from './sections';
 import { SettingsLayout, SettingsSectionGuard } from './SettingsLayout';
 import { WorkingTimeSection } from './WorkingTimeSection';
@@ -19,6 +20,10 @@ vi.mock('next/navigation', () => ({
   useRouter: () => router,
   usePathname: () => '/settings/company',
 }));
+
+/** Toasts, which need the app's Toaster to show. */
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(), dismiss: vi.fn() }));
+vi.mock('@/components/feedback/Toaster', () => ({ notify: toast, Toaster: () => null }));
 
 /** Backend calls through the typed client. */
 const backend = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() }));
@@ -102,6 +107,7 @@ function renderAs(user: Access, ui: ReactElement) {
 
 beforeEach(() => {
   for (const fn of Object.values(backend)) fn.mockReset();
+  for (const fn of Object.values(toast)) fn.mockReset();
   router.refresh.mockReset();
 });
 
@@ -293,6 +299,183 @@ describe('company settings', () => {
   });
 });
 
+describe('company register, address and logo', () => {
+  const registered: CompanySettings = {
+    ...settings,
+    commercialRegister: 'HRB 31874',
+    addressStreet: 'Torgauer Straße 231',
+    addressPostcode: '04347',
+    addressCountry: 'DE',
+  };
+  const logo = {
+    contentType: 'image/png',
+    width: 512,
+    height: 512,
+    sizeBytes: 20480,
+    updatedAt: '2026-12-04T08:00:00Z',
+  };
+
+  function fileInput(): HTMLInputElement {
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error('No file input');
+    return input;
+  }
+
+  it('sends an emptied address field as an empty string, which clears it, and keeps the others', async () => {
+    backend.GET.mockResolvedValue(reply(registered));
+    backend.PUT.mockImplementation(async (_path: string, init: { body: Record<string, unknown> }) =>
+      reply({ ...registered, ...init.body, version: 8 }),
+    );
+    const user = userEvent.setup();
+    renderAs(admin, <CompanySection />);
+
+    const street = await screen.findByLabelText(/Street and number/);
+    expect(street).toHaveValue('Torgauer Straße 231');
+    expect(screen.getByLabelText(/Commercial register/)).toHaveValue('HRB 31874');
+    expect(screen.getByLabelText(/Country/)).toHaveTextContent('Germany');
+    await user.clear(street);
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => expect(backend.PUT).toHaveBeenCalledTimes(1));
+    expect(backend.PUT.mock.calls[0]![1].body).toMatchObject({
+      commercialRegister: 'HRB 31874',
+      addressStreet: '',
+      addressPostcode: '04347',
+      companyCity: 'Leipzig',
+      addressCountry: 'DE',
+      version: 7,
+    });
+  });
+
+  it('uploads a logo as multipart and shows it through the dashboard server', async () => {
+    backend.GET.mockResolvedValue(reply(settings));
+    backend.PUT.mockResolvedValue(reply(logo));
+    const user = userEvent.setup();
+    renderAs(admin, <CompanySection />);
+    expect(await screen.findByText('No logo yet')).toBeInTheDocument();
+
+    const file = new File(['png'], 'logo.png', { type: 'image/png' });
+    await user.upload(fileInput(), file);
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Logo saved.'));
+    const [path, init] = backend.PUT.mock.calls[0]!;
+    expect(path).toBe('/api/v1/company-settings/logo');
+    expect((init.bodySerializer() as FormData).get('file')).toBe(file);
+    const image = screen.getByRole('img', { name: 'fiberglass-aa GmbH logo' });
+    expect(image).toHaveAttribute(
+      'src',
+      `/api/backend/api/v1/company-settings/logo?v=${encodeURIComponent(logo.updatedAt)}`,
+    );
+    expect(screen.getByText(/512 × 512 px/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Replace' })).toBeInTheDocument();
+  });
+
+  it('explains a logo the backend refuses and one that is not PNG or JPEG', async () => {
+    backend.GET.mockResolvedValue(reply(settings));
+    backend.PUT.mockResolvedValue(problem(400, 'VALIDATION_FAILED', [{ field: 'file', code: 'TOO_SMALL' }]));
+    const user = userEvent.setup({ applyAccept: false });
+    renderAs(admin, <CompanySection />);
+    await screen.findByText('No logo yet');
+
+    await user.upload(fileInput(), new File(['png'], 'small.png', { type: 'image/png' }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('The logo needs at least 256 px on each side.'),
+    );
+
+    await user.upload(fileInput(), new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }));
+    expect(toast.error).toHaveBeenLastCalledWith('Choose a PNG or JPEG image.');
+    expect(backend.PUT).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes the logo at once, apart from the form', async () => {
+    backend.GET.mockResolvedValue(reply({ ...settings, logo }));
+    backend.DELETE.mockResolvedValue(reply(undefined, 204));
+    const user = userEvent.setup();
+    renderAs(admin, <CompanySection />);
+    await user.click(await screen.findByRole('button', { name: 'Remove' }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Logo removed.'));
+    expect(backend.DELETE).toHaveBeenCalledWith('/api/v1/company-settings/logo');
+    expect(screen.getByText('No logo yet')).toBeInTheDocument();
+    expect(screen.getByText('All changes saved')).toBeInTheDocument();
+  });
+});
+
+describe('security settings', () => {
+  const sessions = [
+    {
+      id: 's-2',
+      clientType: 'MOBILE',
+      current: false,
+      deviceName: 'Pixel 9',
+      signedInAt: '2026-11-24T07:00:00Z',
+      lastActiveAt: '2026-11-30T17:42:00Z',
+    },
+    {
+      id: 's-1',
+      clientType: 'WEB',
+      current: true,
+      deviceName: 'Web dashboard · Chrome on Windows',
+      signedInAt: '2026-12-04T07:00:00Z',
+      lastActiveAt: '2026-12-04T09:00:00Z',
+    },
+  ];
+
+  function backendWith(mine: typeof sessions) {
+    backend.GET.mockImplementation(async (path: string) => {
+      if (path === '/api/v1/me/sessions') return reply(mine);
+      if (path === '/api/v1/auth/mfa')
+        return reply({ enabled: false, required: false, recoveryCodesRemaining: 0 });
+      return reply(settings);
+    });
+  }
+
+  it('lists my sessions, the current one first, and signs out another one', async () => {
+    backendWith(sessions);
+    backend.DELETE.mockResolvedValue(reply(undefined, 204));
+    const user = userEvent.setup();
+    renderAs(admin, <SecuritySection />);
+
+    const rows = (await screen.findAllByRole('row')).slice(1);
+    expect(rows[0]).toHaveTextContent('Web dashboard · Chrome on Windows');
+    expect(rows[0]).toHaveTextContent('This device');
+    expect(rows[0]).toHaveTextContent('Active now');
+    expect(within(rows[0]!).getByText('Current')).toBeInTheDocument();
+    expect(within(rows[0]!).queryByRole('button')).not.toBeInTheDocument();
+    expect(rows[1]).toHaveTextContent('Signed in 24 Nov');
+
+    await user.click(within(rows[1]!).getByRole('button', { name: 'Sign out Pixel 9' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Session signed out.'));
+    expect(backend.DELETE).toHaveBeenCalledWith('/api/v1/me/sessions/{sessionId}', {
+      params: { path: { sessionId: 's-2' } },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Sign out all other sessions' }));
+    await waitFor(() => expect(backend.POST).toHaveBeenCalledWith('/api/v1/me/sessions/revoke-others'));
+  });
+
+  it('shows the sessions without the company rules to accounts that may not change them', async () => {
+    backendWith([sessions[1]!]);
+    renderAs(access([]), <SecuritySection />);
+    expect(await screen.findByText('This device')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out all other sessions' })).toBeDisabled();
+    expect(screen.queryByLabelText(/Sign out after inactivity/)).not.toBeInTheDocument();
+    expect(backend.GET).not.toHaveBeenCalledWith('/api/v1/company-settings', expect.anything());
+  });
+
+  it('keeps the inactivity window within 15 to 720 minutes', async () => {
+    backendWith(sessions);
+    const user = userEvent.setup();
+    renderAs(admin, <SecuritySection />);
+    const idle = await screen.findByLabelText(/Sign out after inactivity/);
+    await user.clear(idle);
+    await user.type(idle, '10');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Enter a whole number from 15 to 720.')).toBeInTheDocument();
+    expect(backend.PUT).not.toHaveBeenCalled();
+  });
+});
+
 describe('working time settings', () => {
   it('refuses a notice after the daily limit before asking the backend', async () => {
     backend.GET.mockImplementation(async (path: string) =>
@@ -401,6 +584,62 @@ describe('roles and permissions', () => {
       version: 3,
     });
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+  });
+
+  it('shows how many active users hold each role and the first of them', async () => {
+    const people = [
+      {
+        id: 'e-2',
+        active: true,
+        displayName: 'Markus Vogel',
+        firstName: 'Markus',
+        lastName: 'Vogel',
+        employeeNumber: 'FG-0102',
+        team: { id: 't-4', name: 'Crew 4' },
+      },
+      {
+        id: 'e-3',
+        active: true,
+        displayName: 'Sven Richter',
+        firstName: 'Sven',
+        lastName: 'Richter',
+        employeeNumber: 'FG-0103',
+      },
+    ];
+    backend.GET.mockImplementation(
+      async (path: string, init?: { params?: { query?: { size?: number } } }) => {
+        if (path === '/api/v1/permissions') return reply(permissions);
+        if (path === '/api/v1/roles') return reply([supervisor]);
+        const size = init?.params?.query?.size ?? 20;
+        return reply({ items: people.slice(0, size), page: 0, size, totalItems: 8, totalPages: 1 });
+      },
+    );
+    const reader = access([...admin.permissions, { code: 'employees.read', scope: 'ALL' }]);
+    renderAs(reader, <RolesSection />);
+
+    expect(await screen.findByRole('link', { name: /Markus Vogel/ })).toHaveAttribute(
+      'href',
+      '/employees/e-2',
+    );
+    expect(screen.getByText('Crew 4')).toBeInTheDocument();
+    expect(screen.getByText('FG-0103')).toBeInTheDocument();
+    expect(screen.getByText('2 of 8 shown')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Supervisor.*8 users/ })).toBeInTheDocument();
+    expect(screen.getByText('8 users · 2 permissions')).toBeInTheDocument();
+    expect(backend.GET).toHaveBeenCalledWith('/api/v1/employees', {
+      params: { query: { role: 'SUPERVISOR', active: true, page: 0, size: 1, sort: ['lastName,asc'] } },
+      signal: expect.any(AbortSignal),
+    });
+  });
+
+  it('leaves out the users to accounts that may not list every employee', async () => {
+    backend.GET.mockImplementation(async (path: string) =>
+      path === '/api/v1/permissions' ? reply(permissions) : reply([supervisor]),
+    );
+    renderAs(admin, <RolesSection />);
+    expect(await screen.findByRole('heading', { name: /^Supervisor\s*2 permissions$/ })).toBeInTheDocument();
+    expect(screen.queryByText('Users with this role')).not.toBeInTheDocument();
+    expect(backend.GET).not.toHaveBeenCalledWith('/api/v1/employees', expect.anything());
   });
 
   it('never offers to edit the Super administrator', async () => {

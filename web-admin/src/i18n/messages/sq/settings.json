@@ -62,14 +62,38 @@
     "description": "Emri, kontaktet, gjuha dhe rajoni",
     "companyCard": "Kompania",
     "name": "Emri i kompanisë",
+    "register": "Regjistri tregtar",
     "email": "Email-i i kontaktit",
     "phone": "Telefoni",
+    "addressCard": "Adresa",
+    "street": "Rruga dhe numri",
+    "postcode": "Kodi postar",
     "town": "Qyteti",
+    "country": "Shteti",
+    "countryNotSet": "Pa caktuar",
     "languageCard": "Gjuha dhe rajoni",
     "defaultLanguage": "Gjuha e paracaktuar",
     "defaultLanguageHint": "Për punonjësit e rinj dhe për eksportet. Secili mund ta ndryshojë në profilin e vet.",
     "timeZone": "Zona kohore",
-    "timeZoneHint": "E paracaktuara e kompanisë; çdo punonjës ka zonën e vet kohore."
+    "timeZoneHint": "E paracaktuara e kompanisë; çdo punonjës ka zonën e vet kohore.",
+    "logo": {
+      "title": "Logoja e {name}",
+      "none": "Ende pa logo",
+      "details": "{width} × {height} px",
+      "hint": "PNG ose JPEG · 256 deri 2048 px për çdo anë · deri në 1 MB · shfaqet në eksportet PDF",
+      "alt": "Logoja e {name}",
+      "upload": "Ngarko",
+      "replace": "Zëvendëso",
+      "remove": "Hiq",
+      "uploaded": "Logoja u ruajt.",
+      "removed": "Logoja u hoq.",
+      "uploadFailed": "Logoja nuk u ruajt dot. {reason}",
+      "removeFailed": "Logoja nuk u hoq dot. {reason}",
+      "tooLarge": "Logoja është më e madhe se 1 MB.",
+      "wrongType": "Zgjidhni një imazh PNG ose JPEG.",
+      "tooFewPixels": "Logoja duhet të ketë të paktën 256 px në çdo anë.",
+      "tooManyPixels": "Logoja mund të ketë deri në 2048 px në çdo anë."
+    }
   },
   "workingTime": {
     "title": "Orari i punës",
@@ -224,6 +248,7 @@
     "system": "I paracaktuar",
     "loadFailed": "Rolet nuk mund të ngarkoheshin",
     "permissionCount": "{count, plural, =0 {Asnjë leje} one {# leje} other {# leje}}",
+    "userCount": "{count, plural, one {# përdorues} other {# përdorues}}",
     "editPermissions": "Ndrysho lejet",
     "editing": "{name} · në ndryshim",
     "saveRole": "Ruaj rolin",
@@ -294,17 +319,23 @@
       "create": "Krijo rolin",
       "created": "{name} u krijua",
       "failed": "Roli nuk mund të krijohej. {reason}"
+    },
+    "users": {
+      "title": "Përdoruesit me këtë rol",
+      "shown": "{shown} nga {total} të shfaqur",
+      "none": "Asnjë përdorues aktiv nuk e ka këtë rol.",
+      "loadFailed": "Përdoruesit nuk u ngarkuan dot."
     }
   },
   "security": {
     "title": "Siguria dhe llogaria",
-    "description": "Rregullat e identifikimit dhe verifikimi me dy hapa",
+    "description": "Rregullat e identifikimit, verifikimi me dy hapa dhe seancat",
     "signIn": {
       "title": "Identifikimi dhe fjalëkalimet",
       "passwordMinLength": "Gjatësia minimale e fjalëkalimit",
       "passwordMinLengthHint": "Për të gjitha llogaritë e kësaj platforme dhe të aplikacionit. Vlen për fjalëkalimet e reja.",
       "idleTimeout": "Dil pas mosaktivitetit",
-      "idleTimeoutHint": "Vetëm platforma e administrimit.",
+      "idleTimeoutHint": "Vetëm platforma e administrimit. Nga 15 deri në 720 minuta.",
       "lockout": "Blloko llogarinë pas tentativave të dështuara",
       "lockoutHint": "Bllokimi mbaron vetë pas kohës së caktuar këtu.",
       "lockFor": "për"
@@ -329,6 +360,30 @@
       "reset": "Rivendos për një punonjës",
       "resetHint": "Kur dikush ka humbur telefonin, e konfiguron verifikimin sërish në identifikimin e ardhshëm.",
       "resetButton": "Rivendos…"
+    },
+    "sessions": {
+      "title": "Seancat aktive",
+      "titleFor": "Seancat aktive · {name}",
+      "signOutOthers": "Mbyll të gjitha seancat e tjera",
+      "device": "Pajisja",
+      "lastActive": "Aktiv së fundi",
+      "actions": "Veprimet",
+      "client": {
+        "WEB": "Platforma e administrimit",
+        "MOBILE": "Aplikacioni celular"
+      },
+      "thisDevice": "Kjo pajisje",
+      "signedIn": "Hyrë më {date}",
+      "activeNow": "Aktiv tani",
+      "current": "Aktuale",
+      "today": "Sot {time}",
+      "yesterday": "Dje {time}",
+      "signOut": "Mbyll",
+      "signOutNamed": "Mbyll {device}",
+      "signedOut": "Seanca u mbyll.",
+      "othersSignedOut": "Të gjitha seancat e tjera u mbyllën.",
+      "failed": "Kjo nuk funksionoi. {reason}",
+      "loadFailed": "Seancat tuaja nuk u ngarkuan dot."
     },
     "manage": {
       "title": "Verifikimi me dy hapa",

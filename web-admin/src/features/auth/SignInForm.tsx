@@ -40,18 +40,39 @@ export interface SignInFormProps {
   next?: string;
   /** "Session expired": the same form with the "You were signed out" banner. */
   sessionExpired?: boolean;
+  /** With sessionExpired: the browser signed out after this many minutes without input. */
+  idleMinutes?: number;
+}
+
+/** "30 minutes", "12 hours", "1 hour 30 minutes". */
+function useIdleDuration(): (minutes: number) => string {
+  const t = useTranslations('auth.sessionExpired.duration');
+  return (minutes) => {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (hours === 0) return t('minutes', { count: rest });
+    return rest === 0 ? t('hours', { count: hours }) : t('hoursMinutes', { hours, minutes: rest });
+  };
 }
 
 /** Sign in, Invalid credentials, Signing in and Session expired from the Authentication board. */
-export function SignInForm({ next, sessionExpired = false }: SignInFormProps) {
+export function SignInForm({ next, sessionExpired = false, idleMinutes }: SignInFormProps) {
   const t = useTranslations('auth');
+  const idleDuration = useIdleDuration();
   const errorMessage = useErrorMessage();
   const fieldMessage = useFieldErrorMessage();
   const router = useRouter();
   const finish = useFinishSignIn(next);
   const [notice, setNotice] = useState<AuthNotice | null>(
     sessionExpired
-      ? { tone: 'info', icon: Clock, title: t('sessionExpired.title'), body: t('sessionExpired.body') }
+      ? {
+          tone: 'info',
+          icon: Clock,
+          title: t('sessionExpired.title'),
+          body: idleMinutes
+            ? t('sessionExpired.idleBody', { duration: idleDuration(idleMinutes) })
+            : t('sessionExpired.body'),
+        }
       : null,
   );
   const [rejected, setRejected] = useState(false);

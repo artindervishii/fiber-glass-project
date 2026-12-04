@@ -14,6 +14,7 @@ import { wholeNumber } from './fields';
 import { CompanySettingsLoader } from './SettingsLoader';
 import { RowText, SaveBar, SettingRow, SettingsCard, SettingsSectionHeader, UnitInput } from './SettingsUi';
 import { OwnTwoStepDialog, ResetTwoStepDialog } from './TwoStepDialogs';
+import { SessionsCard } from './SessionsCard';
 import { usePolicyForm } from './usePolicyForm';
 import { useRangeMessages } from './useRangeMessages';
 
@@ -60,7 +61,7 @@ function toChanges(values: { security: Required<SecurityPolicy> }) {
   return { security: values.security };
 }
 
-/** Settings · Security and account: sign-in rules, two-step verification and its resets. */
+/** Settings · Security and account: sign-in rules, two-step verification and its resets, own sessions. */
 export function SecuritySection() {
   const t = useTranslations('settings.security');
   const can = useCan();
@@ -70,6 +71,7 @@ export function SecuritySection() {
       <div className="flex flex-col gap-16">
         {header}
         <TwoStepCard />
+        <SessionsCard />
       </div>
     );
   }
@@ -91,7 +93,7 @@ function SecurityForm({ settings }: { settings: CompanySettings }) {
         security: z.object({
           mfaRequirement: z.enum(REQUIREMENTS),
           passwordMinLength: wholeNumber(range, 8, 128),
-          webIdleTimeoutMinutes: wholeNumber(range, 5, 720),
+          webIdleTimeoutMinutes: wholeNumber(range, 15, 720),
           lockoutAttempts: wholeNumber(range, 3, 20),
           lockoutMinutes: wholeNumber(range, 1, 1440),
         }),
@@ -171,6 +173,7 @@ function SecurityForm({ settings }: { settings: CompanySettings }) {
         </fieldset>
         <SaveBar visible={form.formState.isDirty} saving={saving} onDiscard={discard} />
       </form>
+      <SessionsCard />
       <RecordChangedDialog {...conflict} />
     </>
   );

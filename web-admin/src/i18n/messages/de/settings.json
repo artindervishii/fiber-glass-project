@@ -62,14 +62,38 @@
     "description": "Name, Kontaktdaten, Sprache und Region",
     "companyCard": "Unternehmen",
     "name": "Firmenname",
+    "register": "Handelsregister",
     "email": "Kontakt-E-Mail",
     "phone": "Telefon",
+    "addressCard": "Adresse",
+    "street": "Straße und Hausnummer",
+    "postcode": "Postleitzahl",
     "town": "Ort",
+    "country": "Land",
+    "countryNotSet": "Nicht angegeben",
     "languageCard": "Sprache und Region",
     "defaultLanguage": "Standardsprache",
     "defaultLanguageHint": "Für neue Mitarbeitende und für Exporte. Alle können die Sprache im eigenen Profil wechseln.",
     "timeZone": "Zeitzone",
-    "timeZoneHint": "Standard des Unternehmens; jede Person hat ihre eigene Zeitzone."
+    "timeZoneHint": "Standard des Unternehmens; jede Person hat ihre eigene Zeitzone.",
+    "logo": {
+      "title": "Logo von {name}",
+      "none": "Noch kein Logo",
+      "details": "{width} × {height} px",
+      "hint": "PNG oder JPEG · 256 bis 2048 px je Seite · bis 1 MB · erscheint auf PDF-Exporten",
+      "alt": "Logo von {name}",
+      "upload": "Hochladen",
+      "replace": "Ersetzen",
+      "remove": "Entfernen",
+      "uploaded": "Logo gespeichert.",
+      "removed": "Logo entfernt.",
+      "uploadFailed": "Das Logo konnte nicht gespeichert werden. {reason}",
+      "removeFailed": "Das Logo konnte nicht entfernt werden. {reason}",
+      "tooLarge": "Das Logo ist größer als 1 MB.",
+      "wrongType": "Wählen Sie ein PNG- oder JPEG-Bild.",
+      "tooFewPixels": "Das Logo braucht mindestens 256 px je Seite.",
+      "tooManyPixels": "Das Logo darf höchstens 2048 px je Seite haben."
+    }
   },
   "workingTime": {
     "title": "Arbeitszeit",
@@ -224,6 +248,7 @@
     "system": "Vorgegeben",
     "loadFailed": "Die Rollen konnten nicht geladen werden",
     "permissionCount": "{count, plural, =0 {Keine Berechtigungen} one {# Berechtigung} other {# Berechtigungen}}",
+    "userCount": "{count, plural, one {# Person} other {# Personen}}",
     "editPermissions": "Berechtigungen bearbeiten",
     "editing": "{name} · in Bearbeitung",
     "saveRole": "Rolle speichern",
@@ -294,17 +319,23 @@
       "create": "Rolle anlegen",
       "created": "{name} angelegt",
       "failed": "Die Rolle konnte nicht angelegt werden. {reason}"
+    },
+    "users": {
+      "title": "Personen mit dieser Rolle",
+      "shown": "{shown} von {total} angezeigt",
+      "none": "Keine aktive Person hat diese Rolle.",
+      "loadFailed": "Die Personen konnten nicht geladen werden."
     }
   },
   "security": {
     "title": "Sicherheit und Konto",
-    "description": "Anmelderegeln und Bestätigung in zwei Schritten",
+    "description": "Anmelderegeln, Bestätigung in zwei Schritten und Sitzungen",
     "signIn": {
       "title": "Anmeldung und Passwörter",
       "passwordMinLength": "Mindestlänge des Passworts",
       "passwordMinLengthHint": "Für alle Konten dieser Plattform und der mobilen App. Gilt für neue Passwörter.",
       "idleTimeout": "Abmelden nach Inaktivität",
-      "idleTimeoutHint": "Nur Verwaltungsplattform.",
+      "idleTimeoutHint": "Nur Verwaltungsplattform. Zwischen 15 und 720 Minuten.",
       "lockout": "Konto nach Fehlversuchen sperren",
       "lockoutHint": "Die Sperre endet nach der hier eingestellten Zeit von selbst.",
       "lockFor": "für"
@@ -329,6 +360,30 @@
       "reset": "Für eine Person zurücksetzen",
       "resetHint": "Wenn jemand das Telefon verloren hat, richtet die Person die Bestätigung bei der nächsten Anmeldung neu ein.",
       "resetButton": "Zurücksetzen…"
+    },
+    "sessions": {
+      "title": "Aktive Sitzungen",
+      "titleFor": "Aktive Sitzungen · {name}",
+      "signOutOthers": "Alle anderen Sitzungen abmelden",
+      "device": "Gerät",
+      "lastActive": "Zuletzt aktiv",
+      "actions": "Aktionen",
+      "client": {
+        "WEB": "Verwaltungsplattform",
+        "MOBILE": "Mobile App"
+      },
+      "thisDevice": "Dieses Gerät",
+      "signedIn": "Angemeldet am {date}",
+      "activeNow": "Jetzt aktiv",
+      "current": "Aktuell",
+      "today": "Heute {time}",
+      "yesterday": "Gestern {time}",
+      "signOut": "Abmelden",
+      "signOutNamed": "{device} abmelden",
+      "signedOut": "Sitzung abgemeldet.",
+      "othersSignedOut": "Alle anderen Sitzungen abgemeldet.",
+      "failed": "Das hat nicht geklappt. {reason}",
+      "loadFailed": "Ihre Sitzungen konnten nicht geladen werden."
     },
     "manage": {
       "title": "Bestätigung in zwei Schritten",

@@ -1,8 +1,8 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/api/schema';
-import { api, unwrap } from '@/lib/api/client';
+import { api, BFF_BASE_URL, unwrap } from '@/lib/api/client';
 
 export type CompanySettings = components['schemas']['CompanySettingsResponse'];
 export type UpdateCompanySettings = components['schemas']['UpdateCompanySettingsRequest'];
@@ -37,6 +37,8 @@ export const settingsKeys = {
   permissions: ['settings', 'permissions'] as const,
   mfa: ['settings', 'my-mfa'] as const,
   employee: (id: string) => ['settings', 'employee', id] as const,
+  sessions: ['settings', 'my-sessions'] as const,
+  roleUsers: (code: string, size: number) => ['settings', 'role-users', { code, size }] as const,
 };
 
 /* Company settings: one record with one version, edited a section at a time. */
@@ -76,6 +78,116 @@ export function useSaveCompanySettings() {
   return useMutation({
     mutationFn: (body: UpdateCompanySettings) => unwrap(api.PUT('/api/v1/company-settings', { body })),
     onSuccess: (saved) => queryClient.setQueryData(settingsKeys.company, saved),
+  });
+}
+
+/* Company logo: uploaded and removed on its own, outside the settings' version. */
+
+export type CompanyLogo = components['schemas']['CompanyLogoResponse'];
+
+/** The logo image through the dashboard server; `updatedAt` makes a replaced logo load afresh. */
+export function companyLogoUrl(logo: CompanyLogo): string {
+  return `${BFF_BASE_URL}/api/v1/company-settings/logo?v=${encodeURIComponent(logo.updatedAt)}`;
+}
+
+function setLogo(queryClient: QueryClient, logo: CompanyLogo | undefined) {
+  queryClient.setQueryData<CompanySettings>(settingsKeys.company, (current) => {
+    if (!current) return current;
+    const { logo: _previous, ...rest } = current;
+    return logo ? { ...rest, logo } : rest;
+  });
+}
+
+export function useUploadCompanyLogo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) =>
+      unwrap(
+        api.PUT('/api/v1/company-settings/logo', {
+          // The contract types the binary part as a string; the browser sends the File as multipart.
+          body: { file: file as unknown as string },
+          bodySerializer: () => {
+            const form = new FormData();
+            form.append('file', file);
+            return form;
+          },
+        }),
+      ),
+    onSuccess: (logo) => setLogo(queryClient, logo),
+  });
+}
+
+export function useRemoveCompanyLogo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.DELETE('/api/v1/company-settings/logo')),
+    onSuccess: () => setLogo(queryClient, undefined),
+  });
+}
+
+/* My sign-in sessions (Security and account). */
+
+export type SignInSession = components['schemas']['SignInSessionResponse'];
+
+export function useMySessions() {
+  return useQuery({
+    queryKey: settingsKeys.sessions,
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/me/sessions', { signal })),
+  });
+}
+
+export function useSignOutSession() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) =>
+      unwrap(api.DELETE('/api/v1/me/sessions/{sessionId}', { params: { path: { sessionId } } })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKeys.sessions }),
+  });
+}
+
+export function useSignOutOtherSessions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/me/sessions/revoke-others')),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKeys.sessions }),
+  });
+}
+
+/* Users per role (Roles and permissions): active employees whose account holds the role. */
+
+const ROLE_USERS_SHOWN = 6;
+
+function roleUsersQuery(code: string, size: number) {
+  return {
+    queryKey: settingsKeys.roleUsers(code, size),
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      unwrap(
+        api.GET('/api/v1/employees', {
+          params: { query: { role: code, active: true, page: 0, size, sort: ['lastName,asc'] } },
+          signal,
+        }),
+      ),
+  };
+}
+
+/** How many active users hold each role, by role code (absent while loading or when not allowed). */
+export function useRoleUserCounts(codes: readonly string[], enabled: boolean): Record<string, number> {
+  const results = useQueries({
+    queries: codes.map((code) => ({ ...roleUsersQuery(code, 1), enabled })),
+  });
+  const counts: Record<string, number> = {};
+  codes.forEach((code, index) => {
+    const total = results[index]?.data?.totalItems;
+    if (total !== undefined) counts[code] = total;
+  });
+  return counts;
+}
+
+/** The first active users with a role, by last name, and how many there are in all. */
+export function useRoleUsers(code: string | undefined, enabled: boolean) {
+  return useQuery({
+    ...roleUsersQuery(code ?? '', ROLE_USERS_SHOWN),
+    enabled: enabled && Boolean(code),
   });
 }
 

@@ -9,6 +9,7 @@ import { ChangePasswordForm } from './ChangePasswordForm';
 import { normalizeCode } from './CodeInput';
 import { ForgotPasswordForm, formatCountdown } from './ForgotPasswordForm';
 import { qrPath } from './QrCode';
+import { readIdleMinutes } from './params';
 import { formatSecret } from './secret';
 import { SetPasswordForm, tokenFromHash } from './SetPasswordForm';
 import { SignInForm } from './SignInForm';
@@ -238,6 +239,28 @@ describe('SignInForm', () => {
     await fillAndSubmit();
     expect(await screen.findByRole('alert')).toHaveTextContent('Email, employee ID or password is incorrect');
     expect(screen.queryByText('You were signed out')).not.toBeInTheDocument();
+  });
+});
+
+describe('signed out after inactivity', () => {
+  it('names the window the browser waited for', () => {
+    const { unmount } = renderAuth(<SignInForm sessionExpired idleMinutes={30} />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'After 30 minutes without activity you were signed out to protect the account.',
+    );
+    unmount();
+    renderAuth(<SignInForm sessionExpired idleMinutes={90} />);
+    expect(screen.getByRole('status')).toHaveTextContent('After 1 hour and 30 minutes without activity');
+  });
+
+  it('reads only a plain number of minutes from the address', async () => {
+    const params = (idle: string | string[] | undefined) => Promise.resolve({ idle });
+    expect(await readIdleMinutes(params('720'))).toBe(720);
+    expect(await readIdleMinutes(params(['15', '30']))).toBe(15);
+    expect(await readIdleMinutes(params('0'))).toBeUndefined();
+    expect(await readIdleMinutes(params('-5'))).toBeUndefined();
+    expect(await readIdleMinutes(params('30m'))).toBeUndefined();
+    expect(await readIdleMinutes(params(undefined))).toBeUndefined();
   });
 });
 

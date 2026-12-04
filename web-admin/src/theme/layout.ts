@@ -21,4 +21,5 @@ export const containerKeys = [
   'setting-number',
   'setting-number-wide',
   'roles-list',
+  'logo-tile',
 ] as const;

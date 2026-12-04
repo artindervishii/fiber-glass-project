@@ -94,6 +94,38 @@ describe('cookies', () => {
     expect(readSessionCookies(memoryJar(), local).hadSession).toBe(false);
   });
 
+  it('keep the inactivity window the refresh token was issued with for the browser, and read older markers', () => {
+    const tokens = {
+      accessToken: 'a',
+      refreshToken: 'r',
+      refreshTokenExpiresAt: new Date(now + 30 * 60_000 - 1500).toISOString(),
+    };
+    const jar = memoryJar();
+    writeSessionCookies(jar, local, tokens, false, now);
+    expect(jar.values.get('fg_s')?.value).toBe('s.30');
+    expect(jar.values.get('fg_s')?.options).toMatchObject({ httpOnly: true, sameSite: 'strict' });
+    expect(readSessionCookies(jar, local)).toMatchObject({
+      persistent: false,
+      hadSession: true,
+      idleMinutes: 30,
+    });
+
+    writeSessionCookies(
+      jar,
+      local,
+      { ...tokens, refreshTokenExpiresAt: new Date(now + 720 * 60_000).toISOString() },
+      true,
+      now,
+    );
+    expect(readSessionCookies(jar, local)).toMatchObject({ persistent: true, idleMinutes: 720 });
+
+    jar.set('fg_s', 'p');
+    expect(readSessionCookies(jar, local)).toMatchObject({ persistent: true, hadSession: true });
+    expect(readSessionCookies(jar, local).idleMinutes).toBeUndefined();
+    jar.set('fg_s', 'p.abc');
+    expect(readSessionCookies(jar, local).hadSession).toBe(false);
+  });
+
   it('hold the two-step challenge for ten minutes at most and read only what they wrote', () => {
     const jar = memoryJar();
     writeMfaChallengeCookie(

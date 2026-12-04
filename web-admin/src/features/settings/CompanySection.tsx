@@ -14,6 +14,8 @@ import { LOCALES } from '@/i18n/config';
 import type { CompanySettings } from './api';
 import { CompanySettingsLoader } from './SettingsLoader';
 import { SaveBar, SettingRow, SettingsCard, SettingsSectionHeader } from './SettingsUi';
+import { CompanyLogo } from './CompanyLogo';
+import { COUNTRY_CODES } from './countries';
 import { usePolicyForm } from './usePolicyForm';
 
 type Language = (typeof LOCALES)[number];
@@ -22,7 +24,12 @@ interface CompanyValues {
   companyName: string;
   supportEmail: string;
   supportPhone: string;
+  commercialRegister: string;
+  addressStreet: string;
+  addressPostcode: string;
   companyCity: string;
+  /** ISO 3166-1 alpha-2, or '' when not set. */
+  addressCountry: string;
   defaultLanguage: Language;
   defaultTimeZone: string;
 }
@@ -31,7 +38,11 @@ const FIELDS = [
   'companyName',
   'supportEmail',
   'supportPhone',
+  'commercialRegister',
+  'addressStreet',
+  'addressPostcode',
   'companyCity',
+  'addressCountry',
   'defaultLanguage',
   'defaultTimeZone',
 ] as const;
@@ -45,7 +56,11 @@ function toValues(settings: CompanySettings): CompanyValues {
     companyName: settings.companyName,
     supportEmail: settings.supportEmail ?? '',
     supportPhone: settings.supportPhone ?? '',
+    commercialRegister: settings.commercialRegister ?? '',
+    addressStreet: settings.addressStreet ?? '',
+    addressPostcode: settings.addressPostcode ?? '',
     companyCity: settings.companyCity ?? '',
+    addressCountry: settings.addressCountry ?? '',
     defaultLanguage: isLanguage(settings.defaultLanguage) ? settings.defaultLanguage : 'de',
     defaultTimeZone: settings.defaultTimeZone,
   };
@@ -63,9 +78,31 @@ function toChanges(values: CompanyValues) {
     supportEmail: optional(values.supportEmail),
     supportPhone: optional(values.supportPhone),
     companyCity: optional(values.companyCity),
+    // These four keep their value when absent, so an emptied field is sent as '' to clear it.
+    commercialRegister: values.commercialRegister.trim(),
+    addressStreet: values.addressStreet.trim(),
+    addressPostcode: values.addressPostcode.trim(),
+    addressCountry: values.addressCountry,
     defaultLanguage: values.defaultLanguage,
     defaultTimeZone: values.defaultTimeZone,
   };
+}
+
+/** Select value for "no country": Radix selects can't hold an empty value. */
+const NO_COUNTRY = 'NONE';
+
+/** Countries named in the reader's language, sorted by name, after a "Not set" choice. */
+function useCountryOptions(): SelectOption[] {
+  const locale = useLocale();
+  const t = useTranslations('settings.company');
+  return useMemo(() => {
+    const names = new Intl.DisplayNames(locale, { type: 'region' });
+    const collator = new Intl.Collator(locale);
+    const countries = COUNTRY_CODES.map((code) => ({ value: code, label: names.of(code) ?? code })).sort(
+      (a, b) => collator.compare(a.label, b.label),
+    );
+    return [{ value: NO_COUNTRY, label: t('countryNotSet') }, ...countries];
+  }, [locale, t]);
 }
 
 /** Every IANA zone the browser knows, labelled with its current offset ("Europe/Berlin (GMT+1)"). */
@@ -84,7 +121,7 @@ function useTimeZoneOptions(current: string): SelectOption[] {
   }, [locale, current]);
 }
 
-/** Settings · Company: name, contact details, default language and time zone. */
+/** Settings · Company: logo, name, register, contact details, address, default language and time zone. */
 export function CompanySection() {
   const t = useTranslations('settings.company');
   return (
@@ -117,10 +154,23 @@ function CompanyForm({ settings }: { settings: CompanySettings }) {
           .string()
           .trim()
           .max(50, tSettings('validation.tooLong', { max: 50 })),
+        commercialRegister: z
+          .string()
+          .trim()
+          .max(100, tSettings('validation.tooLong', { max: 100 })),
+        addressStreet: z
+          .string()
+          .trim()
+          .max(200, tSettings('validation.tooLong', { max: 200 })),
+        addressPostcode: z
+          .string()
+          .trim()
+          .max(20, tSettings('validation.tooLong', { max: 20 })),
         companyCity: z
           .string()
           .trim()
           .max(100, tSettings('validation.tooLong', { max: 100 })),
+        addressCountry: z.union([z.literal(''), z.enum(COUNTRY_CODES)]),
         defaultLanguage: z.enum(LOCALES),
         defaultTimeZone: z.string().min(1),
       }),
@@ -135,6 +185,7 @@ function CompanyForm({ settings }: { settings: CompanySettings }) {
   });
   const { errors, isDirty } = form.formState;
   const zones = useTimeZoneOptions(settings.defaultTimeZone);
+  const countries = useCountryOptions();
   const languages = LOCALES.map((code) => ({
     value: code,
     label: <span lang={code}>{tLanguages(code)}</span>,
@@ -144,10 +195,16 @@ function CompanyForm({ settings }: { settings: CompanySettings }) {
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-16">
       <SettingsSectionHeader title={t('title')} description={t('description')} status={status} />
       <fieldset disabled={saving} className="flex min-w-0 flex-col gap-16">
-        <Card title={t('companyCard')}>
+        <Card title={t('companyCard')} bodyClassName="flex flex-col gap-16">
+          <div className="border-b border-admin-border-default pb-16">
+            <CompanyLogo logo={settings.logo} companyName={settings.companyName} />
+          </div>
           <div className="grid gap-16 tablet:grid-cols-2">
             <Field label={t('name')} error={errors.companyName?.message}>
               <Input {...form.register('companyName')} autoComplete="organization" />
+            </Field>
+            <Field label={t('register')} optional error={errors.commercialRegister?.message}>
+              <Input {...form.register('commercialRegister')} autoComplete="off" />
             </Field>
             <Field label={t('email')} optional error={errors.supportEmail?.message}>
               <Input
@@ -165,8 +222,41 @@ function CompanyForm({ settings }: { settings: CompanySettings }) {
                 leadingIcon={<Phone strokeWidth={1.75} />}
               />
             </Field>
+          </div>
+        </Card>
+        <Card title={t('addressCard')}>
+          <div className="grid gap-16 tablet:grid-cols-2">
+            <Field
+              label={t('street')}
+              optional
+              error={errors.addressStreet?.message}
+              className="tablet:col-span-2"
+            >
+              <Input {...form.register('addressStreet')} autoComplete="street-address" />
+            </Field>
+            <Field label={t('postcode')} optional error={errors.addressPostcode?.message}>
+              <Input {...form.register('addressPostcode')} autoComplete="postal-code" />
+            </Field>
             <Field label={t('town')} optional error={errors.companyCity?.message}>
               <Input {...form.register('companyCity')} autoComplete="address-level2" />
+            </Field>
+            <Field
+              label={t('country')}
+              optional
+              error={errors.addressCountry?.message}
+              className="tablet:col-span-2"
+            >
+              <Controller
+                control={form.control}
+                name="addressCountry"
+                render={({ field }) => (
+                  <Select
+                    value={field.value === '' ? NO_COUNTRY : field.value}
+                    onValueChange={(value) => field.onChange(value === NO_COUNTRY ? '' : value)}
+                    options={countries}
+                  />
+                )}
+              />
             </Field>
           </div>
         </Card>

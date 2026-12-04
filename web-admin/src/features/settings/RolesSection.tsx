@@ -2,12 +2,14 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, Pencil, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/button/Button';
+import { Avatar } from '@/components/data/Avatar';
 import { Card } from '@/components/data/Card';
 import { Banner } from '@/components/feedback/Banner';
 import { RecordChangedDialog } from '@/components/feedback/RecordChangedDialog';
@@ -24,8 +26,9 @@ import { ConfirmDialog, Dialog } from '@/components/overlay/Dialog';
 import { isBuiltInRole, ROLE_ORDER } from '@/features/shell/account';
 import { ApiError } from '@/lib/api/errors';
 import { applyFieldErrors, useErrorMessage, useFieldErrorMessage } from '@/lib/api/messages';
-import { useAccess } from '@/lib/auth/AccessProvider';
+import { useAccess, useCan } from '@/lib/auth/AccessProvider';
 import { cn } from '@/lib/cn';
+import { recordRoutes } from '@/lib/routes/records';
 import {
   type Permission,
   type Role,
@@ -33,6 +36,8 @@ import {
   useDeleteRole,
   usePermissions,
   useRoles,
+  useRoleUserCounts,
+  useRoleUsers,
   useUpdateRole,
 } from './api';
 import {
@@ -75,6 +80,12 @@ export function RolesSection() {
   const [selectedId, setSelectedId] = useState<string>();
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(false);
+  // Users per role come from the employee list, so they show only to whoever may list every employee.
+  const showUsers = useCan()('employees.read', 'ALL');
+  const userCounts = useRoleUserCounts(
+    useMemo(() => roles.data?.map((role) => role.code) ?? [], [roles.data]),
+    showUsers,
+  );
 
   const header = <SettingsSectionHeader title={t('title')} description={t('description')} />;
   if (roles.isPending || permissions.isPending) {
@@ -114,17 +125,22 @@ export function RolesSection() {
     <div className="flex flex-col gap-16">
       {header}
       <div className="flex flex-col gap-16 desktop:flex-row desktop:items-start">
-        <RoleList
-          roles={ordered}
-          selected={selected}
-          disabled={editing}
-          onSelect={(role) => setSelectedId(role.id)}
-          onNew={() => setCreating(true)}
-        />
+        <div className="flex w-full shrink-0 flex-col gap-16 desktop:w-roles-list">
+          <RoleList
+            roles={ordered}
+            selected={selected}
+            userCounts={userCounts}
+            disabled={editing}
+            onSelect={(role) => setSelectedId(role.id)}
+            onNew={() => setCreating(true)}
+          />
+          {selected && showUsers ? <RoleUsers role={selected} /> : null}
+        </div>
         {selected ? (
           <RoleDetail
             key={`${selected.id}:${selected.version}`}
             role={selected}
+            userCount={userCounts[selected.code]}
             permissions={permissions.data}
             editing={editing}
             onEditingChange={setEditing}
@@ -147,12 +163,14 @@ export function RolesSection() {
 function RoleList({
   roles,
   selected,
+  userCounts,
   disabled,
   onSelect,
   onNew,
 }: {
   roles: Role[];
   selected?: Role;
+  userCounts: Record<string, number>;
   disabled: boolean;
   onSelect: (role: Role) => void;
   onNew: () => void;
@@ -163,7 +181,6 @@ function RoleList({
     <Card
       flush
       title={t('list')}
-      className="w-full shrink-0 desktop:w-roles-list"
       actions={
         <Button size="small" icon={<Plus strokeWidth={1.75} />} onClick={onNew} disabled={disabled}>
           {t('new')}
@@ -173,6 +190,7 @@ function RoleList({
       <ul aria-label={t('list')} className="flex flex-col divide-y divide-admin-border-default">
         {roles.map((role) => {
           const active = role.id === selected?.id;
+          const users = userCounts[role.code];
           return (
             <li key={role.id}>
               <button
@@ -197,11 +215,67 @@ function RoleList({
                     {t('system')}
                   </Badge>
                 ) : null}
+                {users === undefined ? null : (
+                  <span className="shrink-0 fga-body-default text-admin-text-secondary tabular-nums">
+                    <span aria-hidden>{users}</span>
+                    <span className="sr-only">{t('userCount', { count: users })}</span>
+                  </span>
+                )}
               </button>
             </li>
           );
         })}
       </ul>
+    </Card>
+  );
+}
+
+/** The first active users holding the role, by last name, each linking to the employee. */
+function RoleUsers({ role }: { role: Role }) {
+  const t = useTranslations('settings.roles.users');
+  const users = useRoleUsers(role.code, true);
+  const shown = users.data?.items.length ?? 0;
+  return (
+    <Card flush title={t('title')}>
+      {users.isPending ? (
+        <div className="flex flex-col gap-12 p-16" aria-busy>
+          <Skeleton className="h-16 w-2/3" />
+          <Skeleton className="h-16 w-1/2" />
+        </div>
+      ) : users.isError ? (
+        <ErrorState
+          error={users.error}
+          title={t('loadFailed')}
+          onRetry={() => void users.refetch()}
+          retrying={users.isFetching}
+        />
+      ) : users.data.items.length === 0 ? (
+        <p className="px-16 py-12 fga-body-default text-admin-text-secondary">{t('none')}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-admin-border-default">
+          {users.data.items.map((user) => (
+            <li key={user.id}>
+              <Link
+                href={recordRoutes.employee(user.id)}
+                className="flex items-center gap-12 px-16 py-8 outline-none hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring"
+              >
+                <Avatar name={user.displayName} size="medium" />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate fga-body-default text-text-primary">{user.displayName}</span>
+                  <span className="truncate fga-caption text-admin-text-tertiary">
+                    {user.team?.name ?? user.jobTitle ?? user.employeeNumber}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          {users.data.totalItems > shown ? (
+            <li className="px-16 py-8 fga-caption text-admin-text-tertiary">
+              {t('shown', { shown, total: users.data.totalItems })}
+            </li>
+          ) : null}
+        </ul>
+      )}
     </Card>
   );
 }
@@ -226,12 +300,15 @@ function ScopePill({ value }: { value: CellValue }) {
 
 function RoleDetail({
   role,
+  userCount,
   permissions,
   editing,
   onEditingChange,
   onDeleted,
 }: {
   role: Role;
+  /** Active users with the role; absent while loading or when the viewer may not list employees. */
+  userCount?: number;
   permissions: Permission[];
   editing: boolean;
   onEditingChange: (editing: boolean) => void;
@@ -301,7 +378,9 @@ function RoleDetail({
           <span className="flex items-baseline gap-8">
             {editing ? t('editing', { name }) : name}
             <span className="fga-body-default font-normal text-admin-text-tertiary">
-              {t('permissionCount', { count: granted.size })}
+              {userCount === undefined
+                ? t('permissionCount', { count: granted.size })
+                : `${t('userCount', { count: userCount })} · ${t('permissionCount', { count: granted.size })}`}
             </span>
           </span>
         }

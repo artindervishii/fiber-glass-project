@@ -24,4 +24,5 @@
   --container-setting-number: 104px; /* Number or duration field with its unit on a settings row */
   --container-setting-number-wide: 140px; /* Number field with a long unit (characters, attempts) */
   --container-roles-list: 248px; /* Roles list beside the permission matrix */
+  --container-logo-tile: 72px; /* Company logo tile on Settings · Company */
 }
