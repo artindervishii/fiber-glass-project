@@ -73,9 +73,9 @@ export function HoursTab() {
             <dl className="grid divide-admin-border-default max-tablet:divide-y tablet:grid-cols-4 tablet:divide-x">
               <Total
                 label={t('worked')}
-                value={duration(data.workedMinutes + data.creditedMinutes)}
+                value={duration(data.workedMinutes)}
                 extra={t('ofTarget', { target: duration(data.targetMinutes) })}
-                meter={progressRatio(data.workedMinutes + data.creditedMinutes, data.targetMinutes)}
+                meter={progressRatio(data.workedMinutes, data.targetMinutes)}
               />
               <Total
                 label={t('remaining')}
@@ -114,14 +114,14 @@ export function HoursTab() {
                       </span>
                       <span className="flex min-w-0 flex-col gap-4 max-tablet:order-last max-tablet:col-span-2">
                         <span className="fga-body-default text-text-primary tabular-nums">
-                          {duration(week.workedMinutes + week.creditedMinutes)}
+                          {duration(week.workedMinutes)}
                           <span className="text-admin-text-tertiary">
                             {' '}
                             {t('ofTarget', { target: duration(week.targetMinutes) })}
                           </span>
                         </span>
                         <Meter
-                          ratio={progressRatio(week.workedMinutes + week.creditedMinutes, week.targetMinutes)}
+                          ratio={progressRatio(week.workedMinutes, week.targetMinutes)}
                           label={t('week', { week: week.isoWeek })}
                         />
                       </span>

@@ -188,3 +188,53 @@ export function useChangeMembership(teamId: string) {
     onSettled: (result) => invalidate(result?.team),
   });
 }
+
+export type DashboardOverview = components['schemas']['DashboardOverviewResponse'];
+export type MemberStatus = components['schemas']['TeamMemberStatusResponse'];
+
+/** The dashboard counts for one team (live attendance, leave, overtime), as the backend computes them. */
+export function teamOverviewQuery(teamId: string) {
+  return {
+    queryKey: ['dashboard', 'overview', { teamId }] as const,
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      unwrap(api.GET('/api/v1/dashboard/overview', { params: { query: { teamId } }, signal })),
+    refetchInterval: 60_000,
+  };
+}
+
+export function useTeamOverview(teamId: string, enabled = true) {
+  return useQuery({ ...teamOverviewQuery(teamId), enabled });
+}
+
+/** Live attendance of a team's members (state, clock-in, today's minutes). */
+export function useTeamStatus(teamId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['attendance', 'status', { teamId }] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/api/v1/attendance/status', {
+          params: { query: { teamId, page: 0, size: 100 } },
+          signal,
+        }),
+      ),
+    refetchInterval: 60_000,
+    enabled,
+  });
+}
+
+/** Leave that touches the next days (from today to `to`), for a team or everyone in scope. */
+export function useUpcomingLeave(from: string, to: string, teamId?: string, enabled = true) {
+  return useQuery({
+    queryKey: ['leave', 'upcoming', { from, to, teamId: teamId ?? null }] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/api/v1/leave-requests', {
+          params: {
+            query: { from, to, page: 0, size: 20, sort: ['startDate,asc'], ...(teamId ? { teamId } : {}) },
+          },
+          signal,
+        }),
+      ),
+    enabled,
+  });
+}

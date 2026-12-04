@@ -131,7 +131,11 @@ function DayTile({
   } else if (day.targetMinutes > 0 && day.kind === 'FUTURE') {
     times = t('target', { time: duration(day.targetMinutes) });
   }
-  const ratio = progressRatio(day.workedMinutes + day.creditedMinutes, day.targetMinutes);
+  // A leave day shows its credited time; the meter follows whichever figure is shown.
+  const ratio = progressRatio(
+    day.workedMinutes > 0 || day.inProgress ? day.workedMinutes : day.creditedMinutes,
+    day.targetMinutes,
+  );
 
   return (
     <Link

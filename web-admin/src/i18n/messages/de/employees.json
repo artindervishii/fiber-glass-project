@@ -262,7 +262,8 @@
     "correctionTitle": "Zeitkorrektur · {date}",
     "leaveTitle": "{type} · {range}",
     "leaveDetail": "{days, plural, one {# Arbeitstag} other {# Arbeitstage}}",
-    "review": "Prüfen"
+    "review": "Prüfen",
+    "credited": "{time} Std. Urlaub angerechnet"
   },
   "details": {
     "title": "Angaben",
@@ -341,7 +342,8 @@
       "status": "Status"
     },
     "emptyTitle": "In diesem Monat nichts erfasst",
-    "emptyBody": "Die Tage erscheinen hier, sobald der Monat begonnen hat."
+    "emptyBody": "Die Tage erscheinen hier, sobald der Monat begonnen hat.",
+    "credited": "{time} Std. Urlaub"
   },
   "hours": {
     "failed": "Der Monat konnte nicht geladen werden",

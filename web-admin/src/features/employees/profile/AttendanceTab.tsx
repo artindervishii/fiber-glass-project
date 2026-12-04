@@ -89,12 +89,18 @@ export function AttendanceTab() {
         header: t('columns.worked'),
         meta: { align: 'right' },
         cell: ({ row }) => {
-          const minutes = row.original.workedMinutes + row.original.creditedMinutes;
-          return minutes > 0 || row.original.inProgress ? (
-            <span className="fga-body-strong">{duration(minutes)}</span>
-          ) : (
-            <EmptyValue label={t('none')} />
-          );
+          const { workedMinutes, creditedMinutes, inProgress } = row.original;
+          if (workedMinutes > 0 || inProgress) {
+            return <span className="fga-body-strong">{duration(workedMinutes)}</span>;
+          }
+          if (creditedMinutes > 0) {
+            return (
+              <span className="text-admin-text-tertiary">
+                {t('credited', { time: duration(creditedMinutes) })}
+              </span>
+            );
+          }
+          return <EmptyValue label={t('none')} />;
         },
       }),
       helper.display({

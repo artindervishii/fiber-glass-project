@@ -262,7 +262,8 @@
     "correctionTitle": "Time correction · {date}",
     "leaveTitle": "{type} · {range}",
     "leaveDetail": "{days, plural, one {# working day} other {# working days}}",
-    "review": "Review"
+    "review": "Review",
+    "credited": "{time} h leave credited"
   },
   "details": {
     "title": "Details",
@@ -341,7 +342,8 @@
       "status": "Status"
     },
     "emptyTitle": "Nothing recorded this month",
-    "emptyBody": "Days appear here once the month has started."
+    "emptyBody": "Days appear here once the month has started.",
+    "credited": "{time} h leave"
   },
   "hours": {
     "failed": "The month could not be loaded",

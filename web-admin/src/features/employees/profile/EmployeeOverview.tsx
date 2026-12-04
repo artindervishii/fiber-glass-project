@@ -17,7 +17,8 @@ import { recordRoutes } from '@/lib/routes/records';
 import { useTeamOptions } from '../../teams/api';
 import { useEmployeeMonth, useEmployeeWeek } from '../../working-hours/api';
 import { progressRatio, useDayFormat, useDurationFormat } from '../../working-hours/format';
-import { Meter, WeekStrip } from '../../working-hours/WeekStrip';
+import { Figure } from '../../working-hours/Figure';
+import { WeekStrip } from '../../working-hours/WeekStrip';
 import { type Employee, useLeaveBalance, usePendingCorrections, usePendingLeaveRequests } from '../api';
 import { AccountCard } from './AccountCard';
 import { useOpenEdit, useProfileEmployee } from './ProfileContext';
@@ -74,38 +75,40 @@ function Summary({ employee, hours, leave }: { employee: Employee; hours: boolea
             <Figure
               label={t('thisWeek')}
               loading={week.isPending}
-              value={week.data ? duration(week.data.workedMinutes + week.data.creditedMinutes) : ''}
+              value={week.data ? duration(week.data.workedMinutes) : ''}
               target={week.data ? t('ofTarget', { target: duration(week.data.targetMinutes) }) : undefined}
-              meter={
-                week.data
-                  ? progressRatio(
-                      week.data.workedMinutes + week.data.creditedMinutes,
-                      week.data.targetMinutes,
-                    )
-                  : undefined
-              }
+              meter={week.data ? progressRatio(week.data.workedMinutes, week.data.targetMinutes) : undefined}
               caption={
                 week.data
-                  ? t('workingDays', { worked: week.data.workedDays, total: week.data.workingDays })
+                  ? [
+                      t('workingDays', { worked: week.data.workedDays, total: week.data.workingDays }),
+                      week.data.creditedMinutes > 0
+                        ? t('credited', { time: duration(week.data.creditedMinutes) })
+                        : undefined,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
                   : undefined
               }
             />
             <Figure
               label={day.month(`${today.slice(0, 7)}-01`)}
               loading={month.isPending}
-              value={month.data ? duration(month.data.workedMinutes + month.data.creditedMinutes) : ''}
+              value={month.data ? duration(month.data.workedMinutes) : ''}
               target={month.data ? t('ofTarget', { target: duration(month.data.targetMinutes) }) : undefined}
               meter={
-                month.data
-                  ? progressRatio(
-                      month.data.workedMinutes + month.data.creditedMinutes,
-                      month.data.targetMinutes,
-                    )
-                  : undefined
+                month.data ? progressRatio(month.data.workedMinutes, month.data.targetMinutes) : undefined
               }
               caption={
                 month.data
-                  ? t('workingDays', { worked: month.data.workedDays, total: month.data.workingDays })
+                  ? [
+                      t('workingDays', { worked: month.data.workedDays, total: month.data.workingDays }),
+                      month.data.creditedMinutes > 0
+                        ? t('credited', { time: duration(month.data.creditedMinutes) })
+                        : undefined,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
                   : undefined
               }
             />
@@ -142,45 +145,6 @@ function Summary({ employee, hours, leave }: { employee: Employee; hours: boolea
         ) : null}
       </dl>
     </Card>
-  );
-}
-
-function Figure({
-  label,
-  value,
-  target,
-  caption,
-  meter,
-  loading,
-}: {
-  label: string;
-  value: string;
-  target?: string;
-  caption?: string;
-  meter?: number;
-  loading: boolean;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-6 p-16 tablet:p-20">
-      <dt className="truncate fga-label text-admin-text-tertiary">{label}</dt>
-      {loading ? (
-        <dd className="flex flex-col gap-8">
-          <Skeleton className="h-28 w-1/2" />
-          <Skeleton className="h-12 w-3/4" />
-        </dd>
-      ) : (
-        <dd className="flex min-w-0 flex-col gap-6">
-          <p className="flex flex-wrap items-baseline gap-x-6">
-            <span className="fga-display-kpi text-text-primary tabular-nums">{value}</span>
-            {target ? (
-              <span className="fga-body-default text-admin-text-tertiary tabular-nums">{target}</span>
-            ) : null}
-          </p>
-          {meter !== undefined ? <Meter ratio={meter} label={`${label}: ${value} ${target ?? ''}`} /> : null}
-          {caption ? <span className="fga-caption text-admin-text-tertiary">{caption}</span> : null}
-        </dd>
-      )}
-    </div>
   );
 }
 

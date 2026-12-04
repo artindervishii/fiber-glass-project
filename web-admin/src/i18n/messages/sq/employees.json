@@ -262,7 +262,8 @@
     "correctionTitle": "Korrigjim kohe · {date}",
     "leaveTitle": "{type} · {range}",
     "leaveDetail": "{days, plural, one {# ditë pune} other {# ditë pune}}",
-    "review": "Shqyrto"
+    "review": "Shqyrto",
+    "credited": "{time} orë leje të llogaritura"
   },
   "details": {
     "title": "Të dhënat",
@@ -341,7 +342,8 @@
       "status": "Statusi"
     },
     "emptyTitle": "Asgjë e regjistruar këtë muaj",
-    "emptyBody": "Ditët shfaqen këtu sapo të fillojë muaji."
+    "emptyBody": "Ditët shfaqen këtu sapo të fillojë muaji.",
+    "credited": "{time} orë leje"
   },
   "hours": {
     "failed": "Muaji nuk u ngarkua",
