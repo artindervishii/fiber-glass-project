@@ -11,14 +11,14 @@ import shellSq from '../src/i18n/messages/sq/shell.json' with { type: 'json' };
 import { currentStep, totp } from './totp';
 
 /**
- * Sign-in for the e2e tests, as the dev super admin (FG-0001, dev profile seed) against the real backend. The
- * company requires two-step sign-in for privileged accounts, so the first run sets it up and keeps the secret in
- * e2e/.auth (gitignored); later runs answer the code step with it.
+ * Sign-in for the e2e tests, as the dev administrator FG-9004 against the real backend (FG-0001's two-step sign-in
+ * is kept for the user). The company requires two-step sign-in for privileged accounts, so the first run sets it up
+ * and keeps the secret in e2e/.auth (gitignored), shared with the W4 spec; later runs answer the code step with it.
  */
 
-const LOGIN = 'FG-0001';
+const LOGIN = 'FG-9004';
 const PASSWORD = 'fiberglass-dev';
-const STATE_FILE = join(dirname(fileURLToPath(import.meta.url)), '.auth', 'fg-0001-totp.json');
+const STATE_FILE = join(dirname(fileURLToPath(import.meta.url)), '.auth', 'fg-9004-totp.json');
 
 export const auth = { en: authEn, de: authDe, sq: authSq };
 export const shell = { en: shellEn, de: shellDe, sq: shellSq };
@@ -95,7 +95,7 @@ export async function answerCodeStep(page: Page) {
   writeState({ ...state, lastStep: step });
 }
 
-/** Signs in as FG-0001 through the password and two-step steps, and waits for the dashboard. */
+/** Signs in as FG-9004 through the password and two-step steps, and waits for the dashboard. */
 export async function signIn(page: Page) {
   await signInWithPassword(page);
   if (new URL(page.url()).pathname === '/two-step-setup') await setUpTwoStep(page);
