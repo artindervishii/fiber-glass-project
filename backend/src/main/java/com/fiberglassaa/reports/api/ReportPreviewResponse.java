@@ -13,5 +13,8 @@ public record ReportPreviewResponse(
         @Schema(description = "True when the report has more rows than shown.") boolean truncated,
         @Schema(description = "Rows of the whole report.", example = "57")
         @Nullable Long totalRows,
-        ReportSummary summary) {
+        ReportSummary summary,
+        @Schema(description = "MONTHLY_TIMESHEETS and PAYROLL_PREPARATION: the weeks of the period with their review "
+                + "status and whether the approval option includes them.")
+        @Nullable ReportApprovalWeeks approvalWeeks) {
 }

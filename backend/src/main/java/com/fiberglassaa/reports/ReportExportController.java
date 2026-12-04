@@ -2,6 +2,8 @@ package com.fiberglassaa.reports;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
+import com.fiberglassaa.reports.api.ReportApprovalWeeks;
+import com.fiberglassaa.reports.api.ReportApprovalWeeksRequest;
 import com.fiberglassaa.reports.api.ReportDefinitionResponse;
 import com.fiberglassaa.reports.api.ReportExportRequest;
 import com.fiberglassaa.reports.api.ReportExportResponse;
@@ -58,9 +60,20 @@ public class ReportExportController {
     @Operation(summary = "Preview the first rows of a report",
             description = "Same checks and figures as the export, plus `summary`: totals over the whole report for "
                     + "the preview's tiles (employees, teams, the sum of each minutes and days column, rows per "
-                    + "status value). Not audited (nothing leaves the dashboard).")
+                    + "status value), and for MONTHLY_TIMESHEETS and PAYROLL_PREPARATION `approvalWeeks`. Not "
+                    + "audited (nothing leaves the dashboard).")
     public ReportPreviewResponse previewReport(@Valid @RequestBody ReportPreviewRequest request) {
         return exports.preview(request);
+    }
+
+    @PostMapping("/approval-weeks")
+    @Operation(summary = "Weeks of a report's period and the approval option",
+            description = "For the export settings of MONTHLY_TIMESHEETS and PAYROLL_PREPARATION (report NOT_ALLOWED "
+                    + "for others): every ISO week of the period with its review status over the report's employees, "
+                    + "and how many of its timesheets parameters.approval includes. The same checks as the report, "
+                    + "without running it. Not audited.")
+    public ReportApprovalWeeks listReportApprovalWeeks(@Valid @RequestBody ReportApprovalWeeksRequest request) {
+        return exports.approvalWeeks(request);
     }
 
     @PostMapping("/exports")

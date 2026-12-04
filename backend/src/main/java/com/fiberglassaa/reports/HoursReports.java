@@ -15,8 +15,11 @@ import com.fiberglassaa.organization.ProjectDirectory;
 import com.fiberglassaa.organization.ProjectDirectory.ProjectLabel;
 import com.fiberglassaa.organization.TeamDirectory;
 import com.fiberglassaa.reports.api.ReportApproval;
+import com.fiberglassaa.reports.api.ReportApprovalWeeks;
 import com.fiberglassaa.reports.api.ReportColumn;
 import com.fiberglassaa.reports.api.ReportKey;
+import com.fiberglassaa.reports.api.ReportWeekInclusion;
+import com.fiberglassaa.reports.api.ReportWeekStatus;
 import com.fiberglassaa.timesheet.LeaveEntry;
 import com.fiberglassaa.timesheet.TimesheetCalculator;
 import com.fiberglassaa.timesheet.TimesheetCalculator.Day;
@@ -442,6 +445,93 @@ class HoursReports {
 
     static ReportApproval approvalOrDefault(@Nullable ReportApproval approval) {
         return approval == null ? ReportApproval.APPROVED_ONLY : approval;
+    }
+
+    /**
+     * Per ISO week of the period, the review status of the filter's employees and how many of their weeks the
+     * approval option includes, by the same rule (and each employee's today) as the reports. A week has ended once
+     * its Sunday is over in the company time zone.
+     */
+    ReportApprovalWeeks approvalWeeks(TimesheetSummaryFilter filter, @Nullable ReportApproval requested) {
+        ReportApproval approval = approvalOrDefault(requested);
+        Page<EmployeeInfo> page = summaries.employees(filter, PageRequest.of(0, PAGE_SIZE));
+        Map<LocalDate, WeekTally> tallies = new TreeMap<>();
+        LocalDate lastMonday = filter.to().with(DayOfWeek.MONDAY);
+        for (LocalDate monday = filter.from().with(DayOfWeek.MONDAY); !monday.isAfter(lastMonday);
+             monday = monday.plusWeeks(1)) {
+            tallies.put(monday, new WeekTally());
+        }
+        while (true) {
+            Map<UUID, Map<LocalDate, WeekReviewStatus>> statuses = approvals.statuses(
+                    page.getContent().stream().map(EmployeeInfo::id).toList(), filter.from(), filter.to());
+            for (EmployeeInfo employee : page) {
+                LocalDate today = employee.today(clock);
+                Map<LocalDate, WeekReviewStatus> weeks = statuses.get(employee.id());
+                tallies.forEach((monday, tally) -> {
+                    WeekReviewStatus status = weeks.getOrDefault(monday, WeekReviewStatus.NOT_REVIEWED);
+                    tally.add(status, included(approval, status, monday, today));
+                });
+            }
+            if (!page.hasNext()) {
+                break;
+            }
+            page = summaries.employees(filter, page.nextPageable());
+        }
+        LocalDate companyToday = LocalDate.now(clock.withZone(ZoneId.of(settings.profile().defaultTimeZone())));
+        List<ReportApprovalWeeks.Week> weeks = new ArrayList<>();
+        long approved = 0;
+        long included = 0;
+        for (Map.Entry<LocalDate, WeekTally> entry : tallies.entrySet()) {
+            LocalDate monday = entry.getKey();
+            LocalDate sunday = monday.plusDays(6);
+            WeekTally tally = entry.getValue();
+            approved += tally.approved;
+            included += tally.included;
+            weeks.add(new ReportApprovalWeeks.Week(week(monday), monday,
+                    monday.isBefore(filter.from()) ? filter.from() : monday,
+                    sunday.isAfter(filter.to()) ? filter.to() : sunday, companyToday.isAfter(sunday),
+                    tally.status(), tally.timesheets, tally.approved, tally.reopened, tally.clarificationRequested,
+                    tally.notReviewed, tally.included, tally.inclusion()));
+        }
+        return new ReportApprovalWeeks(approval, page.getTotalElements(),
+                page.getTotalElements() * tallies.size(), approved, included, weeks);
+    }
+
+    /** The review statuses of one week over a report's employees. */
+    private static final class WeekTally {
+        private int timesheets;
+        private int approved;
+        private int reopened;
+        private int clarificationRequested;
+        private int notReviewed;
+        private int included;
+
+        void add(WeekReviewStatus status, boolean includedInReport) {
+            timesheets++;
+            switch (status) {
+                case APPROVED -> approved++;
+                case REOPENED -> reopened++;
+                case CLARIFICATION_REQUESTED -> clarificationRequested++;
+                case NOT_REVIEWED -> notReviewed++;
+            }
+            if (includedInReport) {
+                included++;
+            }
+        }
+
+        ReportWeekStatus status() {
+            if (timesheets > 0 && approved == timesheets) {
+                return ReportWeekStatus.APPROVED;
+            }
+            return approved == 0 ? ReportWeekStatus.NOT_APPROVED : ReportWeekStatus.PARTLY_APPROVED;
+        }
+
+        ReportWeekInclusion inclusion() {
+            if (timesheets > 0 && included == timesheets) {
+                return ReportWeekInclusion.INCLUDED;
+            }
+            return included == 0 ? ReportWeekInclusion.EXCLUDED : ReportWeekInclusion.PARTLY_INCLUDED;
+        }
     }
 
     private static LocalDate monday(Day day) {
