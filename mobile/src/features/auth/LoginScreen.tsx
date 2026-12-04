@@ -26,17 +26,14 @@ import {
   TextField,
 } from '@/components';
 import { currentLanguage } from '@/i18n';
-import { useTheme, withAlpha } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { BiometricDialog } from './components/BiometricDialog';
 import { LanguageSheet } from './components/LanguageSheet';
-import { LoginStrands } from './components/LoginStrands';
 import { useSessionStore } from './session';
 import { useBiometricUnlock } from './useBiometricUnlock';
 import { useLoginForm, type LoginFieldError } from './useLoginForm';
 
-const CHIP_BORDER_ALPHA = 0.28;
-const CHIP_RADIUS = 10;
 /** "3 attempts left" appears once 3 or fewer remain (CLAUDE.md, design decisions). */
 const MAX_ATTEMPTS_SHOWN = 3;
 
@@ -70,7 +67,7 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
   const banner = loginBanner();
   const invalidCredentials = serverError?.code === 'AUTH_INVALID_CREDENTIALS';
 
-  /** Error banner shown in place of the title (design/screens/login/invalid-credentials). */
+  /** Error banner shown under the title (design/screens/login/invalid-credentials). */
   function loginBanner(): { title: string; body: string } | null {
     if (serverError) {
       switch (serverError.code) {
@@ -100,200 +97,172 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.surfaceBrand }]}>
-      <StatusBar style="light" />
+    <View style={[styles.root, { backgroundColor: theme.colors.backgroundApp }]}>
+      <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
       <KeyboardAvoidingView behavior="padding" style={styles.root}>
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[
+            styles.scroll,
+            {
+              paddingTop: insets.top + theme.space[8],
+              paddingBottom: Math.max(insets.bottom, theme.space[16]),
+            },
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           bounces={false}
         >
           <View
             style={[
-              styles.header,
-              { paddingTop: insets.top + theme.space[6], paddingBottom: theme.space[48] + theme.space[16] },
+              styles.column,
+              styles.grow,
+              { paddingHorizontal: theme.size.screenMargin, gap: theme.space[16] },
             ]}
           >
-            <LoginStrands />
-            <View style={[styles.column, { paddingHorizontal: theme.space[16] }]}>
-              <Pressable
-                onPress={() => setLanguageOpen(true)}
-                disabled={submitting}
-                accessibilityRole="button"
-                accessibilityLabel={`${t('common:language.title')}: ${t(`common:language.${currentLanguage()}`)}`}
-                testID="login-language"
-                style={({ pressed }) => [
-                  styles.languageChip,
-                  {
-                    minHeight: theme.size.touchMinimum - theme.space[4],
-                    borderRadius: CHIP_RADIUS,
-                    gap: theme.space[8],
-                    paddingHorizontal: theme.space[12],
-                    borderColor: withAlpha(theme.colors.textOnBrand.slice(0, 7), CHIP_BORDER_ALPHA),
-                    backgroundColor: pressed ? theme.colors.overlayOnBrandChip : undefined,
-                    opacity: submitting ? 0 : 1,
-                  },
-                ]}
-              >
-                <Icon icon={Globe} size={20} color={theme.colors.textOnBrand} />
-                <Text variant="labelField" color="textOnBrand">
-                  {t(`common:language.${currentLanguage()}`)}
-                </Text>
-                <Icon icon={ChevronDown} size={16} color={theme.colors.textOnBrand} />
-              </Pressable>
-            </View>
-            <View
-              style={[
-                styles.column,
+            <Pressable
+              onPress={() => setLanguageOpen(true)}
+              disabled={submitting}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('common:language.title')}: ${t(`common:language.${currentLanguage()}`)}`}
+              testID="login-language"
+              style={({ pressed }) => [
+                styles.languageButton,
                 {
-                  paddingHorizontal: theme.space[24],
-                  marginTop: theme.space[24] + theme.space[4],
-                  gap: theme.space[16],
+                  minHeight: theme.size.touchMinimum,
+                  borderRadius: theme.radius.control,
+                  gap: theme.space[8],
+                  paddingHorizontal: theme.space[12],
+                  borderColor: theme.colors.borderDefault,
+                  backgroundColor: pressed ? theme.colors.surfacePressed : theme.colors.surfaceDefault,
+                  opacity: submitting ? 0 : 1,
                 },
               ]}
             >
-              <Logo variant="onBrand" size={44} />
-              <Text variant="bodyMedium" color="textOnBrandMuted">
+              <Icon icon={Globe} size={theme.size.iconMd} color={theme.colors.textSecondary} />
+              <Text variant="labelField">{t(`common:language.${currentLanguage()}`)}</Text>
+              <Icon icon={ChevronDown} size={theme.size.iconSm} color={theme.colors.textSecondary} />
+            </Pressable>
+
+            <View style={{ gap: theme.space[12], marginTop: theme.space[16] }}>
+              <Logo variant={theme.scheme === 'dark' ? 'onBrand' : 'onLight'} size={40} />
+              <Text variant="bodyDefault" color="textSecondary">
                 {t('auth:tagline')}
               </Text>
             </View>
-          </View>
 
-          <View
-            style={[
-              styles.form,
-              {
-                backgroundColor: theme.colors.backgroundApp,
-                borderTopLeftRadius: theme.radius.sheet,
-                borderTopRightRadius: theme.radius.sheet,
-                paddingTop: theme.space[24] + theme.space[2],
-                paddingBottom: Math.max(insets.bottom, theme.space[16]),
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.column,
-                styles.grow,
-                { paddingHorizontal: theme.space[24], gap: theme.space[16] },
-              ]}
-            >
-              {banner ? (
-                <InlineBanner tone="danger" title={banner.title} body={banner.body} testID="login-error" />
-              ) : (
-                <View style={{ gap: theme.space[4], marginBottom: theme.space[6] }}>
-                  <Text variant="headingH1" accessibilityRole="header">
-                    {t('auth:login.title')}
-                  </Text>
-                  <Text variant="bodyDefault" color="textSecondary">
-                    {t('auth:login.subtitle')}
-                  </Text>
-                </View>
-              )}
-
-              <Controller
-                control={control}
-                name="login"
-                render={({ field }) => (
-                  <TextField
-                    label={t('auth:login.loginLabel')}
-                    placeholder={t('auth:login.loginPlaceholder')}
-                    leftIcon={User}
-                    value={field.value}
-                    onChangeText={(text) => {
-                      clearServerError();
-                      field.onChange(text);
-                    }}
-                    onBlur={field.onBlur}
-                    error={fieldError(errors.login?.message as LoginFieldError | undefined)}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="username"
-                    textContentType="username"
-                    keyboardType="email-address"
-                    returnKeyType="next"
-                    submitBehavior="submit"
-                    onSubmitEditing={() => passwordRef.current?.focus()}
-                    disabled={submitting}
-                    testID="login-id"
-                  />
-                )}
-              />
-              <Controller
-                control={control}
-                name="password"
-                render={({ field }) => (
-                  <TextField
-                    ref={passwordRef}
-                    label={t('auth:login.passwordLabel')}
-                    placeholder={t('auth:login.passwordPlaceholder')}
-                    leftIcon={Lock}
-                    secure
-                    value={field.value}
-                    onChangeText={(text) => {
-                      clearServerError();
-                      field.onChange(text);
-                    }}
-                    onBlur={field.onBlur}
-                    error={fieldError(errors.password?.message as LoginFieldError | undefined)}
-                    invalid={invalidCredentials}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="current-password"
-                    textContentType="password"
-                    returnKeyType="go"
-                    onSubmitEditing={() => void submit()}
-                    disabled={submitting}
-                    testID="login-password"
-                  />
-                )}
-              />
-
-              <AppButton
-                label={t('auth:login.submit')}
-                loadingLabel={t('auth:login.signingIn')}
-                loading={submitting}
-                onPress={() => submit()}
-                style={{ marginTop: theme.space[6] }}
-                testID="login-submit"
-              />
-              {unlocking && biometric.kind !== 'none' ? (
-                <AppButton
-                  label={biometric.kind === 'face' ? t('auth:login.faceId') : t('auth:login.fingerprint')}
-                  icon={biometric.kind === 'face' ? ScanFace : Fingerprint}
-                  variant="secondary"
-                  disabled={submitting}
-                  onPress={biometric.start}
-                  testID="login-biometric"
-                />
-              ) : null}
-
-              <View style={styles.spacer} />
-              {submitting ? (
-                <Text
-                  variant="labelCaption"
-                  color="textTertiary"
-                  align="center"
-                  accessibilityLiveRegion="polite"
-                >
-                  {t('auth:login.checking')}
-                </Text>
-              ) : (
-                <View style={{ gap: theme.space[2] }}>
-                  <AppButton
-                    label={t('auth:login.forgotPassword')}
-                    variant="text"
-                    size="compact"
-                    onPress={() => setForgotOpen(true)}
-                    testID="login-forgot"
-                  />
-                  <Text variant="labelCaption" color="textTertiary" align="center">
-                    {t('auth:login.accountsNote')}
-                  </Text>
-                </View>
-              )}
+            <View style={{ gap: theme.space[4], marginTop: theme.space[24] }}>
+              <Text variant="headingH1" accessibilityRole="header">
+                {t('auth:login.title')}
+              </Text>
+              <Text variant="bodyDefault" color="textSecondary">
+                {t('auth:login.subtitle')}
+              </Text>
             </View>
+
+            {banner ? (
+              <InlineBanner tone="danger" title={banner.title} body={banner.body} testID="login-error" />
+            ) : null}
+
+            <Controller
+              control={control}
+              name="login"
+              render={({ field }) => (
+                <TextField
+                  label={t('auth:login.loginLabel')}
+                  placeholder={t('auth:login.loginPlaceholder')}
+                  leftIcon={User}
+                  value={field.value}
+                  onChangeText={(text) => {
+                    clearServerError();
+                    field.onChange(text);
+                  }}
+                  onBlur={field.onBlur}
+                  error={fieldError(errors.login?.message as LoginFieldError | undefined)}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="username"
+                  textContentType="username"
+                  keyboardType="email-address"
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  disabled={submitting}
+                  testID="login-id"
+                />
+              )}
+            />
+            <Controller
+              control={control}
+              name="password"
+              render={({ field }) => (
+                <TextField
+                  ref={passwordRef}
+                  label={t('auth:login.passwordLabel')}
+                  placeholder={t('auth:login.passwordPlaceholder')}
+                  leftIcon={Lock}
+                  secure
+                  value={field.value}
+                  onChangeText={(text) => {
+                    clearServerError();
+                    field.onChange(text);
+                  }}
+                  onBlur={field.onBlur}
+                  error={fieldError(errors.password?.message as LoginFieldError | undefined)}
+                  invalid={invalidCredentials}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="current-password"
+                  textContentType="password"
+                  returnKeyType="go"
+                  onSubmitEditing={() => void submit()}
+                  disabled={submitting}
+                  testID="login-password"
+                />
+              )}
+            />
+
+            <AppButton
+              label={t('auth:login.submit')}
+              loadingLabel={t('auth:login.signingIn')}
+              loading={submitting}
+              onPress={() => submit()}
+              style={{ marginTop: theme.space[8] }}
+              testID="login-submit"
+            />
+            {unlocking && biometric.kind !== 'none' ? (
+              <AppButton
+                label={biometric.kind === 'face' ? t('auth:login.faceId') : t('auth:login.fingerprint')}
+                icon={biometric.kind === 'face' ? ScanFace : Fingerprint}
+                variant="secondary"
+                disabled={submitting}
+                onPress={biometric.start}
+                testID="login-biometric"
+              />
+            ) : null}
+
+            <View style={styles.grow} />
+            {submitting ? (
+              <Text
+                variant="labelCaption"
+                color="textTertiary"
+                align="center"
+                accessibilityLiveRegion="polite"
+              >
+                {t('auth:login.checking')}
+              </Text>
+            ) : (
+              <View style={{ gap: theme.space[4] }}>
+                <AppButton
+                  label={t('auth:login.forgotPassword')}
+                  variant="ghost"
+                  onPress={() => setForgotOpen(true)}
+                  testID="login-forgot"
+                />
+                <Text variant="labelCaption" color="textTertiary" align="center">
+                  {t('auth:login.accountsNote')}
+                </Text>
+              </View>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -327,10 +296,7 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1 },
-  header: { overflow: 'hidden' },
   column: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
-  languageChip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', borderWidth: 1 },
-  form: { flexGrow: 1 },
+  languageButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', borderWidth: 1 },
   grow: { flexGrow: 1 },
-  spacer: { flexGrow: 1 },
 });

@@ -2,7 +2,7 @@ import { Fingerprint, ScanFace } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Modal, StyleSheet, View } from 'react-native';
 
-import { AppButton, IconTile, Text } from '@/components';
+import { AppButton, Icon, Text } from '@/components';
 import { useTheme } from '@/theme';
 
 import type { BiometricKind } from '../biometrics';
@@ -17,7 +17,6 @@ interface BiometricDialogProps {
 }
 
 const DIALOG_WIDTH = 342;
-const TILE = 72;
 
 /** Biometric prompt card from design/screens/login/face-id, shown while the system check runs (iOS). */
 export function BiometricDialog({ visible, kind, who, onUsePassword, onCancel }: BiometricDialogProps) {
@@ -38,12 +37,10 @@ export function BiometricDialog({ visible, kind, who, onUsePassword, onCancel }:
             },
           ]}
         >
-          <IconTile
+          <Icon
             icon={kind === 'fingerprint' ? Fingerprint : ScanFace}
-            size={TILE}
-            iconSize={36}
-            background="accentSubtle"
-            color="textAccent"
+            size={theme.size.icon}
+            color={theme.colors.textSecondary}
           />
           <Text variant="headingH2" align="center" accessibilityRole="header">
             {kind === 'fingerprint' ? t('auth:unlock.fingerprintTitle') : t('auth:unlock.faceIdTitle')}
