@@ -63,4 +63,16 @@ describe('NotificationRow', () => {
     ).toEqual([ROW.title, ROW.time, ROW.body]);
     expect(textColumn().children).toHaveLength(2);
   });
+
+  it('lets a long title break with a hyphen, not mid-word without one', async () => {
+    await renderWithProviders(
+      <ListGroup>
+        <NotificationRow {...ROW} title="Synchronisierungsproblem" />
+      </ListGroup>,
+    );
+
+    const title = screen.getByText('Synchronisierungsproblem');
+    expect(title.props.android_hyphenationFrequency).toBe('normal');
+    expect(title.props.numberOfLines).toBe(2);
+  });
 });

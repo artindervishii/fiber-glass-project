@@ -360,6 +360,9 @@ export function NotificationRow({
               color={unread ? 'textPrimary' : 'textSecondary'}
               style={styles.flex}
               numberOfLines={2}
+              // A long compound beside the time ("Synchronisierungsproblem" at large text) breaks with a hyphen
+              // instead of being cut mid-word.
+              android_hyphenationFrequency="normal"
             >
               {title}
             </Text>
