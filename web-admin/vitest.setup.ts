@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { installAlbanianDates } from './src/i18n/albanianDates';
+
+// As in the app: Albanian dates from our own CLDR data, whatever the runtime ships.
+installAlbanianDates();
 
 afterEach(() => cleanup());
 
