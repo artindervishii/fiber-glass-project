@@ -1,13 +1,11 @@
 import { t as translate } from 'i18next';
-import { Calendar, CalendarX, Plus, Sparkles, type LucideIcon } from 'lucide-react-native';
 
 import type { Language } from '@/i18n';
 import { zonedIsoDate } from '@/features/hours/datetime';
 import { formatListDate } from '@/features/hours/presentation';
 import { formatTime, formatWeekdayShort, formatWeekdayShortDate, parseLocalDate } from '@/i18n/format';
-import type { ColorName } from '@/theme';
 
-import type { LeaveRequest, LeaveType } from './types';
+import type { LeaveRequest } from './types';
 
 function dayOnly(date: Date, language?: Language): string {
   return language === 'de' ? `${date.getDate()}.` : String(date.getDate());
@@ -67,23 +65,6 @@ export function historyRequests(requests: readonly LeaveRequest[], todayIso: str
 }
 
 /** Icon tile of a leave type on the details screen (calendar in accent; sick leave a red cross). */
-export function leaveTypeIcon(type: LeaveType): {
-  icon: LucideIcon;
-  background: ColorName;
-  color: ColorName;
-} {
-  switch (type) {
-    case 'SICK':
-      return { icon: Plus, background: 'statusDangerSubtle', color: 'statusDangerText' };
-    case 'UNPAID':
-      return { icon: CalendarX, background: 'surfaceSunken', color: 'textSecondary' };
-    case 'OTHER':
-      return { icon: Sparkles, background: 'surfaceSunken', color: 'textSecondary' };
-    default:
-      return { icon: Calendar, background: 'accentSubtle', color: 'textAccent' };
-  }
-}
-
 /**
  * "Sent to Markus Vogel today at 18:41." under "Certificate received": when the newest document arrived,
  * in the employee's time zone, and who reviews the request (field/certificate-added).
