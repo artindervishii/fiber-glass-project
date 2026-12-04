@@ -88,19 +88,19 @@ async function signIn(browser: Browser, baseURL: string) {
 /** Signs in once for the whole file (a code can't be used twice) and starts every test with that session. */
 const test = base.extend<object, { session: string }>({
   session: [
-    async ({ browser }, use, workerInfo) => {
+    async ({ browser }, provide, workerInfo) => {
       const baseURL = String(workerInfo.project.use.baseURL);
       await signIn(browser, baseURL);
-      await use(SESSION_FILE);
+      await provide(SESSION_FILE);
     },
     // A dev server compiles each page on first visit; signing in can take a while there.
     { scope: 'worker', timeout: 120_000 },
   ],
-  storageState: async ({ session }, use) => use(session),
+  storageState: async ({ session }, provide) => provide(session),
   // The account's own language would win after sign-in; the texts below are the English ones.
-  page: async ({ page, context, baseURL }, use) => {
+  page: async ({ page, context, baseURL }, provide) => {
     await context.addCookies([{ name: 'fg_locale', value: 'en', url: String(baseURL) }]);
-    await use(page);
+    await provide(page);
   },
 });
 
