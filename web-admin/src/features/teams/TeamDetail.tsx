@@ -42,6 +42,7 @@ import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/api/messages';
 import { useCan } from '@/lib/auth/AccessProvider';
 import { recordRoutes } from '@/lib/routes/records';
+import { localDateOf } from '../attendance/time';
 import { useTimesheetSummary, type SummaryRow } from '../working-hours/api';
 import { Figure } from '../working-hours/Figure';
 import { progressRatio, useClockTime, useDayFormat, useDurationFormat } from '../working-hours/format';
@@ -704,9 +705,10 @@ function MemberState({ row }: { row: MemberRow }) {
 function DetailsCard({ team }: { team: Team }) {
   const t = useTranslations('teams.detail.details');
   const day = useDayFormat();
+  const timeZone = useTimeZone() ?? 'Europe/Berlin';
   return (
     <Card title={t('title')}>
-      <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-16 gap-y-12 fga-body-default">
+      <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-16 gap-y-12 fga-body-default tablet:grid-cols-[max-content_minmax(0,1fr)] tablet:gap-x-32">
         <dt className="text-admin-text-tertiary">{t('supervisors')}</dt>
         <dd className="min-w-0 text-text-primary">
           {team.supervisors.length === 0 ? (
@@ -733,9 +735,13 @@ function DetailsCard({ team }: { team: Team }) {
           {team.description ?? <EmptyValue label={t('none')} />}
         </dd>
         <dt className="text-admin-text-tertiary">{t('created')}</dt>
-        <dd className="text-text-primary tabular-nums">{day.medium(team.createdAt.slice(0, 10))}</dd>
+        <dd className="text-text-primary tabular-nums">
+          {day.medium(localDateOf(team.createdAt, timeZone))}
+        </dd>
         <dt className="text-admin-text-tertiary">{t('updated')}</dt>
-        <dd className="text-text-primary tabular-nums">{day.medium(team.updatedAt.slice(0, 10))}</dd>
+        <dd className="text-text-primary tabular-nums">
+          {day.medium(localDateOf(team.updatedAt, timeZone))}
+        </dd>
       </dl>
     </Card>
   );
