@@ -46,7 +46,7 @@
     "NEAR_LIMIT": "Nahe Tageshöchstgrenze",
     "LIMIT_CHECK": "An Tageshöchstgrenze"
   },
-  "missingFrom": "Kein Arbeitsende am {date}",
+  "missingClockOut": "Kein Arbeitsende",
   "noLocation": "Kein Ort",
   "atClockOut": "Bei Arbeitsende",
   "filters": {

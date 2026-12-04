@@ -46,7 +46,7 @@
     "NEAR_LIMIT": "Afër kufirit ditor",
     "LIMIT_CHECK": "Në kufirin ditor"
   },
-  "missingFrom": "Pa mbarim pune më {date}",
+  "missingClockOut": "Pa mbarim pune",
   "noLocation": "Pa vendndodhje",
   "atClockOut": "Në mbarim",
   "filters": {

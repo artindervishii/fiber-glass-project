@@ -58,9 +58,11 @@ export function LocationInfo({
         {icon}
       </span>
       <div className="flex min-w-0 flex-col gap-2">
-        <span className="truncate fga-body-default text-text-primary">{primary}</span>
+        <span title={primary} className="line-clamp-2 fga-body-default break-words text-text-primary">
+          {primary}
+        </span>
         {secondary ? (
-          <span className="truncate fga-caption text-admin-text-tertiary">{secondary}</span>
+          <span className="fga-caption break-words text-admin-text-tertiary">{secondary}</span>
         ) : null}
         {eventStatus === 'NEEDS_REVIEW' || eventStatus === 'REJECTED' || syncedLate ? (
           <span className="flex flex-wrap gap-x-8 gap-y-2">

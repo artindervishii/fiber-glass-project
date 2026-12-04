@@ -427,7 +427,13 @@ function DayTable({ date, isToday, teamId }: { date: string; isToday: boolean; t
                   </StatusMark>
                 ))}
               {r.missingFrom ? (
-                <StatusMark tone="danger">{t('missingFrom', { date: day.short(r.missingFrom) })}</StatusMark>
+                // Two short lines keep the column narrow; the caption lines up with the label after the dot.
+                <span className="flex flex-col gap-2">
+                  <StatusMark tone="danger">{t('missingClockOut')}</StatusMark>
+                  <span className="pl-[calc(var(--spacing-8)+var(--spacing-6))] fga-caption text-admin-text-tertiary">
+                    {day.short(r.missingFrom)}
+                  </span>
+                </span>
               ) : null}
             </div>
           );

@@ -46,7 +46,7 @@
     "NEAR_LIMIT": "Near daily limit",
     "LIMIT_CHECK": "At daily limit"
   },
-  "missingFrom": "No clock-out on {date}",
+  "missingClockOut": "No clock-out",
   "noLocation": "No location",
   "atClockOut": "At clock-out",
   "filters": {
