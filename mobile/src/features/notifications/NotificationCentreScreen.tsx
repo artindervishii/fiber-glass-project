@@ -89,7 +89,7 @@ export function NotificationCentreScreen() {
                 }}
                 testID="notifications-read-all"
               >
-                <Text variant="labelField" color={unreadIds.length === 0 ? 'textDisabled' : 'textAccent'}>
+                <Text variant="labelField" color={unreadIds.length === 0 ? 'textDisabled' : 'textPrimary'}>
                   {t('markAllRead')}
                 </Text>
               </Pressable>

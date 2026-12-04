@@ -8,7 +8,6 @@ import {
   AppButton,
   Card,
   Icon,
-  IconTile,
   InlineBanner,
   Screen,
   ScreenHeader,
@@ -76,7 +75,7 @@ function News({ announcement }: { announcement: Announcement }) {
   return (
     <>
       <View style={[styles.row, { gap: theme.space[12] }]}>
-        <IconTile icon={Megaphone} background="accentSubtle" color="textAccent" size={48} />
+        <Icon icon={Megaphone} size={theme.size.icon} color={theme.colors.textSecondary} />
         <View style={styles.flex}>
           <Text variant="bodyStrong">{profile?.company.name ?? t('news.company')}</Text>
           <Text variant="labelCaption" color="textTertiary">
@@ -98,7 +97,7 @@ function News({ announcement }: { announcement: Announcement }) {
           <View style={{ gap: theme.space[12] }}>
             {start ? (
               <View style={[styles.row, styles.top, { gap: theme.space[12] }]}>
-                <Icon icon={CalendarDays} size={theme.size.icon} color={theme.colors.textAccent} />
+                <Icon icon={CalendarDays} size={theme.size.icon} color={theme.colors.textSecondary} />
                 <View style={styles.flex}>
                   <Text variant="bodyStrong">{formatWeekdayDate(new Date(start), language)}</Text>
                   <Text variant="labelCaption" color="textTertiary">
@@ -114,7 +113,7 @@ function News({ announcement }: { announcement: Announcement }) {
             ) : null}
             {announcement.locationName ? (
               <View style={[styles.row, styles.top, { gap: theme.space[12] }]}>
-                <Icon icon={MapPin} size={theme.size.icon} color={theme.colors.textAccent} />
+                <Icon icon={MapPin} size={theme.size.icon} color={theme.colors.textSecondary} />
                 <View style={styles.flex}>
                   <Text variant="bodyStrong">{announcement.locationName}</Text>
                   {announcement.locationAddress ? (

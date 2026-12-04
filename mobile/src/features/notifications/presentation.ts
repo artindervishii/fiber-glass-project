@@ -121,21 +121,21 @@ export function notificationContent(notification: AppNotification, language?: La
     case 'ANNOUNCEMENT':
       return {
         icon: Megaphone,
-        iconColor: 'textAccent',
+        iconColor: 'textSecondary',
         title: notification.title ?? t('type.ANNOUNCEMENT.title'),
         body: joined([t('type.ANNOUNCEMENT.title'), notification.body]),
       };
     case 'TEAM_UPDATE':
       return {
         icon: Users,
-        iconColor: 'textAccent',
+        iconColor: 'textSecondary',
         title: notification.title ?? t('type.TEAM_UPDATE.title'),
         body: notification.body,
       };
     default:
       return {
         icon: Megaphone,
-        iconColor: 'textAccent',
+        iconColor: 'textSecondary',
         title: notification.title ?? '',
         body: notification.body,
       };
