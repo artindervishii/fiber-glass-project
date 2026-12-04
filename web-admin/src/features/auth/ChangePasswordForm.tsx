@@ -136,14 +136,7 @@ export function ChangePasswordForm({ next }: { next?: string }) {
             <PasswordInput {...form.register('repeatPassword')} autoComplete="new-password" />
           </Field>
         </fieldset>
-        <Button
-          type="submit"
-          variant="primary"
-          size="large"
-          fullWidth
-          loading={change.isPending}
-          className="fg-body-small"
-        >
+        <Button type="submit" variant="primary" size="large" fullWidth loading={change.isPending}>
           {change.isPending ? t('submitting') : t('submit')}
         </Button>
       </form>

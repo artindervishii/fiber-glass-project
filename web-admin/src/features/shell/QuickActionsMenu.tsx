@@ -18,7 +18,10 @@ import {
 import { useAccess } from '@/lib/auth/AccessProvider';
 import { quickActionForKey, visibleQuickActions } from './quickActions';
 
-/** "New ▾" in the top bar: Create and Export actions, each with a key that works while the menu is open. */
+/**
+ * "New ▾" in the top bar (outline, so the page keeps its one primary action): Create and Export actions, each with
+ * a key that works while the menu is open.
+ */
 export function QuickActionsMenu() {
   const t = useTranslations('shell');
   const access = useAccess();
@@ -33,7 +36,7 @@ export function QuickActionsMenu() {
   return (
     <Menu open={open} onOpenChange={setOpen}>
       <MenuTrigger asChild>
-        <Button variant="primary" icon={<Plus />} trailingIcon={<ChevronDown />}>
+        <Button icon={<Plus />} trailingIcon={<ChevronDown />}>
           {t('quickActions.label')}
         </Button>
       </MenuTrigger>

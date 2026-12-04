@@ -639,7 +639,8 @@ describe('roles and permissions', () => {
       path === '/api/v1/permissions' ? reply(permissions) : reply([supervisor]),
     );
     renderAs(admin, <RolesSection />);
-    expect(await screen.findByRole('heading', { name: /^Supervisor\s*2 permissions$/ })).toBeInTheDocument();
+    const heading = await screen.findByRole('heading', { name: 'Supervisor' });
+    expect(within(heading.closest('section')!).getByText('2 permissions')).toBeInTheDocument();
     expect(screen.queryByText('Users with this role')).not.toBeInTheDocument();
     expect(backend.GET).not.toHaveBeenCalledWith('/api/v1/employees', expect.anything());
   });

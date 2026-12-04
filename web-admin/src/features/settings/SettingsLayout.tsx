@@ -37,13 +37,16 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
   return (
     <PageBody>
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="flex flex-col gap-20 desktop:flex-row desktop:items-start desktop:gap-24">
+      <div className="flex flex-col gap-16 laptop:flex-row laptop:items-start laptop:gap-32">
         <TabLinks
           aria-label={t('sectionsLabel')}
-          className="desktop:hidden"
+          className="laptop:hidden"
           items={items.map(({ href, label, active }) => ({ href, label, active }))}
         />
-        <nav aria-label={t('sectionsLabel')} className="hidden w-settings-nav shrink-0 desktop:block">
+        <nav
+          aria-label={t('sectionsLabel')}
+          className="sticky top-[calc(var(--spacing-top-bar)+var(--spacing-24))] hidden w-settings-nav shrink-0 laptop:block"
+        >
           <ul className="flex flex-col gap-2">
             {items.map(({ slug, href, label, active, icon: Icon }) => (
               <li key={slug}>
@@ -51,21 +54,28 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-32 items-center gap-8 rounded-control border px-12 fga-body-default outline-none',
+                    'flex min-h-32 items-center gap-8 rounded-control px-12 py-6 transition-colors duration-150 outline-none',
                     'focus-visible:shadow-focus-ring',
                     active
-                      ? 'border-admin-border-default bg-surface-default font-semibold text-text-primary shadow-card'
-                      : 'border-transparent text-admin-text-secondary hover:bg-surface-sunken hover:text-text-primary',
+                      ? 'bg-accent-subtle fga-body-strong text-text-primary'
+                      : 'fga-body-default text-admin-text-secondary hover:bg-status-neutral-subtle hover:text-text-primary',
                   )}
                 >
-                  <Icon aria-hidden className="size-16 shrink-0" strokeWidth={1.75} />
+                  <Icon
+                    aria-hidden
+                    className={cn(
+                      'size-16 shrink-0',
+                      active ? 'text-text-primary' : 'text-admin-text-tertiary',
+                    )}
+                    strokeWidth={active ? 2 : 1.75}
+                  />
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-16">{children}</div>
+        <div className="flex max-w-readable min-w-0 flex-1 flex-col gap-16">{children}</div>
       </div>
     </PageBody>
   );

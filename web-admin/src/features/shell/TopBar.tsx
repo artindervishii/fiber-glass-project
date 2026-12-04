@@ -3,48 +3,41 @@
 import { Menu as MenuIcon, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { IconButton } from '@/components/button/IconButton';
-import { LogoMark } from '@/components/brand/Logo';
 import { Kbd } from '@/components/data/Kbd';
-import { Breadcrumbs, type Crumb } from '@/components/navigation/Breadcrumbs';
 import { AccountMenu } from './AccountMenu';
 import { AlertsButton } from './AlertsButton';
-import { LanguageMenu, ThemeSwitch } from './PreferenceControls';
 import { QuickActionsMenu } from './QuickActionsMenu';
 
 export interface TopBarProps {
-  crumbs: readonly Crumb[];
+  /** The page's short title, shown below 1024 px where there is no sidebar. */
   title: string;
   onOpenSearch: () => void;
   onOpenNavigation: () => void;
 }
 
 /**
- * The 56 px top bar. From 1280 px: breadcrumbs, search box, New, bell, language, theme and account (as drawn
- * at 1440). From 768 px: menu, mark and page title with search, bell and avatar. Phones: a navy bar with
- * menu, title and bell; the account sits at the bottom of the navigation drawer.
+ * The 48 px top bar on the neutral surface. From 1024 px: the search field, New, the bell and the account
+ * (language and theme are in the account menu); the sidebar and the page header say where you are. Below
+ * 1024 px: menu, page title, search and bell; on phones the account sits at the bottom of the navigation drawer.
  */
-export function TopBar({ crumbs, title, onOpenSearch, onOpenNavigation }: TopBarProps) {
+export function TopBar({ title, onOpenSearch, onOpenNavigation }: TopBarProps) {
   const t = useTranslations('shell');
   return (
-    <header className="sticky top-0 z-30 flex h-top-bar shrink-0 items-center gap-12 border-b border-admin-border-default bg-surface-default px-16 max-tablet:border-brand-navy max-tablet:bg-brand-navy desktop:pr-20 desktop:pl-24">
+    <header className="sticky top-0 z-30 flex h-top-bar shrink-0 items-center gap-8 border-b border-admin-border-default bg-surface-default px-12 tablet:px-16 laptop:gap-12 laptop:px-24">
       <IconButton
         label={t('sidebar.open')}
         icon={<MenuIcon strokeWidth={1.75} />}
         noTooltip
         onClick={onOpenNavigation}
-        className="max-tablet:-mx-6 max-tablet:text-text-on-brand max-tablet:hover:bg-admin-sidebar-item-active desktop:hidden"
+        className="-ml-4 laptop:hidden"
       />
-      <LogoMark className="text-brand-navy max-tablet:hidden desktop:hidden dark:text-text-primary" />
-      <p className="min-w-0 flex-1 truncate ui-wordmark text-text-primary max-tablet:fga-heading-dialog max-tablet:text-text-on-brand desktop:hidden">
-        {title}
-      </p>
-      <Breadcrumbs crumbs={crumbs} className="flex-1 max-desktop:hidden" />
+      <p className="min-w-0 flex-1 truncate fga-heading-card text-text-primary laptop:hidden">{title}</p>
 
       <button
         type="button"
         onClick={onOpenSearch}
         aria-keyshortcuts="Control+K Meta+K"
-        className="flex h-32 w-search-trigger shrink-0 items-center gap-8 rounded-control border border-admin-border-default bg-admin-surface-subtle pr-8 pl-12 text-left transition-colors outline-none hover:border-admin-border-strong focus-visible:shadow-focus-ring max-desktop:hidden"
+        className="mr-auto flex h-control-default w-search-trigger min-w-0 shrink items-center gap-8 rounded-control border border-admin-border-default bg-admin-surface-subtle pr-4 pl-8 text-left transition-colors duration-150 outline-none hover:border-admin-border-strong focus-visible:shadow-focus-ring max-laptop:hidden"
       >
         <Search aria-hidden className="size-16 shrink-0 text-admin-text-tertiary" strokeWidth={1.75} />
         <span className="min-w-0 flex-1 truncate fga-body-default text-admin-text-tertiary">
@@ -57,22 +50,16 @@ export function TopBar({ crumbs, title, onOpenSearch, onOpenNavigation }: TopBar
         icon={<Search strokeWidth={1.75} />}
         noTooltip
         onClick={onOpenSearch}
-        className="max-tablet:hidden desktop:hidden"
+        className="laptop:hidden"
       />
 
-      <div className="flex shrink-0 items-center gap-8">
-        <div className="max-desktop:hidden">
+      <div className="flex shrink-0 items-center gap-4 laptop:gap-8">
+        <div className="max-laptop:hidden">
           <QuickActionsMenu />
         </div>
         <AlertsButton />
-        <div className="flex items-center gap-8 max-desktop:hidden">
-          <LanguageMenu />
-          <ThemeSwitch />
-          <span aria-hidden className="mx-2 h-20 w-px bg-admin-border-default" />
+        <div className="max-tablet:hidden">
           <AccountMenu />
-        </div>
-        <div className="max-tablet:hidden desktop:hidden">
-          <AccountMenu compact />
         </div>
       </div>
     </header>

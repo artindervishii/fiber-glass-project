@@ -3,7 +3,6 @@
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import type { Crumb } from '@/components/navigation/Breadcrumbs';
 import type { Access, Me } from '@/lib/auth/access';
 import { AccessProvider } from '@/lib/auth/AccessProvider';
 import type { SidebarPreference } from '@/lib/preferences/sidebar';
@@ -68,16 +67,9 @@ function ShellFrame({
   // the permission-denied state); the sidebar only lists the visible ones.
   const active = activeNavItem(pathname, NAV_GROUPS);
 
-  const crumbs = useMemo<Crumb[]>(() => {
-    const pageCrumbs = meta?.crumbs ?? [];
-    if (!active) return [...pageCrumbs];
-    const group: Crumb = { label: t(`groups.${active.group.key}`) };
-    const section = t(`nav.${active.item.key}`);
-    if (pageCrumbs.length === 0) return [group, { label: section }];
-    return [group, { label: section, href: active.item.href }, ...pageCrumbs];
-  }, [active, meta, t]);
-
-  const title = meta?.title ?? crumbs.at(-1)?.label ?? t('nav.dashboard');
+  // The short title of the top bar below 1024 px: the page's own (a record's name) or its section's.
+  const title =
+    meta?.title ?? meta?.crumbs.at(-1)?.label ?? (active ? t(`nav.${active.item.key}`) : t('nav.dashboard'));
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -107,7 +99,6 @@ function ShellFrame({
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
-          crumbs={crumbs}
           title={title}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenNavigation={() => setDrawerOpen(true)}

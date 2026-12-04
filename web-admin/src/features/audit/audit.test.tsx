@@ -100,7 +100,7 @@ describe('audit entries', () => {
     expect(actionTone('DOCUMENT_VIEWED')).toBe('danger');
     expect(actionTone('EMPLOYEE_DEACTIVATED')).toBe('danger');
     expect(actionTone('LEAVE_BALANCE_ADJUSTED')).toBe('warning');
-    expect(actionTone('EMPLOYEE_CREATED')).toBe('accent');
+    expect(actionTone('EMPLOYEE_CREATED')).toBe('info');
     expect(actionTone('REPORT_EXPORTED')).toBe('neutral');
     expect(recordHref(approved)).toBe('/leave/l-4');
     expect(recordHref({ entityType: 'COMPANY_SETTINGS' })).toBe('/settings/company');

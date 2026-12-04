@@ -6,7 +6,7 @@ import { Card } from '@/components/data/Card';
 import { todayIn } from '@/components/date/dates';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { ErrorState } from '@/components/feedback/States';
-import { Badge } from '@/components/feedback/StatusBadge';
+import { Badge, StatusMark } from '@/components/feedback/StatusBadge';
 import { notify } from '@/components/feedback/Toaster';
 import { useErrorMessage } from '@/lib/api/messages';
 import { useProfile } from '@/lib/auth/AccessProvider';
@@ -94,14 +94,17 @@ function SessionTable({ sessions }: { sessions: SignInSession[] }) {
   );
 
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full border-collapse">
         <thead className="bg-admin-surface-subtle">
           <tr className="h-36 border-b border-admin-border-default">
             <th scope="col" className="pr-12 pl-16 text-left fga-label text-admin-text-tertiary">
               {t('device')}
             </th>
-            <th scope="col" className="px-12 text-left fga-label whitespace-nowrap text-admin-text-tertiary">
+            <th
+              scope="col"
+              className="px-12 text-left fga-label whitespace-nowrap text-admin-text-tertiary max-tablet:hidden"
+            >
               {t('lastActive')}
             </th>
             <th scope="col" className="pr-16 pl-12">
@@ -110,54 +113,59 @@ function SessionTable({ sessions }: { sessions: SignInSession[] }) {
           </tr>
         </thead>
         <tbody>
-          {ordered.map((session) => (
-            <tr key={session.id} className="border-b border-admin-border-default last:border-b-0">
-              <td className="py-6 pr-12 pl-16">
-                <span className="block fga-body-default text-text-primary">
-                  {session.deviceName ?? t(`client.${session.clientType}`)}
-                </span>
-                <span className="block fga-caption text-admin-text-tertiary">
-                  {session.current
-                    ? t('thisDevice')
-                    : t('signedIn', {
-                        date: format.dateTime(new Date(session.signedInAt), {
-                          day: 'numeric',
-                          month: 'short',
-                        }),
+          {ordered.map((session) => {
+            const active = session.current ? (
+              <StatusMark tone="success">{t('activeNow')}</StatusMark>
+            ) : (
+              lastActive(session.lastActiveAt)
+            );
+            return (
+              <tr key={session.id} className="border-b border-admin-border-default last:border-b-0">
+                <td className="py-6 pr-12 pl-16">
+                  <span className="block fga-body-default text-text-primary">
+                    {session.deviceName ?? t(`client.${session.clientType}`)}
+                  </span>
+                  <span className="block fga-caption text-admin-text-tertiary">
+                    {session.current
+                      ? t('thisDevice')
+                      : t('signedIn', {
+                          date: format.dateTime(new Date(session.signedInAt), {
+                            day: 'numeric',
+                            month: 'short',
+                          }),
+                        })}
+                  </span>
+                  {/* On a phone the last-active column folds into the device cell. */}
+                  <span className="block fga-caption text-admin-text-secondary tablet:hidden">{active}</span>
+                </td>
+                <td className="px-12 py-6 fga-body-default whitespace-nowrap text-text-primary max-tablet:hidden">
+                  {active}
+                </td>
+                <td className="py-6 pr-16 pl-12 text-right">
+                  {session.current ? (
+                    <Badge tone="neutral">{t('current')}</Badge>
+                  ) : (
+                    <Button
+                      size="small"
+                      loading={signOut.isPending && signOut.variables === session.id}
+                      disabled={signOut.isPending}
+                      aria-label={t('signOutNamed', {
+                        device: session.deviceName ?? t(`client.${session.clientType}`),
                       })}
-                </span>
-              </td>
-              <td className="px-12 py-6 fga-body-default whitespace-nowrap">
-                {session.current ? (
-                  <span className="text-status-success-text">{t('activeNow')}</span>
-                ) : (
-                  <span className="text-text-primary">{lastActive(session.lastActiveAt)}</span>
-                )}
-              </td>
-              <td className="py-6 pr-16 pl-12 text-right">
-                {session.current ? (
-                  <Badge tone="success">{t('current')}</Badge>
-                ) : (
-                  <Button
-                    size="small"
-                    loading={signOut.isPending && signOut.variables === session.id}
-                    disabled={signOut.isPending}
-                    aria-label={t('signOutNamed', {
-                      device: session.deviceName ?? t(`client.${session.clientType}`),
-                    })}
-                    onClick={() =>
-                      signOut.mutate(session.id, {
-                        onSuccess: () => notify.success(t('signedOut')),
-                        onError: (error) => notify.error(t('failed', { reason: errorMessage(error) })),
-                      })
-                    }
-                  >
-                    {t('signOut')}
-                  </Button>
-                )}
-              </td>
-            </tr>
-          ))}
+                      onClick={() =>
+                        signOut.mutate(session.id, {
+                          onSuccess: () => notify.success(t('signedOut')),
+                          onError: (error) => notify.error(t('failed', { reason: errorMessage(error) })),
+                        })
+                      }
+                    >
+                      {t('signOut')}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

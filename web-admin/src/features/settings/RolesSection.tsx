@@ -200,12 +200,12 @@ function RoleList({
                 onClick={() => onSelect(role)}
                 className={cn(
                   'flex w-full items-center gap-8 px-16 py-8 text-left outline-none',
-                  'hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-45',
+                  'hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-60',
                   active && 'bg-accent-subtle hover:bg-accent-subtle',
                 )}
               >
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate fga-body-default text-text-primary">{roleName(role)}</span>
+                  <span className="truncate fga-body-strong text-text-primary">{roleName(role)}</span>
                   <span className="truncate fga-caption text-admin-text-tertiary">
                     {role.description ?? t('permissionCount', { count: role.permissions.length })}
                   </span>
@@ -280,10 +280,11 @@ function RoleUsers({ role }: { role: Role }) {
   );
 }
 
+/** Wider scopes read stronger: grey, navy tint, navy tint with a border. */
 const PILL: Record<Scope, string> = {
-  SELF: 'bg-surface-sunken text-admin-text-secondary',
-  TEAM: 'bg-accent-subtle text-admin-accent-strong',
-  ALL: 'bg-status-success-subtle text-status-success-text',
+  SELF: 'border-transparent bg-status-neutral-subtle text-admin-text-secondary',
+  TEAM: 'border-transparent bg-accent-subtle text-admin-accent-strong',
+  ALL: 'border-admin-accent-border bg-accent-subtle text-admin-accent-strong',
 };
 
 function ScopePill({ value }: { value: CellValue }) {
@@ -292,7 +293,7 @@ function ScopePill({ value }: { value: CellValue }) {
     return <span className="fga-body-default text-admin-text-tertiary">{t('NONE')}</span>;
   }
   return (
-    <span className={cn('inline-flex h-20 items-center rounded-control px-6 fga-label', PILL[value])}>
+    <span className={cn('inline-flex h-20 items-center rounded-control border px-6 fga-label', PILL[value])}>
       {t(value)}
     </span>
   );
@@ -374,15 +375,11 @@ function RoleDetail({
       ) : null}
       <Card
         flush
-        title={
-          <span className="flex items-baseline gap-8">
-            {editing ? t('editing', { name }) : name}
-            <span className="fga-body-default font-normal text-admin-text-tertiary">
-              {userCount === undefined
-                ? t('permissionCount', { count: granted.size })
-                : `${t('userCount', { count: userCount })} · ${t('permissionCount', { count: granted.size })}`}
-            </span>
-          </span>
+        title={editing ? t('editing', { name }) : name}
+        description={
+          userCount === undefined
+            ? t('permissionCount', { count: granted.size })
+            : `${t('userCount', { count: userCount })} · ${t('permissionCount', { count: granted.size })}`
         }
         actions={
           locked ? null : editing ? (
@@ -418,7 +415,7 @@ function RoleDetail({
             {t('superAdmin')}
           </p>
         ) : null}
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-max border-collapse">
             <thead>
               <tr className="h-table-row-compact border-b border-admin-border-default bg-admin-surface-subtle">

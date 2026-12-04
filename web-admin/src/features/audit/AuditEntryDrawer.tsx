@@ -1,11 +1,11 @@
 'use client';
 
-import { ArrowRight, ChevronRight, Link2, Lock, ScrollText } from 'lucide-react';
+import { ArrowRight, ChevronRight, Link2, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode } from 'react';
 import { Button } from '@/components/button/Button';
-import { Badge } from '@/components/feedback/StatusBadge';
+import { Badge, StatusMark } from '@/components/feedback/StatusBadge';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { ErrorState } from '@/components/feedback/States';
 import { notify } from '@/components/feedback/Toaster';
@@ -15,13 +15,6 @@ import { recordRoutes } from '@/lib/routes/records';
 import { type AuditEvent, RELATED_SIZE, useAuditEvent, useRelatedAuditEvents } from './api';
 import { actionTone, changeOf, isValues, otherDetails, recordHref } from './auditView';
 import { useAuditText, useEntryTime } from './useAuditText';
-
-const tileTones = {
-  success: 'bg-status-success-subtle text-status-success-text',
-  warning: 'bg-status-warning-subtle text-status-warning-text',
-  danger: 'bg-status-danger-subtle text-status-danger-text',
-  accent: 'bg-accent-subtle text-admin-accent-strong',
-} as const;
 
 /**
  * Audit entry (14 Audit Log): who did what to which record, the values before and after, what else was recorded,
@@ -107,19 +100,10 @@ function EntryBody({ entry, onSelect }: { entry: AuditEvent; onSelect: (entryId:
   return (
     <div className="flex flex-col gap-24">
       <div className="flex items-start gap-12">
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-32 shrink-0 items-center justify-center rounded-control [&_svg]:size-16',
-            tone in tileTones
-              ? tileTones[tone as keyof typeof tileTones]
-              : 'bg-surface-sunken text-admin-text-secondary',
-          )}
-        >
-          <ScrollText strokeWidth={1.75} />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className="fga-body-strong text-text-primary">{text.action(entry.action)}</p>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <StatusMark tone={tone} className="fga-body-strong whitespace-normal">
+            {text.action(entry.action)}
+          </StatusMark>
           <p className="fga-caption text-admin-text-tertiary">
             <time dateTime={entry.occurredAt}>
               {format.dateTime(new Date(entry.occurredAt), { dateStyle: 'full', timeStyle: 'medium' })}
@@ -160,7 +144,7 @@ function EntryBody({ entry, onSelect }: { entry: AuditEvent; onSelect: (entryId:
       {change ? (
         <section className="flex flex-col gap-8">
           <h3 className="fga-heading-card text-text-primary">{t('change')}</h3>
-          <div className="overflow-x-auto rounded-card border border-admin-border-default">
+          <div className="relative overflow-x-auto rounded-card border border-admin-border-default">
             <table className="w-full border-collapse">
               <thead>
                 <tr className="h-table-row-compact border-b border-admin-border-default bg-admin-surface-subtle">
@@ -191,10 +175,7 @@ function EntryBody({ entry, onSelect }: { entry: AuditEvent; onSelect: (entryId:
                       {text.value(row.field, row.before)}
                     </td>
                     <td
-                      className={cn(
-                        'px-12 fga-body-default text-text-primary',
-                        row.changed && 'font-semibold',
-                      )}
+                      className={cn('px-12 fga-body-default text-text-primary', row.changed && 'font-medium')}
                     >
                       {text.value(row.field, row.after)}
                     </td>

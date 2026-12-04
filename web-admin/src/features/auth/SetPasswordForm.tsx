@@ -180,7 +180,7 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
               : t('resetDoneBody', { login: info.login })
           }
         />
-        <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
+        <Button asChild variant="primary" size="large" fullWidth>
           <Link href={AUTH_ROUTES.signIn}>{t('goToSignIn')}</Link>
         </Button>
       </AuthCard>
@@ -221,14 +221,7 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
             <PasswordInput {...form.register('repeatPassword')} autoComplete="new-password" />
           </Field>
         </fieldset>
-        <Button
-          type="submit"
-          variant="primary"
-          size="large"
-          fullWidth
-          loading={save.isPending}
-          className="fg-body-small"
-        >
+        <Button type="submit" variant="primary" size="large" fullWidth loading={save.isPending}>
           {save.isPending ? t('saving') : invitation ? t('invitationSubmit') : t('resetSubmit')}
         </Button>
       </form>
@@ -253,12 +246,12 @@ function LinkInvalid({ purpose }: { purpose: LinkPurpose }) {
         subtitle={invitation ? t('invalidInvitationBody') : t('invalidResetBody')}
       />
       {invitation ? (
-        <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
+        <Button asChild variant="primary" size="large" fullWidth>
           <Link href={AUTH_ROUTES.signIn}>{t('goToSignIn')}</Link>
         </Button>
       ) : (
         <>
-          <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
+          <Button asChild variant="primary" size="large" fullWidth>
             <Link href={AUTH_ROUTES.forgotPassword}>{t('requestNewLink')}</Link>
           </Button>
           <Button asChild size="large" fullWidth>

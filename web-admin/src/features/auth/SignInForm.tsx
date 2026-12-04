@@ -201,14 +201,7 @@ export function SignInForm({ next, sessionExpired = false, idleMinutes }: SignIn
             </Link>
           </div>
         </fieldset>
-        <Button
-          type="submit"
-          variant="primary"
-          size="large"
-          fullWidth
-          loading={pending}
-          className="fg-body-small"
-        >
+        <Button type="submit" variant="primary" size="large" fullWidth loading={pending}>
           {pending ? t('signIn.submitting') : t('signIn.submit')}
         </Button>
       </form>
