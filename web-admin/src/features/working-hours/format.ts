@@ -69,6 +69,19 @@ export function useDayFormat() {
       range: (from: string, to: string) =>
         format.dateTimeRange(toDate(from), toDate(to), { day: 'numeric', month: 'short', year: 'numeric' }),
       month: (iso: string) => format.dateTime(toDate(iso), { month: 'long', year: 'numeric' }),
+      /**
+       * "23 Nov – 29 Nov 2026" from two plain dates, for text the server renders: range formatting differs
+       * between the server's and the browser's ICU versions, which breaks hydration.
+       */
+      span: (from: string, to: string) =>
+        `${format.dateTime(toDate(from), { day: 'numeric', month: 'short' })} – ${format.dateTime(
+          toDate(to),
+          {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          },
+        )}`,
     }),
     [format],
   );

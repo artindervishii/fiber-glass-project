@@ -126,8 +126,11 @@ function DayTile({
         : '—';
   let times: ReactNode = null;
   if (day.firstStartAt) {
-    const end = day.lastEndAt && !day.inProgress ? clock(day.lastEndAt, timeZone) : t('now');
-    times = `${clock(day.firstStartAt, timeZone)} – ${end}`;
+    const start = clock(day.firstStartAt, timeZone);
+    // A past session that was never ended has no end time to show; only a running one ends "now".
+    if (day.inProgress) times = `${start} – ${t('now')}`;
+    else if (day.lastEndAt) times = `${start} – ${clock(day.lastEndAt, timeZone)}`;
+    else times = t('since', { time: start });
   } else if (day.targetMinutes > 0 && day.kind === 'FUTURE') {
     times = t('target', { time: duration(day.targetMinutes) });
   }

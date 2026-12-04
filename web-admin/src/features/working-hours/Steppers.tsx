@@ -13,11 +13,14 @@ export function MonthStepper({
   month,
   current,
   onChange,
+  noLaterThanCurrent = false,
 }: {
   month: string;
   /** This month (YYYY-MM) in the relevant time zone; offers the jump back. */
   current: string;
   onChange: (month: string) => void;
+  /** Turns off Next at the current month (nothing later is recorded). */
+  noLaterThanCurrent?: boolean;
 }) {
   const t = useTranslations('common.date');
   const day = useDayFormat();
@@ -37,6 +40,7 @@ export function MonthStepper({
           label={t('nextMonth')}
           icon={<ChevronRight strokeWidth={1.75} />}
           onClick={() => step(1)}
+          disabled={noLaterThanCurrent && month >= current}
         />
       }
       today={
@@ -56,17 +60,20 @@ export function WeekStepper({
   isoWeek,
   current,
   onChange,
+  noLaterThanCurrent = false,
 }: {
   weekStart: string;
   isoWeek?: number;
   /** The Monday of this week; offers the jump back. */
   current: string;
   onChange: (weekStart: string) => void;
+  /** Turns off Next at the current week (later weeks can't be reviewed yet). */
+  noLaterThanCurrent?: boolean;
 }) {
   const t = useTranslations('hours.week');
   const tDate = useTranslations('common.date');
   const day = useDayFormat();
-  const range = day.range(weekStart, addDaysIso(weekStart, 6));
+  const range = day.span(weekStart, addDaysIso(weekStart, 6));
   return (
     <Stepper
       label={isoWeek ? t('label', { week: isoWeek, range }) : range}
@@ -82,6 +89,7 @@ export function WeekStepper({
           label={t('next')}
           icon={<ChevronRight strokeWidth={1.75} />}
           onClick={() => onChange(addDaysIso(weekStart, 7))}
+          disabled={noLaterThanCurrent && weekStart >= current}
         />
       }
       today={
