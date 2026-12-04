@@ -17,5 +17,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
     restoreMocks: true,
+    // Form tests that type and save run 2–4 s alone; the full suite runs files in parallel and can double that.
+    testTimeout: 15_000,
   },
 });
