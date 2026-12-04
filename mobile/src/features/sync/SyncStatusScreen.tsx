@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, CircleAlert, Clock, CloudCheck, RefreshCw, TriangleAlert } from 'lucide-react-native';
+import { Check, CircleAlert, Clock, CloudCheck, Eye, RefreshCw, TriangleAlert } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
@@ -7,12 +7,13 @@ import { useShallow } from 'zustand/react/shallow';
 
 import {
   AppButton,
-  IconTile,
+  Icon,
   ListGroup,
   Screen,
   ScreenHeader,
   StatusChip,
   Text,
+  type LucideIcon,
   type StatusChipProps,
 } from '@/components';
 import { ApiError, useErrorMessage, type ApiErrorCode } from '@/api';
@@ -35,12 +36,12 @@ const CHIPS: Record<
     key: 'waiting' | 'sending' | 'synced' | 'failed' | 'rejected' | 'review';
   }
 > = {
-  waiting: { tone: 'warning', icon: Clock, key: 'waiting' },
-  sending: { tone: 'warning', icon: RefreshCw, key: 'sending' },
+  waiting: { tone: 'neutral', icon: Clock, key: 'waiting' },
+  sending: { tone: 'neutral', icon: RefreshCw, key: 'sending' },
   synced: { tone: 'success', icon: Check, key: 'synced' },
   failed: { tone: 'danger', icon: TriangleAlert, key: 'failed' },
   rejected: { tone: 'danger', icon: CircleAlert, key: 'rejected' },
-  review: { tone: 'accent', icon: Clock, key: 'review' },
+  review: { tone: 'warning', icon: Eye, key: 'review' },
 };
 
 /** "Sync status" (design/screens/offline-sync/sync-pending, sync-successful, sync-failed). */
@@ -82,27 +83,23 @@ export function SyncStatusScreen() {
   const reference = failedEvents.find((e) => e.errorReference)?.errorReference;
   const support = profile.data?.company;
 
-  let tile: React.ReactNode;
+  let summaryIcon: { icon: LucideIcon; color: string };
   let title: string;
   let body: string;
   if (failed) {
-    tile = (
-      <IconTile icon={TriangleAlert} background="statusDangerSubtle" color="statusDangerText" size={64} />
-    );
+    summaryIcon = { icon: TriangleAlert, color: theme.colors.statusDangerText };
     title = t('failed.title');
     body = t('failed.body');
   } else if (pending > 0) {
-    tile = <IconTile icon={RefreshCw} background="statusWarningSubtle" color="statusWarningText" size={64} />;
+    summaryIcon = { icon: RefreshCw, color: theme.colors.textSecondary };
     title = t('pending.title', { count: pending });
     body = online ? t('pending.bodyOnline') : t('pending.body');
   } else if (sections.attention.length > 0) {
-    tile = <IconTile icon={CircleAlert} background="accentSubtle" color="textAccent" size={64} />;
+    summaryIcon = { icon: CircleAlert, color: theme.colors.statusWarningText };
     title = t('attention.title');
     body = t('attention.body');
   } else {
-    tile = (
-      <IconTile icon={CloudCheck} background="statusSuccessSubtle" color="statusSuccessText" size={64} />
-    );
+    summaryIcon = { icon: CloudCheck, color: theme.colors.statusSuccessText };
     title = t('synced.title');
     body = lastSyncAtMs ? t('synced.body', { when: when(lastSyncAtMs) }) : t('synced.bodyNever');
   }
@@ -261,8 +258,10 @@ export function SyncStatusScreen() {
         </View>
       }
     >
-      <View style={[styles.summary, { gap: theme.space[16] }]}>
-        {tile}
+      <View style={[styles.summary, { gap: theme.space[12] }]}>
+        <View style={{ height: theme.text.headingH2.style.lineHeight, justifyContent: 'center' }}>
+          <Icon icon={summaryIcon.icon} size={theme.size.icon} color={summaryIcon.color} />
+        </View>
         <View style={styles.flex}>
           <Text variant="headingH2" accessibilityRole="header">
             {title}
