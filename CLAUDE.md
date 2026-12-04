@@ -4,6 +4,7 @@ Workforce system for a fibre-optic construction company: an Expo employee app (`
 
 ## Working in this repo
 - Each session works in its own git worktree and branch, and commits only to that branch. Do not push. Only the orchestrator merges into `main`.
+- Commit messages never mention Claude or other AI tools: no `Co-Authored-By` or "Generated with" lines (user decision 2026-12-04).
 - Stay inside the files your brief says you own. Need a change elsewhere (a shared file, a dependency, the API contract, a migration outside your range)? Stop and ask the orchestrator; don't make it yourself.
 - Ask the user nothing directly: questions go to the orchestrator.
 - Before reporting done, the build and your tests must pass. Where your work has a UI, you must have checked the rendered result (emulator or browser) in light and dark mode and in German for long labels.
