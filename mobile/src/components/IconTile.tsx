@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme, type ColorName } from '@/theme';
 
@@ -6,46 +6,50 @@ import { Icon, type LucideIcon } from './icons';
 
 export interface IconTileProps {
   icon: LucideIcon;
-  /** Tile fill. Default Surface/Sunken. */
+  /**
+   * Kept for compatibility: icons no longer sit on tinted squares or circles. A solid status fill (e.g.
+   * Status/Success behind an on-colour check) becomes the icon's colour so the meaning stays.
+   */
   background?: ColorName;
   /** Icon colour. Default Text/Secondary. */
   color?: ColorName;
-  /** Tile size (40 in rows, 48 in dialogs, 56/64/96 in empty and error states). */
+  /** Space the caller used to reserve: under 48 the icon is drawn at 20, from 48 up at 24. */
   size?: number;
+  /** Kept for compatibility; the icon follows `size` and never exceeds the 24 px text-size icon. */
   iconSize?: number;
-  /** Circle instead of a rounded square. */
+  /** Kept for compatibility. */
   round?: boolean;
 }
 
-const TILE_RADIUS_RATIO = 0.25;
+/** Solid fills whose icon used the matching on-colour; without the fill the icon takes the fill's colour. */
+const SOLID_FILLS: ReadonlySet<ColorName> = new Set<ColorName>([
+  'statusSuccess',
+  'statusWarning',
+  'statusDanger',
+  'actionPrimary',
+  'accentDefault',
+  'surfaceBrand',
+]);
 
-/** Icon in a tinted square or circle, used by rows, dialogs and empty states. */
-export function IconTile({
-  icon,
-  background = 'surfaceSunken',
-  color = 'textSecondary',
-  size = 40,
-  iconSize = 24,
-  round = false,
-}: IconTileProps) {
+const LARGE_FROM = 48;
+
+/**
+ * A recognition icon at text size (Visual direction: no tinted circles or squares). Rows get the 20 px icon,
+ * dialogs, sheets and states the 24 px icon.
+ */
+export function IconTile({ icon, background, color = 'textSecondary', size = 40, iconSize }: IconTileProps) {
   const theme = useTheme();
+  const glyph = size >= LARGE_FROM ? theme.size.icon : theme.size.iconMd;
+  const resolved = Math.min(iconSize ?? glyph, glyph);
+  const tone: ColorName =
+    background && SOLID_FILLS.has(background)
+      ? background === 'surfaceBrand'
+        ? 'textPrimary'
+        : background
+      : color;
   return (
-    <View
-      style={[
-        styles.tile,
-        {
-          width: size,
-          height: size,
-          borderRadius: round ? size / 2 : Math.round(size * TILE_RADIUS_RATIO),
-          backgroundColor: theme.colors[background],
-        },
-      ]}
-    >
-      <Icon icon={icon} size={iconSize} color={theme.colors[color]} />
+    <View style={{ width: resolved, height: resolved }}>
+      <Icon icon={icon} size={resolved} color={theme.colors[tone]} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  tile: { alignItems: 'center', justifyContent: 'center' },
-});

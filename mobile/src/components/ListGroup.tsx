@@ -20,7 +20,10 @@ export interface ListGroupProps {
   testID?: string;
 }
 
-/** Grouped list card from the profile and notification screens: rows separated by 1 px dividers. */
+/**
+ * Grouped list: a section label, then one card (1 px outline, radius 12) with rows separated by 1 px dividers
+ * inset to the row padding. Rows inside drop their own card chrome and press edge to edge.
+ */
 export function ListGroup({ children, title, style, testID }: ListGroupProps) {
   const theme = useTheme();
   const rows = Children.toArray(children).filter(isValidElement);
@@ -29,7 +32,7 @@ export function ListGroup({ children, title, style, testID }: ListGroupProps) {
       {title ? (
         <Text
           variant="labelGroup"
-          color="textTertiary"
+          color="textSecondary"
           style={{ paddingHorizontal: theme.space[4] }}
           accessibilityRole="header"
         >
@@ -44,7 +47,6 @@ export function ListGroup({ children, title, style, testID }: ListGroupProps) {
             borderColor: theme.colors.borderDefault,
             backgroundColor: theme.colors.surfaceDefault,
             paddingHorizontal: theme.space[16],
-            paddingVertical: theme.space[2],
           },
         ]}
       >
