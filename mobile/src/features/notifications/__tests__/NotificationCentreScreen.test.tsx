@@ -79,6 +79,38 @@ describe('NotificationCentreScreen', () => {
     expect(screen.queryByTestId('notifications-pinned')).toBeNull();
   });
 
+  it('marks Urgent and Important announcements with a chip and nothing else', async () => {
+    const announcement = (id: string, priority: AppNotification['priority'], title: string) => ({
+      id,
+      type: 'ANNOUNCEMENT' as const,
+      priority,
+      title,
+      createdAt: new Date(2026, 10, 30, 8, 0).toISOString(),
+      params: {},
+      target: { screen: 'ANNOUNCEMENT' as const, id: LEAVE_ID },
+    });
+    installFetch({
+      'GET /api/v1/me/notifications': () =>
+        jsonResponse(
+          200,
+          page([
+            announcement('n-gas', 'URGENT', 'Gas leak at Lot 4'),
+            announcement('n-vest', 'IMPORTANT', 'New safety vests'),
+            announcement('n-party', 'NORMAL', 'Christmas party'),
+            ...items,
+          ]),
+        ),
+    });
+    await renderScreen(<NotificationCentreScreen />);
+
+    expect(await screen.findByTestId('notification-n-gas-priority')).toBeTruthy();
+    expect(within(screen.getByTestId('notification-n-gas')).getByText('Urgent')).toBeTruthy();
+    expect(within(screen.getByTestId('notification-n-vest')).getByText('Important')).toBeTruthy();
+    expect(screen.queryByTestId('notification-n-party-priority')).toBeNull();
+    expect(screen.queryByTestId('notification-n1-priority')).toBeNull();
+    expect(screen.getAllByText(/^(Urgent|Important)$/)).toHaveLength(2);
+  });
+
   it('pins an Important announcement above the day groups and shows it only there', async () => {
     const briefing: AppNotification = {
       id: 'n-brief',

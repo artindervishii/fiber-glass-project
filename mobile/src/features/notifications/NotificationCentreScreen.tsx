@@ -14,6 +14,7 @@ import {
   ScreenHeader,
   showToast,
   Skeleton,
+  StatusChip,
   Text,
 } from '@/components';
 import { QueryView } from '@/features/hours/components/QueryView';
@@ -25,6 +26,7 @@ import {
   groupNotifications,
   groupOf,
   notificationContent,
+  priorityChip,
   splitPinned,
   timeLabel,
   type NotificationGroup,
@@ -175,6 +177,7 @@ function NotificationGroups({
 
   const row = (notification: AppNotification, group: NotificationGroup) => {
     const content = notificationContent(notification, language);
+    const chip = priorityChip(notification.priority, language);
     return (
       <NotificationRow
         key={notification.id}
@@ -186,6 +189,16 @@ function NotificationGroups({
         unread={!notification.readAt}
         unreadLabel={t('unread')}
         onPress={() => open(notification)}
+        chip={
+          chip ? (
+            <StatusChip
+              label={chip.label}
+              tone={chip.tone}
+              icon={chip.icon}
+              testID={`notification-${notification.id}-priority`}
+            />
+          ) : undefined
+        }
         testID={`notification-${notification.id}`}
       />
     );
