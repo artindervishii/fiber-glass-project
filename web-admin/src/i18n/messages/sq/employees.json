@@ -367,6 +367,7 @@
     "balanceTitle": "Bilanci {year}",
     "balanceFailed": "Bilanci nuk u ngarkua",
     "noBalance": "Ende pa bilanc lejesh për {year}.",
+    "changeBalance": "Ndrysho te bilancet e lejeve",
     "left": "Të mbetura",
     "total": "Gjithsej",
     "entitlement": "E drejta",

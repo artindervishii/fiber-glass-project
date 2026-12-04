@@ -367,6 +367,7 @@
     "balanceTitle": "Balance {year}",
     "balanceFailed": "The balance could not be loaded",
     "noBalance": "No leave balance for {year} yet.",
+    "changeBalance": "Change in leave balances",
     "left": "Left",
     "total": "Total",
     "entitlement": "Entitlement",

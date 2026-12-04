@@ -367,6 +367,7 @@
     "balanceTitle": "Urlaubskonto {year}",
     "balanceFailed": "Das Urlaubskonto konnte nicht geladen werden",
     "noBalance": "Noch kein Urlaubskonto für {year}.",
+    "changeBalance": "In Urlaubskonten ändern",
     "left": "Rest",
     "total": "Gesamt",
     "entitlement": "Anspruch",
