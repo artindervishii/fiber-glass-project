@@ -90,7 +90,7 @@
     "queueLabel": "Offene Anträge",
     "sensitiveTitle": "Sensibles Dokument",
     "sensitiveBody": "Nur für Personalabteilung und Administration sichtbar. Öffnen und Herunterladen werden im Audit-Protokoll vermerkt.",
-    "restrictedTitle": "Sie können die Kolonne weiter planen",
+    "restrictedTitle": "Sie können das Team weiter planen",
     "restrictedBody": "Zeitraum und Status sehen Sie. Die Bescheinigung nicht.",
     "requestTitle": "Antrag",
     "type": "Art",

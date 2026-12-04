@@ -41,6 +41,9 @@ import {
   useLeaveBalances,
 } from './api';
 
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
+
 /** Longest reason the backend accepts for an adjustment. */
 const REASON_MAX = 500;
 const DAYS_MAX = 366;
@@ -269,7 +272,7 @@ function Balances() {
               />
             }
             columns={columns}
-            data={list.data?.items ?? []}
+            data={list.data?.items ?? NO_ROWS}
             getRowId={(row) => row.employee.id}
             status={list.status}
             error={list.error}

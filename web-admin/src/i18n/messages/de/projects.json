@@ -36,7 +36,7 @@
   "loading": "Projekte werden geladen …",
   "emptySearch": "Kein Projekt passt zu „{term}“.",
   "emptyTitle": "Noch keine Projekte",
-  "emptyBody": "Legen Sie ein Projekt an, fügen Sie seine Baustellen hinzu und weisen Sie die Kolonnen zu.",
+  "emptyBody": "Legen Sie ein Projekt an, fügen Sie seine Baustellen hinzu und weisen Sie die Teams zu.",
   "emptyViewTitle": "Keine Projekte mit Status {status}",
   "emptyViewBody": "Projekte erscheinen hier, sobald sie diesen Status haben.",
   "actions": {
@@ -45,7 +45,7 @@
     "restore": "Wiederherstellen",
     "cancel": "Abbrechen",
     "addSite": "Baustelle hinzufügen",
-    "assignTeam": "Kolonne zuweisen",
+    "assignTeam": "Team zuweisen",
     "edit": "Bearbeiten",
     "more": "Mehr",
     "retry": "Erneut versuchen"
@@ -101,7 +101,7 @@
     "siteDeactivated": "{name} aus der Baustellenliste der App entfernt",
     "teamAssigned": "{team} zugewiesen · {count, plural, one {# Person} other {# Personen}}",
     "teamRemoved": "{team} vom Projekt entfernt",
-    "created": "{name} angelegt · {sites, plural, =0 {keine Baustelle} one {# Baustelle} other {# Baustellen}} · {teams, plural, =0 {keine Kolonne} one {# Kolonne} other {# Kolonnen}} zugewiesen",
+    "created": "{name} angelegt · {sites, plural, =0 {keine Baustelle} one {# Baustelle} other {# Baustellen}} · {teams, plural, =0 {kein Team} one {# Team} other {# Teams}} zugewiesen",
     "openProject": "Projekt öffnen"
   },
   "edit": {
@@ -140,15 +140,15 @@
     "activeHint": "Ausschalten, wenn die Arbeit an dieser Baustelle beendet ist. Erfasste Stunden bleiben."
   },
   "assign": {
-    "title": "Kolonne zuweisen",
-    "confirm": "Kolonne zuweisen",
-    "failed": "Die Kolonne konnte nicht zugewiesen werden",
-    "team": "Kolonne",
+    "title": "Team zuweisen",
+    "confirm": "Team zuweisen",
+    "failed": "Das Team konnte nicht zugewiesen werden",
+    "team": "Team",
     "teamHint": "Alle Mitglieder werden zugewiesen; wer später dazukommt oder geht, folgt automatisch.",
-    "teamRequired": "Wählen Sie eine Kolonne.",
-    "teamsFailed": "Kolonnen konnten nicht geladen werden",
-    "loadingTeams": "Kolonnen werden geladen …",
-    "pickTeam": "Kolonne wählen",
+    "teamRequired": "Wählen Sie ein Team.",
+    "teamsFailed": "Teams konnten nicht geladen werden",
+    "loadingTeams": "Teams werden geladen …",
+    "pickTeam": "Team wählen",
     "alreadyOn": "{team} (bereits im Projekt)",
     "members": "{count, plural, =0 {Noch keine Mitglieder} one {# Mitglied wird zugewiesen} other {# Mitglieder werden zugewiesen}}",
     "site": "Baustelle",
@@ -158,13 +158,13 @@
     "fromRequired": "Wählen Sie den ersten Tag.",
     "to": "Bis",
     "toHint": "Leer lassen, solange das Ende offen ist.",
-    "overlap": "Diese Kolonne ist dem Projekt für einen Teil dieses Zeitraums bereits zugewiesen."
+    "overlap": "Dieses Team ist dem Projekt für einen Teil dieses Zeitraums bereits zugewiesen."
   },
   "removeTeam": {
     "title": "{team} vom Projekt entfernen?",
     "body": "Die Mitglieder können die Baustellen des Projekts in der App nicht mehr wählen. Erfasste Stunden bleiben.",
-    "confirm": "Kolonne entfernen",
-    "failed": "Die Kolonne konnte nicht entfernt werden"
+    "confirm": "Team entfernen",
+    "failed": "Das Team konnte nicht entfernt werden"
   },
   "siteActive": {
     "deactivateTitle": "{name} aus der Baustellenliste der App entfernen?",
@@ -198,11 +198,11 @@
   "tiles": {
     "sites": "Baustellen",
     "sitesActive": "{count, plural, =0 {Keine aktiv} other {# aktiv}}",
-    "teams": "Kolonnen",
-    "noTeams": "Keine Kolonne zugewiesen",
+    "teams": "Teams",
+    "noTeams": "Kein Team zugewiesen",
     "teamsUpcoming": "{count, plural, =0 {Alle arbeiten jetzt} one {# beginnt später} other {# beginnen später}}",
     "employees": "Zuweisungen heute",
-    "employeesCaption": "Über Kolonnen oder einzeln",
+    "employeesCaption": "Über Teams oder einzeln",
     "end": "Geplantes Ende",
     "openEnd": "Offen",
     "since": "Beginn {date}",
@@ -213,18 +213,18 @@
     "title": "Baustellen",
     "columns": {
       "site": "Baustelle",
-      "teams": "Kolonnen",
+      "teams": "Teams",
       "pin": "Karte",
       "status": "Status"
     },
     "selected": "(ausgewählt)",
-    "noTeam": "Keine Kolonne",
+    "noTeam": "Kein Team",
     "located": "Markiert",
     "noPin": "Keine Markierung",
     "details": "Details",
     "edit": "Baustelle bearbeiten",
     "emptyTitle": "Noch keine Baustellen",
-    "emptyBody": "Fügen Sie die Baustellen hinzu, an denen die Kolonnen einstempeln.",
+    "emptyBody": "Fügen Sie die Baustellen hinzu, an denen die Teams einstempeln.",
     "loadingSite": "Baustelle wird geladen …",
     "opening": "Baustelle wird geöffnet …",
     "inactiveTitle": "Nicht in der App",
@@ -236,8 +236,8 @@
     "noPinLong": "Keine Markierung gesetzt",
     "created": "Hinzugefügt",
     "updated": "Zuletzt geändert",
-    "teamsHere": "Kolonnen an dieser Baustelle",
-    "noTeamLong": "Hier arbeitet noch keine Kolonne.",
+    "teamsHere": "Teams an dieser Baustelle",
+    "noTeamLong": "Hier arbeitet noch kein Team.",
     "thisSite": "Diese Baustelle",
     "notFoundTitle": "Baustelle nicht gefunden",
     "notFoundBody": "Sie wurde vielleicht entfernt, oder der Link ist falsch.",
@@ -245,7 +245,7 @@
   },
   "employees": {
     "title": "Zugewiesene Beschäftigte",
-    "description": "Heute zugewiesen, über eine Kolonne oder einzeln",
+    "description": "Heute zugewiesen, über ein Team oder einzeln",
     "columns": {
       "employee": "Beschäftigte",
       "site": "Baustelle",
@@ -253,7 +253,7 @@
     },
     "items": "{count, plural, one {Person} other {Personen}}",
     "emptyTitle": "Heute niemand zugewiesen",
-    "emptyBody": "Weisen Sie eine Kolonne zu, damit ihre Mitglieder die Baustellen des Projekts wählen können."
+    "emptyBody": "Weisen Sie ein Team zu, damit seine Mitglieder die Baustellen des Projekts wählen können."
   },
   "details": {
     "title": "Projektdaten",
@@ -268,10 +268,10 @@
     "updated": "Zuletzt geändert"
   },
   "teams": {
-    "title": "Zugewiesene Kolonnen",
-    "loading": "Kolonnen werden geladen …",
-    "failed": "Kolonnen konnten nicht geladen werden",
-    "empty": "Diesem Projekt ist noch keine Kolonne zugewiesen.",
+    "title": "Zugewiesene Teams",
+    "loading": "Teams werden geladen …",
+    "failed": "Teams konnten nicht geladen werden",
+    "empty": "Diesem Projekt ist noch kein Team zugewiesen.",
     "phase": {
       "current": "Arbeitet jetzt",
       "upcoming": "Beginnt später",
@@ -289,14 +289,14 @@
   "new": {
     "denied": "Zum Anlegen von Projekten brauchen Sie das Recht, Projekte zu verwalten.",
     "title": "Neues Projekt",
-    "description": "Beschreiben Sie das Projekt, fügen Sie die ersten Baustellen hinzu und wählen Sie die Kolonnen.",
+    "description": "Beschreiben Sie das Projekt, fügen Sie die ersten Baustellen hinzu und wählen Sie die Teams.",
     "create": "Projekt anlegen",
     "failed": "Das Projekt konnte nicht angelegt werden",
     "invalid": "Prüfen Sie die markierten Felder.",
     "partialTitle": "{name} wurde angelegt, aber nicht alles wurde hinzugefügt",
     "partialBody": "Öffnen Sie das Projekt, um das Fehlende zu ergänzen:",
     "failedSite": "Baustelle {name}: {reason}",
-    "failedTeam": "Kolonne {name}: {reason}",
+    "failedTeam": "Team {name}: {reason}",
     "projectTitle": "Projekt",
     "projectDescription": "Name und Projektnummer, wie sie in Stundenzetteln, Berichten und der Baustellenliste der App erscheinen.",
     "sitesTitle": "Baustellen",
@@ -306,10 +306,10 @@
     "removeSite": "Baustelle {number} entfernen",
     "addSite": "Baustelle hinzufügen",
     "addAnotherSite": "Weitere Baustelle hinzufügen",
-    "teamsTitle": "Kolonnen",
-    "teamsDescription": "Wer an diesem Projekt arbeitet. Jedes Mitglied einer Kolonne wird allen Baustellen zugewiesen.",
-    "teamsHint": "Wählen Sie Kolonnen und den Tag, an dem jede hier beginnt. Kolonnen lassen sich auch später zuweisen.",
-    "noTeams": "Es gibt noch keine aktiven Kolonnen. Kolonnen lassen sich später auf der Projektseite zuweisen.",
+    "teamsTitle": "Teams",
+    "teamsDescription": "Wer an diesem Projekt arbeitet. Jedes Mitglied eines Teams wird allen Baustellen zugewiesen.",
+    "teamsHint": "Wählen Sie Teams und den Tag, an dem jedes hier beginnt. Teams lassen sich auch später zuweisen.",
+    "noTeams": "Es gibt noch keine aktiven Teams. Teams lassen sich später auf der Projektseite zuweisen.",
     "startsHere": "Beginn",
     "startsHereFor": "Erster Tag von {team} in diesem Projekt",
     "summaryTitle": "Zusammenfassung",
@@ -320,7 +320,7 @@
     "summaryStatus": "Status",
     "summaryTimeline": "Zeitraum",
     "summarySites": "Baustellen",
-    "summaryTeams": "Kolonnen",
+    "summaryTeams": "Teams",
     "summaryMembers": "{count, plural, one {(# Mitglied)} other {(# Mitglieder)}}",
     "summaryInApp": "Die Baustellen erscheinen nach dem Anlegen in der App der zugewiesenen Beschäftigten.",
     "summaryNotInApp": "Die Baustellen erscheinen in der App, sobald der Status des Projekts Aktiv ist."

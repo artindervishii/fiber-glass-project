@@ -42,6 +42,9 @@ import {
 } from './api';
 import { LEAVE_TYPE_TONE } from './leaveView';
 
+/** A stable empty page while the list loads: DataTable keeps its rows by reference. */
+const NO_ROWS: never[] = [];
+
 type View = LeaveStatus | 'ALL';
 const VIEWS: readonly View[] = [...LEAVE_STATUSES, 'ALL'];
 
@@ -335,7 +338,7 @@ function Requests() {
             />
           }
           columns={columns}
-          data={list.data?.items ?? []}
+          data={list.data?.items ?? NO_ROWS}
           getRowId={(row) => row.id}
           status={list.status}
           error={list.error}
