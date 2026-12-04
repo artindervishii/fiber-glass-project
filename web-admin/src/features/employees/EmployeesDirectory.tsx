@@ -5,7 +5,7 @@ import { Clock, Plus, UserCheck, UserX, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTimeZone, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/button/Button';
 import { EmptyState, NoResults } from '@/components/feedback/States';
 import { StatusBadge, StatusMark } from '@/components/feedback/StatusBadge';
@@ -22,6 +22,7 @@ import { canForOthers } from '@/lib/auth/access';
 import { useAccess, useCan } from '@/lib/auth/AccessProvider';
 import { recordRoutes } from '@/lib/routes/records';
 import { todayIn } from '@/components/date/dates';
+import { breakpoints } from '@/theme/tokens';
 import { useTeamOptions } from '../teams/api';
 import { useDurationFormat } from '../working-hours/format';
 import { ActivateDialog, DeactivateDialog } from './AccountDialogs';
@@ -43,6 +44,26 @@ type StatusTab = 'active' | 'inactive' | 'all';
 const STATUS_TABS: readonly StatusTab[] = ['active', 'inactive', 'all'];
 const DEFAULT_SORT: SortState<EmployeeSortField> = { field: 'lastName', direction: 'asc' };
 const HIDEABLE = ['employeeNumber', 'jobTitle', 'team', 'supervisor', 'weekly', 'status', 'today'] as const;
+/**
+ * Whether the window is at least `px` wide; the server render assumes it is. Used to start narrow windows with
+ * fewer columns.
+ */
+function useWindowAtLeast(px: number) {
+  const query = `(min-width: ${px}px)`;
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const list = window.matchMedia(query);
+      list.addEventListener('change', onChange);
+      return () => list.removeEventListener('change', onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => true,
+  );
+}
 
 /** Employees (04): the directory with status tabs, search, team and role filters, and bulk actions. */
 export function EmployeesDirectory() {
@@ -95,7 +116,16 @@ function Directory() {
     applied: searchApplied,
   } = useSearchParam(params, { onChange: () => setSelection({}) });
 
-  const [visibility, setVisibility] = useState<Record<string, boolean>>({});
+  // What the person chose in the Columns menu wins. Until then, so status and today stay in view, job title
+  // starts hidden below 1440 px and weekly hours below 1280 px.
+  const [chosenColumns, setVisibility] = useState<Record<string, boolean>>({});
+  const wide = useWindowAtLeast(breakpoints.wide);
+  const desktop = useWindowAtLeast(breakpoints.desktop);
+  const visibility = {
+    ...(wide ? {} : { jobTitle: false }),
+    ...(desktop ? {} : { weekly: false }),
+    ...chosenColumns,
+  };
   const [deactivating, setDeactivating] = useState<EmployeeSummary>();
   const [activating, setActivating] = useState<EmployeeSummary>();
   const [bulk, setBulk] = useState<'team' | 'deactivate'>();
@@ -155,12 +185,7 @@ function Directory() {
       helper.display({
         id: 'team',
         header: t('columns.team'),
-        cell: ({ row }) =>
-          row.original.team ? (
-            <span className="whitespace-nowrap">{row.original.team.name}</span>
-          ) : (
-            <EmptyValue label={t('noTeam')} />
-          ),
+        cell: ({ row }) => (row.original.team ? row.original.team.name : <EmptyValue label={t('noTeam')} />),
       }),
       helper.display({
         id: 'supervisor',

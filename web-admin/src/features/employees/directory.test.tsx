@@ -82,7 +82,22 @@ function renderDirectory(access: Access = admin) {
   );
 }
 
+/** Window width as `matchMedia` reports it (jsdom has none). */
+const screenWidth = vi.hoisted(() => ({ px: 1440 }));
+beforeAll(() => {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => ({
+      matches: screenWidth.px >= Number(/min-width: (\d+)px/.exec(query)?.[1] ?? 0),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }),
+  });
+});
+
 beforeEach(() => {
+  screenWidth.px = 1440;
   navigation.search = '';
   navigation.replace.mockReset();
   backend.GET.mockReset();
@@ -96,6 +111,7 @@ beforeEach(() => {
 describe('the employee directory', () => {
   it('shows supervisor, weekly hours and today’s state from each row', async () => {
     renderDirectory();
+    expect(await screen.findByRole('columnheader', { name: 'Job title' })).toBeInTheDocument();
     const arben = await screen.findByRole('row', { name: /Arben Krasniqi/ });
     expect(within(arben).getByText('Markus Vogel')).toBeInTheDocument();
     expect(within(arben).getByText('40:00')).toHaveAttribute('title', 'Full time 40 h (Mon–Fri)');
@@ -104,6 +120,31 @@ describe('the employee directory', () => {
     const florian = screen.getByRole('row', { name: /Florian Keller/ });
     expect(within(florian).getByText('35:00')).toBeInTheDocument();
     expect(within(florian).getByText('Not working')).toBeInTheDocument();
+  });
+
+  it('starts without job title below 1440 px but keeps weekly hours from 1280 px', async () => {
+    screenWidth.px = 1280;
+    renderDirectory();
+    await screen.findByRole('row', { name: /Arben Krasniqi/ });
+    expect(screen.queryByRole('columnheader', { name: 'Job title' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Weekly hours' })).toBeInTheDocument();
+  });
+
+  it('starts without job title and weekly hours below 1280 px, and shows them again from the Columns menu', async () => {
+    screenWidth.px = 1024;
+    renderDirectory();
+    await screen.findByRole('row', { name: /Arben Krasniqi/ });
+    expect(screen.queryByRole('columnheader', { name: 'Job title' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Weekly hours' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Today' })).toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Columns' }));
+    await user.click(screen.getByRole('menuitemcheckbox', { name: 'Weekly hours' }));
+    // The menu stays open for more choices and hides the page from assistive tech until it closes.
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('columnheader', { name: 'Weekly hours' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Job title' })).not.toBeInTheDocument();
   });
 
   it('leaves out today’s state for an account that may not read attendance', async () => {
