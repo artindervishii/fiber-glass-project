@@ -9,11 +9,15 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
+@Schema(description = "A new announcement, sent now (status absent or SENT), scheduled (SCHEDULED with scheduledFor) "
+        + "or saved as a draft (DRAFT: the body and the audience's teams or employees may still be missing).")
 public record CreateAnnouncementRequest(
         @Schema(example = "Winter safety briefing") @NotBlank @Size(max = 120) String title,
-        @NotBlank @Size(max = 2000) String body,
+        @Schema(description = "Required unless DRAFT.") @Nullable @Size(max = 2000) String body,
         @NotNull AnnouncementAudience audience,
-        @Schema(description = "Required for TEAMS.") @Nullable @Size(max = 50) List<@NotNull UUID> teamIds,
+        @Schema(description = "TEAMS only; required unless DRAFT.") @Nullable @Size(max = 50) List<@NotNull UUID> teamIds,
+        @Schema(description = "EMPLOYEES only (active employees); required unless DRAFT.")
+        @Nullable @Size(max = 500) List<@NotNull UUID> employeeIds,
         @Schema(description = "Optional event the announcement is about.") @Nullable Instant eventStartsAt,
         @Nullable Instant eventEndsAt,
         @Schema(example = "Leipzig depot") @Nullable @Size(max = 150) String locationName,
@@ -22,5 +26,9 @@ public record CreateAnnouncementRequest(
         @Nullable Boolean confirmationRequested,
         @Schema(description = "NORMAL: listed in the app, no push. IMPORTANT: push, pinned at the top of the app's list "
                 + "for 24 h. URGENT: push with sound. Absent means IMPORTANT.")
-        @Nullable AnnouncementPriority priority) {
+        @Nullable AnnouncementPriority priority,
+        @Schema(description = "What to do with it: SENT (default) sends it now, SCHEDULED at scheduledFor, DRAFT only "
+                + "saves it.")
+        @Nullable AnnouncementStatus status,
+        @Schema(description = "SCHEDULED only; in the future.") @Nullable Instant scheduledFor) {
 }

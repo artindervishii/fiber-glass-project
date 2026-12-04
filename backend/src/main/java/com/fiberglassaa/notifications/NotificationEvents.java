@@ -156,8 +156,12 @@ class NotificationEvents {
         Map<String, String> params = Map.of();
         NotificationTarget target = new NotificationTarget(TargetScreen.ANNOUNCEMENT, announcement.getId(), null);
         AnnouncementPriority priority = announcement.getPriority();
-        Instant pinnedUntil = priority == AnnouncementPriority.IMPORTANT
-                ? announcement.getPublishedAt().plus(importantPinnedFor) : null;
+        Instant publishedAt = announcement.getPublishedAt();
+        if (publishedAt == null) {
+            log.warn("Announcement {} has not been sent", event.announcementId());
+            return;
+        }
+        Instant pinnedUntil = priority == AnnouncementPriority.IMPORTANT ? publishedAt.plus(importantPinnedFor) : null;
         List<Draft> drafts = announcements.findRecipientIds(announcement.getId()).stream()
                 .map(recipient -> new Draft(recipient, team ? NotificationType.TEAM_UPDATE : NotificationType.ANNOUNCEMENT,
                         params, announcement.getTitle(), announcement.getBody(), target,

@@ -11,8 +11,12 @@ import com.fiberglassaa.TestData;
 import com.fiberglassaa.TestData.Account;
 import com.fiberglassaa.TestTokens;
 import com.jayway.jsonpath.JsonPath;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -38,6 +43,9 @@ class AnnouncementHistoryTest {
 
     @Autowired
     TestTokens tokens;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     Account hr;
     Account reader;
@@ -100,6 +108,42 @@ class AnnouncementHistoryTest {
     }
 
     @Test
+    void filtersByStatusAudiencePriorityTeamPeriodAndText() throws Exception {
+        String tag = TestData.unique("tag");
+        String sent = publish(tag + " road closure", Map.of("audience", "TEAMS", "teamIds", List.of(team.toString()),
+                "priority", "URGENT"));
+        String draft = publish(tag + " depot hours", Map.of("audience", "ALL", "status", "DRAFT"));
+        String scheduled = publish(tag + " week 46", Map.of("audience", "EMPLOYEES",
+                "employeeIds", List.of(reader.employeeId().toString()), "status", "SCHEDULED",
+                "scheduledFor", Instant.now().plus(Duration.ofDays(3)).toString(), "priority", "NORMAL"));
+
+        // Newest first by the listed time: scheduled for, last saved (draft), sent.
+        assertThat(ids(Map.of("search", tag.toUpperCase(Locale.ROOT)))).containsExactly(scheduled, draft, sent);
+        assertThat(ids(Map.of("search", tag, "sort", "publishedAt,asc"))).containsExactly(sent, draft, scheduled);
+        assertThat(ids(Map.of("search", tag, "status", "DRAFT"))).containsExactly(draft);
+        assertThat(ids(Map.of("search", tag, "status", "SENT,SCHEDULED"))).containsExactly(scheduled, sent);
+        assertThat(ids(Map.of("search", tag, "priority", "URGENT"))).containsExactly(sent);
+        assertThat(ids(Map.of("search", tag, "audience", "EMPLOYEES"))).containsExactly(scheduled);
+        assertThat(ids(Map.of("search", tag, "teamId", team.toString()))).containsExactly(sent);
+        assertThat(ids(Map.of("search", "depot hours " + tag))).isEmpty();
+
+        LocalDate today = LocalDate.now(ZoneId.of(jdbc.queryForObject(
+                "select default_time_zone from company_settings", String.class)));
+        assertThat(ids(Map.of("search", tag, "from", today.plusDays(2).toString()))).containsExactly(scheduled);
+        assertThat(ids(Map.of("search", tag, "to", today.plusDays(1).toString()))).containsExactly(draft, sent);
+        mvc.perform(get("/api/v1/announcements").param("from", today.toString())
+                        .param("to", today.minusDays(1).toString()).header(HttpHeaders.AUTHORIZATION, hrBearer()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("to"));
+
+        mvc.perform(get("/api/v1/announcements/{id}", scheduled).header(HttpHeaders.AUTHORIZATION, hrBearer()))
+                .andExpect(jsonPath("$.status").value("SCHEDULED"))
+                .andExpect(jsonPath("$.employees[0].id").value(reader.employeeId().toString()))
+                .andExpect(jsonPath("$.recipientCount").value(1))
+                .andExpect(jsonPath("$.readCount").value(0))
+                .andExpect(jsonPath("$.publishedAt").doesNotExist());
+    }
+
+    @Test
     void onlyPublishersSeeTheHistory() throws Exception {
         String id = publish("Internal", Map.of("audience", "TEAMS", "teamIds", List.of(team.toString())));
         Account supervisor = data.account("SUPERVISOR", "EMPLOYEE");
@@ -123,6 +167,13 @@ class AnnouncementHistoryTest {
                         .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return JsonPath.read(response, "$.id");
+    }
+
+    private List<String> ids(Map<String, String> params) throws Exception {
+        var request = get("/api/v1/announcements").param("size", "50").header(HttpHeaders.AUTHORIZATION, hrBearer());
+        params.forEach(request::param);
+        return JsonPath.read(mvc.perform(request).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString(), "$.items[*].id");
     }
 
     private String hrBearer() {

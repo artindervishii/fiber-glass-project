@@ -287,8 +287,9 @@ class NotificationEndpointsTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.audience").value("ALL"))
                 .andExpect(jsonPath("$.teams.length()").value(0))
-                .andExpect(jsonPath("$.publishedByName").value("Test " + hr.employeeNumber()))
-                .andExpect(jsonPath("$.publishedByJobTitle").value("HR Manager"))
+                .andExpect(jsonPath("$.status").value("SENT"))
+                .andExpect(jsonPath("$.publishedBy.name").value("Test " + hr.employeeNumber()))
+                .andExpect(jsonPath("$.publishedBy.jobTitle").value("HR Manager"))
                 .andExpect(jsonPath("$.recipientCount").isNumber()));
 
         mvc.perform(get("/api/v1/me/notifications").header(HttpHeaders.AUTHORIZATION, token(me)))
@@ -300,6 +301,8 @@ class NotificationEndpointsTest {
                 .andExpect(jsonPath("$.items[0].target.id").value(id));
         mvc.perform(get("/api/v1/me/announcements/{id}", id).header(HttpHeaders.AUTHORIZATION, token(me)))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.publishedByName").value("Test " + hr.employeeNumber()))
+                .andExpect(jsonPath("$.publishedByJobTitle").value("HR Manager"))
                 .andExpect(jsonPath("$.locationAddress").value("Torgauer Straße 231, 04347 Leipzig"))
                 .andExpect(jsonPath("$.recipientCount").doesNotExist());
         mvc.perform(get("/api/v1/me/announcements/{id}", id).header(HttpHeaders.AUTHORIZATION, token(hr, "HR_MANAGER")))
