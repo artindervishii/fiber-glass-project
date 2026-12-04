@@ -24,6 +24,26 @@ vi.mock('./useNavCounters', () => ({
   }),
 }));
 
+/** The backend has nothing to say: no recent searches, no records, no alerts. */
+const backend = vi.hoisted(() => ({
+  GET: vi.fn(async (path: string) => {
+    const data =
+      path === '/api/v1/search/recent'
+        ? { items: [] }
+        : path === '/api/v1/search'
+          ? { query: '', groups: [] }
+          : path === '/api/v1/alerts/unread-count'
+            ? { count: 0 }
+            : undefined;
+    return { data, error: undefined, response: new Response(null, { status: 200 }) };
+  }),
+  POST: vi.fn(),
+}));
+vi.mock('@/lib/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api/client')>()),
+  api: backend,
+}));
+
 const admin: Access = {
   userId: 'u-1',
   employeeId: 'e-1',
@@ -93,7 +113,9 @@ describe('AppShell', () => {
     renderShell();
     await userEvent.keyboard('{Control>}k{/Control}');
     const dialog = await screen.findByRole('dialog', { name: 'Search' });
-    const input = within(dialog).getByRole('combobox', { name: 'Search pages and actions' });
+    const input = within(dialog).getByRole('combobox', {
+      name: 'Search employees, teams, projects, requests and pages',
+    });
     await userEvent.type(input, 'calendar');
     expect(within(dialog).getByRole('option', { name: /Leave Calendar/ })).toHaveAttribute(
       'aria-selected',
@@ -109,7 +131,7 @@ describe('AppShell', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Search' });
     const input = within(dialog).getByRole('combobox');
     await userEvent.type(input, 'krasnici');
-    expect(within(dialog).getByText('No results for “krasnici”')).toBeInTheDocument();
+    expect(await within(dialog).findByText('No results for “krasnici”')).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Clear search' }));
     expect(input).toHaveValue('');
     expect(within(dialog).getAllByRole('option').length).toBeGreaterThan(0);

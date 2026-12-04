@@ -19,6 +19,14 @@ export function useFieldControl(): Partial<FieldContextValue> {
   return useContext(FieldContext) ?? {};
 }
 
+/**
+ * Gives the controls inside it a Field's id, description and error state, for layouts that place the label
+ * apart from the control (a settings row: label on the left, control on the right).
+ */
+export function FieldControlProvider({ value, children }: { value: FieldContextValue; children: ReactNode }) {
+  return <FieldContext.Provider value={value}>{children}</FieldContext.Provider>;
+}
+
 export interface FieldProps {
   label: ReactNode;
   /** Helper text under the control ("Full time is 40 hours"). Replaced by the error while there is one. */

@@ -17,7 +17,9 @@
     "undo": "Undo",
     "dismiss": "Dismiss",
     "reload": "Reload page",
-    "goToDashboard": "Go to the dashboard"
+    "goToDashboard": "Go to the dashboard",
+    "clearSearchAndFilters": "Clear search and filters",
+    "clearFilters": "Clear filters"
   },
   "loading": "Loading…",
   "optional": "optional",
@@ -91,7 +93,11 @@
     "forbiddenBody": "Your role doesn't include this page. Ask an administrator if you need it.",
     "maintenanceTitle": "Scheduled maintenance",
     "maintenanceBody": "The platform is being updated and will be back shortly.",
-    "nothingChanged": "Nothing was changed. Try again in a moment."
+    "nothingChanged": "Nothing was changed.",
+    "connectionTitle": "Connection problem",
+    "connectionBody": "Last successful update at {time}. Figures on other pages may be a few minutes old.",
+    "connectionBodyNoUpdate": "The server could not be reached. Nothing was changed; try again in a moment.",
+    "noMatchQuery": "Nothing matches “{query}”"
   },
   "status": {
     "WORKING": "Working",
@@ -113,6 +119,7 @@
     "INVITED": "Invited",
     "INACTIVE": "Inactive",
     "PLANNING": "Planning",
+    "PLANNED": "Planned",
     "ON_HOLD": "On hold",
     "COMPLETED": "Completed",
     "ARCHIVED": "Archived",
@@ -144,5 +151,11 @@
     "uploading": "Uploading {percent} %",
     "remove": "Remove {name}",
     "retry": "Try again"
+  },
+  "recordChanged": {
+    "title": "This record was changed elsewhere",
+    "subtitle": "The page you see is out of date",
+    "body": "Someone saved a change after you opened this page. Your changes were not saved, so nothing was overwritten. Reload to see the current state.",
+    "reload": "Reload"
   }
 }

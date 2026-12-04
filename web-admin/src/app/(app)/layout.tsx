@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { AppShell } from '@/features/shell/AppShell';
 import { ServerUnavailable } from '@/features/shell/ServerUnavailable';
 import { AUTH_ROUTES } from '@/lib/auth/routes';
-import { getServerAccess, getServerProfile } from '@/lib/auth/server';
+import { getServerAccess, getServerProfile, getSessionIdleMinutes } from '@/lib/auth/server';
 import { parseSidebar, SIDEBAR_COOKIE } from '@/lib/preferences/sidebar';
 
 /**
@@ -29,8 +29,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   const profile = await getServerProfile(result.access.employeeId);
   const sidebar = parseSidebar((await cookies()).get(SIDEBAR_COOKIE)?.value);
+  const idleMinutes = await getSessionIdleMinutes();
   return (
-    <AppShell access={result.access} profile={profile} sidebar={sidebar}>
+    <AppShell access={result.access} profile={profile} sidebar={sidebar} idleMinutes={idleMinutes}>
       {children}
     </AppShell>
   );

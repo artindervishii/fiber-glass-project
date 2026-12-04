@@ -18,6 +18,7 @@ export function AuthCard({ children, className }: { children: ReactNode; classNa
 const tileTones = {
   accent: 'bg-accent-subtle text-admin-accent-strong',
   warning: 'bg-status-warning-subtle text-status-warning-text',
+  success: 'bg-status-success-subtle text-status-success-text',
 } as const;
 
 /** Optional 36 px icon tile, the page title (the only h1) and one line below it. */

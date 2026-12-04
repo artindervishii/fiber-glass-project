@@ -17,7 +17,9 @@
     "undo": "Rückgängig",
     "dismiss": "Ausblenden",
     "reload": "Seite neu laden",
-    "goToDashboard": "Zum Dashboard"
+    "goToDashboard": "Zum Dashboard",
+    "clearSearchAndFilters": "Suche und Filter zurücksetzen",
+    "clearFilters": "Filter zurücksetzen"
   },
   "loading": "Wird geladen…",
   "optional": "optional",
@@ -91,7 +93,11 @@
     "forbiddenBody": "Ihre Rolle umfasst diese Seite nicht. Fragen Sie die Administration, wenn Sie sie brauchen.",
     "maintenanceTitle": "Geplante Wartung",
     "maintenanceBody": "Die Plattform wird aktualisiert und ist gleich wieder da.",
-    "nothingChanged": "Es wurde nichts geändert. Versuchen Sie es gleich noch einmal."
+    "nothingChanged": "Es wurde nichts geändert.",
+    "connectionTitle": "Verbindungsproblem",
+    "connectionBody": "Letzte erfolgreiche Aktualisierung um {time}. Zahlen auf anderen Seiten können einige Minuten alt sein.",
+    "connectionBodyNoUpdate": "Der Server ist nicht erreichbar. Es wurde nichts geändert; versuchen Sie es gleich noch einmal.",
+    "noMatchQuery": "Keine Treffer für „{query}“"
   },
   "status": {
     "WORKING": "Arbeitet",
@@ -113,6 +119,7 @@
     "INVITED": "Eingeladen",
     "INACTIVE": "Inaktiv",
     "PLANNING": "In Planung",
+    "PLANNED": "Geplant",
     "ON_HOLD": "Pausiert",
     "COMPLETED": "Abgeschlossen",
     "ARCHIVED": "Archiviert",
@@ -144,5 +151,11 @@
     "uploading": "Wird hochgeladen: {percent} %",
     "remove": "{name} entfernen",
     "retry": "Erneut versuchen"
+  },
+  "recordChanged": {
+    "title": "Dieser Eintrag wurde inzwischen geändert",
+    "subtitle": "Die angezeigte Seite ist nicht mehr aktuell",
+    "body": "Jemand hat eine Änderung gespeichert, nachdem Sie diese Seite geöffnet haben. Ihre Änderungen wurden nicht gespeichert, es wurde also nichts überschrieben. Laden Sie neu, um den aktuellen Stand zu sehen.",
+    "reload": "Neu laden"
   }
 }

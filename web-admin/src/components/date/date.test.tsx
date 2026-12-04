@@ -54,7 +54,7 @@ describe('DatePicker', () => {
     const trigger = screen.getByRole('button', { name: 'Start date' });
     expect(trigger).toHaveTextContent('27.11.2026');
     await userEvent.click(trigger);
-    await userEvent.click(await screen.findByRole('button', { name: /Monday, November 23, 2026/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Monday,? 23 November 2026/ }));
     expect(onValueChange).toHaveBeenCalledWith('2026-11-23');
   });
 
@@ -64,11 +64,11 @@ describe('DatePicker', () => {
       <DatePicker aria-label="Start date" value="2026-11-30" onValueChange={onValueChange} />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Start date' }));
-    const day = await screen.findByRole('button', { name: /Monday, November 30, 2026/ });
+    const day = await screen.findByRole('button', { name: /Monday,? 30 November 2026/ });
     expect(day).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByText('December 2026')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Tuesday, December 1, 2026/ })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /Tuesday,? 1 December 2026/ })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     expect(onValueChange).toHaveBeenCalledWith('2026-12-01');
   });
@@ -102,9 +102,9 @@ describe('DateRangePicker', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Period' }));
-    await userEvent.click(await screen.findByRole('button', { name: /Friday, November 20, 2026/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Friday,? 20 November 2026/ }));
     expect(screen.getByText('From 20.11.2026: pick the last day.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Monday, November 9, 2026/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Monday,? 9 November 2026/ }));
     expect(onValueChange).toHaveBeenCalledWith({ from: '2026-11-09', to: '2026-11-20' });
   });
 });

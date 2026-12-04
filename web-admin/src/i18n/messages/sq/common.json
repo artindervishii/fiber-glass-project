@@ -17,7 +17,9 @@
     "undo": "Zhbëj",
     "dismiss": "Mbyll",
     "reload": "Ringarko faqen",
-    "goToDashboard": "Shko te paneli"
+    "goToDashboard": "Shko te paneli",
+    "clearSearchAndFilters": "Pastro kërkimin dhe filtrat",
+    "clearFilters": "Pastro filtrat"
   },
   "loading": "Duke u ngarkuar…",
   "optional": "opsionale",
@@ -91,7 +93,11 @@
     "forbiddenBody": "Roli juaj nuk e përfshin këtë faqe. Pyetni një administrator nëse ju duhet.",
     "maintenanceTitle": "Mirëmbajtje e planifikuar",
     "maintenanceBody": "Platforma po përditësohet dhe do të kthehet së shpejti.",
-    "nothingChanged": "Asgjë nuk u ndryshua. Provoni përsëri pas pak."
+    "nothingChanged": "Asgjë nuk u ndryshua.",
+    "connectionTitle": "Problem me lidhjen",
+    "connectionBody": "Përditësimi i fundit i suksesshëm në {time}. Shifrat në faqet e tjera mund të jenë disa minuta të vjetra.",
+    "connectionBodyNoUpdate": "Serveri nuk u arrit. Asgjë nuk u ndryshua; provoni përsëri pas pak.",
+    "noMatchQuery": "Asnjë rezultat për “{query}”"
   },
   "status": {
     "WORKING": "Në punë",
@@ -113,6 +119,7 @@
     "INVITED": "I ftuar",
     "INACTIVE": "Joaktiv",
     "PLANNING": "Në planifikim",
+    "PLANNED": "E planifikuar",
     "ON_HOLD": "Pezulluar",
     "COMPLETED": "Përfunduar",
     "ARCHIVED": "Arkivuar",
@@ -144,5 +151,11 @@
     "uploading": "Duke ngarkuar {percent} %",
     "remove": "Hiq {name}",
     "retry": "Provo përsëri"
+  },
+  "recordChanged": {
+    "title": "Ky regjistrim u ndryshua diku tjetër",
+    "subtitle": "Faqja që shihni nuk është më e përditësuar",
+    "body": "Dikush ruajti një ndryshim pasi e hapët këtë faqe. Ndryshimet tuaja nuk u ruajtën, kështu që asgjë nuk u mbishkrua. Ringarkoni për të parë gjendjen aktuale.",
+    "reload": "Ringarko"
   }
 }

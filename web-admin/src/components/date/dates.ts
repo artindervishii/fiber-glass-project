@@ -65,6 +65,42 @@ export function todayIn(timeZone: string, now: Date = new Date()): IsoDate {
   }).format(now);
 }
 
+/** Offset of a time zone from UTC at an instant, in milliseconds (Europe/Berlin in winter: 3 600 000). */
+function zoneOffset(instant: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  }).formatToParts(new Date(instant));
+  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
+  const wall = Date.UTC(
+    part('year'),
+    part('month') - 1,
+    part('day'),
+    part('hour'),
+    part('minute'),
+    part('second'),
+  );
+  return wall - Math.floor(instant / 1000) * 1000;
+}
+
+/**
+ * The instant a calendar day begins in a time zone, for filters that take instants:
+ * "2026-11-27" in Europe/Berlin is "2026-11-26T23:00:00.000Z".
+ */
+export function startOfDayInstant(iso: IsoDate, timeZone: string): string {
+  const [year = 1970, month = 1, day = 1] = iso.split('-').map(Number);
+  const midnight = Date.UTC(year, month - 1, day);
+  // Second pass with the offset at the found instant, for days on which the clocks change.
+  const first = midnight - zoneOffset(midnight, timeZone);
+  return new Date(midnight - zoneOffset(first, timeZone)).toISOString();
+}
+
 export function addDaysIso(iso: IsoDate, days: number): IsoDate {
   return toIso(addDays(toDate(iso), days));
 }

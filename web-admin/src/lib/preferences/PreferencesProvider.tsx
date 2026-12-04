@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLanguage } from '@/i18n/useLanguage';
 import { useRouter } from 'next/navigation';
 import {
   createContext,
@@ -11,7 +11,7 @@ import {
   useState,
   useTransition,
 } from 'react';
-import { isLocale, type Locale, DEFAULT_LOCALE } from '@/i18n/config';
+import type { Locale } from '@/i18n/config';
 import { applyThemePreference, storeLocale } from './client';
 import type { ThemePreference } from './theme';
 
@@ -35,8 +35,7 @@ export function PreferencesProvider({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const current = useLocale();
-  const locale = isLocale(current) ? current : DEFAULT_LOCALE;
+  const locale = useLanguage();
   const [theme, setThemeState] = useState(initialTheme);
   const [localePending, startTransition] = useTransition();
 

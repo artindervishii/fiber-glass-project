@@ -7,7 +7,11 @@ import { renderWithProviders } from '@/test/render';
 import { pathAfterSignIn } from './afterSignIn';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { normalizeCode } from './CodeInput';
+import { ForgotPasswordForm, formatCountdown } from './ForgotPasswordForm';
+import { qrPath } from './QrCode';
+import { readIdleMinutes } from './params';
 import { formatSecret } from './secret';
+import { SetPasswordForm, tokenFromHash } from './SetPasswordForm';
 import { SignInForm } from './SignInForm';
 import { TwoStepForm } from './TwoStepForm';
 import { TwoStepSetup } from './TwoStepSetup';
@@ -101,6 +105,28 @@ describe('code helpers', () => {
 
   it('groups the setup key in fours for typing by hand', () => {
     expect(formatSecret('JBSWY3DPEHPK3PXPQ')).toBe('JBSW Y3DP EHPK 3PXP Q');
+  });
+
+  it('draws the QR code with its finder squares inside a light quiet zone', () => {
+    const uri = 'otpauth://totp/fiberglass-aa:FG-0001?secret=JBSWY3DPEHPK3PXP&issuer=fiberglass-aa';
+    const { path, size } = qrPath(uri);
+    const dark = new Set(path.match(/M\d+ \d+/g));
+    const symbol = size - 8;
+    expect((symbol - 17) % 4).toBe(0);
+    // The 7×7 finder pattern in the top-left corner: a dark ring around a light ring around a dark 3×3 centre.
+    expect(dark.has('M4 4')).toBe(true);
+    expect(dark.has('M10 10')).toBe(true);
+    expect(dark.has('M5 5')).toBe(false);
+    expect(dark.has('M7 7')).toBe(true);
+    // Nothing is drawn in the four-module margin.
+    expect(
+      [...dark].every((m) =>
+        m
+          .split(/[M ]/)
+          .slice(1)
+          .every((n) => Number(n) >= 4 && Number(n) < size - 4),
+      ),
+    ).toBe(true);
   });
 });
 
@@ -216,6 +242,28 @@ describe('SignInForm', () => {
   });
 });
 
+describe('signed out after inactivity', () => {
+  it('names the window the browser waited for', () => {
+    const { unmount } = renderAuth(<SignInForm sessionExpired idleMinutes={30} />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'After 30 minutes without activity you were signed out to protect the account.',
+    );
+    unmount();
+    renderAuth(<SignInForm sessionExpired idleMinutes={90} />);
+    expect(screen.getByRole('status')).toHaveTextContent('After 1 hour and 30 minutes without activity');
+  });
+
+  it('reads only a plain number of minutes from the address', async () => {
+    const params = (idle: string | string[] | undefined) => Promise.resolve({ idle });
+    expect(await readIdleMinutes(params('720'))).toBe(720);
+    expect(await readIdleMinutes(params(['15', '30']))).toBe(15);
+    expect(await readIdleMinutes(params('0'))).toBeUndefined();
+    expect(await readIdleMinutes(params('-5'))).toBeUndefined();
+    expect(await readIdleMinutes(params('30m'))).toBeUndefined();
+    expect(await readIdleMinutes(params(undefined))).toBeUndefined();
+  });
+});
+
 describe('TwoStepForm', () => {
   it('sends a pasted code as six digits and opens the next page', async () => {
     const calls = stubAuthRoutes({ '/api/auth/mfa/verify': [{ status: 200, body: signedIn }] });
@@ -305,6 +353,7 @@ describe('TwoStepSetup', () => {
     renderAuth(<TwoStepSetup next="/settings" />);
 
     expect(await screen.findByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'QR code for your authenticator app' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open in authenticator app' })).toHaveAttribute(
       'href',
       setup.otpauthUri,
@@ -373,5 +422,155 @@ describe('ChangePasswordForm', () => {
       body: { currentPassword: 'temporary-1', newPassword: 'a-new-password' },
     });
     expect(calls.map((c) => c.path)).toEqual(['/api/auth/session/refresh']);
+  });
+});
+
+describe('password links', () => {
+  it('reads the token from the address fragment', () => {
+    expect(tokenFromHash('#token=abc-123')).toBe('abc-123');
+    expect(tokenFromHash('#token=')).toBeUndefined();
+    expect(tokenFromHash('')).toBeUndefined();
+  });
+
+  it('counts the resend wait down in minutes and seconds', () => {
+    expect(formatCountdown(60)).toBe('1:00');
+    expect(formatCountdown(9.2)).toBe('0:10');
+    expect(formatCountdown(-3)).toBe('0:00');
+  });
+});
+
+describe('ForgotPasswordForm', () => {
+  it('asks for the login before sending anything', async () => {
+    const calls = stubAuthRoutes({});
+    renderAuth(<ForgotPasswordForm />);
+    await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByText('Enter your email or employee ID.')).toBeInTheDocument();
+    expect(calls).toHaveLength(0);
+  });
+
+  it('sends the link in the page language and waits before offering another', async () => {
+    const calls = stubAuthRoutes({ '/api/auth/password/forgot': [{ status: 202 }] });
+    renderAuth(<ForgotPasswordForm />);
+    await userEvent.type(screen.getByLabelText('Email or employee ID'), '  FG-0042 ');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByRole('heading', { name: 'Check your inbox' })).toBeInTheDocument();
+    expect(screen.getByText(/If FG-0042 belongs to an account/)).toBeInTheDocument();
+    expect(screen.getByText('Send again in 1:00')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send again' })).not.toBeInTheDocument();
+    expect(calls).toEqual([
+      { path: '/api/auth/password/forgot', body: { login: 'FG-0042', language: 'en' } },
+    ]);
+  });
+
+  it('explains too many requests', async () => {
+    stubAuthRoutes({
+      '/api/auth/password/forgot': [{ status: 429, body: { status: 429, code: 'RATE_LIMITED' } }],
+    });
+    renderAuth(<ForgotPasswordForm />);
+    await userEvent.type(screen.getByLabelText('Email or employee ID'), 'FG-0042');
+    await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByText('Too many requests')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Check your inbox' })).not.toBeInTheDocument();
+  });
+});
+
+describe('SetPasswordForm', () => {
+  const info = {
+    displayName: 'Arben Krasniqi',
+    login: 'arben@example.test',
+    purpose: 'INVITATION',
+    expiresAt: '2026-12-10T12:00:00Z',
+  };
+
+  function openLink(path: string) {
+    window.history.replaceState(null, '', path);
+  }
+
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('takes the token out of the address, greets the new employee and sets the password', async () => {
+    openLink('/accept-invitation#token=invite-1');
+    const calls = stubAuthRoutes({
+      '/api/auth/password/token-info': [{ status: 200, body: info }],
+      '/api/auth/password/reset': [{ status: 204 }],
+    });
+    renderAuth(<SetPasswordForm purpose="INVITATION" />);
+    expect(await screen.findByRole('heading', { name: 'Welcome, Arben Krasniqi' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('');
+    expect(window.location.pathname).toBe('/accept-invitation');
+
+    await userEvent.type(screen.getByLabelText('New password'), 'a-new-password');
+    await userEvent.type(screen.getByLabelText('Repeat new password'), 'a-new-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Set password' }));
+    expect(await screen.findByRole('heading', { name: 'Your account is ready' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute('href', '/sign-in');
+    expect(calls).toEqual([
+      { path: '/api/auth/password/token-info', body: { token: 'invite-1' } },
+      { path: '/api/auth/password/reset', body: { token: 'invite-1', newPassword: 'a-new-password' } },
+    ]);
+  });
+
+  it('checks the new password before sending it', async () => {
+    openLink('/reset-password#token=reset-1');
+    const calls = stubAuthRoutes({
+      '/api/auth/password/token-info': [{ status: 200, body: { ...info, purpose: 'PASSWORD_RESET' } }],
+    });
+    renderAuth(<SetPasswordForm purpose="PASSWORD_RESET" />);
+    await userEvent.type(await screen.findByLabelText('New password'), 'short');
+    await userEvent.type(screen.getByLabelText('Repeat new password'), 'shorter');
+    await userEvent.click(screen.getByRole('button', { name: 'Save new password' }));
+    expect(await screen.findByText('Use at least 8 characters.')).toBeInTheDocument();
+    expect(screen.getByText("The passwords don't match.")).toBeInTheDocument();
+    expect(calls).toHaveLength(1);
+  });
+
+  it('shows the backend rule for a password that is too short', async () => {
+    openLink('/reset-password#token=reset-1');
+    stubAuthRoutes({
+      '/api/auth/password/token-info': [{ status: 200, body: { ...info, purpose: 'PASSWORD_RESET' } }],
+      '/api/auth/password/reset': [
+        {
+          status: 400,
+          body: {
+            status: 400,
+            code: 'VALIDATION_FAILED',
+            fieldErrors: [{ field: 'newPassword', code: 'TOO_SHORT' }],
+          },
+        },
+      ],
+    });
+    renderAuth(<SetPasswordForm purpose="PASSWORD_RESET" />);
+    await userEvent.type(await screen.findByLabelText('New password'), 'eight-ch');
+    await userEvent.type(screen.getByLabelText('Repeat new password'), 'eight-ch');
+    await userEvent.click(screen.getByRole('button', { name: 'Save new password' }));
+    expect(
+      await screen.findByText("This password is too short for your company's rules. Choose a longer one."),
+    ).toBeInTheDocument();
+  });
+
+  it('offers a new link when the reset link is spent', async () => {
+    openLink('/reset-password#token=old');
+    stubAuthRoutes({
+      '/api/auth/password/token-info': [
+        { status: 400, body: { status: 400, code: 'AUTH_RESET_TOKEN_INVALID' } },
+      ],
+    });
+    renderAuth(<SetPasswordForm purpose="PASSWORD_RESET" />);
+    expect(await screen.findByRole('heading', { name: 'This link no longer works' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Request a new link' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
+  });
+
+  it('treats an address without a token as a broken invitation without asking the server', async () => {
+    openLink('/accept-invitation');
+    const calls = stubAuthRoutes({});
+    renderAuth(<SetPasswordForm purpose="INVITATION" />);
+    expect(await screen.findByRole('heading', { name: 'This link no longer works' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Request a new link' })).not.toBeInTheDocument();
+    expect(calls).toHaveLength(0);
   });
 });

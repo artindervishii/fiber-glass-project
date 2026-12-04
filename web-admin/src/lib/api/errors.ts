@@ -1,11 +1,7 @@
 import type { components } from '@/api/schema';
 
 export type Problem = components['schemas']['Problem'];
-/**
- * Error codes from the contract, plus AUTH_MFA_SETUP_REQUIRED: the backend already sends it while two-step
- * setup is pending, but the exported openapi.json does not list it yet. Drop the addition once it does.
- */
-export type ErrorCode = Problem['code'] | 'AUTH_MFA_SETUP_REQUIRED';
+export type ErrorCode = Problem['code'];
 export type FieldError = components['schemas']['FieldError'];
 export type FieldErrorCode = FieldError['code'];
 
@@ -51,8 +47,21 @@ export class ApiError extends Error {
     return this.status === 401;
   }
 
+  /** Someone else saved the record first (409 CONFLICT): show the "record changed elsewhere" reload dialog. */
+  get isConflict(): boolean {
+    return this.code === 'CONFLICT';
+  }
+
   get isConnectivity(): boolean {
     return this.kind === 'network' || this.kind === 'timeout';
+  }
+
+  /**
+   * The request did not reach a working backend: no connection, a timeout, or the dashboard server answering
+   * 502/503/504 because the backend is down. Shown as "Connection problem" rather than as a refusal.
+   */
+  get isUnreachable(): boolean {
+    return this.isConnectivity || this.status === 502 || this.status === 503 || this.status === 504;
   }
 
   static fromProblem(status: number, body: unknown): ApiError {

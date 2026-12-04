@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { readNext, type SearchParams } from '@/features/auth/params';
+import { readIdleMinutes, readNext, type SearchParams } from '@/features/auth/params';
 import { SignInForm } from '@/features/auth/SignInForm';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,7 +8,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('sessionExpired.title') };
 }
 
-/** Where ended sessions land (the proxy clears the cookies first): sign in again and return to `next`. */
+/**
+ * Where ended sessions land (the proxy clears the cookies first): sign in again and return to `next`. `idle` says
+ * the browser signed out after that many minutes without input.
+ */
 export default async function SessionExpiredPage({ searchParams }: { searchParams: SearchParams }) {
-  return <SignInForm next={await readNext(searchParams)} sessionExpired />;
+  return (
+    <SignInForm
+      next={await readNext(searchParams)}
+      sessionExpired
+      idleMinutes={await readIdleMinutes(searchParams)}
+    />
+  );
 }

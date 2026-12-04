@@ -23,9 +23,13 @@ export interface SelectProps<V extends string = string> {
   /** Accessible name when the select is not inside a Field. */
   'aria-label'?: string;
   name?: string;
+  /** The trigger's id; inside a Field it takes the field's id. */
+  id?: string;
   className?: string;
   /** Width of the menu follows the trigger unless set. */
   contentClassName?: string;
+  /** Shown in the trigger instead of the chosen option's label, e.g. a short form of it. */
+  valueLabel?: ReactNode;
 }
 
 /** Select with the drawn chevron and a menu that marks the chosen item with a check. */
@@ -38,8 +42,10 @@ export function Select<V extends string = string>({
   disabled,
   invalid,
   name,
+  id,
   className,
   contentClassName,
+  valueLabel,
   'aria-label': ariaLabel,
 }: SelectProps<V>) {
   const field = useFieldControl();
@@ -53,7 +59,7 @@ export function Select<V extends string = string>({
       required={field.required}
     >
       <SelectPrimitive.Trigger
-        id={field.id}
+        id={id ?? field.id}
         aria-label={ariaLabel}
         aria-invalid={isInvalid || undefined}
         aria-describedby={field.describedBy}
@@ -66,7 +72,7 @@ export function Select<V extends string = string>({
         )}
       >
         <span className="min-w-0 truncate">
-          <SelectPrimitive.Value placeholder={placeholder} />
+          <SelectPrimitive.Value placeholder={placeholder}>{valueLabel}</SelectPrimitive.Value>
         </span>
         <SelectPrimitive.Icon asChild>
           <ChevronDown aria-hidden className="size-16 shrink-0 text-admin-text-tertiary" strokeWidth={1.75} />

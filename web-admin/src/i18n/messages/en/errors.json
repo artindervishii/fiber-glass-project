@@ -24,7 +24,6 @@
     "DOCUMENT_TYPE_NOT_ALLOWED": "Please choose a photo or a PDF.",
     "RATE_LIMITED": "Too many attempts. Please wait a moment.",
     "INTERNAL_ERROR": "Something went wrong on our side. Please try again.",
-    "NOT_IMPLEMENTED": "This isn't available yet.",
     "AUTH_MFA_REQUIRED": "Enter the code from your authenticator app to continue.",
     "AUTH_MFA_INVALID": "This code is not correct. Check your authenticator app and try again.",
     "AUTH_MFA_SETUP_REQUIRED": "Set up two-step sign-in to continue.",

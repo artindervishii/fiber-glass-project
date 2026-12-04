@@ -31,7 +31,10 @@ export interface SessionCookieNames {
   access: string;
   refresh: string;
   device: string;
-  /** Marker that a session existed on this browser: tells "expired" apart from "never signed in". Holds no token. */
+  /**
+   * Marker that a session existed on this browser: tells "expired" apart from "never signed in". Holds no token:
+   * `p` (remembered) or `s`, then the backend's inactivity window in minutes (`p.30`).
+   */
   session: string;
   /** Two-step sign-in challenge between the password and the code (minutes at most). */
   mfaChallenge: string;
@@ -88,6 +91,9 @@ function secondsUntil(instant: string, nowMs: number): number {
 /**
  * Stores a token pair. A remembered sign-in keeps cookies until the refresh token expires (the backend's
  * sliding web-session window); otherwise they are session cookies that end with the browser.
+ *
+ * A dashboard refresh token lasts exactly the company's inactivity window, so its lifetime at issue is that window.
+ * The marker keeps it for the browser's own inactivity sign-out, which only an admin could read from the settings.
  */
 export function writeSessionCookies(
   jar: CookieWriter,
@@ -97,12 +103,14 @@ export function writeSessionCookies(
   nowMs = Date.now(),
 ): void {
   const names = cookieNames(context);
-  const lifetime = persistent ? secondsUntil(tokens.refreshTokenExpiresAt, nowMs) : undefined;
+  const remaining = secondsUntil(tokens.refreshTokenExpiresAt, nowMs);
+  const lifetime = persistent ? remaining : undefined;
+  const windowMinutes = Math.round(remaining / 60);
   jar.set(names.access, tokens.accessToken, baseOptions(context, lifetime));
   jar.set(names.refresh, tokens.refreshToken, baseOptions(context, lifetime));
   jar.set(
     names.session,
-    persistent ? 'p' : 's',
+    `${persistent ? 'p' : 's'}${windowMinutes > 0 ? `.${windowMinutes}` : ''}`,
     baseOptions(context, persistent ? MARKER_MAX_AGE : undefined),
   );
 }
@@ -124,17 +132,21 @@ export interface SessionCookies {
   deviceId?: string;
   persistent: boolean;
   hadSession: boolean;
+  /** The backend's inactivity window in minutes, as the last sign-in or refresh gave it. */
+  idleMinutes?: number;
 }
 
 export function readSessionCookies(jar: CookieReader, context: CookieContext): SessionCookies {
   const names = cookieNames(context);
-  const marker = jar.get(names.session)?.value;
+  const marker = /^([ps])(?:\.(\d{1,5}))?$/.exec(jar.get(names.session)?.value ?? '');
+  const idleMinutes = marker?.[2] ? Number(marker[2]) : undefined;
   return {
     accessToken: jar.get(names.access)?.value || undefined,
     refreshToken: jar.get(names.refresh)?.value || undefined,
     deviceId: jar.get(names.device)?.value || undefined,
-    persistent: marker === 'p',
-    hadSession: marker === 'p' || marker === 's',
+    persistent: marker?.[1] === 'p',
+    hadSession: marker !== null,
+    ...(idleMinutes ? { idleMinutes } : {}),
   };
 }
 

@@ -9,6 +9,9 @@ export const AUTH_ROUTES = {
   twoStepSetup: '/two-step-setup',
   changePassword: '/change-password',
   accessDenied: '/access-denied',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
+  acceptInvitation: '/accept-invitation',
 } as const;
 
 /** Pages reachable without a session. */
@@ -18,7 +21,7 @@ export const PUBLIC_PATHS = [
   '/forgot-password',
   '/reset-password',
   '/two-step',
-  '/invitation',
+  '/accept-invitation',
 ] as const;
 
 /** Pages that render with or without a session. */

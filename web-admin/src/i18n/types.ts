@@ -2,6 +2,7 @@ import type common from './messages/en/common.json';
 import type errors from './messages/en/errors.json';
 import type auth from './messages/en/auth.json';
 import type shell from './messages/en/shell.json';
+import type alerts from './messages/en/alerts.json';
 import type dashboard from './messages/en/dashboard.json';
 import type employees from './messages/en/employees.json';
 import type teams from './messages/en/teams.json';
@@ -22,6 +23,7 @@ export interface Messages {
   errors: typeof errors;
   auth: typeof auth;
   shell: typeof shell;
+  alerts: typeof alerts;
   dashboard: typeof dashboard;
   employees: typeof employees;
   teams: typeof teams;

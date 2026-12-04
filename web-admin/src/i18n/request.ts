@@ -1,6 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
-import { isLocale, LOCALE_COOKIE, negotiateLocale } from './config';
+import { FORMAT_LOCALES, isLocale, LOCALE_COOKIE, negotiateLocale } from './config';
 import { loadMessages } from './messages';
 import { TIME_ZONE_COOKIE, validTimeZone } from './timeZone';
 
@@ -11,7 +11,7 @@ export default getRequestConfig(async () => {
     ? fromCookie
     : negotiateLocale((await headers()).get('accept-language'));
   return {
-    locale,
+    locale: FORMAT_LOCALES[locale],
     messages: await loadMessages(locale),
     timeZone: validTimeZone(cookieStore.get(TIME_ZONE_COOKIE)?.value) ?? 'UTC',
   };

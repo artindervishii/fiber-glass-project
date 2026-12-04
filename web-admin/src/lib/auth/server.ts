@@ -18,9 +18,18 @@ export type ServerAccess =
   | { kind: 'mfa-setup-required' }
   | { kind: 'unavailable'; reference?: string };
 
-async function accessToken(): Promise<string | undefined> {
+async function sessionCookies() {
   const context = cookieContext(await headers());
-  return readSessionCookies(await cookies(), context).accessToken;
+  return readSessionCookies(await cookies(), context);
+}
+
+async function accessToken(): Promise<string | undefined> {
+  return (await sessionCookies()).accessToken;
+}
+
+/** The backend's inactivity window for this session in minutes, for the browser's own inactivity sign-out. */
+export async function getSessionIdleMinutes(): Promise<number | undefined> {
+  return (await sessionCookies()).idleMinutes;
 }
 
 /** GET /me/access for the protected layout, with the access token from the request's cookies (once per request). */

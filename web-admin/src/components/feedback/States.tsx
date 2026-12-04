@@ -1,6 +1,6 @@
 'use client';
 
-import { CloudOff, Copy, RotateCw, SearchX } from 'lucide-react';
+import { CloudOff, Copy, RotateCw, Search, SearchX } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { cn } from '@/lib/cn';
@@ -53,9 +53,50 @@ export interface EmptyStateProps extends Omit<StateTileProps, 'icon'> {
   icon?: ReactNode;
 }
 
-/** Nothing to show yet, or nothing matches the filters (pass a SearchX icon and a "Clear filters" action). */
+/** Nothing to show yet; for a search or filters that match nothing use NoResults. */
 export function EmptyState({ icon, ...props }: EmptyStateProps) {
   return <StateTile icon={icon ?? <SearchX strokeWidth={1.75} />} {...props} />;
+}
+
+export interface NoResultsProps {
+  /** The search text, quoted in the generic title. */
+  query?: string;
+  /** Names what was searched ("No employees match “krasnici”"); replaces the generic title. */
+  title?: ReactNode;
+  /** Which filters are on and where else the record could be ("Inactive employees are on their own tab."). */
+  children?: ReactNode;
+  /** Clears the search and every filter: the first action ("Clear filters" when there is no search text). */
+  onClear?: () => void;
+  /** A second way on ("Search all 55 employees"). */
+  action?: ReactNode;
+  className?: string;
+}
+
+/** No search results (16 System States): what was searched, why nothing matched, clear the search and filters. */
+export function NoResults({ query, title, children, onClear, action, className }: NoResultsProps) {
+  const t = useTranslations('common');
+  return (
+    <StateTile
+      live
+      className={className}
+      icon={<Search strokeWidth={1.75} />}
+      title={title ?? (query ? t('states.noMatchQuery', { query }) : t('table.emptyFilteredTitle'))}
+      actions={
+        onClear || action ? (
+          <>
+            {onClear ? (
+              <Button variant="primary" onClick={onClear}>
+                {query ? t('actions.clearSearchAndFilters') : t('actions.clearFilters')}
+              </Button>
+            ) : null}
+            {action}
+          </>
+        ) : undefined
+      }
+    >
+      {children ?? t('table.emptyFilteredBody')}
+    </StateTile>
+  );
 }
 
 export interface ErrorStateProps {
@@ -107,7 +148,7 @@ export function ErrorState({
     <StateTile
       live
       className={className}
-      icon={apiError.isConnectivity ? <CloudOff strokeWidth={1.75} /> : <RotateCw strokeWidth={1.75} />}
+      icon={apiError.isUnreachable ? <CloudOff strokeWidth={1.75} /> : <RotateCw strokeWidth={1.75} />}
       title={title ?? t('states.errorTitle')}
       actions={
         <>

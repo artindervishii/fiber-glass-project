@@ -2,6 +2,7 @@
 import { POST as login } from '@/app/api/auth/login/route';
 import { POST as logout } from '@/app/api/auth/logout/route';
 import { POST as verify } from '@/app/api/auth/mfa/verify/route';
+import { POST as password } from '@/app/api/auth/password/[action]/route';
 import { POST as refreshNow } from '@/app/api/auth/session/refresh/route';
 import { accessToken, browserRequest, json, setCookies, stubBackend, tokenResponse } from '@/test/bff';
 import { resetRefreshStore } from './refresh';
@@ -211,5 +212,93 @@ describe('POST /api/auth/logout', () => {
     const cookies = setCookies(response);
     expect(cookies.get('fg_rt')).toMatchObject({ value: '', maxAge: 0 });
     expect(cookies.get('fg_s')).toMatchObject({ value: '', maxAge: 0 });
+  });
+});
+
+describe('POST /api/auth/password/[action]', () => {
+  const action = (name: string) => ({ params: Promise.resolve({ action: name }) });
+
+  it('asks for a reset link without a session and answers like the backend', async () => {
+    const calls = stubBackend({
+      'POST /api/v1/auth/password/forgot': () => new Response(null, { status: 202 }),
+    });
+    const response = await password(
+      browserRequest('/api/auth/password/forgot', {
+        body: { login: ' FG-0042 ', language: 'de' },
+        headers: { 'x-forwarded-for': '203.0.113.7' },
+      }),
+      action('forgot'),
+    );
+    expect(response.status).toBe(202);
+    expect(calls[0]?.body).toEqual({ login: 'FG-0042', language: 'de' });
+    expect(calls[0]?.headers.get('authorization')).toBeNull();
+    expect(calls[0]?.headers.get('x-forwarded-for')).toBe('203.0.113.7');
+  });
+
+  it('passes the link details through uncached', async () => {
+    const info = {
+      displayName: 'Arben',
+      login: 'FG-0042',
+      purpose: 'PASSWORD_RESET',
+      expiresAt: '2026-12-10T12:00:00Z',
+    };
+    const calls = stubBackend({ 'POST /api/v1/auth/password/token-info': () => json(200, info) });
+    const response = await password(
+      browserRequest('/api/auth/password/token-info', { body: { token: 'tok-1' } }),
+      action('token-info'),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual(info);
+    expect(calls[0]?.body).toEqual({ token: 'tok-1' });
+  });
+
+  it('forwards a spent link without the backend detail', async () => {
+    stubBackend({
+      'POST /api/v1/auth/password/reset': () =>
+        json(400, { status: 400, code: 'AUTH_RESET_TOKEN_INVALID', detail: 'token 1234 expired' }),
+    });
+    const response = await password(
+      browserRequest('/api/auth/password/reset', { body: { token: 'tok-1', newPassword: 'a-new-password' } }),
+      action('reset'),
+    );
+    expect(response.status).toBe(400);
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ code: 'AUTH_RESET_TOKEN_INVALID' });
+    expect(body).not.toHaveProperty('detail');
+  });
+
+  it('keeps the wait of a rate limit', async () => {
+    stubBackend({
+      'POST /api/v1/auth/password/forgot': () =>
+        json(429, { status: 429, code: 'RATE_LIMITED' }, { 'retry-after': '120' }),
+    });
+    const response = await password(
+      browserRequest('/api/auth/password/forgot', { body: { login: 'FG-0042', language: 'en' } }),
+      action('forgot'),
+    );
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('120');
+  });
+
+  it('refuses other sites, unknown actions and bodies it cannot use', async () => {
+    const calls = stubBackend({});
+    const crossSite = browserRequest('/api/auth/password/reset', {
+      body: { token: 't', newPassword: 'a-new-password' },
+      headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' },
+    });
+    expect((await password(crossSite, action('reset'))).status).toBe(403);
+    const unknown = browserRequest('/api/auth/password/change', { body: {} });
+    expect((await password(unknown, action('change'))).status).toBe(404);
+    const short = await password(
+      browserRequest('/api/auth/password/reset', { body: { token: 't', newPassword: 'short' } }),
+      action('reset'),
+    );
+    expect(short.status).toBe(400);
+    expect(await short.json()).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      fieldErrors: [{ field: 'newPassword', code: 'TOO_SHORT' }],
+    });
+    expect(calls).toHaveLength(0);
   });
 });

@@ -94,6 +94,7 @@ export const STATUS_STYLES = {
   INVITED: { tone: 'accent', icon: Mail },
   INACTIVE: { tone: 'neutral' },
   PLANNING: { tone: 'accent' },
+  PLANNED: { tone: 'accent' },
   ON_HOLD: { tone: 'warning', icon: Pause },
   COMPLETED: { tone: 'neutral', icon: Check },
   ARCHIVED: { tone: 'dashed' },

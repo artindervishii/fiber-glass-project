@@ -201,4 +201,29 @@ describe('DataTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalled();
   });
+
+  it('says what is loading beside the filters, also while another page loads', () => {
+    const table = (status: 'pending' | 'success', fetching = false) => (
+      <DataTable
+        label="Employees"
+        columns={columns}
+        data={status === 'pending' ? noRows : people}
+        getRowId={(p) => p.id}
+        status={status}
+        empty={null}
+        toolbar={<input aria-label="Search" />}
+        loadingLabel="Loading employees…"
+        fetching={fetching}
+      />
+    );
+    const { rerender } = renderWithProviders(table('pending'));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading employees…');
+
+    rerender(table('success'));
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    rerender(table('success', true));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading employees…');
+    expect(screen.getByRole('cell', { name: 'Arben Krasniqi' })).toBeInTheDocument();
+  });
 });

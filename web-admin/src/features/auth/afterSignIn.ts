@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { useLanguage } from '@/i18n/useLanguage';
 import { useCallback } from 'react';
 import { isLocale } from '@/i18n/config';
 import { AUTH_ROUTES, safeNextPath, withNext } from '@/lib/auth/routes';
@@ -26,7 +26,7 @@ export function pathAfterSignIn(
 /** Opens the next page after sign-in, in the account's language, with nothing cached from before. */
 export function useFinishSignIn(next: string | undefined): (result: SignInResult) => void {
   const router = useRouter();
-  const locale = useLocale();
+  const locale = useLanguage();
   const queryClient = useQueryClient();
   return useCallback(
     (result: SignInResult) => {

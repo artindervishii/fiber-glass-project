@@ -22,6 +22,7 @@ import { type KeyboardEvent, type ReactNode, useMemo } from 'react';
 import { cn } from '@/lib/cn';
 import type { Page, SortState } from '@/lib/api/pagination';
 import { Button } from '../button/Button';
+import { Spinner } from '../button/Spinner';
 import { ErrorState } from '../feedback/States';
 import { Skeleton } from '../feedback/Skeleton';
 import { Checkbox } from '../form/Choice';
@@ -111,6 +112,10 @@ export interface DataTableProps<T extends RowData> {
   density?: keyof typeof rowHeights;
   /** Number of skeleton rows while loading. */
   loadingRows?: number;
+  /** Busy text at the right of the filter bar ("Loading employees…"); defaults to "Loading…". */
+  loadingLabel?: string;
+  /** Another page or filter is loading while the current rows stay: shows the busy text too. */
+  fetching?: boolean;
   className?: string;
 }
 
@@ -145,9 +150,12 @@ export function DataTable<T extends RowData>({
   bulkBar,
   density = 'default',
   loadingRows = 5,
+  loadingLabel,
+  fetching = false,
   className,
 }: DataTableProps<T>) {
   const t = useTranslations('common.table');
+  const tCommon = useTranslations('common');
   const selectable = rowSelection !== undefined && onRowSelectionChange !== undefined;
 
   const sorting = useMemo<SortingState>(
@@ -258,6 +266,17 @@ export function DataTable<T extends RowData>({
         {toolbar ? (
           <div className="flex flex-wrap items-center gap-8 border-b border-admin-border-default px-16 py-12">
             {toolbar}
+            <span
+              role="status"
+              className="ml-auto flex items-center gap-6 fga-caption text-admin-text-tertiary"
+            >
+              {status === 'pending' || fetching ? (
+                <>
+                  <Spinner className="size-14" />
+                  {loadingLabel ?? tCommon('loading')}
+                </>
+              ) : null}
+            </span>
           </div>
         ) : null}
         <div className="overflow-x-auto">
@@ -325,8 +344,11 @@ export function DataTable<T extends RowData>({
                       <td key={column.id} className="px-12 first:pl-16 last:pr-16">
                         {columnIndex === (selectable ? 1 : 0) ? (
                           <span className="flex items-center gap-12">
-                            <Skeleton round className="size-28" />
-                            <Skeleton className="h-12 w-3/4" />
+                            <Skeleton round className="size-28 shrink-0" />
+                            <span className="flex flex-1 flex-col gap-6">
+                              <Skeleton className="h-10 w-3/4" />
+                              <Skeleton className="h-8 w-1/2" />
+                            </span>
                           </span>
                         ) : column.id.startsWith('__') ? null : (
                           <Skeleton className="h-12 w-2/3" />
