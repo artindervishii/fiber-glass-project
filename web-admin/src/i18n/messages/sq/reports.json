@@ -1,4 +1,602 @@
 {
+  "title": "Raporte & eksporte",
+  "subtitle": "Të dhëna të stafit për HR, pagat dhe drejtimin",
+  "denied": "Roli juaj nuk mund të krijojë raporte. Pyetni një administrator nëse ju duhet.",
+  "backToReports": "Kthehu te raportet",
+  "tabs": {
+    "label": "Seksionet e raporteve",
+    "reports": "Raporte",
+    "exports": "Historiku i eksporteve",
+    "schedules": "Eksporte të planifikuara"
+  },
+  "catalog": {
+    "noticeTitle": "Raportet tregojnë orë të regjistruara dhe të miratuara",
+    "noticeBody": "Ato nuk llogaritin paga dhe nuk vlerësojnë punonjësit. Përgatitja e pagave ia kalon orët e miratuara shërbimit tuaj të pagave.",
+    "label": "Raporte",
+    "loading": "Raportet po ngarkohen…",
+    "emptyTitle": "Asnjë raport për rolin tuaj",
+    "emptyBody": "Roli juaj nuk mund të hapë asnjë raport. Pyetni një administrator nëse ju duhet.",
+    "never": "Asnjëherë",
+    "configure": "Konfiguro",
+    "configureReport": "Konfiguro {report}",
+    "columns": {
+      "report": "Raporti",
+      "use": "Përdorimi i zakonshëm",
+      "formats": "Formatet",
+      "lastExport": "Eksporti juaj i fundit",
+      "action": "Veprimi"
+    },
+    "TIMESHEET_SUMMARY": {
+      "name": "Përmbledhje e orëve",
+      "description": "Orë të regjistruara, kontraktuale dhe që mungojnë për punonjës në një periudhë",
+      "use": "HR, përgjegjësit"
+    },
+    "ATTENDANCE_SESSIONS": {
+      "name": "Prania e punonjësve",
+      "description": "Hyrja, dalja, pushimet dhe vendndodhjet për çdo seancë",
+      "use": "Përgjegjësit, HR"
+    },
+    "LEAVE_REQUESTS": {
+      "name": "Kërkesat për leje",
+      "description": "Kërkesa me llojin, statusin, ditët dhe vendimin",
+      "use": "HR"
+    },
+    "LEAVE_BALANCES": {
+      "name": "Bilancet e lejeve",
+      "description": "E drejta, ditët e përdorura, të planifikuara dhe të mbetura",
+      "use": "HR"
+    },
+    "WORKING_HOURS": {
+      "name": "Orët e punës",
+      "description": "Orët e regjistruara për punonjës dhe ditë",
+      "use": "HR, drejtimi"
+    },
+    "OVERTIME": {
+      "name": "Orët shtesë",
+      "description": "Orët mbi kohën e kontratës, për javë",
+      "use": "HR, pagat"
+    },
+    "BREAK_DURATIONS": {
+      "name": "Kohëzgjatja e pushimeve",
+      "description": "Pushimet e regjistruara krahasuar me rregullat e pushimit",
+      "use": "HR"
+    },
+    "MONTHLY_TIMESHEETS": {
+      "name": "Fletët mujore të orëve",
+      "description": "Një fletë orësh për punonjës për një muaj kalendarik",
+      "use": "Pagat, kontabiliteti"
+    },
+    "ABSENCES": {
+      "name": "Raporti i mungesave",
+      "description": "Leje, ditë sëmundjeje dhe ditë pune pa regjistrim",
+      "use": "HR, drejtimi"
+    },
+    "TEAM_HOURS": {
+      "name": "Orët e skuadrave",
+      "description": "Orë të regjistruara dhe kontraktuale për skuadër",
+      "use": "Drejtimi"
+    },
+    "PROJECT_HOURS": {
+      "name": "Orët e projekteve",
+      "description": "Orë të regjistruara për projekt dhe kantier",
+      "use": "Menaxherët e projekteve"
+    },
+    "PAYROLL_PREPARATION": {
+      "name": "Përgatitja e pagave",
+      "description": "Orë të miratuara, orë shtesë dhe mungesa për shërbimin e pagave",
+      "use": "Pagat, kontabiliteti"
+    }
+  },
+  "columns": {
+    "employeeNumber": "Nr. i punonjësit",
+    "employeeName": "Emri",
+    "team": "Skuadra",
+    "from": "Nga",
+    "to": "Deri",
+    "targetMinutes": "Sipas kontratës",
+    "workedMinutes": "Të regjistruara",
+    "creditedMinutes": "Të kredituara",
+    "breakMinutes": "Pushimet",
+    "overtimeMinutes": "Orë shtesë",
+    "remainingMinutes": "Të mbetura",
+    "missingMinutes": "Që mungojnë",
+    "workingDays": "Ditë pune",
+    "workedDays": "Ditë të punuara",
+    "openIssueDays": "Ditë me çështje të hapura",
+    "missingClockOutDays": "Dalje që mungojnë",
+    "correctionPendingDays": "Korrigjime në pritje",
+    "needsReviewDays": "Ditë për t’u shqyrtuar",
+    "incompleteDays": "Ditë të paplota",
+    "workDate": "Data",
+    "timeZone": "Zona kohore",
+    "startedAt": "Fillimi",
+    "endedAt": "Mbarimi",
+    "status": "Statusi",
+    "jobSite": "Kantieri",
+    "flags": "Shënime",
+    "startLocationStatus": "Vendndodhja në fillim",
+    "startLatitude": "Gjerësia në fillim",
+    "startLongitude": "Gjatësia në fillim",
+    "startAccuracyMeters": "Saktësia në fillim (m)",
+    "startAddress": "Adresa në fillim",
+    "stopLocationStatus": "Vendndodhja në mbarim",
+    "stopLatitude": "Gjerësia në mbarim",
+    "stopLongitude": "Gjatësia në mbarim",
+    "stopAccuracyMeters": "Saktësia në mbarim (m)",
+    "stopAddress": "Adresa në mbarim",
+    "requestNumber": "Kërkesa",
+    "type": "Lloji",
+    "startDate": "Dita e parë",
+    "endDate": "Dita e fundit",
+    "unpaidDays": "Ditë pa pagesë",
+    "submittedAt": "Dërguar",
+    "decidedAt": "Vendosur",
+    "decidedBy": "Vendosur nga",
+    "year": "Viti",
+    "entitlementDays": "E drejta",
+    "carriedOverDays": "Të bartura",
+    "carryOverExpiresOn": "Bartja skadon",
+    "adjustmentDays": "Rregullime",
+    "totalDays": "Gjithsej",
+    "usedDays": "Të përdorura",
+    "approvedUpcomingDays": "Të planifikuara",
+    "pendingDays": "Në pritje",
+    "remainingDays": "Të mbetura",
+    "date": "Data",
+    "week": "Java",
+    "dayType": "Lloji i ditës",
+    "firstStartAt": "Fillimi i parë",
+    "lastEndAt": "Mbarimi i fundit",
+    "leaveType": "Leja",
+    "statuses": "Statusi",
+    "restMinutes": "Koha mes seancave",
+    "requiredBreakMinutes": "Pushimi i detyrueshëm",
+    "breakShortfallMinutes": "Pushim që mungon",
+    "breakTooShort": "Pushim shumë i shkurtër",
+    "start": "Fillimi",
+    "end": "Mbarimi",
+    "projects": "Projektet",
+    "approvalStatus": "Miratimi",
+    "absence": "Mungesa",
+    "leaveStatus": "Statusi i kërkesës",
+    "employees": "Punonjës",
+    "projectCode": "Kodi i projektit",
+    "project": "Projekti",
+    "sessions": "Seanca",
+    "annualLeaveDays": "Ditë leje",
+    "sickDays": "Ditë sëmundjeje",
+    "unpaidLeaveDays": "Ditë leje pa pagesë",
+    "otherLeaveDays": "Leje të tjera",
+    "holidays": "Festa",
+    "excludedDays": "Ditë të lëna jashtë",
+    "approvedWeeks": "Java të miratuara",
+    "weeks": "Java"
+  },
+  "values": {
+    "yes": "Po",
+    "no": "Jo",
+    "dayType": {
+      "WORKDAY": "Ditë pune",
+      "WEEKEND": "Fundjavë",
+      "HOLIDAY": "Festë zyrtare"
+    },
+    "approval": {
+      "NOT_REVIEWED": "Pa u shqyrtuar",
+      "APPROVED": "Miratuar",
+      "CLARIFICATION_REQUESTED": "Kërkohet sqarim",
+      "REOPENED": "Rihapur",
+      "PARTLY_APPROVED": "Pjesërisht e miratuar",
+      "NOT_APPROVED": "E pamiratuar"
+    },
+    "marks": {
+      "CORRECTED": "Korrigjuar",
+      "CROSSES_MIDNIGHT": "Kalon mesnatën",
+      "BREAK_TOO_SHORT": "Pushim shumë i shkurtër",
+      "OVER_DAILY_LIMIT": "Mbi kufirin ditor",
+      "NEEDS_REVIEW": "Për t’u shqyrtuar",
+      "MISSING_CLOCK_OUT": "Mungon dalja",
+      "CORRECTION_PENDING": "Korrigjim në pritje",
+      "INCOMPLETE": "E paplotë"
+    },
+    "status": {
+      "COMPLETE": "E plotë",
+      "IN_PROGRESS": "Në vazhdim",
+      "MISSING_CLOCK_OUT": "Mungon dalja",
+      "PENDING": "Në pritje",
+      "APPROVED": "Miratuar",
+      "REJECTED": "Refuzuar",
+      "CANCELLED": "Anuluar"
+    },
+    "leaveType": {
+      "ANNUAL": "Leje vjetore",
+      "SICK": "Leje sëmundjeje",
+      "UNPAID": "Leje pa pagesë",
+      "OTHER": "Leje tjetër"
+    },
+    "absence": {
+      "ANNUAL": "Leje vjetore",
+      "SICK": "Leje sëmundjeje",
+      "UNPAID": "Leje pa pagesë",
+      "OTHER": "Leje tjetër",
+      "NO_RECORD": "Pa regjistrim"
+    },
+    "location": {
+      "CAPTURED": "U regjistrua",
+      "UNAVAILABLE": "Nuk ishte e disponueshme",
+      "PERMISSION_DENIED": "Pa leje"
+    },
+    "approvalOption": {
+      "APPROVED_ONLY": "Vetëm fletët e miratuara",
+      "APPROVED_AND_WAITING": "Të miratuara dhe në pritje",
+      "ALL_RECORDED": "Të gjitha orët e regjistruara"
+    }
+  },
+  "formats": {
+    "XLSX": {
+      "name": "Excel",
+      "hint": ".xlsx · një fletë, rreshti i titujve i fiksuar",
+      "perEmployee": ".xlsx · një fletë për punonjës dhe një për totalin"
+    },
+    "CSV": {
+      "name": "CSV",
+      "hint": "E ndarë me pikëpresje · presje dhjetore",
+      "perEmployee": "E ndarë me pikëpresje · presje dhjetore"
+    },
+    "PDF": {
+      "name": "PDF",
+      "hint": "A4 horizontale · me numra faqesh",
+      "perEmployee": "A4 vertikale · një faqe për punonjës me rreshta për nënshkrim"
+    }
+  },
+  "weeks": {
+    "label": "{count, plural, one {Java {weeks}} other {Javët {weeks}}}"
+  },
+  "period": {
+    "year": "Viti {year}",
+    "any": "Çdo kohë"
+  },
+  "filters": {
+    "oneTeam": "1 skuadër",
+    "oneEmployee": "1 punonjës",
+    "oneProject": "1 projekt",
+    "activeOnly": "Punonjësit aktualë",
+    "inactiveOnly": "Ish-punonjësit",
+    "search": "“{search}”",
+    "everything": "Gjithçka që ju lejohet të shihni"
+  },
+  "exportStatus": {
+    "QUEUED": "Në radhë",
+    "RUNNING": "Po shkruhet",
+    "READY": "Gati",
+    "FAILED": "Dështoi",
+    "EXPIRED": "Skadoi",
+    "CANCELLED": "Anuluar"
+  },
+  "approval": {
+    "label": "Statusi i miratimit",
+    "APPROVED_ONLY": {
+      "label": "Vetëm fletët e miratuara",
+      "hint": "Java që i ka miratuar një përgjegjës",
+      "weeks": "{weeks} · {count, plural, one {# fletë orësh} other {# fletë orësh}}",
+      "none": "Asnjë javë e kësaj periudhe nuk është miratuar ende"
+    },
+    "APPROVED_AND_WAITING": {
+      "label": "Të miratuara dhe në pritje të miratimit",
+      "hint": "Edhe javë të mbyllura që s’i ka shqyrtuar askush ende",
+      "running": "Shton {weeks} kur të {count, plural, one {mbyllet} other {mbyllen}}"
+    },
+    "ALL_RECORDED": {
+      "label": "Të gjitha orët e regjistruara",
+      "hint": "Përfshin seancat në vazhdim dhe korrigjimet në pritje"
+    }
+  },
+  "weekNotice": {
+    "oneTitle": "Java {week} nuk është në këtë eksport",
+    "manyTitle": "{weeks} nuk janë plotësisht në këtë eksport",
+    "advice": "Eksportoni sërish pas miratimit, ose përfshini orët e pamiratuara te cilësimet.",
+    "running": "ende në vazhdim",
+    "partly": "{count} nga {total} fletë të përfshira",
+    "partlyApproved": "{count} nga {total} fletë të miratuara",
+    "notApproved": "ende e pamiratuar",
+    "line": "Java {week} · {range}: {reason}"
+  },
+  "exporting": {
+    "title": "Eksporti po përgatitet",
+    "readyTitle": "Eksporti juaj është gati",
+    "failedTitle": "Eksporti dështoi",
+    "cancelledTitle": "Eksporti u anulua",
+    "cancelledBody": "Nuk u shkrua asnjë skedar.",
+    "download": "Shkarko",
+    "downloadFailed": "Skedari nuk u shkarkua dot. {reason}",
+    "readyToast": "Eksporti gati · {rows} rreshta · {size}",
+    "failedToast": "Një eksport dështoi. Arsyeja shfaqet te historiku i eksporteve.",
+    "startFailed": "Eksporti nuk nisi dot. {reason}",
+    "rows": "{count, plural, one {{rows} rresht} other {{rows} rreshta}}",
+    "cancel": "Anulo eksportin",
+    "cancelFailed": "Eksporti nuk u anulua dot. {reason}",
+    "background": "Vazhdo në sfond",
+    "openHistory": "Hap historikun",
+    "close": "Mbyll",
+    "keepWorking": "Mund të vazhdoni punën. Skedari shfaqet te historiku i eksporteve kur të jetë gati.",
+    "queued": "Në pritje të nisjes",
+    "writing": "Po shkruhen rreshtat",
+    "percent": "{percent} %",
+    "rowsOf": "{written} nga {expected} rreshta",
+    "rowsSoFar": "{count, plural, one {{rows} rresht i shkruar} other {{rows} rreshta të shkruar}}"
+  },
+  "templates": {
+    "title": "Shabllonet e mia",
+    "description": "Cilësime të ruajtura për t’i nisur sërish. Vetëm ju i shihni.",
+    "loading": "Shabllonet po ngarkohen…",
+    "empty": "Ende pa shabllone. Ruani një nga cilësimet e një raporti.",
+    "updatedAt": "ruajtur {when}",
+    "open": "Hap",
+    "openNamed": "Hap shabllonin {name}",
+    "deleteNamed": "Fshi shabllonin {name}",
+    "deleteTitle": "Ta fshij këtë shabllon?",
+    "deleteBody": "Shablloni “{name}” fshihet. Eksportet e bëra me të mbeten në historik.",
+    "delete": "Fshi shabllonin",
+    "deleted": "Shablloni “{name}” u fshi",
+    "deleteFailed": "Shablloni nuk u fshi dot",
+    "notFoundTitle": "Shablloni nuk u gjet",
+    "notFoundBody": "Është fshirë, ose i përket dikujt tjetër.",
+    "badge": "Shabllon: {name}",
+    "updated": "Shablloni “{name}” u përditësua",
+    "saved": "Shablloni “{name}” u ruajt",
+    "saveFailed": "Shablloni nuk u ruajt dot. {reason}",
+    "conflictTitle": "Ky shabllon u ndryshua diku tjetër",
+    "conflictBody": "Ringarkojeni për të parë cilësimet e ruajtura, pastaj bëni sërish ndryshimin.",
+    "nameRequired": "Shkruani një emër.",
+    "nameTooLong": "Përdorni deri në 100 shenja.",
+    "nameTaken": "Keni tashmë një shabllon me këtë emër.",
+    "saveTitle": "Ruaj si shabllon",
+    "saveSubtitle": "Ruan raportin, filtrat, kolonat dhe formatin. Periudhën e zgjidhni sa herë që e hapni.",
+    "name": "Emri",
+    "cancel": "Anulo",
+    "save": "Ruaj shabllonin"
+  },
+  "configure": {
+    "loading": "Cilësimet e raportit po ngarkohen…",
+    "description": "Konfiguroni raportin, kontrolloni pamjen paraprake, pastaj eksportoni.",
+    "cancel": "Anulo",
+    "schedule": "Planifiko",
+    "saveTemplate": "Ruaj si shabllon",
+    "updateTemplate": "Përditëso shabllonin",
+    "preview": "Shiko paraprakisht",
+    "exportNow": "Eksporto pa pamje paraprake",
+    "errors": {
+      "searchTooLong": "Përdorni deri në 100 shenja.",
+      "fromRequired": "Zgjidhni ditën e parë.",
+      "toRequired": "Zgjidhni ditën e fundit.",
+      "toBeforeFrom": "Dita e fundit është para ditës së parë.",
+      "tooLong": "Zgjidhni deri në {days} ditë.",
+      "noColumns": "Zgjidhni të paktën një kolonë."
+    },
+    "period": {
+      "title": "Periudha",
+      "description": "Një muaj kalendarik ose çdo interval datash.",
+      "descriptionMax": "Një muaj kalendarik ose një interval deri në {days} ditë.",
+      "presets": {
+        "ANY": "Çdo kohë",
+        "THIS_MONTH": "Ky muaj",
+        "LAST_MONTH": "Muaji i kaluar",
+        "THIS_QUARTER": "Ky tremujor",
+        "CUSTOM": "Interval tjetër"
+      },
+      "anyHint": "Të gjitha kërkesat, cilatdo qofshin datat e tyre.",
+      "from": "Nga",
+      "to": "Deri"
+    },
+    "year": {
+      "title": "Viti",
+      "description": "Bilancet e një viti lejesh.",
+      "label": "Viti i lejeve"
+    },
+    "scope": {
+      "title": "Shtrirja",
+      "description": "Lëreni një filtër bosh për të përfshirë gjithçka që ju lejohet të shihni.",
+      "employee": "Punonjësi",
+      "team": "Skuadra",
+      "project": "Projekti",
+      "active": "Punonjësit",
+      "activeOptions": {
+        "ALL": "Aktualë dhe ish-punonjës",
+        "ACTIVE": "Punonjësit aktualë",
+        "INACTIVE": "Ish-punonjësit"
+      },
+      "leaveType": "Lloji i lejes",
+      "leaveStatus": "Statusi i kërkesës",
+      "any": "Çdo",
+      "search": "Emri, numri ose email-i",
+      "searchHint": "Vetëm punonjësit që përputhen.",
+      "allTeams": "Të gjitha skuadrat",
+      "allProjects": "Të gjitha projektet",
+      "allEmployees": "Të gjithë punonjësit",
+      "oneEmployee": "1 punonjës",
+      "loadingEmployee": "Po ngarkohet…",
+      "searchEmployee": "Kërko punonjës",
+      "typeToSearch": "Shkruani të paktën 2 shkronja.",
+      "searching": "Po kërkohet…",
+      "noMatches": "Asnjë punonjës nuk përputhet.",
+      "clearEmployee": "Të gjithë punonjësit"
+    },
+    "approval": {
+      "title": "Statusi i miratimit",
+      "description": "Pagat zakonisht përdorin vetëm orët e miratuara.",
+      "loading": "Po kontrollohen javët e periudhës…",
+      "failed": "Javët nuk u kontrolluan dot. {reason}"
+    },
+    "columns": {
+      "title": "Kolonat",
+      "description": "Zgjidhni çfarë del në skedar.",
+      "all": "Zgjidhi të gjitha",
+      "none": "Pastro"
+    },
+    "format": {
+      "title": "Formati",
+      "description": "Excel për pagat, CSV për sisteme të tjera, PDF për nënshkrim.",
+      "totals": "Shto një rresht totali për punonjës dhe për të gjithë"
+    },
+    "summary": {
+      "title": "Ky eksport",
+      "report": "Raporti",
+      "period": "Periudha",
+      "scope": "Shtrirja",
+      "approval": "Miratimi",
+      "timesheets": "Fletët e orëve",
+      "timesheetsValue": "{count} nga {total} të përfshira",
+      "columns": "Kolonat",
+      "columnsValue": "{count} nga {total}",
+      "format": "Formati",
+      "totals": "Rreshtat e totalit",
+      "totalsYes": "Të përfshirë",
+      "totalsNo": "Asnjë"
+    }
+  },
+  "schedules": {
+    "label": "Eksporte të planifikuara",
+    "items": "{count, plural, one {eksport i planifikuar} other {eksporte të planifikuara}}",
+    "loading": "Eksportet e planifikuara po ngarkohen…",
+    "columns": {
+      "name": "Emri",
+      "when": "Ekzekutohet",
+      "next": "Herën tjetër",
+      "last": "Herën e fundit",
+      "active": "Aktiv"
+    },
+    "periods": {
+      "NONE": "Të gjitha kërkesat",
+      "PREVIOUS_DAY": "Dita e mëparshme",
+      "PREVIOUS_WEEK": "Java e mëparshme",
+      "PREVIOUS_MONTH": "Muaji i mëparshëm",
+      "CURRENT_YEAR": "Ky vit",
+      "PREVIOUS_YEAR": "Viti i kaluar"
+    },
+    "paused": "Në pauzë",
+    "notRunYet": "Ende pa u ekzekutuar",
+    "activeNamed": "{name} aktiv",
+    "emptyTitle": "Asnjë eksport i planifikuar",
+    "emptyBody": "Hapni një raport, zgjidhni cilësimet dhe planifikojeni.",
+    "openReports": "Hap raportet",
+    "toastResumed": "“{name}” ekzekutohet sërish",
+    "toastPaused": "“{name}” në pauzë",
+    "saveFailed": "Planifikimi nuk u ruajt dot. {reason}",
+    "conflictTitle": "Ky planifikim u ndryshua diku tjetër",
+    "conflictBody": "Ringarkoni për të parë çfarë u ruajt, pastaj bëni sërish ndryshimin.",
+    "when": {
+      "DAILY": "Çdo ditë në {time}",
+      "WEEKLY": "Çdo {day} në {time}",
+      "MONTHLY": "Çdo muaj më {day} në {time}"
+    },
+    "weekdays": {
+      "MONDAY": "e hënë",
+      "TUESDAY": "e martë",
+      "WEDNESDAY": "e mërkurë",
+      "THURSDAY": "e enjte",
+      "FRIDAY": "e premte",
+      "SATURDAY": "e shtunë",
+      "SUNDAY": "e diel"
+    },
+    "frequencies": {
+      "DAILY": "Çdo ditë",
+      "WEEKLY": "Çdo javë",
+      "MONTHLY": "Çdo muaj"
+    },
+    "errors": {
+      "nameRequired": "Shkruani një emër.",
+      "nameTooLong": "Përdorni deri në 100 shenja.",
+      "time": "Shkruani një orë si 06:00.",
+      "periodRequired": "Zgjidhni periudhën që mbulon çdo ekzekutim.",
+      "nameTaken": "Keni tashmë një planifikim me këtë emër."
+    },
+    "updated": "Planifikimi “{name}” u ruajt",
+    "created": "“{name}” u planifikua",
+    "editTitle": "Ndrysho eksportin e planifikuar",
+    "newTitle": "Planifiko këtë eksport",
+    "cancel": "Anulo",
+    "save": "Ruaj",
+    "create": "Planifiko eksportin",
+    "fields": {
+      "name": "Emri",
+      "frequency": "Ekzekutohet",
+      "dayOfWeek": "Dita",
+      "dayOfMonth": "Dita e muajit",
+      "dayOfMonthHint": "Ditët 1 deri 28, që t’i ketë çdo muaj.",
+      "time": "Ora",
+      "timeHint": "Zona kohore e kompanisë",
+      "period": "Çdo ekzekutim mbulon",
+      "active": "Aktiv"
+    },
+    "runsAs": "Çdo ekzekutim përdor të drejtat tuaja në atë moment dhe shfaqet në historikun tuaj të eksporteve. Merrni një njoftim dhe, kur email-i të jetë konfiguruar, një email me lidhje. Vetë skedari nuk dërgohet kurrë.",
+    "saveFailedTitle": "Planifikimi nuk u ruajt dot",
+    "deleteTitle": "Ta fshij këtë eksport të planifikuar?",
+    "deleteBody": "“{name}” nuk ekzekutohet më. Eksportet e bëra mbeten në historik.",
+    "delete": "Fshi planifikimin",
+    "deleted": "“{name}” u fshi",
+    "deleteFailed": "Planifikimi nuk u fshi dot",
+    "edit": "Ndrysho planifikimin"
+  },
+  "history": {
+    "label": "Historiku i eksporteve",
+    "search": "Kërko emrin e skedarit",
+    "report": "Raporti",
+    "keptNote": "Skedarët ruhen 30 ditë",
+    "items": "{count, plural, one {eksport} other {eksporte}}",
+    "loading": "Eksportet po ngarkohen…",
+    "columns": {
+      "file": "Skedari",
+      "period": "Periudha · filtrat",
+      "created": "Krijuar",
+      "status": "Statusi",
+      "action": "Veprimi"
+    },
+    "rows": "{count, plural, one {{rows} rresht} other {{rows} rreshta}}",
+    "scheduled": "Eksport i planifikuar",
+    "byYou": "Nga ju",
+    "keptUntil": "Ruhet deri më {date}",
+    "progress": "{written} nga {expected} rreshta",
+    "newExport": "Eksport i ri",
+    "tryAgain": "Provo sërish",
+    "cancel": "Anulo",
+    "cancelled": "Eksporti u anulua",
+    "cancelFailed": "Eksporti nuk u anulua dot. {reason}",
+    "noResults": "Asnjë eksport nuk përputhet me këta filtra.",
+    "emptyTitle": "Ende pa eksporte",
+    "emptyBody": "Skedarët që eksportoni shfaqen këtu për 30 ditë.",
+    "openReports": "Hap raportet",
+    "deleteTitle": "Ta fshij këtë eksport?",
+    "deleteBody": "{name} dhe skedari i tij fshihen.",
+    "delete": "Fshi eksportin",
+    "deleted": "Eksporti u fshi",
+    "deleteFailed": "Eksporti nuk u fshi dot"
+  },
+  "preview": {
+    "pageTitle": "Pamje paraprake: {report}",
+    "loading": "Pamja paraprake po ngarkohet…",
+    "crumb": "Pamje paraprake",
+    "title": "{report} · {period}",
+    "description": "Pamje paraprake e eksportit",
+    "descriptionApproved": "Pamje paraprake e eksportit · vlerat janë përfundimtare për javët e miratuara",
+    "change": "Ndrysho cilësimet",
+    "exportAs": "Eksporto si {format}",
+    "otherFormats": "Formate të tjera",
+    "failedTitle": "Pamja paraprake nuk u ngarkua dot",
+    "tiles": {
+      "period": "Periudha",
+      "approvedWeeks": "{weeks} të miratuara",
+      "noApprovedWeeks": "Ende asnjë javë e miratuar",
+      "employees": "Punonjës",
+      "teams": "{count, plural, one {# skuadër} other {# skuadra}}",
+      "rows": "Rreshta"
+    },
+    "tableTruncated": "Pamje paraprake · {shown} të parët nga {total} rreshta",
+    "table": "Pamje paraprake · {count, plural, one {{total} rresht} other {{total} rreshta}}",
+    "tableLabel": "Rreshtat e pamjes paraprake",
+    "emptyTitle": "Asnjë rresht për këto cilësime",
+    "emptyBody": "Zgjidhni një periudhë tjetër ose më pak filtra.",
+    "totalEmployees": "Totali · {count, plural, one {# punonjës} other {# punonjës}}",
+    "total": "Totali"
+  },
   "format": {
     "today": "Sot · {time}",
     "yesterday": "Dje · {time}",

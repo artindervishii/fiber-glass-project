@@ -1,4 +1,602 @@
 {
+  "title": "Berichte & Exporte",
+  "subtitle": "Personaldaten für HR, Lohnbuchhaltung und Leitung",
+  "denied": "Ihre Rolle kann keine Berichte erstellen. Wenden Sie sich bei Bedarf an eine Administratorin oder einen Administrator.",
+  "backToReports": "Zurück zu den Berichten",
+  "tabs": {
+    "label": "Bereiche der Berichte",
+    "reports": "Berichte",
+    "exports": "Exportverlauf",
+    "schedules": "Geplante Exporte"
+  },
+  "catalog": {
+    "noticeTitle": "Berichte zeigen erfasste und freigegebene Stunden",
+    "noticeBody": "Sie berechnen keinen Lohn und bewerten keine Beschäftigten. Die Lohnvorbereitung übergibt freigegebene Stunden an Ihren Lohnabrechnungsdienst.",
+    "label": "Berichte",
+    "loading": "Berichte werden geladen …",
+    "emptyTitle": "Keine Berichte für Ihre Rolle",
+    "emptyBody": "Ihre Rolle kann keinen der Berichte öffnen. Wenden Sie sich bei Bedarf an die Administration.",
+    "never": "Noch nie",
+    "configure": "Einrichten",
+    "configureReport": "{report} einrichten",
+    "columns": {
+      "report": "Bericht",
+      "use": "Typische Nutzung",
+      "formats": "Formate",
+      "lastExport": "Ihr letzter Export",
+      "action": "Aktion"
+    },
+    "TIMESHEET_SUMMARY": {
+      "name": "Stundenübersicht",
+      "description": "Erfasste, vertragliche und fehlende Stunden je Person für einen Zeitraum",
+      "use": "HR, Vorgesetzte"
+    },
+    "ATTENDANCE_SESSIONS": {
+      "name": "Anwesenheit",
+      "description": "Kommen, Gehen, Pausen und Standorte je Arbeitsblock",
+      "use": "Vorgesetzte, HR"
+    },
+    "LEAVE_REQUESTS": {
+      "name": "Abwesenheitsanträge",
+      "description": "Anträge mit Art, Status, Tagen und Entscheidung",
+      "use": "HR"
+    },
+    "LEAVE_BALANCES": {
+      "name": "Urlaubskonten",
+      "description": "Anspruch, genommene, geplante und verbleibende Tage",
+      "use": "HR"
+    },
+    "WORKING_HOURS": {
+      "name": "Arbeitszeiten",
+      "description": "Erfasste Stunden je Person und Tag",
+      "use": "HR, Leitung"
+    },
+    "OVERTIME": {
+      "name": "Überstunden",
+      "description": "Stunden über der Vertragszeit, je Woche",
+      "use": "HR, Lohnbuchhaltung"
+    },
+    "BREAK_DURATIONS": {
+      "name": "Pausenzeiten",
+      "description": "Erfasste Pausen im Vergleich mit den Pausenregeln",
+      "use": "HR"
+    },
+    "MONTHLY_TIMESHEETS": {
+      "name": "Monatliche Stundenzettel",
+      "description": "Ein Stundenzettel je Person für einen Kalendermonat",
+      "use": "Lohnbuchhaltung, Buchhaltung"
+    },
+    "ABSENCES": {
+      "name": "Abwesenheitsbericht",
+      "description": "Urlaub, Krankheitstage und Arbeitstage ohne Erfassung",
+      "use": "HR, Leitung"
+    },
+    "TEAM_HOURS": {
+      "name": "Stunden je Kolonne",
+      "description": "Erfasste und vertragliche Stunden je Kolonne",
+      "use": "Leitung"
+    },
+    "PROJECT_HOURS": {
+      "name": "Projektstunden",
+      "description": "Erfasste Stunden je Projekt und Baustelle",
+      "use": "Projektleitung"
+    },
+    "PAYROLL_PREPARATION": {
+      "name": "Lohnvorbereitung",
+      "description": "Freigegebene Stunden, Überstunden und Abwesenheiten für den Lohnabrechnungsdienst",
+      "use": "Lohnbuchhaltung, Buchhaltung"
+    }
+  },
+  "columns": {
+    "employeeNumber": "Personalnummer",
+    "employeeName": "Name",
+    "team": "Kolonne",
+    "from": "Von",
+    "to": "Bis",
+    "targetMinutes": "Vertraglich",
+    "workedMinutes": "Erfasst",
+    "creditedMinutes": "Gutgeschrieben",
+    "breakMinutes": "Pausen",
+    "overtimeMinutes": "Überstunden",
+    "remainingMinutes": "Verbleibend",
+    "missingMinutes": "Fehlend",
+    "workingDays": "Arbeitstage",
+    "workedDays": "Gearbeitete Tage",
+    "openIssueDays": "Tage mit offenen Punkten",
+    "missingClockOutDays": "Fehlende Abmeldungen",
+    "correctionPendingDays": "Offene Korrekturen",
+    "needsReviewDays": "Zu prüfende Tage",
+    "incompleteDays": "Unvollständige Tage",
+    "workDate": "Datum",
+    "timeZone": "Zeitzone",
+    "startedAt": "Beginn",
+    "endedAt": "Ende",
+    "status": "Status",
+    "jobSite": "Baustelle",
+    "flags": "Hinweise",
+    "startLocationStatus": "Standort Beginn",
+    "startLatitude": "Breitengrad Beginn",
+    "startLongitude": "Längengrad Beginn",
+    "startAccuracyMeters": "Genauigkeit Beginn (m)",
+    "startAddress": "Adresse Beginn",
+    "stopLocationStatus": "Standort Ende",
+    "stopLatitude": "Breitengrad Ende",
+    "stopLongitude": "Längengrad Ende",
+    "stopAccuracyMeters": "Genauigkeit Ende (m)",
+    "stopAddress": "Adresse Ende",
+    "requestNumber": "Antrag",
+    "type": "Art",
+    "startDate": "Erster Tag",
+    "endDate": "Letzter Tag",
+    "unpaidDays": "Unbezahlte Tage",
+    "submittedAt": "Eingereicht",
+    "decidedAt": "Entschieden",
+    "decidedBy": "Entschieden von",
+    "year": "Jahr",
+    "entitlementDays": "Anspruch",
+    "carriedOverDays": "Übertrag",
+    "carryOverExpiresOn": "Übertrag verfällt",
+    "adjustmentDays": "Anpassungen",
+    "totalDays": "Gesamt",
+    "usedDays": "Genommen",
+    "approvedUpcomingDays": "Geplant",
+    "pendingDays": "Beantragt",
+    "remainingDays": "Verbleibend",
+    "date": "Datum",
+    "week": "Woche",
+    "dayType": "Tagesart",
+    "firstStartAt": "Erster Beginn",
+    "lastEndAt": "Letztes Ende",
+    "leaveType": "Abwesenheit",
+    "statuses": "Status",
+    "restMinutes": "Zeit zwischen Arbeitsblöcken",
+    "requiredBreakMinutes": "Pflichtpause",
+    "breakShortfallMinutes": "Fehlende Pausenzeit",
+    "breakTooShort": "Pause zu kurz",
+    "start": "Beginn",
+    "end": "Ende",
+    "projects": "Projekte",
+    "approvalStatus": "Freigabe",
+    "absence": "Abwesenheit",
+    "leaveStatus": "Antragsstatus",
+    "employees": "Beschäftigte",
+    "projectCode": "Projektnummer",
+    "project": "Projekt",
+    "sessions": "Arbeitsblöcke",
+    "annualLeaveDays": "Urlaubstage",
+    "sickDays": "Krankheitstage",
+    "unpaidLeaveDays": "Unbezahlte Urlaubstage",
+    "otherLeaveDays": "Sonstige Abwesenheit",
+    "holidays": "Feiertage",
+    "excludedDays": "Ausgelassene Tage",
+    "approvedWeeks": "Freigegebene Wochen",
+    "weeks": "Wochen"
+  },
+  "values": {
+    "yes": "Ja",
+    "no": "Nein",
+    "dayType": {
+      "WORKDAY": "Arbeitstag",
+      "WEEKEND": "Wochenende",
+      "HOLIDAY": "Feiertag"
+    },
+    "approval": {
+      "NOT_REVIEWED": "Nicht geprüft",
+      "APPROVED": "Freigegeben",
+      "CLARIFICATION_REQUESTED": "Rückfrage gestellt",
+      "REOPENED": "Wieder geöffnet",
+      "PARTLY_APPROVED": "Teilweise freigegeben",
+      "NOT_APPROVED": "Nicht freigegeben"
+    },
+    "marks": {
+      "CORRECTED": "Korrigiert",
+      "CROSSES_MIDNIGHT": "Über Mitternacht",
+      "BREAK_TOO_SHORT": "Pause zu kurz",
+      "OVER_DAILY_LIMIT": "Über der Tagesgrenze",
+      "NEEDS_REVIEW": "Zu prüfen",
+      "MISSING_CLOCK_OUT": "Abmeldung fehlt",
+      "CORRECTION_PENDING": "Korrektur offen",
+      "INCOMPLETE": "Unvollständig"
+    },
+    "status": {
+      "COMPLETE": "Vollständig",
+      "IN_PROGRESS": "Läuft",
+      "MISSING_CLOCK_OUT": "Abmeldung fehlt",
+      "PENDING": "Offen",
+      "APPROVED": "Genehmigt",
+      "REJECTED": "Abgelehnt",
+      "CANCELLED": "Storniert"
+    },
+    "leaveType": {
+      "ANNUAL": "Urlaub",
+      "SICK": "Krankheit",
+      "UNPAID": "Unbezahlter Urlaub",
+      "OTHER": "Sonstige Abwesenheit"
+    },
+    "absence": {
+      "ANNUAL": "Urlaub",
+      "SICK": "Krankheit",
+      "UNPAID": "Unbezahlter Urlaub",
+      "OTHER": "Sonstige Abwesenheit",
+      "NO_RECORD": "Keine Erfassung"
+    },
+    "location": {
+      "CAPTURED": "Erfasst",
+      "UNAVAILABLE": "Nicht verfügbar",
+      "PERMISSION_DENIED": "Keine Berechtigung"
+    },
+    "approvalOption": {
+      "APPROVED_ONLY": "Nur freigegebene Stundenzettel",
+      "APPROVED_AND_WAITING": "Freigegeben und wartend",
+      "ALL_RECORDED": "Alle erfassten Stunden"
+    }
+  },
+  "formats": {
+    "XLSX": {
+      "name": "Excel",
+      "hint": ".xlsx · ein Blatt, fixierte Kopfzeile",
+      "perEmployee": ".xlsx · ein Blatt je Person und eines für die Summe"
+    },
+    "CSV": {
+      "name": "CSV",
+      "hint": "Semikolon getrennt · Dezimalkomma",
+      "perEmployee": "Semikolon getrennt · Dezimalkomma"
+    },
+    "PDF": {
+      "name": "PDF",
+      "hint": "A4 quer · mit Seitenzahlen",
+      "perEmployee": "A4 hoch · eine Seite je Person mit Unterschriftszeilen"
+    }
+  },
+  "weeks": {
+    "label": "{count, plural, one {Woche {weeks}} other {Wochen {weeks}}}"
+  },
+  "period": {
+    "year": "Jahr {year}",
+    "any": "Beliebiger Zeitraum"
+  },
+  "filters": {
+    "oneTeam": "1 Kolonne",
+    "oneEmployee": "1 Person",
+    "oneProject": "1 Projekt",
+    "activeOnly": "Aktuelle Beschäftigte",
+    "inactiveOnly": "Ehemalige Beschäftigte",
+    "search": "„{search}“",
+    "everything": "Alles, was Sie sehen dürfen"
+  },
+  "exportStatus": {
+    "QUEUED": "In Warteschlange",
+    "RUNNING": "Wird erstellt",
+    "READY": "Bereit",
+    "FAILED": "Fehlgeschlagen",
+    "EXPIRED": "Abgelaufen",
+    "CANCELLED": "Abgebrochen"
+  },
+  "approval": {
+    "label": "Freigabestatus",
+    "APPROVED_ONLY": {
+      "label": "Nur freigegebene Stundenzettel",
+      "hint": "Wochen, die eine vorgesetzte Person freigegeben hat",
+      "weeks": "{weeks} · {count, plural, one {# Stundenzettel} other {# Stundenzettel}}",
+      "none": "Noch keine Woche dieses Zeitraums ist freigegeben"
+    },
+    "APPROVED_AND_WAITING": {
+      "label": "Freigegeben und wartend auf Freigabe",
+      "hint": "Auch abgeschlossene Wochen, die noch niemand geprüft hat",
+      "running": "Nimmt {weeks} auf, sobald {count, plural, one {sie abgeschlossen ist} other {sie abgeschlossen sind}}"
+    },
+    "ALL_RECORDED": {
+      "label": "Alle erfassten Stunden",
+      "hint": "Mit laufenden Arbeitsblöcken und offenen Korrekturen"
+    }
+  },
+  "weekNotice": {
+    "oneTitle": "Woche {week} ist nicht in diesem Export",
+    "manyTitle": "{weeks} sind nicht vollständig in diesem Export",
+    "advice": "Exportieren Sie nach der Freigabe erneut oder nehmen Sie in den Einstellungen nicht freigegebene Stunden auf.",
+    "running": "läuft noch",
+    "partly": "{count} von {total} Stundenzetteln enthalten",
+    "partlyApproved": "{count} von {total} Stundenzetteln freigegeben",
+    "notApproved": "noch nicht freigegeben",
+    "line": "Woche {week} · {range}: {reason}"
+  },
+  "exporting": {
+    "title": "Export wird vorbereitet",
+    "readyTitle": "Ihr Export ist bereit",
+    "failedTitle": "Der Export ist fehlgeschlagen",
+    "cancelledTitle": "Export abgebrochen",
+    "cancelledBody": "Es wurde keine Datei geschrieben.",
+    "download": "Herunterladen",
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. {reason}",
+    "readyToast": "Export bereit · {rows} Zeilen · {size}",
+    "failedToast": "Ein Export ist fehlgeschlagen. Der Grund steht im Exportverlauf.",
+    "startFailed": "Der Export konnte nicht starten. {reason}",
+    "rows": "{count, plural, one {{rows} Zeile} other {{rows} Zeilen}}",
+    "cancel": "Export abbrechen",
+    "cancelFailed": "Der Export konnte nicht abgebrochen werden. {reason}",
+    "background": "Im Hintergrund fortsetzen",
+    "openHistory": "Exportverlauf öffnen",
+    "close": "Schließen",
+    "keepWorking": "Sie können weiterarbeiten. Die Datei erscheint im Exportverlauf, sobald sie bereit ist.",
+    "queued": "Wartet auf den Start",
+    "writing": "Zeilen werden geschrieben",
+    "percent": "{percent} %",
+    "rowsOf": "{written} von {expected} Zeilen",
+    "rowsSoFar": "{count, plural, one {{rows} Zeile geschrieben} other {{rows} Zeilen geschrieben}}"
+  },
+  "templates": {
+    "title": "Meine Vorlagen",
+    "description": "Gespeicherte Einstellungen zum erneuten Ausführen. Nur Sie sehen sie.",
+    "loading": "Vorlagen werden geladen …",
+    "empty": "Noch keine Vorlagen. Speichern Sie eine in den Einstellungen eines Berichts.",
+    "updatedAt": "gespeichert {when}",
+    "open": "Öffnen",
+    "openNamed": "Vorlage {name} öffnen",
+    "deleteNamed": "Vorlage {name} löschen",
+    "deleteTitle": "Diese Vorlage löschen?",
+    "deleteBody": "Die Vorlage „{name}“ wird gelöscht. Damit erstellte Exporte bleiben im Verlauf.",
+    "delete": "Vorlage löschen",
+    "deleted": "Vorlage „{name}“ gelöscht",
+    "deleteFailed": "Die Vorlage konnte nicht gelöscht werden",
+    "notFoundTitle": "Vorlage nicht gefunden",
+    "notFoundBody": "Sie wurde gelöscht oder gehört einer anderen Person.",
+    "badge": "Vorlage: {name}",
+    "updated": "Vorlage „{name}“ aktualisiert",
+    "saved": "Vorlage „{name}“ gespeichert",
+    "saveFailed": "Die Vorlage konnte nicht gespeichert werden. {reason}",
+    "conflictTitle": "Diese Vorlage wurde an anderer Stelle geändert",
+    "conflictBody": "Laden Sie sie neu, um die gespeicherten Einstellungen zu sehen, und ändern Sie sie dann erneut.",
+    "nameRequired": "Geben Sie einen Namen ein.",
+    "nameTooLong": "Höchstens 100 Zeichen.",
+    "nameTaken": "Sie haben bereits eine Vorlage mit diesem Namen.",
+    "saveTitle": "Als Vorlage speichern",
+    "saveSubtitle": "Speichert Bericht, Filter, Spalten und Format. Den Zeitraum wählen Sie bei jedem Öffnen neu.",
+    "name": "Name",
+    "cancel": "Abbrechen",
+    "save": "Vorlage speichern"
+  },
+  "configure": {
+    "loading": "Berichtseinstellungen werden geladen …",
+    "description": "Bericht einrichten, Vorschau prüfen, dann exportieren.",
+    "cancel": "Abbrechen",
+    "schedule": "Planen",
+    "saveTemplate": "Als Vorlage speichern",
+    "updateTemplate": "Vorlage aktualisieren",
+    "preview": "Vorschau anzeigen",
+    "exportNow": "Ohne Vorschau exportieren",
+    "errors": {
+      "searchTooLong": "Höchstens 100 Zeichen.",
+      "fromRequired": "Wählen Sie den ersten Tag.",
+      "toRequired": "Wählen Sie den letzten Tag.",
+      "toBeforeFrom": "Der letzte Tag liegt vor dem ersten Tag.",
+      "tooLong": "Wählen Sie höchstens {days} Tage.",
+      "noColumns": "Wählen Sie mindestens eine Spalte."
+    },
+    "period": {
+      "title": "Zeitraum",
+      "description": "Ein Kalendermonat oder ein beliebiger Zeitraum.",
+      "descriptionMax": "Ein Kalendermonat oder ein Zeitraum von bis zu {days} Tagen.",
+      "presets": {
+        "ANY": "Beliebig",
+        "THIS_MONTH": "Dieser Monat",
+        "LAST_MONTH": "Letzter Monat",
+        "THIS_QUARTER": "Dieses Quartal",
+        "CUSTOM": "Eigener Zeitraum"
+      },
+      "anyHint": "Alle Anträge, unabhängig von ihren Daten.",
+      "from": "Von",
+      "to": "Bis"
+    },
+    "year": {
+      "title": "Jahr",
+      "description": "Konten eines Urlaubsjahres.",
+      "label": "Urlaubsjahr"
+    },
+    "scope": {
+      "title": "Umfang",
+      "description": "Lassen Sie einen Filter leer, um alles einzuschließen, was Sie sehen dürfen.",
+      "employee": "Person",
+      "team": "Kolonne",
+      "project": "Projekt",
+      "active": "Beschäftigte",
+      "activeOptions": {
+        "ALL": "Aktuelle und ehemalige",
+        "ACTIVE": "Aktuelle Beschäftigte",
+        "INACTIVE": "Ehemalige Beschäftigte"
+      },
+      "leaveType": "Abwesenheitsart",
+      "leaveStatus": "Antragsstatus",
+      "any": "Alle",
+      "search": "Name, Nummer oder E-Mail",
+      "searchHint": "Nur passende Beschäftigte.",
+      "allTeams": "Alle Kolonnen",
+      "allProjects": "Alle Projekte",
+      "allEmployees": "Alle Beschäftigten",
+      "oneEmployee": "1 Person",
+      "loadingEmployee": "Wird geladen …",
+      "searchEmployee": "Beschäftigte suchen",
+      "typeToSearch": "Mindestens 2 Buchstaben eingeben.",
+      "searching": "Suche läuft …",
+      "noMatches": "Keine passende Person.",
+      "clearEmployee": "Alle Beschäftigten"
+    },
+    "approval": {
+      "title": "Freigabestatus",
+      "description": "Für die Lohnabrechnung zählen meist nur freigegebene Stunden.",
+      "loading": "Wochen des Zeitraums werden geprüft …",
+      "failed": "Die Wochen konnten nicht geprüft werden. {reason}"
+    },
+    "columns": {
+      "title": "Spalten",
+      "description": "Wählen Sie, was in der Datei steht.",
+      "all": "Alle auswählen",
+      "none": "Leeren"
+    },
+    "format": {
+      "title": "Format",
+      "description": "Excel für die Lohnabrechnung, CSV für andere Systeme, PDF zum Unterschreiben.",
+      "totals": "Summenzeile je Person und für alle einfügen"
+    },
+    "summary": {
+      "title": "Dieser Export",
+      "report": "Bericht",
+      "period": "Zeitraum",
+      "scope": "Umfang",
+      "approval": "Freigabe",
+      "timesheets": "Stundenzettel",
+      "timesheetsValue": "{count} von {total} enthalten",
+      "columns": "Spalten",
+      "columnsValue": "{count} von {total}",
+      "format": "Format",
+      "totals": "Summenzeilen",
+      "totalsYes": "Enthalten",
+      "totalsNo": "Keine"
+    }
+  },
+  "schedules": {
+    "label": "Geplante Exporte",
+    "items": "{count, plural, one {geplanter Export} other {geplante Exporte}}",
+    "loading": "Geplante Exporte werden geladen …",
+    "columns": {
+      "name": "Name",
+      "when": "Ausführung",
+      "next": "Nächster Lauf",
+      "last": "Letzter Lauf",
+      "active": "Aktiv"
+    },
+    "periods": {
+      "NONE": "Alle Anträge",
+      "PREVIOUS_DAY": "Der Vortag",
+      "PREVIOUS_WEEK": "Die Vorwoche",
+      "PREVIOUS_MONTH": "Der Vormonat",
+      "CURRENT_YEAR": "Dieses Jahr",
+      "PREVIOUS_YEAR": "Letztes Jahr"
+    },
+    "paused": "Pausiert",
+    "notRunYet": "Noch nicht gelaufen",
+    "activeNamed": "{name} aktiv",
+    "emptyTitle": "Keine geplanten Exporte",
+    "emptyBody": "Öffnen Sie einen Bericht, wählen Sie die Einstellungen und planen Sie ihn.",
+    "openReports": "Berichte öffnen",
+    "toastResumed": "„{name}“ läuft wieder",
+    "toastPaused": "„{name}“ pausiert",
+    "saveFailed": "Die Planung konnte nicht gespeichert werden. {reason}",
+    "conflictTitle": "Diese Planung wurde an anderer Stelle geändert",
+    "conflictBody": "Laden Sie neu, um den gespeicherten Stand zu sehen, und ändern Sie sie dann erneut.",
+    "when": {
+      "DAILY": "Täglich um {time}",
+      "WEEKLY": "Jeden {day} um {time}",
+      "MONTHLY": "Monatlich am {day}. um {time}"
+    },
+    "weekdays": {
+      "MONDAY": "Montag",
+      "TUESDAY": "Dienstag",
+      "WEDNESDAY": "Mittwoch",
+      "THURSDAY": "Donnerstag",
+      "FRIDAY": "Freitag",
+      "SATURDAY": "Samstag",
+      "SUNDAY": "Sonntag"
+    },
+    "frequencies": {
+      "DAILY": "Täglich",
+      "WEEKLY": "Wöchentlich",
+      "MONTHLY": "Monatlich"
+    },
+    "errors": {
+      "nameRequired": "Geben Sie einen Namen ein.",
+      "nameTooLong": "Höchstens 100 Zeichen.",
+      "time": "Geben Sie eine Uhrzeit wie 06:00 ein.",
+      "periodRequired": "Wählen Sie den Zeitraum jedes Laufs.",
+      "nameTaken": "Sie haben bereits eine Planung mit diesem Namen."
+    },
+    "updated": "Planung „{name}“ gespeichert",
+    "created": "„{name}“ geplant",
+    "editTitle": "Geplanten Export ändern",
+    "newTitle": "Diesen Export planen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "create": "Export planen",
+    "fields": {
+      "name": "Name",
+      "frequency": "Ausführung",
+      "dayOfWeek": "Tag",
+      "dayOfMonth": "Tag im Monat",
+      "dayOfMonthHint": "Tage 1 bis 28, damit es jeden Monat gibt.",
+      "time": "Uhrzeit",
+      "timeHint": "Zeitzone des Unternehmens",
+      "period": "Jeder Lauf umfasst",
+      "active": "Aktiv"
+    },
+    "runsAs": "Jeder Lauf nutzt Ihre Berechtigungen zu diesem Zeitpunkt und landet in Ihrem Exportverlauf. Sie erhalten eine Benachrichtigung und, sobald E-Mail eingerichtet ist, eine E-Mail mit Link. Die Datei selbst wird nie verschickt.",
+    "saveFailedTitle": "Die Planung konnte nicht gespeichert werden",
+    "deleteTitle": "Diesen geplanten Export löschen?",
+    "deleteBody": "„{name}“ läuft nicht mehr. Bereits erstellte Exporte bleiben im Verlauf.",
+    "delete": "Planung löschen",
+    "deleted": "„{name}“ gelöscht",
+    "deleteFailed": "Die Planung konnte nicht gelöscht werden",
+    "edit": "Planung ändern"
+  },
+  "history": {
+    "label": "Exportverlauf",
+    "search": "Dateiname suchen",
+    "report": "Bericht",
+    "keptNote": "Dateien werden 30 Tage aufbewahrt",
+    "items": "{count, plural, one {Export} other {Exporte}}",
+    "loading": "Exporte werden geladen …",
+    "columns": {
+      "file": "Datei",
+      "period": "Zeitraum · Filter",
+      "created": "Erstellt",
+      "status": "Status",
+      "action": "Aktion"
+    },
+    "rows": "{count, plural, one {{rows} Zeile} other {{rows} Zeilen}}",
+    "scheduled": "Geplanter Export",
+    "byYou": "Von Ihnen",
+    "keptUntil": "Aufbewahrt bis {date}",
+    "progress": "{written} von {expected} Zeilen",
+    "newExport": "Neuer Export",
+    "tryAgain": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "cancelled": "Export abgebrochen",
+    "cancelFailed": "Der Export konnte nicht abgebrochen werden. {reason}",
+    "noResults": "Kein Export passt zu diesen Filtern.",
+    "emptyTitle": "Noch keine Exporte",
+    "emptyBody": "Exportierte Dateien erscheinen hier 30 Tage lang.",
+    "openReports": "Berichte öffnen",
+    "deleteTitle": "Diesen Export löschen?",
+    "deleteBody": "{name} und die Datei werden gelöscht.",
+    "delete": "Export löschen",
+    "deleted": "Export gelöscht",
+    "deleteFailed": "Der Export konnte nicht gelöscht werden"
+  },
+  "preview": {
+    "pageTitle": "Vorschau {report}",
+    "loading": "Vorschau wird geladen …",
+    "crumb": "Vorschau",
+    "title": "{report} · {period}",
+    "description": "Vorschau des Exports",
+    "descriptionApproved": "Vorschau des Exports · Werte freigegebener Wochen sind endgültig",
+    "change": "Einstellungen ändern",
+    "exportAs": "Als {format} exportieren",
+    "otherFormats": "Andere Formate",
+    "failedTitle": "Die Vorschau konnte nicht geladen werden",
+    "tiles": {
+      "period": "Zeitraum",
+      "approvedWeeks": "{weeks} freigegeben",
+      "noApprovedWeeks": "Noch keine Woche freigegeben",
+      "employees": "Beschäftigte",
+      "teams": "{count, plural, one {# Kolonne} other {# Kolonnen}}",
+      "rows": "Zeilen"
+    },
+    "tableTruncated": "Vorschau · erste {shown} von {total} Zeilen",
+    "table": "Vorschau · {count, plural, one {{total} Zeile} other {{total} Zeilen}}",
+    "tableLabel": "Zeilen der Vorschau",
+    "emptyTitle": "Keine Zeilen für diese Einstellungen",
+    "emptyBody": "Wählen Sie einen anderen Zeitraum oder weniger Filter.",
+    "totalEmployees": "Summe · {count, plural, one {# Person} other {# Personen}}",
+    "total": "Summe"
+  },
   "format": {
     "today": "Heute · {time}",
     "yesterday": "Gestern · {time}",

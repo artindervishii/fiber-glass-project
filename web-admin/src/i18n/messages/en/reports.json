@@ -1,4 +1,602 @@
 {
+  "title": "Reports & Exports",
+  "subtitle": "Workforce data for HR, payroll and management",
+  "denied": "Your role cannot run reports. Ask an administrator if you need one.",
+  "backToReports": "Back to reports",
+  "tabs": {
+    "label": "Reports sections",
+    "reports": "Reports",
+    "exports": "Export history",
+    "schedules": "Scheduled exports"
+  },
+  "catalog": {
+    "noticeTitle": "Reports show recorded and approved hours",
+    "noticeBody": "They do not calculate pay and do not score employees. Payroll preparation hands approved hours to your payroll provider.",
+    "label": "Reports",
+    "loading": "Loading reports…",
+    "emptyTitle": "No reports for your role",
+    "emptyBody": "Your role can open none of the reports. Ask an administrator if you need one.",
+    "never": "Never",
+    "configure": "Configure",
+    "configureReport": "Configure {report}",
+    "columns": {
+      "report": "Report",
+      "use": "Typical use",
+      "formats": "Formats",
+      "lastExport": "Your last export",
+      "action": "Action"
+    },
+    "TIMESHEET_SUMMARY": {
+      "name": "Hours summary",
+      "description": "Recorded, contracted and missing hours per employee for a period",
+      "use": "HR, supervisors"
+    },
+    "ATTENDANCE_SESSIONS": {
+      "name": "Employee attendance",
+      "description": "Clock-in, clock-out, breaks and locations per session",
+      "use": "Supervisors, HR"
+    },
+    "LEAVE_REQUESTS": {
+      "name": "Leave requests",
+      "description": "Requests with type, status, days and decision",
+      "use": "HR"
+    },
+    "LEAVE_BALANCES": {
+      "name": "Leave balances",
+      "description": "Entitlement, used, planned and remaining days",
+      "use": "HR"
+    },
+    "WORKING_HOURS": {
+      "name": "Working hours",
+      "description": "Recorded hours per employee and day",
+      "use": "HR, management"
+    },
+    "OVERTIME": {
+      "name": "Overtime",
+      "description": "Hours above the contracted time, per week",
+      "use": "HR, payroll"
+    },
+    "BREAK_DURATIONS": {
+      "name": "Break durations",
+      "description": "Recorded breaks compared with the break rules",
+      "use": "HR"
+    },
+    "MONTHLY_TIMESHEETS": {
+      "name": "Monthly timesheets",
+      "description": "One timesheet per employee for a calendar month",
+      "use": "Payroll, accounting"
+    },
+    "ABSENCES": {
+      "name": "Absence report",
+      "description": "Leave, sick days and workdays without a record",
+      "use": "HR, management"
+    },
+    "TEAM_HOURS": {
+      "name": "Team hours",
+      "description": "Recorded and contracted hours per team",
+      "use": "Management"
+    },
+    "PROJECT_HOURS": {
+      "name": "Project working hours",
+      "description": "Recorded hours per project and job site",
+      "use": "Project managers"
+    },
+    "PAYROLL_PREPARATION": {
+      "name": "Payroll preparation",
+      "description": "Approved hours, overtime and absences for the payroll provider",
+      "use": "Payroll, accounting"
+    }
+  },
+  "columns": {
+    "employeeNumber": "Employee ID",
+    "employeeName": "Name",
+    "team": "Team",
+    "from": "From",
+    "to": "To",
+    "targetMinutes": "Contracted",
+    "workedMinutes": "Recorded",
+    "creditedMinutes": "Credited",
+    "breakMinutes": "Breaks",
+    "overtimeMinutes": "Overtime",
+    "remainingMinutes": "Remaining",
+    "missingMinutes": "Missing",
+    "workingDays": "Working days",
+    "workedDays": "Days worked",
+    "openIssueDays": "Days with open issues",
+    "missingClockOutDays": "Missing clock-outs",
+    "correctionPendingDays": "Corrections pending",
+    "needsReviewDays": "Days to review",
+    "incompleteDays": "Incomplete days",
+    "workDate": "Date",
+    "timeZone": "Time zone",
+    "startedAt": "Start",
+    "endedAt": "End",
+    "status": "Status",
+    "jobSite": "Job site",
+    "flags": "Flags",
+    "startLocationStatus": "Start location",
+    "startLatitude": "Start latitude",
+    "startLongitude": "Start longitude",
+    "startAccuracyMeters": "Start accuracy (m)",
+    "startAddress": "Start address",
+    "stopLocationStatus": "Stop location",
+    "stopLatitude": "Stop latitude",
+    "stopLongitude": "Stop longitude",
+    "stopAccuracyMeters": "Stop accuracy (m)",
+    "stopAddress": "Stop address",
+    "requestNumber": "Request",
+    "type": "Type",
+    "startDate": "First day",
+    "endDate": "Last day",
+    "unpaidDays": "Unpaid days",
+    "submittedAt": "Submitted",
+    "decidedAt": "Decided",
+    "decidedBy": "Decided by",
+    "year": "Year",
+    "entitlementDays": "Entitlement",
+    "carriedOverDays": "Carried over",
+    "carryOverExpiresOn": "Carry-over expires",
+    "adjustmentDays": "Adjustments",
+    "totalDays": "Total",
+    "usedDays": "Used",
+    "approvedUpcomingDays": "Planned",
+    "pendingDays": "Pending",
+    "remainingDays": "Remaining",
+    "date": "Date",
+    "week": "Week",
+    "dayType": "Day type",
+    "firstStartAt": "First start",
+    "lastEndAt": "Last end",
+    "leaveType": "Leave",
+    "statuses": "Status",
+    "restMinutes": "Time between sessions",
+    "requiredBreakMinutes": "Required break",
+    "breakShortfallMinutes": "Break shortfall",
+    "breakTooShort": "Break too short",
+    "start": "Start",
+    "end": "End",
+    "projects": "Projects",
+    "approvalStatus": "Approval",
+    "absence": "Absence",
+    "leaveStatus": "Leave status",
+    "employees": "Employees",
+    "projectCode": "Project code",
+    "project": "Project",
+    "sessions": "Sessions",
+    "annualLeaveDays": "Leave days",
+    "sickDays": "Sick days",
+    "unpaidLeaveDays": "Unpaid leave days",
+    "otherLeaveDays": "Other leave days",
+    "holidays": "Holidays",
+    "excludedDays": "Days left out",
+    "approvedWeeks": "Approved weeks",
+    "weeks": "Weeks"
+  },
+  "values": {
+    "yes": "Yes",
+    "no": "No",
+    "dayType": {
+      "WORKDAY": "Workday",
+      "WEEKEND": "Weekend",
+      "HOLIDAY": "Public holiday"
+    },
+    "approval": {
+      "NOT_REVIEWED": "Not reviewed",
+      "APPROVED": "Approved",
+      "CLARIFICATION_REQUESTED": "Clarification requested",
+      "REOPENED": "Reopened",
+      "PARTLY_APPROVED": "Partly approved",
+      "NOT_APPROVED": "Not approved"
+    },
+    "marks": {
+      "CORRECTED": "Corrected",
+      "CROSSES_MIDNIGHT": "Crosses midnight",
+      "BREAK_TOO_SHORT": "Break too short",
+      "OVER_DAILY_LIMIT": "Over daily limit",
+      "NEEDS_REVIEW": "Needs review",
+      "MISSING_CLOCK_OUT": "Missing clock-out",
+      "CORRECTION_PENDING": "Correction pending",
+      "INCOMPLETE": "Incomplete"
+    },
+    "status": {
+      "COMPLETE": "Complete",
+      "IN_PROGRESS": "In progress",
+      "MISSING_CLOCK_OUT": "Missing clock-out",
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "leaveType": {
+      "ANNUAL": "Annual leave",
+      "SICK": "Sick leave",
+      "UNPAID": "Unpaid leave",
+      "OTHER": "Other leave"
+    },
+    "absence": {
+      "ANNUAL": "Annual leave",
+      "SICK": "Sick leave",
+      "UNPAID": "Unpaid leave",
+      "OTHER": "Other leave",
+      "NO_RECORD": "No record"
+    },
+    "location": {
+      "CAPTURED": "Captured",
+      "UNAVAILABLE": "Unavailable",
+      "PERMISSION_DENIED": "Permission denied"
+    },
+    "approvalOption": {
+      "APPROVED_ONLY": "Approved timesheets only",
+      "APPROVED_AND_WAITING": "Approved and waiting",
+      "ALL_RECORDED": "All recorded hours"
+    }
+  },
+  "formats": {
+    "XLSX": {
+      "name": "Excel",
+      "hint": ".xlsx · one sheet, frozen header row",
+      "perEmployee": ".xlsx · one sheet per employee and one for the total"
+    },
+    "CSV": {
+      "name": "CSV",
+      "hint": "Semicolon separated · decimal comma",
+      "perEmployee": "Semicolon separated · decimal comma"
+    },
+    "PDF": {
+      "name": "PDF",
+      "hint": "A4 landscape · page numbers",
+      "perEmployee": "A4 portrait · one page per employee with signature lines"
+    }
+  },
+  "weeks": {
+    "label": "{count, plural, one {Week {weeks}} other {Weeks {weeks}}}"
+  },
+  "period": {
+    "year": "Year {year}",
+    "any": "Any time"
+  },
+  "filters": {
+    "oneTeam": "1 team",
+    "oneEmployee": "1 employee",
+    "oneProject": "1 project",
+    "activeOnly": "Active employees",
+    "inactiveOnly": "Former employees",
+    "search": "“{search}”",
+    "everything": "Everything you may see"
+  },
+  "exportStatus": {
+    "QUEUED": "Queued",
+    "RUNNING": "Writing",
+    "READY": "Ready",
+    "FAILED": "Failed",
+    "EXPIRED": "Expired",
+    "CANCELLED": "Cancelled"
+  },
+  "approval": {
+    "label": "Approval status",
+    "APPROVED_ONLY": {
+      "label": "Approved timesheets only",
+      "hint": "Weeks a supervisor has approved",
+      "weeks": "{weeks} · {count, plural, one {# timesheet} other {# timesheets}}",
+      "none": "No week of this period is approved yet"
+    },
+    "APPROVED_AND_WAITING": {
+      "label": "Approved and waiting for approval",
+      "hint": "Also finished weeks nobody has reviewed yet",
+      "running": "Adds {weeks} when {count, plural, one {it is} other {they are}} complete"
+    },
+    "ALL_RECORDED": {
+      "label": "All recorded hours",
+      "hint": "Includes running sessions and pending corrections"
+    }
+  },
+  "weekNotice": {
+    "oneTitle": "Week {week} is not in this export",
+    "manyTitle": "{weeks} are not fully in this export",
+    "advice": "Export again after approval, or include unapproved hours in the settings.",
+    "running": "still running",
+    "partly": "{count} of {total} timesheets included",
+    "partlyApproved": "{count} of {total} timesheets approved",
+    "notApproved": "not approved yet",
+    "line": "Week {week} · {range}: {reason}"
+  },
+  "exporting": {
+    "title": "Preparing your export",
+    "readyTitle": "Your export is ready",
+    "failedTitle": "The export failed",
+    "cancelledTitle": "Export cancelled",
+    "cancelledBody": "No file was written.",
+    "download": "Download",
+    "downloadFailed": "The file could not be downloaded. {reason}",
+    "readyToast": "Export ready · {rows} rows · {size}",
+    "failedToast": "An export failed. Its row in Export history says why.",
+    "startFailed": "The export could not start. {reason}",
+    "rows": "{count, plural, one {{rows} row} other {{rows} rows}}",
+    "cancel": "Cancel export",
+    "cancelFailed": "The export could not be cancelled. {reason}",
+    "background": "Continue in background",
+    "openHistory": "Open export history",
+    "close": "Close",
+    "keepWorking": "You can keep working. The file appears in Export history when it is ready.",
+    "queued": "Waiting to start",
+    "writing": "Writing rows",
+    "percent": "{percent} %",
+    "rowsOf": "{written} of {expected} rows",
+    "rowsSoFar": "{count, plural, one {{rows} row written} other {{rows} rows written}}"
+  },
+  "templates": {
+    "title": "My templates",
+    "description": "Saved settings you can run again. Only you see them.",
+    "loading": "Loading templates…",
+    "empty": "No templates yet. Save one from a report's settings.",
+    "updatedAt": "saved {when}",
+    "open": "Open",
+    "openNamed": "Open template {name}",
+    "deleteNamed": "Delete template {name}",
+    "deleteTitle": "Delete this template?",
+    "deleteBody": "The template “{name}” is deleted. Exports made with it stay in the history.",
+    "delete": "Delete template",
+    "deleted": "Template “{name}” deleted",
+    "deleteFailed": "The template could not be deleted",
+    "notFoundTitle": "Template not found",
+    "notFoundBody": "It was deleted, or it belongs to someone else.",
+    "badge": "Template: {name}",
+    "updated": "Template “{name}” updated",
+    "saved": "Template “{name}” saved",
+    "saveFailed": "The template could not be saved. {reason}",
+    "conflictTitle": "This template was changed elsewhere",
+    "conflictBody": "Reload it to see the saved settings, then make your change again.",
+    "nameRequired": "Enter a name.",
+    "nameTooLong": "Use at most 100 characters.",
+    "nameTaken": "You already have a template with this name.",
+    "saveTitle": "Save as template",
+    "saveSubtitle": "Saves the report, filters, columns and format. The period is chosen each time you open it.",
+    "name": "Name",
+    "cancel": "Cancel",
+    "save": "Save template"
+  },
+  "configure": {
+    "loading": "Loading the report settings…",
+    "description": "Configure the report, check the preview, then export.",
+    "cancel": "Cancel",
+    "schedule": "Schedule",
+    "saveTemplate": "Save as template",
+    "updateTemplate": "Update template",
+    "preview": "Preview report",
+    "exportNow": "Export without preview",
+    "errors": {
+      "searchTooLong": "Use at most 100 characters.",
+      "fromRequired": "Choose the first day.",
+      "toRequired": "Choose the last day.",
+      "toBeforeFrom": "The last day is before the first day.",
+      "tooLong": "Choose at most {days} days.",
+      "noColumns": "Choose at least one column."
+    },
+    "period": {
+      "title": "Period",
+      "description": "A calendar month or any date range.",
+      "descriptionMax": "A calendar month or any range of up to {days} days.",
+      "presets": {
+        "ANY": "Any time",
+        "THIS_MONTH": "This month",
+        "LAST_MONTH": "Last month",
+        "THIS_QUARTER": "This quarter",
+        "CUSTOM": "Custom range"
+      },
+      "anyHint": "Every request, whatever its dates.",
+      "from": "From",
+      "to": "To"
+    },
+    "year": {
+      "title": "Year",
+      "description": "Balances of one leave year.",
+      "label": "Leave year"
+    },
+    "scope": {
+      "title": "Scope",
+      "description": "Leave a filter empty to include everything you may see.",
+      "employee": "Employee",
+      "team": "Team",
+      "project": "Project",
+      "active": "Employees",
+      "activeOptions": {
+        "ALL": "Current and former",
+        "ACTIVE": "Current employees",
+        "INACTIVE": "Former employees"
+      },
+      "leaveType": "Leave type",
+      "leaveStatus": "Request status",
+      "any": "Any",
+      "search": "Name, number or email",
+      "searchHint": "Only employees that match.",
+      "allTeams": "All teams",
+      "allProjects": "All projects",
+      "allEmployees": "All employees",
+      "oneEmployee": "1 employee",
+      "loadingEmployee": "Loading…",
+      "searchEmployee": "Search employees",
+      "typeToSearch": "Type at least 2 letters.",
+      "searching": "Searching…",
+      "noMatches": "No employee matches.",
+      "clearEmployee": "All employees"
+    },
+    "approval": {
+      "title": "Approval status",
+      "description": "Payroll normally uses approved hours only.",
+      "loading": "Checking the weeks of the period…",
+      "failed": "The weeks could not be checked. {reason}"
+    },
+    "columns": {
+      "title": "Columns",
+      "description": "Choose what appears in the file.",
+      "all": "Select all",
+      "none": "Clear"
+    },
+    "format": {
+      "title": "Format",
+      "description": "Excel for payroll, CSV for other systems, PDF for signing.",
+      "totals": "Include a totals row per employee and for everyone"
+    },
+    "summary": {
+      "title": "This export",
+      "report": "Report",
+      "period": "Period",
+      "scope": "Scope",
+      "approval": "Approval",
+      "timesheets": "Timesheets",
+      "timesheetsValue": "{count} of {total} included",
+      "columns": "Columns",
+      "columnsValue": "{count} of {total}",
+      "format": "Format",
+      "totals": "Totals rows",
+      "totalsYes": "Included",
+      "totalsNo": "None"
+    }
+  },
+  "schedules": {
+    "label": "Scheduled exports",
+    "items": "{count, plural, one {scheduled export} other {scheduled exports}}",
+    "loading": "Loading scheduled exports…",
+    "columns": {
+      "name": "Name",
+      "when": "Runs",
+      "next": "Next run",
+      "last": "Last run",
+      "active": "Active"
+    },
+    "periods": {
+      "NONE": "All requests",
+      "PREVIOUS_DAY": "The day before",
+      "PREVIOUS_WEEK": "The week before",
+      "PREVIOUS_MONTH": "The month before",
+      "CURRENT_YEAR": "This year",
+      "PREVIOUS_YEAR": "Last year"
+    },
+    "paused": "Paused",
+    "notRunYet": "Not run yet",
+    "activeNamed": "{name} active",
+    "emptyTitle": "No scheduled exports",
+    "emptyBody": "Open a report, choose its settings, then schedule it.",
+    "openReports": "Open reports",
+    "toastResumed": "“{name}” runs again",
+    "toastPaused": "“{name}” paused",
+    "saveFailed": "The schedule could not be saved. {reason}",
+    "conflictTitle": "This schedule was changed elsewhere",
+    "conflictBody": "Reload to see what was saved, then make your change again.",
+    "when": {
+      "DAILY": "Every day at {time}",
+      "WEEKLY": "Every {day} at {time}",
+      "MONTHLY": "Monthly on day {day} at {time}"
+    },
+    "weekdays": {
+      "MONDAY": "Monday",
+      "TUESDAY": "Tuesday",
+      "WEDNESDAY": "Wednesday",
+      "THURSDAY": "Thursday",
+      "FRIDAY": "Friday",
+      "SATURDAY": "Saturday",
+      "SUNDAY": "Sunday"
+    },
+    "frequencies": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly"
+    },
+    "errors": {
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use at most 100 characters.",
+      "time": "Enter a time like 06:00.",
+      "periodRequired": "Choose the period each run covers.",
+      "nameTaken": "You already have a schedule with this name."
+    },
+    "updated": "Schedule “{name}” saved",
+    "created": "“{name}” scheduled",
+    "editTitle": "Change scheduled export",
+    "newTitle": "Schedule this export",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Schedule export",
+    "fields": {
+      "name": "Name",
+      "frequency": "Runs",
+      "dayOfWeek": "Day",
+      "dayOfMonth": "Day of the month",
+      "dayOfMonthHint": "Days 1 to 28, so every month has it.",
+      "time": "Time",
+      "timeHint": "Company time zone",
+      "period": "Each run covers",
+      "active": "Active"
+    },
+    "runsAs": "Each run uses your access at that time and lands in your export history. You get an alert, and an email with a link when email is set up. The file itself is never sent.",
+    "saveFailedTitle": "The schedule could not be saved",
+    "deleteTitle": "Delete this scheduled export?",
+    "deleteBody": "“{name}” stops running. Exports it already made stay in the history.",
+    "delete": "Delete schedule",
+    "deleted": "“{name}” deleted",
+    "deleteFailed": "The schedule could not be deleted",
+    "edit": "Change schedule"
+  },
+  "history": {
+    "label": "Export history",
+    "search": "Search file name",
+    "report": "Report",
+    "keptNote": "Files are kept for 30 days",
+    "items": "{count, plural, one {export} other {exports}}",
+    "loading": "Loading exports…",
+    "columns": {
+      "file": "File",
+      "period": "Period · filters",
+      "created": "Created",
+      "status": "Status",
+      "action": "Action"
+    },
+    "rows": "{count, plural, one {{rows} row} other {{rows} rows}}",
+    "scheduled": "Scheduled export",
+    "byYou": "By you",
+    "keptUntil": "Kept until {date}",
+    "progress": "{written} of {expected} rows",
+    "newExport": "New export",
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "cancelled": "Export cancelled",
+    "cancelFailed": "The export could not be cancelled. {reason}",
+    "noResults": "No export matches these filters.",
+    "emptyTitle": "No exports yet",
+    "emptyBody": "Files you export appear here for 30 days.",
+    "openReports": "Open reports",
+    "deleteTitle": "Delete this export?",
+    "deleteBody": "{name} and its file are deleted.",
+    "delete": "Delete export",
+    "deleted": "Export deleted",
+    "deleteFailed": "The export could not be deleted"
+  },
+  "preview": {
+    "pageTitle": "{report} preview",
+    "loading": "Loading the preview…",
+    "crumb": "Preview",
+    "title": "{report} · {period}",
+    "description": "Preview of the export",
+    "descriptionApproved": "Preview of the export · values are final for approved weeks",
+    "change": "Change settings",
+    "exportAs": "Export as {format}",
+    "otherFormats": "Other formats",
+    "failedTitle": "The preview could not be loaded",
+    "tiles": {
+      "period": "Period",
+      "approvedWeeks": "{weeks} approved",
+      "noApprovedWeeks": "No week approved yet",
+      "employees": "Employees",
+      "teams": "{count, plural, one {# team} other {# teams}}",
+      "rows": "Rows"
+    },
+    "tableTruncated": "Preview · first {shown} of {total} rows",
+    "table": "Preview · {count, plural, one {{total} row} other {{total} rows}}",
+    "tableLabel": "Preview rows",
+    "emptyTitle": "No rows for these settings",
+    "emptyBody": "Choose another period or fewer filters.",
+    "totalEmployees": "Total · {count, plural, one {# employee} other {# employees}}",
+    "total": "Total"
+  },
   "format": {
     "today": "Today · {time}",
     "yesterday": "Yesterday · {time}",
