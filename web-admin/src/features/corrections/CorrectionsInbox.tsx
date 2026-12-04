@@ -202,6 +202,8 @@ function Inbox() {
       <Card flush>
         <DataTable
           label={t('title')}
+          // Wider than the page at 1024 px in German: scroll sideways rather than clip under a sticky header.
+          stickyHeader={false}
           toolbar={
             <FilterBar
               filters={

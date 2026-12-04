@@ -1,1 +1,328 @@
-{}
+{
+  "title": "Projects & Job Sites",
+  "denied": "Projects and job sites are open to project managers, supervisors, HR, payroll and administrators.",
+  "newProject": "New project",
+  "viewsLabel": "Projects by status",
+  "views": {
+    "ALL": "All",
+    "ACTIVE": "Active",
+    "PLANNED": "Planned",
+    "COMPLETED": "Completed",
+    "ARCHIVED": "Archived"
+  },
+  "summary": {
+    "ACTIVE": "{count} active",
+    "PLANNED": "{count} planned",
+    "COMPLETED": "{count} completed"
+  },
+  "status": {
+    "PLANNED": "Planned",
+    "ACTIVE": "Active",
+    "COMPLETED": "Completed",
+    "ARCHIVED": "Archived"
+  },
+  "columns": {
+    "project": "Project",
+    "client": "Client",
+    "sites": "Job sites",
+    "timeline": "Timeline",
+    "status": "Status"
+  },
+  "noClient": "No client",
+  "noDates": "No dates",
+  "searchLabel": "Search projects",
+  "searchPlaceholder": "Search name or reference",
+  "items": "{count, plural, one {project} other {projects}}",
+  "loading": "Loading projects…",
+  "emptySearch": "No project matches “{term}”.",
+  "emptyTitle": "No projects yet",
+  "emptyBody": "Create a project, add its job sites and assign the teams that work there.",
+  "emptyViewTitle": "No {status} projects",
+  "emptyViewBody": "Projects appear here when they have this status.",
+  "actions": {
+    "open": "Open project",
+    "archive": "Archive project",
+    "restore": "Restore",
+    "cancel": "Cancel",
+    "addSite": "Add job site",
+    "assignTeam": "Assign team",
+    "edit": "Edit",
+    "more": "More",
+    "retry": "Try again"
+  },
+  "timeline": {
+    "to": "to {date}",
+    "from": "From {date}",
+    "until": "Until {date}",
+    "openEnd": "Open end"
+  },
+  "form": {
+    "required": "Enter a value.",
+    "tooLong": "Use at most {max} characters.",
+    "endsBeforeStart": "The end can't be before the start.",
+    "name": "Project name",
+    "code": "Reference",
+    "codeHint": "Shown in timesheets, reports and the app. It can't be changed later.",
+    "codeTaken": "Another project already uses this reference.",
+    "client": "Client",
+    "status": "Status",
+    "statusHint": "Only active projects appear in the app's job site list.",
+    "description": "Description",
+    "startsOn": "Start",
+    "endsOn": "Planned end",
+    "clearDate": "Clear",
+    "coordinateInvalid": "Enter a number from −{limit} to {limit}, such as 51.3397.",
+    "coordinatesTogether": "Enter both latitude and longitude, or neither."
+  },
+  "siteForm": {
+    "name": "Site name",
+    "nameHint": "Employees pick this name in the app when they clock in.",
+    "nameTaken": "This project already has a job site with this name.",
+    "description": "Short hint",
+    "descriptionHint": "Shown under the name in the app's site list.",
+    "addressLine": "Street and number",
+    "postalCode": "Postcode",
+    "city": "Town",
+    "position": "Position on the map",
+    "optional": "optional",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "latitudeExample": "51.3397",
+    "longitudeExample": "12.3731",
+    "positionHint": "Decimal degrees. Attendance shows recorded start and stop locations next to this pin."
+  },
+  "toast": {
+    "saved": "{name} saved",
+    "archived": "{name} archived",
+    "restored": "{name} restored",
+    "siteSaved": "{name} saved",
+    "siteAdded": "{name} added",
+    "siteActivated": "{name} is back in the app's site list",
+    "siteDeactivated": "{name} removed from the app's site list",
+    "teamAssigned": "{team} assigned · {count, plural, one {# employee} other {# employees}}",
+    "teamRemoved": "{team} removed from the project",
+    "created": "{name} created · {sites, plural, =0 {no job site} one {# job site} other {# job sites}} · {teams, plural, =0 {no team} one {# team} other {# teams}} assigned",
+    "openProject": "Open project"
+  },
+  "edit": {
+    "title": "Edit project",
+    "save": "Save changes",
+    "failed": "The project could not be saved"
+  },
+  "conflict": {
+    "title": "Project changed meanwhile",
+    "siteTitle": "Job site changed meanwhile",
+    "body": "Someone else saved a change first. Reload to see the current version, then make your change again."
+  },
+  "archive": {
+    "title": "Archive {name}?",
+    "endsOn": "planned end {date}",
+    "keepsRecords": "Timesheets, attendance and reports of the project stay as they are.",
+    "leavesApp": "Employees can no longer pick its job sites in the app.",
+    "restorable": "You can restore it from the Archived tab.",
+    "confirm": "Archive project",
+    "failed": "The project could not be archived"
+  },
+  "restore": {
+    "title": "Restore {name}?",
+    "status": "Status after restoring",
+    "confirm": "Restore project",
+    "failed": "The project could not be restored"
+  },
+  "siteDialog": {
+    "newTitle": "Add job site",
+    "newSubtitle": "Employees assigned to the project can pick it in the app.",
+    "editTitle": "Edit job site",
+    "save": "Save changes",
+    "add": "Add job site",
+    "failed": "The job site could not be saved",
+    "active": "In the app's site list",
+    "activeHint": "Turn off when work at this site is over. Recorded hours stay."
+  },
+  "assign": {
+    "title": "Assign team",
+    "confirm": "Assign team",
+    "failed": "The team could not be assigned",
+    "team": "Team",
+    "teamHint": "Every member is assigned; people who join or leave the team later follow automatically.",
+    "teamRequired": "Choose a team.",
+    "teamsFailed": "Teams could not be loaded",
+    "loadingTeams": "Loading teams…",
+    "pickTeam": "Choose a team",
+    "alreadyOn": "{team} (already on this project)",
+    "members": "{count, plural, =0 {No members yet} one {# member is assigned} other {# members are assigned}}",
+    "site": "Job site",
+    "siteHint": "One site, or all of the project's sites, including sites added later.",
+    "allSites": "All job sites",
+    "from": "From",
+    "fromRequired": "Choose the first day.",
+    "to": "Until",
+    "toHint": "Leave empty while the end is open.",
+    "overlap": "This team is already assigned to the project for part of this period."
+  },
+  "removeTeam": {
+    "title": "Remove {team} from the project?",
+    "body": "Its members can no longer pick the project's job sites in the app. Hours they recorded stay.",
+    "confirm": "Remove team",
+    "failed": "The team could not be removed"
+  },
+  "siteActive": {
+    "deactivateTitle": "Remove {name} from the app's site list?",
+    "deactivateBody": "Employees can no longer pick this site when they clock in. Recorded hours and locations stay.",
+    "deactivate": "Remove from app",
+    "activateTitle": "Put {name} back in the app's site list?",
+    "activateBody": "Employees assigned to the project can pick this site again when they clock in.",
+    "activate": "Put back in app",
+    "failed": "The job site could not be changed"
+  },
+  "detail": {
+    "pageTitle": "Project",
+    "loading": "Loading project…",
+    "notFoundTitle": "Project not found",
+    "notFoundBody": "It may have been removed, or the link is wrong.",
+    "backToList": "Back to projects",
+    "errorTitle": "The project could not be loaded",
+    "archivedTitle": "This project is archived",
+    "archivedBody": "It is hidden from the lists and the app. Its records stay in reports and exports.",
+    "notInApp": {
+      "PLANNED": {
+        "title": "Planned: not in the app yet",
+        "body": "Only active projects appear in the app's job site list. Set the status to Active when work starts."
+      },
+      "COMPLETED": {
+        "title": "Completed: not in the app",
+        "body": "Only active projects appear in the app's job site list. Recorded hours stay in reports."
+      }
+    }
+  },
+  "tiles": {
+    "sites": "Job sites",
+    "sitesActive": "{count, plural, =0 {None active} other {# active}}",
+    "teams": "Teams",
+    "noTeams": "No team assigned",
+    "teamsUpcoming": "{count, plural, =0 {All working now} one {# starts later} other {# start later}}",
+    "employees": "Assignments today",
+    "employeesCaption": "Through teams or one by one",
+    "end": "Planned end",
+    "openEnd": "Open",
+    "since": "Start {date}",
+    "noStart": "No start date"
+  },
+  "sites": {
+    "pageTitle": "Job site",
+    "title": "Job sites",
+    "columns": {
+      "site": "Job site",
+      "teams": "Teams",
+      "pin": "Map",
+      "status": "Status"
+    },
+    "selected": "(selected)",
+    "noTeam": "No team",
+    "located": "Pin set",
+    "noPin": "No pin",
+    "details": "Details",
+    "edit": "Edit job site",
+    "emptyTitle": "No job sites yet",
+    "emptyBody": "Add the sites where the teams clock in.",
+    "loadingSite": "Loading job site…",
+    "opening": "Opening job site…",
+    "inactiveTitle": "Not in the app",
+    "inactiveBody": "Employees can't pick this site when they clock in.",
+    "address": "Address",
+    "description": "Short hint",
+    "position": "Position",
+    "coordinates": "{latitude} · {longitude}",
+    "noPinLong": "No pin set",
+    "created": "Added",
+    "updated": "Last changed",
+    "teamsHere": "Teams at this site",
+    "noTeamLong": "No team works here yet.",
+    "thisSite": "This site",
+    "notFoundTitle": "Job site not found",
+    "notFoundBody": "It may have been removed, or the link is wrong.",
+    "errorTitle": "The job site could not be loaded"
+  },
+  "employees": {
+    "title": "Assigned employees",
+    "description": "Assigned today, through a team or one by one",
+    "columns": {
+      "employee": "Employee",
+      "site": "Job site",
+      "period": "Assigned"
+    },
+    "items": "{count, plural, one {employee} other {employees}}",
+    "emptyTitle": "Nobody assigned today",
+    "emptyBody": "Assign a team to give its members access to the project's job sites."
+  },
+  "details": {
+    "title": "Project details",
+    "code": "Reference",
+    "client": "Client",
+    "status": "Status",
+    "start": "Start",
+    "end": "Planned end",
+    "notSet": "Not set",
+    "description": "Description",
+    "created": "Created",
+    "updated": "Last changed"
+  },
+  "teams": {
+    "title": "Assigned teams",
+    "loading": "Loading teams…",
+    "failed": "Teams could not be loaded",
+    "empty": "No team is assigned to this project yet.",
+    "phase": {
+      "current": "Working now",
+      "upcoming": "Starts later",
+      "ended": "Ended"
+    },
+    "members": "{count, plural, one {# member} other {# members}}",
+    "remove": "Remove {team} from the project"
+  },
+  "history": {
+    "title": "History",
+    "loading": "Loading history…",
+    "empty": "No changes recorded yet.",
+    "withStatus": "{action} · {status}"
+  },
+  "new": {
+    "denied": "Creating projects needs the right to manage projects.",
+    "title": "New project",
+    "description": "Describe the project, add its first job sites and choose the teams that work there.",
+    "create": "Create project",
+    "failed": "The project could not be created",
+    "invalid": "Check the highlighted fields.",
+    "partialTitle": "{name} was created, but not everything was added",
+    "partialBody": "Open the project to add what is missing:",
+    "failedSite": "Job site {name}: {reason}",
+    "failedTeam": "Team {name}: {reason}",
+    "projectTitle": "Project",
+    "projectDescription": "Name and reference as they appear in timesheets, reports and the app's site list.",
+    "sitesTitle": "Job sites",
+    "sitesDescription": "Where employees clock in. More sites can be added later.",
+    "noSites": "No job site yet. You can add sites later on the project page.",
+    "siteNumber": "Job site {number}",
+    "removeSite": "Remove job site {number}",
+    "addSite": "Add job site",
+    "addAnotherSite": "Add another job site",
+    "teamsTitle": "Teams",
+    "teamsDescription": "Who works on this project. Every member of a team is assigned to all of its job sites.",
+    "teamsHint": "Choose teams and the day each one starts here. Teams can also be assigned later.",
+    "noTeams": "There are no active teams yet. Teams can be assigned later on the project page.",
+    "startsHere": "Starts",
+    "startsHereFor": "First day of {team} on this project",
+    "summaryTitle": "Summary",
+    "summaryEmpty": "–",
+    "summaryProject": "Project",
+    "summaryCode": "Reference",
+    "summaryClient": "Client",
+    "summaryStatus": "Status",
+    "summaryTimeline": "Timeline",
+    "summarySites": "Job sites",
+    "summaryTeams": "Teams",
+    "summaryMembers": "{count, plural, one {(# member)} other {(# members)}}",
+    "summaryInApp": "The job sites appear in the app for the assigned employees once the project is created.",
+    "summaryNotInApp": "The job sites appear in the app once the project's status is Active."
+  }
+}

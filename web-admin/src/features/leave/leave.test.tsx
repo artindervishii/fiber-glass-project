@@ -12,6 +12,9 @@ import { LeaveRequestPage } from './LeaveRequestPage';
 import { LeaveRequests } from './LeaveRequests';
 import { datesBetween, holidayIndex, isWeekend, leaveBars, windowAround } from './leaveView';
 
+/** Multi-step form flows type and click a lot; under a full parallel run they need more than the 5 s default. */
+const LONG_FLOW_MS = 15_000;
+
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: navigation.push, replace: vi.fn(), refresh: vi.fn() }),
@@ -287,30 +290,34 @@ describe('Leave request details', () => {
     expect(await screen.findByText('Approved by Test admin')).toBeInTheDocument();
   });
 
-  it('asks for a reason before rejecting, and offers a reload when the request changed', async () => {
-    serveRequest(annual);
-    backend.POST.mockResolvedValue(problem(409, 'CONFLICT'));
-    const user = userEvent.setup();
-    renderAs(manager, <LeaveRequestPage id="l-1" />);
+  it(
+    'asks for a reason before rejecting, and offers a reload when the request changed',
+    async () => {
+      serveRequest(annual);
+      backend.POST.mockResolvedValue(problem(409, 'CONFLICT'));
+      const user = userEvent.setup();
+      renderAs(manager, <LeaveRequestPage id="l-1" />);
 
-    await user.click(await screen.findByRole('button', { name: 'Reject' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Reject this leave request?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Reject request' }));
-    expect(within(dialog).getByText('Say why, so the employee knows what to change.')).toBeInTheDocument();
-    expect(backend.POST).not.toHaveBeenCalled();
+      await user.click(await screen.findByRole('button', { name: 'Reject' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Reject this leave request?' });
+      await user.click(within(dialog).getByRole('button', { name: 'Reject request' }));
+      expect(within(dialog).getByText('Say why, so the employee knows what to change.')).toBeInTheDocument();
+      expect(backend.POST).not.toHaveBeenCalled();
 
-    await user.type(within(dialog).getByRole('textbox'), 'The crew is short that week.');
-    await user.click(within(dialog).getByRole('button', { name: 'Reject request' }));
-    await waitFor(() =>
-      expect(backend.POST).toHaveBeenCalledWith('/api/v1/leave-requests/{leaveRequestId}/reject', {
-        params: { path: { leaveRequestId: 'l-1' } },
-        body: { response: 'The crew is short that week.' },
-      }),
-    );
-    expect(
-      await screen.findByRole('dialog', { name: 'This request was already decided' }),
-    ).toBeInTheDocument();
-  });
+      await user.type(within(dialog).getByRole('textbox'), 'The crew is short that week.');
+      await user.click(within(dialog).getByRole('button', { name: 'Reject request' }));
+      await waitFor(() =>
+        expect(backend.POST).toHaveBeenCalledWith('/api/v1/leave-requests/{leaveRequestId}/reject', {
+          params: { path: { leaveRequestId: 'l-1' } },
+          body: { response: 'The crew is short that week.' },
+        }),
+      );
+      expect(
+        await screen.findByRole('dialog', { name: 'This request was already decided' }),
+      ).toBeInTheDocument();
+    },
+    LONG_FLOW_MS,
+  );
 
   it('keeps the certificate restricted without the medical permission', async () => {
     serveRequest({ ...sick, documents: [] });

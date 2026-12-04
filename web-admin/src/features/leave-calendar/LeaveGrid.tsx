@@ -85,7 +85,8 @@ export function LeaveGrid({
     });
 
   return (
-    <div className="overflow-x-auto">
+    // Relative: the screen-reader texts in the cells are absolutely positioned and would otherwise widen the page.
+    <div className="relative overflow-x-auto">
       <table
         aria-label={label}
         className="w-full table-fixed border-collapse"
