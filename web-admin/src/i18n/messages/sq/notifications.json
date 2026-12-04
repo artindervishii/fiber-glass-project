@@ -1,1 +1,271 @@
-{}
+{
+  "pageTitle": "Njoftimet",
+  "denied": "Njoftimet i shohin personat që mund t'u publikojnë njoftime punonjësve.",
+  "untitled": "Pa titull",
+  "newAnnouncement": "Njoftim i ri",
+  "viewsLabel": "Listat e njoftimeve",
+  "views": {
+    "HISTORY": "Të dërguara dhe të planifikuara",
+    "SCHEDULED": "Të planifikuara",
+    "DRAFTS": "Draftet"
+  },
+  "columns": {
+    "announcement": "Njoftimi",
+    "audience": "Marrësit",
+    "priority": "Përparësia",
+    "sent": "Dërguar",
+    "scheduled": "Dërgohet",
+    "saved": "Ruajtur së fundi",
+    "delivered": "Dorëzuar",
+    "read": "Lexuar",
+    "status": "Statusi"
+  },
+  "recipientCount": "{count, plural, one {# marrës} other {# marrës}}",
+  "notYet": "Ende jo",
+  "notSent": "Ende pa u dërguar",
+  "ofTotal": "{count} nga {total}",
+  "filters": {
+    "search": "Kërko njoftime",
+    "audience": "Marrësit",
+    "audiences": {
+      "ALL": "Të gjithë punonjësit",
+      "TEAMS": "Skuadrat",
+      "EMPLOYEES": "Punonjës të veçantë"
+    },
+    "priority": "Përparësia",
+    "period": "Periudha",
+    "anyTime": "Çdo kohë"
+  },
+  "items": "{count, plural, one {njoftim} other {njoftime}}",
+  "loading": "Po ngarkohen njoftimet…",
+  "emptyFiltered": "Asnjë njoftim nuk përputhet me këto filtra.",
+  "empty": {
+    "HISTORY": {
+      "title": "Ende asnjë njoftim",
+      "body": "Njoftimet që dërgoni ose planifikoni shfaqen këtu me statusin e dorëzimit dhe leximit."
+    },
+    "SCHEDULED": {
+      "title": "Asgjë e planifikuar",
+      "body": "Zgjidhni „Dërgo më vonë“ kur shkruani një njoftim për ta dërguar në një kohë të caktuar."
+    },
+    "DRAFTS": {
+      "title": "Asnjë draft",
+      "body": "Ruajeni një njoftim si draft për ta përfunduar më vonë."
+    }
+  },
+  "priority": {
+    "NORMAL": "Normal",
+    "IMPORTANT": "I rëndësishëm",
+    "URGENT": "Urgjent"
+  },
+  "priorityHint": {
+    "NORMAL": "Shfaqet te Njoftimet në aplikacion, pa njoftim push",
+    "IMPORTANT": "Push pa zë, i fiksuar në krye të listës së aplikacionit për 24 orë",
+    "URGENT": "Push me zë, shfaqet në ekranin kryesor të aplikacionit derisa të lexohet"
+  },
+  "audience": {
+    "all": "Të gjithë punonjësit",
+    "noTeams": "Asnjë skuadër e zgjedhur",
+    "noEmployees": "Asnjë punonjës i zgjedhur",
+    "employees": "{count, plural, one {# punonjës} other {# punonjës}}"
+  },
+  "recipients": {
+    "status": {
+      "WAITING": "Pret pajisjen",
+      "DELIVERED": "Dorëzuar",
+      "READ": "Lexuar",
+      "CONFIRMED": "Lexuar · konfirmuar"
+    },
+    "title": "Dorëzimi dhe leximi",
+    "filterLabel": "Shfaq marrësit",
+    "filter": {
+      "ALL": "Të gjithë",
+      "NOT_READ": "Pa lexuar",
+      "READ": "Lexuar",
+      "NOT_CONFIRMED": "Pa konfirmuar",
+      "NOT_DELIVERED": "Pa dorëzuar"
+    },
+    "columns": {
+      "employee": "Punonjësi",
+      "team": "Skuadra",
+      "status": "Statusi",
+      "time": "Ora"
+    },
+    "noTeam": "Pa skuadër",
+    "lastSync": "Sinkronizimi i fundit {when}",
+    "noContact": "Ende pa kontakt me aplikacionin",
+    "items": "{count, plural, one {marrës} other {marrës}}",
+    "loading": "Po ngarkohen marrësit…",
+    "emptyTitle": "Asnjë marrës",
+    "emptyBody": "Kur u dërgua, askush nuk ishte ndër marrësit.",
+    "emptyFilteredTitle": "Askush këtu",
+    "emptyFilteredBody": "Asnjë marrës nuk përputhet me këtë filtër."
+  },
+  "form": {
+    "titleRequired": "Shkruani një titull.",
+    "tooLong": "Përdorni jo më shumë se {max} karaktere.",
+    "bodyRequired": "Shkruani mesazhin.",
+    "teamsRequired": "Zgjidhni të paktën një skuadër.",
+    "employeesRequired": "Zgjidhni të paktën një punonjës.",
+    "dateRequired": "Zgjidhni ditën.",
+    "timeInvalid": "Shkruani një orë si 07:00.",
+    "inThePast": "Zgjidhni një kohë në të ardhmen.",
+    "title": "Titulli",
+    "titleHint": "Titulli mund të shfaqet në ekranet e kyçura. Mos vendosni të dhëna personale ose mjekësore.",
+    "body": "Mesazhi",
+    "bodyHint": "Shfaqet vetëm brenda aplikacionit, kurrë në ekranet e kyçura.",
+    "counter": "{count} nga {max} karaktere",
+    "priority": "Përparësia",
+    "when": "Kur të dërgohet",
+    "now": "Dërgo tani",
+    "later": "Dërgo më vonë",
+    "date": "Dita",
+    "time": "Ora",
+    "timeZone": "Ora sipas {zone}.",
+    "confirmation": "Kërkojuni punonjësve të konfirmojnë që e kanë lexuar"
+  },
+  "compose": {
+    "newTitle": "Njoftim i ri",
+    "editTitle": "Ndrysho njoftimin",
+    "description": "Shfaqet në aplikacion te Njoftimet, ashtu siç e shkruani.",
+    "alreadySentTitle": "Ky njoftim është dërguar tashmë",
+    "alreadySentBody": "Njoftimet e dërguara nuk mund të ndryshohen. Dyfishojeni për të dërguar një version të korrigjuar.",
+    "openSent": "Hap njoftimin",
+    "failed": "Njoftimi nuk u ruajt",
+    "invalid": "Kontrolloni fushat e shënuara.",
+    "messageTitle": "Mesazhi",
+    "messageDescription": "Mbajeni të shkurtër: lexohet në kantier dhe nuk përkthehet.",
+    "audienceTitle": "Marrësit",
+    "audienceDescription": "Të gjithë punonjësit, skuadra të tëra ose punonjës të veçantë.",
+    "audience": {
+      "ALL": "Të gjithë",
+      "TEAMS": "Skuadrat",
+      "EMPLOYEES": "Një nga një"
+    },
+    "deliveryTitle": "Përparësia dhe dorëzimi",
+    "deliveryDescription": "Përparësia përcakton si arrin mesazhi në telefon.",
+    "reachChoose": "Zgjidhni marrësit për të parë sa persona janë.",
+    "reachLoading": "Po numërohen marrësit…",
+    "reachFailed": "Marrësit nuk u numëruan: {reason}",
+    "reach": "{recipients, plural, one {# punonjës} other {# punonjës}} · {reachable, plural, one {# pajisje} other {# pajisje}} të arritshme me push · {notSeen} pa u parë sot në aplikacion",
+    "chosenTeams": "Skuadrat e zgjedhura",
+    "removeTeam": "Hiq {team}",
+    "addTeam": "Shto skuadër",
+    "loadingTeams": "Po ngarkohen skuadrat…",
+    "teamsFailed": "Skuadrat nuk u ngarkuan",
+    "noTeams": "Nuk ka skuadra aktive.",
+    "teamWithMembers": "{team} ({count, plural, one {# anëtar} other {# anëtarë}})",
+    "chosenEmployees": "Punonjësit e zgjedhur",
+    "removeEmployee": "Hiq {name}",
+    "addEmployee": "Shto punonjës",
+    "searchEmployee": "Kërko emrin ose numrin e punonjësit",
+    "typeToSearch": "Shkruani të paktën 2 karaktere.",
+    "searching": "Po kërkohet…",
+    "searchFailed": "Kërkimi dështoi: {reason}",
+    "noMatches": "Asnjë punonjës aktiv nuk u gjet."
+  },
+  "actions": {
+    "schedule": "Planifiko",
+    "sendTo": "Dërgo te {count, plural, one {# punonjës} other {# punonjës}}",
+    "send": "Dërgo",
+    "cancel": "Anulo",
+    "saveDraft": "Ruaj draftin",
+    "duplicate": "Dyfisho",
+    "remind": "Dërgo kujtesë",
+    "delete": "Fshi",
+    "unschedule": "Kthe te draftet",
+    "editDraft": "Ndrysho draftin",
+    "edit": "Ndrysho"
+  },
+  "toast": {
+    "sent": "Njoftimi u dërgua te {count, plural, one {# punonjës} other {# punonjës}}",
+    "scheduled": "Njoftimi u planifikua për {when}",
+    "draftSaved": "Drafti u ruajt",
+    "reminded": "Kujtesa u dërgua te {count, plural, one {# punonjës} other {# punonjës}}",
+    "nobodyToRemind": "Askush për t'u kujtuar: të gjithë e kanë kryer",
+    "unscheduled": "U kthye te draftet: nuk do të dërgohet",
+    "deleted": "Njoftimi u fshi"
+  },
+  "conflict": {
+    "title": "Njoftimi ndryshoi ndërkohë",
+    "body": "Dikush tjetër e ruajti, e dërgoi ose e tërhoqi më parë. Këtu nuk ndryshoi asgjë. Ringarkoni për të parë gjendjen aktuale."
+  },
+  "preview": {
+    "title": "Pamja paraprake",
+    "description": "Si arrin në telefonat e punonjësve",
+    "push": "Push dhe ekrani i kyçur",
+    "noPush": "Pa push: njoftimet normale shfaqen vetëm në listën e njoftimeve të aplikacionit.",
+    "pushMeta": "fiberglass-aa · tani",
+    "pushTeam": "Njoftim për ekipin",
+    "pushCompany": "Lajme nga kompania",
+    "withSound": "Me zë",
+    "silent": "Pa zë",
+    "lockScreenNote": "Push-i tregon një titull të përgjithshëm në gjuhën e çdo punonjësi dhe titullin tuaj, kurrë mesazhin.",
+    "inApp": "Në aplikacion",
+    "now": "Tani",
+    "titlePlaceholder": "Titulli juaj",
+    "bodyPlaceholder": "Mesazhi juaj",
+    "pinned": "I fiksuar në krye për 24 orë",
+    "confirmation": "Me butonin „Konfirmo“"
+  },
+  "detail": {
+    "pageTitle": "Njoftimi",
+    "loading": "Po ngarkohet njoftimi…",
+    "notFoundTitle": "Njoftimi nuk u gjet",
+    "notFoundBody": "Mund të jetë fshirë, ose lidhja është e gabuar.",
+    "backToList": "Kthehu te njoftimet",
+    "errorTitle": "Njoftimi nuk u ngarkua",
+    "someone": "një llogari pa emër",
+    "sentBy": "Dërguar {when} nga {name}",
+    "scheduledBy": "Planifikuar për {when} nga {name}",
+    "savedBy": "Ruajtur {when} nga {name}",
+    "confirmationRequested": "kërkohet konfirmimi i leximit",
+    "lastReminder": "kujtesa e fundit {when}",
+    "scheduledTitle": "Dërgohet {when}",
+    "scheduledBody": "Deri atëherë mund ta ndryshoni ose ta ktheni te draftet. Marrësit numërohen kur dërgohet.",
+    "draftTitle": "Draft: i padërguar",
+    "draftBody": "Draftet i shohin vetëm personat që publikojnë njoftime. Ndryshojeni për ta dërguar ose planifikuar.",
+    "message": "Mesazhi",
+    "noBody": "Ende pa mesazh",
+    "event": "Ngjarja",
+    "eventRange": "{from} deri më {to}",
+    "location": "Vendi",
+    "audience": "Marrësit",
+    "recipientsNow": "{count, plural, =0 {Tani nuk do ta merrte askush} one {# punonjës do ta merrte tani} other {# punonjës do ta merrnin tani}}"
+  },
+  "tiles": {
+    "recipients": "Marrësit",
+    "teams": "{count, plural, one {# skuadër} other {# skuadra}}",
+    "allEmployees": "Të gjithë punonjësit",
+    "chosen": "Zgjedhur një nga një",
+    "delivered": "Dorëzuar",
+    "allDelivered": "U arritën të gjitha pajisjet",
+    "waiting": "{count, plural, one {# pajisje në pritje} other {# pajisje në pritje}}",
+    "read": "Lexuar",
+    "ofRecipients": "nga {count, plural, one {# marrës} other {# marrës}}",
+    "confirmed": "Konfirmuar",
+    "notRequested": "Nuk u kërkua konfirmim leximi"
+  },
+  "reminder": {
+    "title": "Të dërgohet kujtesë?",
+    "confirm": "Dërgo kujtesë",
+    "failed": "Kujtesa nuk u dërgua",
+    "body": "Kushdo që ende nuk e ka lexuar merr sërish push-in me titullin. Në listën e tyre të njoftimeve nuk shfaqet asgjë e re.",
+    "bodyConfirm": "Kushdo që ende nuk e ka konfirmuar merr sërish push-in me titullin. Në listën e tyre të njoftimeve nuk shfaqet asgjë e re.",
+    "withSound": "Push-i vjen me zë.",
+    "silent": "Push-i vjen pa zë."
+  },
+  "unschedule": {
+    "title": "Të kthehet te draftet?",
+    "confirm": "Kthe te draftet",
+    "failed": "Njoftimi nuk u kthye te draftet",
+    "body": "Nuk do të dërgohet. Mund ta ndryshoni dhe ta planifikoni ose dërgoni sërish më vonë."
+  },
+  "delete": {
+    "titleDraft": "Të fshihet ky draft?",
+    "titleScheduled": "Të fshihet ky njoftim i planifikuar?",
+    "confirm": "Fshi",
+    "failed": "Njoftimi nuk u fshi",
+    "body": "Hiqet përgjithmonë. Askush nuk e ka marrë."
+  }
+}

@@ -1,1 +1,271 @@
-{}
+{
+  "pageTitle": "Mitteilungen",
+  "denied": "Mitteilungen sehen Personen, die Mitteilungen an Mitarbeitende veröffentlichen dürfen.",
+  "untitled": "Ohne Titel",
+  "newAnnouncement": "Neue Mitteilung",
+  "viewsLabel": "Listen der Mitteilungen",
+  "views": {
+    "HISTORY": "Gesendet und geplant",
+    "SCHEDULED": "Geplant",
+    "DRAFTS": "Entwürfe"
+  },
+  "columns": {
+    "announcement": "Mitteilung",
+    "audience": "Empfänger",
+    "priority": "Priorität",
+    "sent": "Gesendet",
+    "scheduled": "Geht raus",
+    "saved": "Zuletzt gespeichert",
+    "delivered": "Zugestellt",
+    "read": "Gelesen",
+    "status": "Status"
+  },
+  "recipientCount": "{count, plural, one {# Empfänger} other {# Empfänger}}",
+  "notYet": "Noch nicht",
+  "notSent": "Noch nicht gesendet",
+  "ofTotal": "{count} von {total}",
+  "filters": {
+    "search": "Mitteilungen durchsuchen",
+    "audience": "Empfänger",
+    "audiences": {
+      "ALL": "Alle Mitarbeitenden",
+      "TEAMS": "Kolonnen",
+      "EMPLOYEES": "Einzelne Mitarbeitende"
+    },
+    "priority": "Priorität",
+    "period": "Zeitraum",
+    "anyTime": "Beliebiger Zeitraum"
+  },
+  "items": "{count, plural, one {Mitteilung} other {Mitteilungen}}",
+  "loading": "Mitteilungen werden geladen…",
+  "emptyFiltered": "Keine Mitteilung passt zu diesen Filtern.",
+  "empty": {
+    "HISTORY": {
+      "title": "Noch keine Mitteilungen",
+      "body": "Gesendete und geplante Mitteilungen erscheinen hier mit Zustell- und Lesestatus."
+    },
+    "SCHEDULED": {
+      "title": "Nichts geplant",
+      "body": "Wählen Sie beim Schreiben „Später senden“, um eine Mitteilung zu einem festen Zeitpunkt zu senden."
+    },
+    "DRAFTS": {
+      "title": "Keine Entwürfe",
+      "body": "Speichern Sie eine Mitteilung als Entwurf, um sie später fertigzustellen."
+    }
+  },
+  "priority": {
+    "NORMAL": "Normal",
+    "IMPORTANT": "Wichtig",
+    "URGENT": "Dringend"
+  },
+  "priorityHint": {
+    "NORMAL": "Erscheint in der App unter Benachrichtigungen, ohne Push",
+    "IMPORTANT": "Push ohne Ton, 24 Stunden oben in der Liste der App angeheftet",
+    "URGENT": "Push mit Ton, bis zum Lesen auf dem Startbildschirm der App"
+  },
+  "audience": {
+    "all": "Alle Mitarbeitenden",
+    "noTeams": "Keine Kolonne gewählt",
+    "noEmployees": "Niemand gewählt",
+    "employees": "{count, plural, one {# Person} other {# Personen}}"
+  },
+  "recipients": {
+    "status": {
+      "WAITING": "Wartet auf Gerät",
+      "DELIVERED": "Zugestellt",
+      "READ": "Gelesen",
+      "CONFIRMED": "Gelesen · bestätigt"
+    },
+    "title": "Zustellung und Lesestatus",
+    "filterLabel": "Empfänger anzeigen",
+    "filter": {
+      "ALL": "Alle",
+      "NOT_READ": "Nicht gelesen",
+      "READ": "Gelesen",
+      "NOT_CONFIRMED": "Nicht bestätigt",
+      "NOT_DELIVERED": "Nicht zugestellt"
+    },
+    "columns": {
+      "employee": "Mitarbeitende",
+      "team": "Kolonne",
+      "status": "Status",
+      "time": "Zeit"
+    },
+    "noTeam": "Keine Kolonne",
+    "lastSync": "Zuletzt synchronisiert {when}",
+    "noContact": "Noch kein Kontakt mit der App",
+    "items": "{count, plural, one {Empfänger} other {Empfänger}}",
+    "loading": "Empfänger werden geladen…",
+    "emptyTitle": "Keine Empfänger",
+    "emptyBody": "Beim Senden gehörte niemand zu den Empfängern.",
+    "emptyFilteredTitle": "Niemand in dieser Auswahl",
+    "emptyFilteredBody": "Kein Empfänger passt zu diesem Filter."
+  },
+  "form": {
+    "titleRequired": "Geben Sie einen Titel ein.",
+    "tooLong": "Verwenden Sie höchstens {max} Zeichen.",
+    "bodyRequired": "Schreiben Sie die Nachricht.",
+    "teamsRequired": "Wählen Sie mindestens eine Kolonne.",
+    "employeesRequired": "Wählen Sie mindestens eine Person.",
+    "dateRequired": "Wählen Sie den Tag.",
+    "timeInvalid": "Geben Sie eine Uhrzeit wie 07:00 ein.",
+    "inThePast": "Wählen Sie einen Zeitpunkt in der Zukunft.",
+    "title": "Titel",
+    "titleHint": "Der Titel kann auf Sperrbildschirmen erscheinen. Keine persönlichen oder medizinischen Angaben.",
+    "body": "Nachricht",
+    "bodyHint": "Nur in der App sichtbar, nie auf Sperrbildschirmen.",
+    "counter": "{count} von {max} Zeichen",
+    "priority": "Priorität",
+    "when": "Wann senden",
+    "now": "Jetzt senden",
+    "later": "Später senden",
+    "date": "Tag",
+    "time": "Uhrzeit",
+    "timeZone": "Uhrzeit in {zone}.",
+    "confirmation": "Mitarbeitende bitten, das Lesen zu bestätigen"
+  },
+  "compose": {
+    "newTitle": "Neue Mitteilung",
+    "editTitle": "Mitteilung bearbeiten",
+    "description": "Erscheint in der App unter Benachrichtigungen, so wie Sie sie schreiben.",
+    "alreadySentTitle": "Diese Mitteilung wurde bereits gesendet",
+    "alreadySentBody": "Gesendete Mitteilungen lassen sich nicht ändern. Duplizieren Sie sie, um eine korrigierte Fassung zu senden.",
+    "openSent": "Mitteilung öffnen",
+    "failed": "Die Mitteilung konnte nicht gespeichert werden",
+    "invalid": "Prüfen Sie die markierten Felder.",
+    "messageTitle": "Nachricht",
+    "messageDescription": "Kurz halten: Sie wird auf der Baustelle gelesen und nicht übersetzt.",
+    "audienceTitle": "Empfänger",
+    "audienceDescription": "Alle Mitarbeitenden, ganze Kolonnen oder einzelne Personen.",
+    "audience": {
+      "ALL": "Alle",
+      "TEAMS": "Kolonnen",
+      "EMPLOYEES": "Einzeln"
+    },
+    "deliveryTitle": "Priorität und Zustellung",
+    "deliveryDescription": "Die Priorität bestimmt, wie die Nachricht auf dem Handy ankommt.",
+    "reachChoose": "Wählen Sie die Empfänger, um zu sehen, wie viele Personen das sind.",
+    "reachLoading": "Empfänger werden gezählt…",
+    "reachFailed": "Empfänger konnten nicht gezählt werden: {reason}",
+    "reach": "{recipients, plural, one {# Person} other {# Personen}} · {reachable, plural, one {# Gerät} other {# Geräte}} per Push erreichbar · {notSeen} heute nicht in der App gesehen",
+    "chosenTeams": "Gewählte Kolonnen",
+    "removeTeam": "{team} entfernen",
+    "addTeam": "Kolonne hinzufügen",
+    "loadingTeams": "Kolonnen werden geladen…",
+    "teamsFailed": "Kolonnen konnten nicht geladen werden",
+    "noTeams": "Es gibt keine aktiven Kolonnen.",
+    "teamWithMembers": "{team} ({count, plural, one {# Mitglied} other {# Mitglieder}})",
+    "chosenEmployees": "Gewählte Personen",
+    "removeEmployee": "{name} entfernen",
+    "addEmployee": "Person hinzufügen",
+    "searchEmployee": "Name oder Personalnummer suchen",
+    "typeToSearch": "Mindestens 2 Zeichen eingeben.",
+    "searching": "Suche läuft…",
+    "searchFailed": "Suche fehlgeschlagen: {reason}",
+    "noMatches": "Keine aktive Person gefunden."
+  },
+  "actions": {
+    "schedule": "Planen",
+    "sendTo": "An {count, plural, one {# Person} other {# Personen}} senden",
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "saveDraft": "Entwurf speichern",
+    "duplicate": "Duplizieren",
+    "remind": "Erinnerung senden",
+    "delete": "Löschen",
+    "unschedule": "Zu den Entwürfen",
+    "editDraft": "Entwurf bearbeiten",
+    "edit": "Bearbeiten"
+  },
+  "toast": {
+    "sent": "Mitteilung an {count, plural, one {# Person} other {# Personen}} gesendet",
+    "scheduled": "Mitteilung geplant für {when}",
+    "draftSaved": "Entwurf gespeichert",
+    "reminded": "Erinnerung an {count, plural, one {# Person} other {# Personen}} gesendet",
+    "nobodyToRemind": "Niemand zu erinnern: alle sind fertig",
+    "unscheduled": "Zu den Entwürfen verschoben: Sie wird nicht gesendet",
+    "deleted": "Mitteilung gelöscht"
+  },
+  "conflict": {
+    "title": "Mitteilung inzwischen geändert",
+    "body": "Jemand anderes hat sie zuerst gespeichert, gesendet oder zurückgezogen. Hier wurde nichts geändert. Laden Sie neu, um den aktuellen Stand zu sehen."
+  },
+  "preview": {
+    "title": "Vorschau",
+    "description": "So kommt sie auf den Handys an",
+    "push": "Push und Sperrbildschirm",
+    "noPush": "Kein Push: Normale Mitteilungen erscheinen nur in der Benachrichtigungsliste der App.",
+    "pushMeta": "fiberglass-aa · jetzt",
+    "pushTeam": "Team-Update",
+    "pushCompany": "Firmennews",
+    "withSound": "Mit Ton",
+    "silent": "Ohne Ton",
+    "lockScreenNote": "Der Push zeigt eine allgemeine Überschrift in der Sprache der Person und Ihren Titel, nie die Nachricht.",
+    "inApp": "In der App",
+    "now": "Jetzt",
+    "titlePlaceholder": "Ihr Titel",
+    "bodyPlaceholder": "Ihre Nachricht",
+    "pinned": "24 Stunden oben angeheftet",
+    "confirmation": "Mit Schaltfläche „Bestätigen“"
+  },
+  "detail": {
+    "pageTitle": "Mitteilung",
+    "loading": "Mitteilung wird geladen…",
+    "notFoundTitle": "Mitteilung nicht gefunden",
+    "notFoundBody": "Sie wurde vielleicht gelöscht, oder der Link ist falsch.",
+    "backToList": "Zurück zu den Mitteilungen",
+    "errorTitle": "Die Mitteilung konnte nicht geladen werden",
+    "someone": "einem Konto ohne Namen",
+    "sentBy": "Gesendet {when} von {name}",
+    "scheduledBy": "Geplant für {when} von {name}",
+    "savedBy": "Gespeichert {when} von {name}",
+    "confirmationRequested": "Lesebestätigung angefordert",
+    "lastReminder": "letzte Erinnerung {when}",
+    "scheduledTitle": "Geht raus: {when}",
+    "scheduledBody": "Bis dahin können Sie sie ändern oder zu den Entwürfen zurücklegen. Die Empfänger werden beim Senden gezählt.",
+    "draftTitle": "Entwurf: nicht gesendet",
+    "draftBody": "Entwürfe sehen nur Personen, die Mitteilungen veröffentlichen. Bearbeiten Sie ihn, um ihn zu senden oder zu planen.",
+    "message": "Nachricht",
+    "noBody": "Noch keine Nachricht",
+    "event": "Termin",
+    "eventRange": "{from} bis {to}",
+    "location": "Ort",
+    "audience": "Empfänger",
+    "recipientsNow": "{count, plural, =0 {Im Moment würde sie niemand erhalten} one {# Person würde sie jetzt erhalten} other {# Personen würden sie jetzt erhalten}}"
+  },
+  "tiles": {
+    "recipients": "Empfänger",
+    "teams": "{count, plural, one {# Kolonne} other {# Kolonnen}}",
+    "allEmployees": "Alle Mitarbeitenden",
+    "chosen": "Einzeln gewählt",
+    "delivered": "Zugestellt",
+    "allDelivered": "Alle Geräte erreicht",
+    "waiting": "{count, plural, one {# Gerät wartet} other {# Geräte warten}}",
+    "read": "Gelesen",
+    "ofRecipients": "von {count, plural, one {# Empfänger} other {# Empfängern}}",
+    "confirmed": "Bestätigt",
+    "notRequested": "Keine Lesebestätigung angefordert"
+  },
+  "reminder": {
+    "title": "Erinnerung senden?",
+    "confirm": "Erinnerung senden",
+    "failed": "Die Erinnerung konnte nicht gesendet werden",
+    "body": "Alle, die sie noch nicht gelesen haben, bekommen den Push mit dem Titel erneut. In ihrer Benachrichtigungsliste erscheint nichts Neues.",
+    "bodyConfirm": "Alle, die sie noch nicht bestätigt haben, bekommen den Push mit dem Titel erneut. In ihrer Benachrichtigungsliste erscheint nichts Neues.",
+    "withSound": "Der Push kommt mit Ton.",
+    "silent": "Der Push kommt ohne Ton."
+  },
+  "unschedule": {
+    "title": "Zu den Entwürfen verschieben?",
+    "confirm": "Zu den Entwürfen",
+    "failed": "Die Mitteilung konnte nicht zu den Entwürfen verschoben werden",
+    "body": "Die Mitteilung wird nicht gesendet. Sie können sie später bearbeiten und erneut planen oder senden."
+  },
+  "delete": {
+    "titleDraft": "Diesen Entwurf löschen?",
+    "titleScheduled": "Diese geplante Mitteilung löschen?",
+    "confirm": "Löschen",
+    "failed": "Die Mitteilung konnte nicht gelöscht werden",
+    "body": "Die Mitteilung wird endgültig entfernt. Niemand hat sie erhalten."
+  }
+}

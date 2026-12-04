@@ -1,1 +1,271 @@
-{}
+{
+  "pageTitle": "Announcements",
+  "denied": "Announcements are open to people who may publish them to employees.",
+  "untitled": "Untitled",
+  "newAnnouncement": "New announcement",
+  "viewsLabel": "Announcement lists",
+  "views": {
+    "HISTORY": "Sent and scheduled",
+    "SCHEDULED": "Scheduled",
+    "DRAFTS": "Drafts"
+  },
+  "columns": {
+    "announcement": "Announcement",
+    "audience": "Audience",
+    "priority": "Priority",
+    "sent": "Sent",
+    "scheduled": "Goes out",
+    "saved": "Last saved",
+    "delivered": "Delivered",
+    "read": "Read",
+    "status": "Status"
+  },
+  "recipientCount": "{count, plural, one {# recipient} other {# recipients}}",
+  "notYet": "Not yet",
+  "notSent": "Not sent yet",
+  "ofTotal": "{count} of {total}",
+  "filters": {
+    "search": "Search announcements",
+    "audience": "Audience",
+    "audiences": {
+      "ALL": "All employees",
+      "TEAMS": "Teams",
+      "EMPLOYEES": "Individual employees"
+    },
+    "priority": "Priority",
+    "period": "Period",
+    "anyTime": "Any time"
+  },
+  "items": "{count, plural, one {announcement} other {announcements}}",
+  "loading": "Loading announcements…",
+  "emptyFiltered": "No announcement matches these filters.",
+  "empty": {
+    "HISTORY": {
+      "title": "No announcements yet",
+      "body": "Announcements you send or schedule appear here with their delivery and read status."
+    },
+    "SCHEDULED": {
+      "title": "Nothing scheduled",
+      "body": "Choose “Schedule for later” when writing an announcement to send it at a set time."
+    },
+    "DRAFTS": {
+      "title": "No drafts",
+      "body": "Save an announcement as a draft to finish it later."
+    }
+  },
+  "priority": {
+    "NORMAL": "Normal",
+    "IMPORTANT": "Important",
+    "URGENT": "Urgent"
+  },
+  "priorityHint": {
+    "NORMAL": "Listed under Notifications in the app, without a push",
+    "IMPORTANT": "Push without sound, pinned at the top of the app's list for 24 hours",
+    "URGENT": "Push with sound, shown on the app's Home screen until read"
+  },
+  "audience": {
+    "all": "All employees",
+    "noTeams": "No team chosen",
+    "noEmployees": "No employee chosen",
+    "employees": "{count, plural, one {# employee} other {# employees}}"
+  },
+  "recipients": {
+    "status": {
+      "WAITING": "Waiting for device",
+      "DELIVERED": "Delivered",
+      "READ": "Read",
+      "CONFIRMED": "Read · confirmed"
+    },
+    "title": "Delivery and read status",
+    "filterLabel": "Show recipients",
+    "filter": {
+      "ALL": "All",
+      "NOT_READ": "Not read",
+      "READ": "Read",
+      "NOT_CONFIRMED": "Not confirmed",
+      "NOT_DELIVERED": "Not delivered"
+    },
+    "columns": {
+      "employee": "Employee",
+      "team": "Team",
+      "status": "Status",
+      "time": "Time"
+    },
+    "noTeam": "No team",
+    "lastSync": "Last sync {when}",
+    "noContact": "No app contact yet",
+    "items": "{count, plural, one {recipient} other {recipients}}",
+    "loading": "Loading recipients…",
+    "emptyTitle": "No recipients",
+    "emptyBody": "Nobody was in the audience when it was sent.",
+    "emptyFilteredTitle": "Nobody here",
+    "emptyFilteredBody": "No recipient matches this filter."
+  },
+  "form": {
+    "titleRequired": "Enter a title.",
+    "tooLong": "Use at most {max} characters.",
+    "bodyRequired": "Write the message.",
+    "teamsRequired": "Choose at least one team.",
+    "employeesRequired": "Choose at least one employee.",
+    "dateRequired": "Choose the day.",
+    "timeInvalid": "Enter a time such as 07:00.",
+    "inThePast": "Choose a time in the future.",
+    "title": "Title",
+    "titleHint": "The title can appear on lock screens. Keep personal and medical details out of it.",
+    "body": "Message",
+    "bodyHint": "Shown only inside the app, never on lock screens.",
+    "counter": "{count} of {max} characters",
+    "priority": "Priority",
+    "when": "When to send",
+    "now": "Send now",
+    "later": "Schedule for later",
+    "date": "Day",
+    "time": "Time",
+    "timeZone": "Time in {zone}.",
+    "confirmation": "Ask employees to confirm that they have read it"
+  },
+  "compose": {
+    "newTitle": "New announcement",
+    "editTitle": "Edit announcement",
+    "description": "Employees see it in the app under Notifications, as you write it.",
+    "alreadySentTitle": "This announcement was already sent",
+    "alreadySentBody": "Sent announcements can't be changed. Duplicate it to send a corrected version.",
+    "openSent": "Open announcement",
+    "failed": "The announcement could not be saved",
+    "invalid": "Check the highlighted fields.",
+    "messageTitle": "Message",
+    "messageDescription": "Keep it short: it is read on site. It is sent as written, without translation.",
+    "audienceTitle": "Audience",
+    "audienceDescription": "All employees, whole teams or single employees.",
+    "audience": {
+      "ALL": "Everyone",
+      "TEAMS": "Teams",
+      "EMPLOYEES": "Individuals"
+    },
+    "deliveryTitle": "Priority and delivery",
+    "deliveryDescription": "Priority decides how the message reaches the phone.",
+    "reachChoose": "Choose who receives it to see how many people that is.",
+    "reachLoading": "Counting recipients…",
+    "reachFailed": "Recipients could not be counted: {reason}",
+    "reach": "{recipients, plural, one {# employee} other {# employees}} · {reachable, plural, one {# device} other {# devices}} reachable by push · {notSeen} not seen in the app today",
+    "chosenTeams": "Chosen teams",
+    "removeTeam": "Remove {team}",
+    "addTeam": "Add team",
+    "loadingTeams": "Loading teams…",
+    "teamsFailed": "Teams could not be loaded",
+    "noTeams": "There are no active teams.",
+    "teamWithMembers": "{team} ({count, plural, one {# member} other {# members}})",
+    "chosenEmployees": "Chosen employees",
+    "removeEmployee": "Remove {name}",
+    "addEmployee": "Add employee",
+    "searchEmployee": "Search name or employee ID",
+    "typeToSearch": "Type at least 2 characters.",
+    "searching": "Searching…",
+    "searchFailed": "Search failed: {reason}",
+    "noMatches": "No active employee matches."
+  },
+  "actions": {
+    "schedule": "Schedule",
+    "sendTo": "Send to {count, plural, one {# employee} other {# employees}}",
+    "send": "Send",
+    "cancel": "Cancel",
+    "saveDraft": "Save draft",
+    "duplicate": "Duplicate",
+    "remind": "Send reminder",
+    "delete": "Delete",
+    "unschedule": "Move to drafts",
+    "editDraft": "Edit draft",
+    "edit": "Edit"
+  },
+  "toast": {
+    "sent": "Announcement sent to {count, plural, one {# employee} other {# employees}}",
+    "scheduled": "Announcement scheduled for {when}",
+    "draftSaved": "Draft saved",
+    "reminded": "Reminder sent to {count, plural, one {# employee} other {# employees}}",
+    "nobodyToRemind": "Nobody to remind: everyone is done",
+    "unscheduled": "Moved to drafts: it will not be sent",
+    "deleted": "Announcement deleted"
+  },
+  "conflict": {
+    "title": "Announcement changed meanwhile",
+    "body": "Someone else saved, sent or cancelled it first. Nothing was changed here. Reload to see where it stands."
+  },
+  "preview": {
+    "title": "Preview",
+    "description": "How it reaches employees' phones",
+    "push": "Push and lock screen",
+    "noPush": "No push: Normal announcements appear only in the app's notification list.",
+    "pushMeta": "fiberglass-aa · now",
+    "pushTeam": "Team update",
+    "pushCompany": "Company news",
+    "withSound": "With sound",
+    "silent": "Without sound",
+    "lockScreenNote": "The push shows a general heading in each employee's language and your title, never the message.",
+    "inApp": "In the app",
+    "now": "Now",
+    "titlePlaceholder": "Your title",
+    "bodyPlaceholder": "Your message",
+    "pinned": "Pinned at the top for 24 hours",
+    "confirmation": "With a Confirm button"
+  },
+  "detail": {
+    "pageTitle": "Announcement",
+    "loading": "Loading announcement…",
+    "notFoundTitle": "Announcement not found",
+    "notFoundBody": "It may have been deleted, or the link is wrong.",
+    "backToList": "Back to announcements",
+    "errorTitle": "The announcement could not be loaded",
+    "someone": "an account without a name",
+    "sentBy": "Sent {when} by {name}",
+    "scheduledBy": "Scheduled for {when} by {name}",
+    "savedBy": "Saved {when} by {name}",
+    "confirmationRequested": "read confirmation requested",
+    "lastReminder": "last reminder {when}",
+    "scheduledTitle": "Goes out {when}",
+    "scheduledBody": "Until then you can change it or move it back to the drafts. Recipients are counted when it goes out.",
+    "draftTitle": "Draft: not sent",
+    "draftBody": "Only people who publish announcements see drafts. Edit it to send or schedule it.",
+    "message": "Message",
+    "noBody": "No message yet",
+    "event": "Event",
+    "eventRange": "{from} to {to}",
+    "location": "Place",
+    "audience": "Audience",
+    "recipientsNow": "{count, plural, =0 {Nobody would receive it right now} one {# employee would receive it right now} other {# employees would receive it right now}}"
+  },
+  "tiles": {
+    "recipients": "Recipients",
+    "teams": "{count, plural, one {# team} other {# teams}}",
+    "allEmployees": "All employees",
+    "chosen": "Chosen one by one",
+    "delivered": "Delivered",
+    "allDelivered": "Every device reached",
+    "waiting": "{count, plural, one {# device waiting} other {# devices waiting}}",
+    "read": "Read",
+    "ofRecipients": "of {count, plural, one {# recipient} other {# recipients}}",
+    "confirmed": "Confirmed",
+    "notRequested": "No read confirmation requested"
+  },
+  "reminder": {
+    "title": "Send a reminder?",
+    "confirm": "Send reminder",
+    "failed": "The reminder could not be sent",
+    "body": "Everyone who has not read it yet gets the push again with the title. Nothing new appears in their notification list.",
+    "bodyConfirm": "Everyone who has not confirmed it yet gets the push again with the title. Nothing new appears in their notification list.",
+    "withSound": "The push plays a sound.",
+    "silent": "The push comes without sound."
+  },
+  "unschedule": {
+    "title": "Move to drafts?",
+    "confirm": "Move to drafts",
+    "failed": "The announcement could not be moved to the drafts",
+    "body": "It will not be sent. You can edit it and schedule or send it again later."
+  },
+  "delete": {
+    "titleDraft": "Delete this draft?",
+    "titleScheduled": "Delete this scheduled announcement?",
+    "confirm": "Delete",
+    "failed": "The announcement could not be deleted",
+    "body": "It is removed for good. Nobody has received it."
+  }
+}
