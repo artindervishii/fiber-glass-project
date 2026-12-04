@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Toaster as Sonner, toast } from 'sonner';
 
 /**
- * Toasts as drawn on the Toasts and banners board: a dark navy pill with white text and an optional cyan
- * action ("Undo", "Retry", "Download"). Success confirms an action; failures offer Retry. Banners, not
+ * Toasts: a raised surface with a border and the floating shadow, a 16 px status icon, one short line and an
+ * optional action ("Undo", "Retry", "Download"). Success confirms an action; failures offer Retry. Banners, not
  * toasts, are for conditions that stay until their cause is gone.
  */
 export function Toaster() {
@@ -22,17 +22,17 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            'flex w-full min-w-0 items-center gap-10 rounded-card bg-brand-navy py-12 pr-16 pl-12 text-text-on-brand shadow-overlay fga-body-default font-medium',
+            'flex w-full min-w-0 items-center gap-12 rounded-menu border border-admin-border-default bg-surface-raised py-12 pr-12 pl-16 text-text-primary shadow-overlay fga-body-strong',
           title: 'min-w-0 flex-1',
-          icon: 'flex shrink-0 items-center [&_svg]:size-18',
+          icon: 'flex shrink-0 items-center [&_svg]:size-16',
           actionButton:
-            'shrink-0 rounded-control px-4 fga-body-strong text-brand-fiber-cyan outline-none hover:underline focus-visible:shadow-focus-ring',
+            'inline-flex h-control-small shrink-0 items-center rounded-control border border-admin-border-strong bg-surface-default px-8 fga-label text-text-primary outline-none hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring',
         },
       }}
       icons={{
-        success: <CircleCheck aria-hidden className="text-status-live-dot" strokeWidth={1.75} />,
-        error: <CircleAlert aria-hidden className="text-status-danger-subtle" strokeWidth={1.75} />,
-        info: <Info aria-hidden className="text-brand-fiber-cyan" strokeWidth={1.75} />,
+        success: <CircleCheck aria-hidden className="text-status-success-text" strokeWidth={2} />,
+        error: <CircleAlert aria-hidden className="text-status-danger-text" strokeWidth={2} />,
+        info: <Info aria-hidden className="text-admin-text-tertiary" strokeWidth={2} />,
       }}
     />
   );

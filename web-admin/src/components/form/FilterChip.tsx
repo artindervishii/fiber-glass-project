@@ -6,7 +6,7 @@ import { type ComponentPropsWithRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 const chip =
-  'inline-flex h-control-default shrink-0 items-center gap-6 rounded-control border px-10 fga-body-default font-medium outline-none transition-colors focus-visible:shadow-focus-ring [&_svg]:size-14';
+  'inline-flex h-control-default shrink-0 items-center gap-6 rounded-control border px-12 fga-body-strong outline-none transition-colors duration-150 focus-visible:shadow-focus-ring [&_svg]:size-16';
 
 export interface FilterChipProps extends Omit<ComponentPropsWithRef<'button'>, 'value'> {
   label: ReactNode;
@@ -27,14 +27,14 @@ export function FilterChip({ label, value, className, type = 'button', ...props 
         chip,
         active
           ? 'rounded-r-none border-r-0 border-admin-accent-border bg-accent-subtle text-admin-accent-strong'
-          : 'border-admin-border-strong bg-surface-default text-admin-text-secondary hover:bg-admin-surface-subtle',
+          : 'border-admin-border-strong bg-surface-default text-admin-text-secondary hover:bg-admin-surface-subtle hover:text-text-primary aria-expanded:bg-admin-surface-subtle',
         className,
       )}
       {...props}
     >
       {active ? (
         <>
-          <span>{label}:</span> <span className="fga-body-strong">{value}</span>
+          <span className="fga-body-default">{label}:</span> <span>{value}</span>
         </>
       ) : (
         <>
@@ -56,7 +56,7 @@ export function FilterChipClear({ label, onClear }: { label: string; onClear: ()
       aria-label={t('remove', { filter: label })}
       className={cn(
         chip,
-        '-ml-8 rounded-l-none border-l-0 border-admin-accent-border bg-accent-subtle pr-10 pl-4 text-admin-accent-strong hover:bg-admin-accent-border',
+        '-ml-8 rounded-l-none border-l-0 border-admin-accent-border bg-accent-subtle pr-8 pl-4 text-admin-accent-strong hover:bg-admin-accent-border',
       )}
     >
       <X aria-hidden strokeWidth={1.75} />

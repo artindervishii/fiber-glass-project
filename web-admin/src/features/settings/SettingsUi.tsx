@@ -144,10 +144,10 @@ export function SaveBar({
   const t = useTranslations('settings');
   if (!visible) return null;
   return (
-    <div className="sticky bottom-16 z-10 flex flex-wrap items-center justify-between gap-12 rounded-card border border-admin-border-default bg-surface-default px-16 py-10 shadow-overlay">
+    <div className="sticky bottom-16 z-10 flex flex-wrap items-center justify-between gap-12 rounded-card border border-admin-border-default bg-surface-default px-16 py-8 shadow-overlay">
       <p className="fga-body-default text-admin-text-secondary">{t('status.unsavedHint')}</p>
       <div className="flex items-center gap-8">
-        <Button variant="secondary" onClick={onDiscard} disabled={saving}>
+        <Button onClick={onDiscard} disabled={saving}>
           {t('discard')}
         </Button>
         <Button type="submit" variant="primary" loading={saving}>

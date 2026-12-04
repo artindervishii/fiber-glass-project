@@ -209,7 +209,7 @@ function EntryBody({ entry, onSelect }: { entry: AuditEvent; onSelect: (entryId:
       {details.length > 0 ? (
         <section className="flex flex-col gap-8">
           <h3 className="fga-heading-card text-text-primary">{t('details')}</h3>
-          <dl className="flex flex-col gap-10">
+          <dl className="flex flex-col gap-8">
             {details.map(([key, value]) => (
               <Row key={key} label={text.field(key)}>
                 {isValues(value) ? (

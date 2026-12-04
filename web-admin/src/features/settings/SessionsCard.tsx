@@ -54,7 +54,7 @@ export function SessionsCard() {
       flush
       actions={
         <Button
-          variant="dangerTonal"
+          variant="destructive"
           size="small"
           disabled={others === 0}
           loading={signOutOthers.isPending}

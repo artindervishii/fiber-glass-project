@@ -9,18 +9,20 @@ import { Button, type ButtonProps } from '../button/Button';
 import { IconButton } from '../button/IconButton';
 
 /*
- * Dialogs are for decisions and destructive actions (Dialog, drawer, menu, tooltip board): 440 wide,
- * radius 10, header with an optional icon tile, body text, and a footer bar on Surface/Subtle.
+ * Dialogs are for decisions, short forms and destructive actions: 420 px wide (600 for forms with two columns),
+ * radius 12, a header with the title and Close, a scrolling body, and a footer that stays in view with Cancel and
+ * one primary (or, to confirm a removal, one danger) button. Radix traps focus, closes on Escape and returns
+ * focus to the trigger.
  */
 
 export type DialogTone = 'neutral' | 'danger' | 'success' | 'warning' | 'accent';
 
-const toneTile: Record<DialogTone, string> = {
-  neutral: 'bg-surface-sunken text-admin-text-secondary',
-  danger: 'bg-status-danger-subtle text-status-danger-text',
-  success: 'bg-status-success-subtle text-status-success-text',
-  warning: 'bg-status-warning-subtle text-status-warning-text',
-  accent: 'bg-accent-subtle text-admin-accent-strong',
+const toneIcon: Record<DialogTone, string> = {
+  neutral: 'text-admin-text-tertiary',
+  danger: 'text-status-danger-text',
+  success: 'text-status-success-text',
+  warning: 'text-status-warning-text',
+  accent: 'text-admin-accent-strong',
 };
 
 export interface DialogProps {
@@ -29,7 +31,7 @@ export interface DialogProps {
   title: ReactNode;
   /** Line under the title ("FG-2041 · Crew 4"). */
   subtitle?: ReactNode;
-  /** Icon in a 36 px tile left of the title. */
+  /** A 16 px icon before the title, in the tone's colour (no tile). */
   icon?: ReactNode;
   tone?: DialogTone;
   /** Main text; for forms, put the form in children. */
@@ -73,19 +75,16 @@ export function Dialog({
             className,
           )}
         >
-          <div className="flex items-start gap-12 px-24 pt-20">
+          <div className="flex items-start gap-8 pt-16 pr-16 pl-24">
             {icon ? (
               <span
                 aria-hidden
-                className={cn(
-                  'flex size-36 shrink-0 items-center justify-center rounded-card [&_svg]:size-18',
-                  toneTile[tone],
-                )}
+                className={cn('flex h-32 shrink-0 items-center [&_svg]:size-16', toneIcon[tone])}
               >
                 {icon}
               </span>
             ) : null}
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-w-0 flex-1 flex-col pt-4">
               <DialogPrimitive.Title className="fga-heading-dialog text-text-primary">
                 {title}
               </DialogPrimitive.Title>
@@ -95,11 +94,11 @@ export function Dialog({
               <IconButton label={t('close')} icon={<X strokeWidth={1.75} />} disabled={busy} noTooltip />
             </DialogPrimitive.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-24 pt-16 pb-20 fga-body-default text-admin-text-secondary">
+          <div className="min-h-0 flex-1 overflow-y-auto px-24 pt-12 pb-24 fga-body-default text-admin-text-secondary">
             {children}
           </div>
           {footer ? (
-            <div className="flex flex-wrap items-center justify-end gap-8 border-t border-admin-border-default bg-admin-surface-subtle px-24 py-14">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-8 border-t border-admin-border-default bg-admin-surface-subtle px-24 py-12">
               {footer}
             </div>
           ) : null}
@@ -118,7 +117,7 @@ export interface ConfirmDialogProps extends Omit<DialogProps, 'footer' | 'busy'>
   cancelLabel?: string;
 }
 
-/** A decision dialog: Cancel plus one confirm button (danger for destructive actions). */
+/** A decision dialog: Cancel plus one confirm button (`confirmVariant="danger"` to confirm a removal). */
 export function ConfirmDialog({
   confirmLabel,
   onConfirm,
@@ -136,7 +135,7 @@ export function ConfirmDialog({
       busy={pending}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={pending}>
+          <Button onClick={() => onOpenChange(false)} disabled={pending}>
             {cancelLabel ?? t('cancel')}
           </Button>
           <Button variant={confirmVariant} onClick={onConfirm} loading={pending}>

@@ -1,47 +1,199 @@
 /*
- * Component text variants for sizes the admin drawings use without an FG/ or FGA/ style (design/web-admin/
- * text-styles.json "unstyledCombinations"). Prefer an FGA/ style plus a weight utility where one fits
- * (e.g. Inter 500 13/20 = fga-body-default font-medium).
+ * Text roles. Manrope 600 for page, section, card and dialog titles; Inter 400 for body text and 500 for labels
+ * and emphasis; 700 only for the few numbers that matter (KPI). Numbers are tabular everywhere (body sets
+ * tabular-nums). Use these roles, never raw sizes. Keep the names in step with `textStyle` in tokens.ts.
  */
 
-/* Manrope 800 17/24: the wordmark next to the logo mark (sidebar, sign-in panel). */
-@utility ui-wordmark {
-  font-family: var(--font-manrope);
-  font-weight: 800;
-  font-size: 17px;
-  line-height: 24px;
-  letter-spacing: -0.4px;
-}
+/* ── Dashboard roles (FGA) ─────────────────────────────────────────────────────────────────────────────── */
 
-/* Manrope 800 24/32: the wordmark of the lockup on the sign-in brand panel. */
-@utility ui-wordmark-large {
+/* KPI numerals: the one figure a stat is about. */
+@utility fga-display-kpi {
   font-family: var(--font-manrope);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 24px;
   line-height: 32px;
-  letter-spacing: -0.6px;
-}
-
-/* Inter 600 12/16 caps: the overline above the sign-in panel headline. */
-@utility ui-overline-large {
-  font-family: var(--font-inter);
-  font-weight: 600;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.96px;
-  text-transform: uppercase;
-}
-
-/* Inter 600 11/18: counters in the sidebar, tabs and the bell. */
-@utility ui-counter {
-  font-family: var(--font-inter);
-  font-weight: 600;
-  font-size: 11px;
-  line-height: 18px;
+  letter-spacing: -0.3px;
   font-variant-numeric: tabular-nums;
 }
 
-/* Inter 400 11/16: chart axes and legends, keyboard hints. */
+/* Page title in the page header. */
+@utility fga-heading-page {
+  font-family: var(--font-manrope);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+}
+
+/* Section titles inside a page (a settings section, a group of cards). */
+@utility fga-heading-section {
+  font-family: var(--font-manrope);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.1px;
+}
+
+/* Dialog and drawer titles. */
+@utility fga-heading-dialog {
+  font-family: var(--font-manrope);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.1px;
+}
+
+/* Card and panel titles. */
+@utility fga-heading-card {
+  font-family: var(--font-manrope);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+/* Body text and table cells. */
+@utility fga-body-default {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+/* Names and emphasised values. */
+@utility fga-body-strong {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+/* Field labels in filters, chips, small buttons, table headers. */
+@utility fga-label {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+/* Secondary lines, helper text, timestamps. */
+@utility fga-caption {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+/* Small group headings in menus and lists (caps, quiet). */
+@utility fga-overline {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.44px;
+  text-transform: uppercase;
+}
+
+/* ── Roles shared with the app's names (FG), at dashboard size ─────────────────────────────────────────── */
+
+/* Emphasised line in a state (empty, error, no permission). */
+@utility fg-body-strong {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+/* Label above a form field. */
+@utility fg-label-caption {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+/* Section labels and chips. */
+@utility fg-label-section {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+/* Body text on the sign-in pages and in banners. */
+@utility fg-body-small {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+/* Segmented and tab labels. */
+@utility fg-label-tab {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+/* Label above an input on the sign-in pages. */
+@utility fg-label-field {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+
+/* ── Component variants ────────────────────────────────────────────────────────────────────────────────── */
+
+/* The wordmark next to the logo mark (sidebar, mobile top bar). */
+@utility ui-wordmark {
+  font-family: var(--font-manrope);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.3px;
+}
+
+/* The wordmark of the lockup on the sign-in pages. */
+@utility ui-wordmark-large {
+  font-family: var(--font-manrope);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+}
+
+/* The small caps line above the sign-in panel headline. */
+@utility ui-overline-large {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* Counters in the sidebar, tabs and the bell; keyboard hints. */
+@utility ui-counter {
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chart axes and legends, tooltips. */
 @utility ui-micro {
   font-family: var(--font-inter);
   font-weight: 400;
@@ -49,43 +201,43 @@
   line-height: 16px;
 }
 
-/* Inter 600 10/14: tiny badges (avatar initials in compact rows). */
+/* Initials in 24 px avatars. */
 @utility ui-tiny {
   font-family: var(--font-inter);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 10px;
   line-height: 14px;
 }
 
-/* Manrope 800 40/48: the sign-in panel headline. */
+/* The sign-in panel headline. */
 @utility ui-display {
   font-family: var(--font-manrope);
-  font-weight: 800;
-  font-size: 40px;
-  line-height: 48px;
-  letter-spacing: -1px;
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.4px;
 }
 
-/* Manrope 700 20/28: section titles on system-state pages. */
+/* Titles of full-page states (server unavailable, not found). */
 @utility ui-heading-section {
   font-family: var(--font-manrope);
-  font-weight: 700;
-  font-size: 20px;
-  line-height: 28px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 26px;
 }
 
-/* Inter 600 11/14: avatar initials (28 px avatars), the account role line uses ui-micro. */
+/* Initials in 28 px avatars. */
 @utility ui-initials {
   font-family: var(--font-inter);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 11px;
   line-height: 14px;
 }
 
-/* Inter 400 16/24: the query field of the global search dialog. */
+/* The query field of the global search dialog. */
 @utility ui-search-input {
   font-family: var(--font-inter);
   font-weight: 400;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 24px;
 }

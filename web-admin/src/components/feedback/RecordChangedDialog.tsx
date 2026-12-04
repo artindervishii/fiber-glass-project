@@ -48,7 +48,7 @@ export function RecordChangedDialog({
       busy={reloading}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={reloading}>
+          <Button onClick={() => onOpenChange(false)} disabled={reloading}>
             {t('actions.close')}
           </Button>
           <Button

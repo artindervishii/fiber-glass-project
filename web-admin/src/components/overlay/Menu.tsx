@@ -7,8 +7,9 @@ import { cn } from '@/lib/cn';
 import { Kbd } from '../data/Kbd';
 
 /*
- * Menus from the overlays board: a card with 6 px padding, 32 px rows with a 16 px tertiary icon, an
- * optional key hint, and dividers between groups.
+ * Menus: a raised surface (radius 8, floating shadow) with 4 px padding, 32 px rows with a 16 px tertiary icon,
+ * an optional key hint, and dividers between groups. Content renders in a portal, so it is never clipped by a
+ * scrolling table.
  */
 
 export const Menu = MenuPrimitive.Root;
@@ -44,7 +45,7 @@ export function MenuContent({
         aria-label={label}
         onKeyDown={onKeyDown}
         className={cn(
-          'z-50 min-w-menu rounded-card border border-admin-border-default bg-surface-default p-6 shadow-overlay outline-none motion-safe:animate-fade-in',
+          'z-50 min-w-menu rounded-menu border border-admin-border-default bg-surface-raised p-4 shadow-overlay outline-none motion-safe:animate-fade-in',
           className,
         )}
       >
@@ -55,8 +56,8 @@ export function MenuContent({
 }
 
 const itemClasses = cn(
-  'flex h-control-default cursor-default items-center gap-10 rounded-cell px-10 fga-body-default text-text-primary outline-none select-none',
-  'data-[disabled]:pointer-events-none data-[disabled]:opacity-45 data-[highlighted]:bg-surface-sunken',
+  'flex h-control-default cursor-default items-center gap-8 rounded-control px-8 fga-body-default text-text-primary outline-none select-none',
+  'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[highlighted]:bg-status-neutral-subtle',
   '[&>svg]:size-16 [&>svg]:shrink-0 [&>svg]:text-admin-text-tertiary',
 );
 
@@ -101,7 +102,8 @@ export function MenuItem({
       disabled={disabled}
       className={cn(
         itemClasses,
-        danger && 'text-status-danger-text [&>svg]:text-status-danger-text',
+        danger &&
+          'text-status-danger-text data-[highlighted]:bg-status-danger-subtle [&>svg]:text-status-danger-text',
         className,
       )}
     >
@@ -126,7 +128,7 @@ export function MenuRadioItem({
       {icon}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <MenuPrimitive.ItemIndicator className="flex">
-        <Check aria-hidden className="size-16 text-admin-text-tertiary" strokeWidth={1.75} />
+        <Check aria-hidden className="size-16 text-text-primary" strokeWidth={2} />
       </MenuPrimitive.ItemIndicator>
     </MenuPrimitive.RadioItem>
   );
@@ -166,14 +168,14 @@ export function MenuCheckboxItem({
 
 export function MenuLabel({ children }: { children: ReactNode }) {
   return (
-    <MenuPrimitive.Label className="px-10 pt-6 pb-4 fga-overline text-admin-text-tertiary">
+    <MenuPrimitive.Label className="px-8 pt-8 pb-4 fga-overline text-admin-text-tertiary">
       {children}
     </MenuPrimitive.Label>
   );
 }
 
 export function MenuSeparator() {
-  return <MenuPrimitive.Separator className="-mx-6 my-6 h-px bg-admin-border-default" />;
+  return <MenuPrimitive.Separator className="-mx-4 my-4 h-px bg-admin-border-default" />;
 }
 
 export function MenuShortcut({ children }: { children: ReactNode }) {
@@ -191,11 +193,11 @@ export function MenuSubTrigger({
   value?: ReactNode;
 }) {
   return (
-    <MenuPrimitive.SubTrigger className={cn(itemClasses, 'data-[state=open]:bg-surface-sunken')}>
+    <MenuPrimitive.SubTrigger className={cn(itemClasses, 'data-[state=open]:bg-status-neutral-subtle')}>
       {icon}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {value ? <span className="fga-body-default text-admin-text-tertiary">{value}</span> : null}
-      <ChevronRight aria-hidden className="size-14 text-admin-text-tertiary" strokeWidth={1.75} />
+      <ChevronRight aria-hidden className="size-16 text-admin-text-tertiary" strokeWidth={1.75} />
     </MenuPrimitive.SubTrigger>
   );
 }
@@ -207,7 +209,7 @@ export function MenuSubContent({ children, className }: { children: ReactNode; c
         sideOffset={6}
         collisionPadding={8}
         className={cn(
-          'z-50 min-w-menu rounded-card border border-admin-border-default bg-surface-default p-6 shadow-overlay outline-none motion-safe:animate-fade-in',
+          'z-50 min-w-menu rounded-menu border border-admin-border-default bg-surface-raised p-4 shadow-overlay outline-none motion-safe:animate-fade-in',
           className,
         )}
       >

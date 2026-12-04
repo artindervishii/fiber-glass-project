@@ -30,11 +30,11 @@ export function Pagination({
   const pages = pageWindow(page.page, page.totalPages);
   const last = Math.max(0, page.totalPages - 1);
   const navButton =
-    'inline-flex size-control-default items-center justify-center rounded-control text-admin-text-secondary outline-none hover:bg-surface-sunken focus-visible:shadow-focus-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-16';
+    'inline-flex size-control-default items-center justify-center rounded-control text-admin-text-secondary outline-none hover:bg-status-neutral-subtle hover:text-text-primary focus-visible:shadow-focus-ring disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-16';
   return (
     <nav
       aria-label={t('pagination')}
-      className={cn('flex flex-wrap items-center justify-between gap-12 px-16 py-12', className)}
+      className={cn('flex flex-wrap items-center justify-between gap-12 px-12 py-8 tablet:px-16', className)}
     >
       <p className="fga-body-default text-admin-text-tertiary tabular-nums" aria-live="polite">
         {t('range', { from, to, total })}
@@ -74,10 +74,10 @@ export function Pagination({
                   aria-current={n - 1 === page.page ? 'page' : undefined}
                   onClick={() => onPageChange(n - 1)}
                   className={cn(
-                    'inline-flex size-control-default items-center justify-center rounded-control fga-body-default font-medium tabular-nums outline-none focus-visible:shadow-focus-ring',
+                    'inline-flex h-control-default min-w-32 items-center justify-center rounded-control px-4 fga-body-strong tabular-nums outline-none focus-visible:shadow-focus-ring',
                     n - 1 === page.page
-                      ? 'bg-surface-sunken font-semibold text-text-primary'
-                      : 'text-admin-text-secondary hover:bg-surface-sunken',
+                      ? 'bg-accent-subtle text-admin-accent-strong'
+                      : 'text-admin-text-secondary hover:bg-status-neutral-subtle hover:text-text-primary',
                   )}
                 >
                   {n}

@@ -35,8 +35,8 @@ export interface BannerProps {
 }
 
 /**
- * A banner stays until its cause is gone (Toasts and banners board): tinted card, 16 px icon, bold title and
- * one line of detail. Danger and warning banners are announced to screen readers.
+ * A banner stays until its cause is gone: a tinted block with a 1 px border, a 16 px icon, a title and one line of
+ * detail. Danger and warning banners are announced to screen readers.
  */
 export function Banner({ tone, title, children, actions, icon: iconOverride, className }: BannerProps) {
   const { box, icon, Icon: ToneIcon } = tones[tone];
@@ -44,14 +44,18 @@ export function Banner({ tone, title, children, actions, icon: iconOverride, cla
   return (
     <div
       role={tone === 'danger' || tone === 'warning' ? 'alert' : 'status'}
-      className={cn('flex items-start gap-10 rounded-card border px-12 py-10', box, className)}
+      className={cn(
+        'flex flex-wrap items-start gap-x-12 gap-y-8 rounded-menu border px-16 py-12',
+        box,
+        className,
+      )}
     >
       <Icon aria-hidden className={cn('mt-2 size-16 shrink-0', icon)} strokeWidth={1.75} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-0">
         <p className="fga-body-strong text-text-primary">{title}</p>
         {children ? <div className="fga-body-default text-admin-text-secondary">{children}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-8 self-center">{actions}</div> : null}
+      {actions ? <div className="ml-auto flex shrink-0 items-center gap-8 self-center">{actions}</div> : null}
     </div>
   );
 }

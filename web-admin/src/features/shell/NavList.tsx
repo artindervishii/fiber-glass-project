@@ -35,7 +35,7 @@ export const SIDEBAR_MODE = {
     firstGroup: 'pt-12',
     group: '',
     firstHeading: 'h-0',
-    heading: 'py-10',
+    heading: 'py-8',
     list: '',
   },
   auto: {
@@ -47,7 +47,7 @@ export const SIDEBAR_MODE = {
     firstGroup: 'pt-12 wide:pt-16',
     group: 'wide:pt-16',
     firstHeading: 'h-0 wide:h-16',
-    heading: 'py-10 wide:h-16 wide:py-0',
+    heading: 'py-8 wide:h-16 wide:py-0',
     list: 'wide:mt-6',
   },
 } as const satisfies Record<
@@ -86,7 +86,7 @@ export function NavList({ groups, activeKey, counters, mode, onNavigate }: NavLi
           <div key={group.key} className={groupIndex === 0 ? classes.firstGroup : classes.group}>
             <div
               className={cn(
-                'flex items-center px-10',
+                'flex items-center px-12',
                 groupIndex === 0 ? classes.firstHeading : classes.heading,
               )}
             >
@@ -113,7 +113,7 @@ export function NavList({ groups, activeKey, counters, mode, onNavigate }: NavLi
                     aria-current={active ? 'page' : undefined}
                     onClick={onNavigate}
                     className={cn(
-                      'relative flex h-34 items-center gap-10 rounded-control px-10 transition-colors outline-none',
+                      'relative flex h-32 items-center gap-8 rounded-control px-12 transition-colors outline-none',
                       'focus-visible:shadow-focus-ring',
                       active
                         ? 'bg-admin-sidebar-item-active fga-body-strong text-text-on-brand'
@@ -130,7 +130,7 @@ export function NavList({ groups, activeKey, counters, mode, onNavigate }: NavLi
                       <Icon
                         aria-hidden
                         className={cn(
-                          'size-18',
+                          'size-16',
                           active ? 'text-brand-fiber-cyan' : 'text-admin-sidebar-text',
                         )}
                         strokeWidth={1.75}

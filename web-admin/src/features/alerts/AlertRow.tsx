@@ -73,7 +73,7 @@ export function AlertRow({
             <span
               aria-hidden
               className={cn(
-                buttonVariants({ variant: 'secondary', size: 'small' }),
+                buttonVariants({ variant: 'outline', size: 'small' }),
                 'hidden shrink-0 tablet:inline-flex',
               )}
             >

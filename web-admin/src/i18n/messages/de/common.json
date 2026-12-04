@@ -55,7 +55,10 @@
     "all": "Alle",
     "label": "Filter",
     "remove": "Filter {filter} entfernen",
-    "add": "Filter hinzufügen"
+    "add": "Filter hinzufügen",
+    "clearAll": "Alle zurücksetzen",
+    "activeCount": "{count} aktiv",
+    "active": "Aktive Filter"
   },
   "date": {
     "pick": "Datum wählen",

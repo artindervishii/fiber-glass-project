@@ -44,7 +44,7 @@ export function AccessDeniedCard({ account, signedIn }: { account?: DeniedAccoun
             <p className="truncate fg-label-caption text-text-primary">{account.name}</p>
             {meta ? <p className="truncate fga-caption text-admin-text-tertiary">{meta}</p> : null}
           </div>
-          <span className="flex h-22 shrink-0 items-center rounded-control bg-surface-sunken px-8 fga-label text-admin-text-secondary">
+          <span className="flex h-20 shrink-0 items-center rounded-control bg-surface-sunken px-8 fga-label text-admin-text-secondary">
             {t('mobileOnly')}
           </span>
         </div>

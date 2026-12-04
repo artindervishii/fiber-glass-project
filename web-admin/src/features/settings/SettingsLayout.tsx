@@ -51,7 +51,7 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-34 items-center gap-10 rounded-control border px-10 fga-body-default outline-none',
+                    'flex h-32 items-center gap-8 rounded-control border px-12 fga-body-default outline-none',
                     'focus-visible:shadow-focus-ring',
                     active
                       ? 'border-admin-border-default bg-surface-default font-semibold text-text-primary shadow-card'

@@ -266,7 +266,7 @@ export function ChartLegend({ items, className }: { items: readonly LegendItem[]
     <ul className={cn('flex flex-wrap items-center gap-x-16 gap-y-4', className)}>
       {items.map((item) => (
         <li key={item.key} className="flex items-center gap-6 fga-caption text-admin-text-tertiary">
-          <span aria-hidden className={cn('size-10 shrink-0 rounded-cell', item.className)} />
+          <span aria-hidden className={cn('size-8 shrink-0 rounded-full', item.className)} />
           {item.label}
         </li>
       ))}

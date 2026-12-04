@@ -33,6 +33,7 @@ export interface FieldProps {
   hint?: ReactNode;
   /** Error text under the control, already localized. */
   error?: string;
+  /** Adds a red asterisk after the label (hidden from screen readers, which hear the control's required state). */
   required?: boolean;
   /** Shows "(optional)" after the label. */
   optional?: boolean;
@@ -68,12 +69,20 @@ export function Field({
     <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error), required }}>
       <div className={cn('flex min-w-0 flex-col gap-6', className)}>
         <div className={cn('flex items-baseline justify-between gap-8', hideLabel && 'sr-only')}>
-          <label htmlFor={id} className="fg-label-caption text-text-primary">
-            {label}
-            {optional ? (
-              <span className="font-normal text-admin-text-tertiary"> ({t('optional')})</span>
+          <span className="flex min-w-0 items-baseline gap-2">
+            <label htmlFor={id} className="fg-label-caption text-text-primary">
+              {label}
+              {optional ? (
+                <span className="font-normal text-admin-text-tertiary"> ({t('optional')})</span>
+              ) : null}
+            </label>
+            {/* Outside the label, so the accessible name stays the label; the control itself is required. */}
+            {required ? (
+              <span aria-hidden className="fg-label-caption text-status-danger-text">
+                *
+              </span>
             ) : null}
-          </label>
+          </span>
           {aside}
         </div>
         {children}
@@ -95,12 +104,12 @@ export function Field({
 /** Classes shared by text inputs, the select trigger and the textarea. */
 export function controlClasses({ size = 'form' }: { size?: 'form' | 'filter' } = {}) {
   return cn(
-    'flex w-full min-w-0 items-center gap-8 rounded-control border border-admin-border-input bg-surface-default px-10',
-    'fga-body-default text-text-primary transition-[border-color,box-shadow] outline-none',
+    'flex w-full min-w-0 items-center gap-8 rounded-control border border-admin-border-input bg-surface-default',
+    'fga-body-default text-text-primary transition-[border-color,box-shadow] duration-150 outline-none',
     'placeholder:text-admin-text-tertiary',
     'focus-within:border-border-focus focus-within:shadow-input-focus-ring',
     'has-[:disabled]:border-admin-border-default has-[:disabled]:bg-surface-sunken has-[:disabled]:text-admin-text-tertiary',
     'has-[[aria-invalid=true]]:border-status-danger aria-invalid:border-status-danger',
-    size === 'form' ? 'h-control-form' : 'h-control-default',
+    size === 'form' ? 'h-control-form px-12' : 'h-control-default px-8',
   );
 }

@@ -124,7 +124,7 @@ export function ForgotPasswordForm() {
         href={AUTH_ROUTES.signIn}
         className={`inline-flex items-center gap-4 self-center ${authLinkClasses}`}
       >
-        <ChevronLeft aria-hidden className="size-14" strokeWidth={1.75} />
+        <ChevronLeft aria-hidden className="size-16" strokeWidth={1.75} />
         {t('backToSignIn')}
       </Link>
       <Banner tone="info" title={t('noEmailTitle')}>

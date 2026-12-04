@@ -30,7 +30,6 @@ export function TopBar({ crumbs, title, onOpenSearch, onOpenNavigation }: TopBar
       <IconButton
         label={t('sidebar.open')}
         icon={<MenuIcon strokeWidth={1.75} />}
-        size="shell"
         noTooltip
         onClick={onOpenNavigation}
         className="max-tablet:-mx-6 max-tablet:text-text-on-brand max-tablet:hover:bg-admin-sidebar-item-active desktop:hidden"
@@ -45,7 +44,7 @@ export function TopBar({ crumbs, title, onOpenSearch, onOpenNavigation }: TopBar
         type="button"
         onClick={onOpenSearch}
         aria-keyshortcuts="Control+K Meta+K"
-        className="flex h-34 w-search-trigger shrink-0 items-center gap-8 rounded-control border border-admin-border-default bg-admin-surface-subtle pr-8 pl-10 text-left transition-colors outline-none hover:border-admin-border-strong focus-visible:shadow-focus-ring max-desktop:hidden"
+        className="flex h-32 w-search-trigger shrink-0 items-center gap-8 rounded-control border border-admin-border-default bg-admin-surface-subtle pr-8 pl-12 text-left transition-colors outline-none hover:border-admin-border-strong focus-visible:shadow-focus-ring max-desktop:hidden"
       >
         <Search aria-hidden className="size-16 shrink-0 text-admin-text-tertiary" strokeWidth={1.75} />
         <span className="min-w-0 flex-1 truncate fga-body-default text-admin-text-tertiary">
@@ -56,7 +55,6 @@ export function TopBar({ crumbs, title, onOpenSearch, onOpenNavigation }: TopBar
       <IconButton
         label={t('search.label')}
         icon={<Search strokeWidth={1.75} />}
-        size="shell"
         noTooltip
         onClick={onOpenSearch}
         className="max-tablet:hidden desktop:hidden"
@@ -66,12 +64,7 @@ export function TopBar({ crumbs, title, onOpenSearch, onOpenNavigation }: TopBar
         <div className="max-desktop:hidden">
           <QuickActionsMenu />
         </div>
-        <div className="max-tablet:hidden">
-          <AlertsButton />
-        </div>
-        <div className="tablet:hidden">
-          <AlertsButton onBrand />
-        </div>
+        <AlertsButton />
         <div className="flex items-center gap-8 max-desktop:hidden">
           <LanguageMenu />
           <ThemeSwitch />

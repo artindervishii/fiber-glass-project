@@ -10,9 +10,9 @@ import { Button } from '../button/Button';
 import { notify } from './Toaster';
 
 /*
- * Empty and error states (Charts, calendar and states board; 16 System States): a 44 px icon tile, one
- * sentence of title (FG/Body/Strong), a line of detail and at most two actions. Errors say that nothing was
- * changed and show the problem reference so support can find the request.
+ * Empty, no-results and error states: a small icon (no tile, no illustration), one sentence of title, a line of
+ * detail and one action. Errors say that nothing was changed and show the problem reference so support can find
+ * the request.
  */
 
 export interface StateTileProps {
@@ -31,20 +31,21 @@ export function StateTile({ icon, title, children, actions, meta, className, liv
   return (
     <div
       role={live ? 'status' : undefined}
-      className={cn('mx-auto flex max-w-state flex-col items-center px-16 py-24 text-center', className)}
+      className={cn('mx-auto flex max-w-state flex-col items-center px-16 py-32 text-center', className)}
     >
-      <span
-        aria-hidden
-        className="mb-12 flex size-44 items-center justify-center rounded-dialog bg-surface-sunken text-admin-text-secondary [&_svg]:size-20"
-      >
+      <span aria-hidden className="mb-12 flex text-admin-text-tertiary [&_svg]:size-20">
         {icon}
       </span>
       <p className="fg-body-strong text-text-primary">{title}</p>
-      {children ? <div className="mt-6 fga-body-default text-admin-text-tertiary">{children}</div> : null}
+      {children ? <div className="mt-4 fga-body-default text-admin-text-tertiary">{children}</div> : null}
       {actions ? (
         <div className="mt-16 flex flex-wrap items-center justify-center gap-8">{actions}</div>
       ) : null}
-      {meta ? <p className="mt-12 fga-caption text-admin-text-tertiary">{meta}</p> : null}
+      {meta ? (
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 fga-caption text-admin-text-tertiary">
+          {meta}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -85,7 +86,7 @@ export function NoResults({ query, title, children, onClear, action, className }
         onClear || action ? (
           <>
             {onClear ? (
-              <Button variant="primary" onClick={onClear}>
+              <Button onClick={onClear}>
                 {query ? t('actions.clearSearchAndFilters') : t('actions.clearFilters')}
               </Button>
             ) : null}
@@ -151,23 +152,20 @@ export function ErrorState({
       icon={apiError.isUnreachable ? <CloudOff strokeWidth={1.75} /> : <RotateCw strokeWidth={1.75} />}
       title={title ?? t('states.errorTitle')}
       actions={
+        onRetry ? (
+          <Button icon={<RotateCw strokeWidth={1.75} />} onClick={onRetry} loading={retrying}>
+            {t('actions.retry')}
+          </Button>
+        ) : undefined
+      }
+      meta={
         <>
-          {onRetry ? (
-            <Button
-              variant="primary"
-              icon={<RotateCw strokeWidth={1.75} />}
-              onClick={onRetry}
-              loading={retrying}
-            >
-              {t('actions.retry')}
-            </Button>
-          ) : null}
-          <Button variant="secondary" icon={<Copy strokeWidth={1.75} />} onClick={copyDetails}>
+          <span>{details}</span>
+          <Button variant="link" size="small" icon={<Copy strokeWidth={1.75} />} onClick={copyDetails}>
             {copied ? t('actions.copied') : t('actions.copyDetails')}
           </Button>
         </>
       }
-      meta={details}
     >
       {description ?? (
         <>

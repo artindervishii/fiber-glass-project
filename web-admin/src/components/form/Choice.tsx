@@ -49,7 +49,7 @@ export function Checkbox({
       onCheckedChange={(value) => onCheckedChange(value === true)}
       className={cn(
         'peer flex size-16 shrink-0 items-center justify-center rounded-cell border border-admin-border-input bg-surface-default outline-none',
-        'focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-45',
+        'focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-50',
         'data-[state=checked]:border-action-primary data-[state=checked]:bg-action-primary',
         'data-[state=indeterminate]:border-action-primary data-[state=indeterminate]:bg-action-primary',
         !label && className,
@@ -68,7 +68,10 @@ export function Checkbox({
   return (
     <div className={cn('flex items-center gap-6', className)}>
       {box}
-      <label htmlFor={controlId} className="fga-body-default text-text-primary peer-disabled:opacity-45">
+      <label
+        htmlFor={controlId}
+        className="fga-body-default text-text-primary peer-disabled:text-text-tertiary"
+      >
         {label}
       </label>
     </div>
@@ -125,12 +128,15 @@ export function RadioGroup<V extends string>({
               disabled={option.disabled}
               className={cn(
                 'peer flex size-16 shrink-0 items-center justify-center rounded-full border border-admin-border-input bg-surface-default outline-none',
-                'focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:border-border-focus',
+                'focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-action-primary',
               )}
             >
-              <RadioPrimitive.Indicator className="size-8 rounded-full bg-border-focus" />
+              <RadioPrimitive.Indicator className="size-8 rounded-full bg-action-primary" />
             </RadioPrimitive.Item>
-            <label htmlFor={id} className="fga-body-default text-text-primary peer-disabled:opacity-45">
+            <label
+              htmlFor={id}
+              className="fga-body-default text-text-primary peer-disabled:text-text-tertiary"
+            >
               {option.label}
             </label>
           </div>
@@ -150,7 +156,7 @@ export interface SwitchProps {
   className?: string;
 }
 
-/** Toggle: saves at once. Green when on, 32×18 track with a 14 px thumb. */
+/** Toggle: saves at once. Navy (inverted in dark mode) when on; 36×20 track with a 16 px thumb. */
 export function Switch({ checked, onCheckedChange, label, disabled, id, className, ...aria }: SwitchProps) {
   const generated = useId();
   const field = useFieldControl();
@@ -163,20 +169,23 @@ export function Switch({ checked, onCheckedChange, label, disabled, id, classNam
       onCheckedChange={onCheckedChange}
       disabled={disabled}
       className={cn(
-        'peer relative inline-flex h-18 w-32 shrink-0 items-center rounded-full bg-admin-border-input p-2 transition-colors outline-none',
-        'focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-status-success',
+        'peer relative inline-flex h-20 w-36 shrink-0 items-center rounded-full bg-admin-border-input p-2 transition-colors duration-150 outline-none',
+        'focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-action-primary',
         !label && className,
       )}
       {...aria}
     >
-      <SwitchPrimitive.Thumb className="block size-14 rounded-full bg-surface-default shadow-card transition-transform data-[state=checked]:translate-x-14" />
+      <SwitchPrimitive.Thumb className="block size-16 rounded-full bg-text-on-brand transition-transform duration-150 data-[state=checked]:translate-x-16 data-[state=checked]:bg-action-on-primary motion-reduce:transition-none" />
     </SwitchPrimitive.Root>
   );
   if (!label) return control;
   return (
     <div className={cn('flex items-center gap-6', className)}>
       {control}
-      <label htmlFor={controlId} className="fga-body-default text-text-primary peer-disabled:opacity-45">
+      <label
+        htmlFor={controlId}
+        className="fga-body-default text-text-primary peer-disabled:text-text-tertiary"
+      >
         {label}
       </label>
     </div>

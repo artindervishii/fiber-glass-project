@@ -9,10 +9,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/overlay/Po
 import { NotificationCenter } from '@/features/alerts/NotificationCenter';
 import { useUnreadAlertCount } from '@/features/alerts/api';
 import { useAccess } from '@/lib/auth/AccessProvider';
-import { cn } from '@/lib/cn';
 
 /** The bell with its unread count and the notification center (Dashboard · Notification center). */
-export function AlertsButton({ onBrand = false }: { onBrand?: boolean }) {
+export function AlertsButton() {
   const t = useTranslations('alerts');
   const access = useAccess();
   const [open, setOpen] = useState(false);
@@ -23,18 +22,11 @@ export function AlertsButton({ onBrand = false }: { onBrand?: boolean }) {
     <Popover open={open} onOpenChange={setOpen}>
       <span className="relative inline-flex">
         <PopoverTrigger asChild>
-          <IconButton
-            label={label}
-            icon={<Bell strokeWidth={1.75} />}
-            size="shell"
-            variant={onBrand ? 'onBrand' : 'ghost'}
-            noTooltip
-            className={cn(onBrand && 'text-text-on-brand')}
-          />
+          <IconButton label={label} icon={<Bell strokeWidth={1.75} />} noTooltip />
         </PopoverTrigger>
         {unread ? (
-          <span aria-hidden className="pointer-events-none absolute -top-4 -right-6">
-            <Counter value={unread} />
+          <span aria-hidden className="pointer-events-none absolute -top-4 -right-4">
+            <Counter value={unread} tone="strong" className="h-16 min-w-16 px-4" />
           </span>
         ) : null}
       </span>
