@@ -229,7 +229,8 @@ describe('company settings', () => {
     backend.PUT.mockImplementation(async (_path: string, init: { body: Record<string, unknown> }) =>
       reply({ ...settings, ...init.body, version: 8 }),
     );
-    const user = userEvent.setup();
+    // Long typing: skip the per-keystroke timer so the test stays fast on a busy machine.
+    const user = userEvent.setup({ delay: null });
     renderAs(admin, <CompanySection />);
 
     const name = await screen.findByLabelText('Company name');
@@ -255,7 +256,8 @@ describe('company settings', () => {
     });
     expect(init.body).not.toHaveProperty('supportPhone', '');
     expect(await screen.findByText('All changes saved')).toBeInTheDocument();
-  });
+    // The whole company form renders and saves here: about 3 s alone, longer when the full suite runs in parallel.
+  }, 15_000);
 
   it('checks the email before saving', async () => {
     backend.GET.mockResolvedValue(reply(settings));

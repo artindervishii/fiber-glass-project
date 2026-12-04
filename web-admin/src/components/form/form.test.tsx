@@ -29,7 +29,7 @@ describe('Button', () => {
   it('renders its child with button styles when asChild is set', () => {
     renderWithProviders(
       <Button asChild variant="outline">
-        <a href="/employees">Employees</a>
+        <a href="https://example.com/help">Employees</a>
       </Button>,
     );
     const link = screen.getByRole('link', { name: 'Employees' });
