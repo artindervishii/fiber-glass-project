@@ -52,6 +52,23 @@ describe('AppButton', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Submit Request' }));
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  it('lets a text-only label wrap instead of cutting it; filled buttons keep one line and their height', async () => {
+    await renderWithProviders(
+      <>
+        <AppButton label="Aus Versehen gestartet? Rückgängig" variant="destructive-text" />
+        <AppButton label="Verstanden" />
+      </>,
+    );
+    const undo = screen.getByText('Aus Versehen gestartet? Rückgängig');
+    expect(undo.props.numberOfLines).toBe(2);
+    expect(flatten(undo.parent?.props.style)).toMatchObject({ minHeight: 48 });
+    expect(flatten(undo.parent?.props.style).height).toBeUndefined();
+
+    const primary = screen.getByText('Verstanden');
+    expect(primary.props.numberOfLines).toBe(1);
+    expect(flatten(primary.parent?.props.style)).toMatchObject({ height: 48 });
+  });
 });
 
 describe('TextField', () => {
