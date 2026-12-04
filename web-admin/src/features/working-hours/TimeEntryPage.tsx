@@ -26,6 +26,7 @@ import { ReviewStatus } from './ReviewStatus';
 import { WeekStepper } from './Steppers';
 import { WeekStrip } from './WeekStrip';
 import { useReviewRights } from './WeekReviews';
+import { useOvertimeRule } from './overtimeRule';
 
 /**
  * Time entry details (07): one employee's week (the seven days, its totals and review) and the chosen day as the
@@ -212,6 +213,7 @@ function Entry({ review, date, today }: { review: WeekReview; date: string; toda
 /** The week's totals and its review: status, the open question, why it was reopened, and the history. */
 function WeekReviewCard({ review }: { review: WeekReview }) {
   const t = useTranslations('hours.entry.review');
+  const rule = useOvertimeRule();
   const tAction = useTranslations('hours.entry.review.action');
   const tReason = useTranslations('hours.entry.review.reopenReason');
   const dayFormat = useDayFormat();
@@ -254,7 +256,7 @@ function WeekReviewCard({ review }: { review: WeekReview }) {
           <dt className="text-admin-text-tertiary">{t('breaks')}</dt>
           <dd className="text-right text-text-primary tabular-nums">{duration(review.breakMinutes)}</dd>
         </dl>
-        <p className="fga-caption text-admin-text-tertiary">{t('overtimeRule')}</p>
+        <p className="fga-caption text-admin-text-tertiary">{t('overtimeRule', { rule })}</p>
 
         {review.pendingCorrectionDays > 0 ? (
           <Banner tone="info" title={t('pendingTitle', { count: review.pendingCorrectionDays })}>

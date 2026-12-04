@@ -31,6 +31,7 @@ import { useWeekReviewOverview, type WeekReviewOverview, weekStartOf } from '../
 import { Figure } from '../working-hours/Figure';
 import { progressRatio, useClockTime, useDayFormat, useDurationFormat } from '../working-hours/format';
 import { type AttentionItem, type AttentionKey, attentionItems } from './attention';
+import { useOvertimeRule } from '../working-hours/overtimeRule';
 
 const ICONS: Record<AttentionKey, ReactNode> = {
   missingClockOuts: <AlarmClockOff strokeWidth={1.75} />,
@@ -281,6 +282,7 @@ function ThisWeek({
 }) {
   const t = useTranslations('dashboard.week');
   const tFigures = useTranslations('hours.overview');
+  const rule = useOvertimeRule();
   const day = useDayFormat();
   const { duration, signed } = useDurationFormat();
   const o = overview;
@@ -314,7 +316,7 @@ function ThisWeek({
           <Figure
             label={tFigures('overtime')}
             value={o ? signed(o.overtimeMinutes) : ''}
-            caption={o ? tFigures('overtimeCaption', { count: o.employeesWithOvertime }) : undefined}
+            caption={o ? tFigures('overtimeCaption', { count: o.employeesWithOvertime, rule }) : undefined}
             loading={loading}
           />
         </dl>

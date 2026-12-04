@@ -121,7 +121,7 @@
       "todayLabel": "Team heute",
       "todayCaption": "{onBreak} in Pause · {notStarted} nicht begonnen · {onLeave} im Urlaub",
       "overtime": "Überstunden diese Woche",
-      "overtimeCaption": "Nach der Überstundenregel des Unternehmens",
+      "overtimeCaption": "{rule, select, AFTER_DAILY_TARGET {Zeit über dem Tagessoll} AFTER_WEEKLY_TARGET {Zeit über dem Wochensoll} other {Nach der Überstundenregel des Unternehmens}}",
       "leaveNext7": "Im Urlaub, nächste 7 Tage",
       "leaveToday": "{count} heute"
     },

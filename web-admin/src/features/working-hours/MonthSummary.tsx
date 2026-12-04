@@ -19,6 +19,7 @@ import { useTeamOptions } from '../teams/api';
 import { type SummaryRow, useTimesheetSummary } from './api';
 import { progressRatio, useDurationFormat } from './format';
 import { Meter } from './WeekStrip';
+import { useOvertimeRule } from './overtimeRule';
 
 /**
  * The month (07): one row per employee with the month's totals as the backend calculates them: worked against
@@ -27,6 +28,7 @@ import { Meter } from './WeekStrip';
  */
 export function MonthSummary({ from, to }: { from: string; to: string }) {
   const t = useTranslations('hours.month');
+  const rule = useOvertimeRule();
   const tTable = useTranslations('hours.table');
   const tActions = useTranslations('hours.actions');
   const router = useRouter();
@@ -218,7 +220,7 @@ export function MonthSummary({ from, to }: { from: string; to: string }) {
       />
       <p className="flex items-start gap-8 px-4 fga-caption text-admin-text-tertiary">
         <Info aria-hidden className="mt-2 size-12 shrink-0" strokeWidth={2} />
-        {t('note')}
+        {t('note', { rule })}
       </p>
     </div>
   );

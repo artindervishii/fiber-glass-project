@@ -167,6 +167,18 @@ describe('the start page', () => {
     const week = await screen.findByRole('region', { name: 'This week · Week 49' });
     expect(await within(week).findByText('11:12')).toBeInTheDocument();
     expect(within(week).getByText('35 incomplete days')).toBeInTheDocument();
+    // Without policies in the access answer the overtime caption stays neutral.
+    expect(within(week).getByText(/under the company's overtime rule$/)).toBeInTheDocument();
+  });
+
+  it('names the company’s overtime rule when the access answer carries it', async () => {
+    backend.GET.mockImplementation((path: string) =>
+      Promise.resolve(path === '/api/v1/dashboard/overview' ? reply(overview) : reply(weekOverview())),
+    );
+    renderHome({ ...admin, policies: { overtimeRule: 'AFTER_WEEKLY_TARGET' } });
+    const week = await screen.findByRole('region', { name: 'This week · Week 49' });
+    expect(await within(week).findByText(/time past the weekly target$/)).toBeInTheDocument();
+    expect(within(week).queryByText(/overtime rule/)).not.toBeInTheDocument();
   });
 
   it('says so when nothing is open', async () => {

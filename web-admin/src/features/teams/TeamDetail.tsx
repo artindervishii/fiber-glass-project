@@ -63,6 +63,7 @@ import { AssignEmployeesDialog } from './AssignEmployeesDialog';
 import { useAvailability } from './availability';
 import { TeamFormDrawer } from './TeamFormDrawer';
 import { UpcomingLeave } from './UpcomingLeave';
+import { useOvertimeRule } from '../working-hours/overtimeRule';
 
 type Period = 'week' | 'month';
 
@@ -266,6 +267,7 @@ function Header({
 /** Today's picture and this week's overtime, in one divided card. */
 function Summary({ team, live, leave }: { team: Team; live: boolean; leave: boolean }) {
   const t = useTranslations('teams.detail.summary');
+  const rule = useOvertimeRule();
   const { signed } = useDurationFormat();
   const availability = useAvailability();
   const overview = useTeamOverview(team.id);
@@ -306,7 +308,7 @@ function Summary({ team, live, leave }: { team: Team; live: boolean; leave: bool
             label={t('overtime')}
             loading={overview.isPending}
             value={signed(data?.overtimeMinutesThisWeek ?? 0)}
-            caption={t('overtimeCaption')}
+            caption={t('overtimeCaption', { rule })}
           />
         ) : null}
         {leave ? (

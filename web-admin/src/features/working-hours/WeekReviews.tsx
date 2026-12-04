@@ -37,6 +37,7 @@ import { Figure } from './Figure';
 import { progressRatio, useDayFormat, useDurationFormat } from './format';
 import { ApproveDialog, ClarifyDialog } from './ReviewDialogs';
 import { ReviewStatus } from './ReviewStatus';
+import { useOvertimeRule } from './overtimeRule';
 
 type Tab = 'all' | WeekReviewStatus;
 const TABS: readonly Tab[] = ['all', ...WEEK_REVIEW_STATUSES];
@@ -373,6 +374,7 @@ function ReviewCell({ review }: { review: WeekReview }) {
 /** The week's totals for everyone the filters show, each figure as the backend summed it. */
 function WeekFigures({ overview, loading }: { overview?: WeekReviewOverview; loading: boolean }) {
   const t = useTranslations('hours.overview');
+  const rule = useOvertimeRule();
   const { duration, signed } = useDurationFormat();
   const o = overview;
   return (
@@ -398,7 +400,7 @@ function WeekFigures({ overview, loading }: { overview?: WeekReviewOverview; loa
         <Figure
           label={t('overtime')}
           value={o ? signed(o.overtimeMinutes) : ''}
-          caption={o ? t('overtimeCaption', { count: o.employeesWithOvertime }) : undefined}
+          caption={o ? t('overtimeCaption', { count: o.employeesWithOvertime, rule }) : undefined}
           loading={loading}
         />
         <Figure

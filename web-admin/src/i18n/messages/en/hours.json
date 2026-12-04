@@ -52,7 +52,7 @@
     "missing": "Missing hours",
     "incompleteDays": "{count, plural, =0 {No incomplete days} one {# incomplete day} other {# incomplete days}}",
     "overtime": "Overtime",
-    "overtimeCaption": "{count, plural, =0 {Nobody} one {# employee} other {# employees}} · under the company's overtime rule",
+    "overtimeCaption": "{count, plural, =0 {Nobody} one {# employee} other {# employees}} · {rule, select, AFTER_DAILY_TARGET {time past each day's target} AFTER_WEEKLY_TARGET {time past the weekly target} other {under the company's overtime rule}}",
     "review": "Approved",
     "reviewValue": "{approved} of {total}",
     "readyCaption": "{count, plural, =0 {None ready to approve} one {# ready to approve} other {# ready to approve}}"
@@ -141,7 +141,7 @@
     "items": "{total, plural, one {employee} other {employees}}",
     "emptyTitle": "No timesheets this month",
     "emptyBody": "Active employees in your teams appear here.",
-    "note": "Totals as the backend calculates them. Credited time comes from leave and public holidays; overtime follows the company's overtime rule.",
+    "note": "Totals as the backend calculates them. Credited time comes from leave and public holidays; {rule, select, AFTER_DAILY_TARGET {overtime is the time past each day's target.} AFTER_WEEKLY_TARGET {overtime is the time past each week's target.} other {overtime follows the company's overtime rule.}}",
     "issue": {
       "missingClockOut": "{count, plural, one {# missing clock-out} other {# missing clock-outs}}",
       "needsReview": "{count, plural, one {# day needs review} other {# days need review}}",
@@ -225,7 +225,7 @@
       "overtime": "Overtime",
       "missing": "Missing",
       "breaks": "Breaks",
-      "overtimeRule": "Overtime follows the company's overtime rule.",
+      "overtimeRule": "{rule, select, AFTER_DAILY_TARGET {Overtime is the time past each day's target.} AFTER_WEEKLY_TARGET {Overtime is the time past the week's target.} other {Overtime follows the company's overtime rule.}}",
       "pendingTitle": "{count, plural, one {A time correction is pending} other {# time corrections are pending}}",
       "pendingBody": "The week can be approved once the correction is decided.",
       "reopenedTitle": "Reopened on {date}",
