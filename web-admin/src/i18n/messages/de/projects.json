@@ -1,1 +1,328 @@
-{}
+{
+  "title": "Projekte & Baustellen",
+  "denied": "Projekte und Baustellen sehen Projektleitung, Vorarbeiter, Personalabteilung, Lohnbuchhaltung und Administration.",
+  "newProject": "Neues Projekt",
+  "viewsLabel": "Projekte nach Status",
+  "views": {
+    "ALL": "Alle",
+    "ACTIVE": "Aktiv",
+    "PLANNED": "Geplant",
+    "COMPLETED": "Abgeschlossen",
+    "ARCHIVED": "Archiviert"
+  },
+  "summary": {
+    "ACTIVE": "{count} aktiv",
+    "PLANNED": "{count} geplant",
+    "COMPLETED": "{count} abgeschlossen"
+  },
+  "status": {
+    "PLANNED": "Geplant",
+    "ACTIVE": "Aktiv",
+    "COMPLETED": "Abgeschlossen",
+    "ARCHIVED": "Archiviert"
+  },
+  "columns": {
+    "project": "Projekt",
+    "client": "Auftraggeber",
+    "sites": "Baustellen",
+    "timeline": "Zeitraum",
+    "status": "Status"
+  },
+  "noClient": "Kein Auftraggeber",
+  "noDates": "Keine Daten",
+  "searchLabel": "Projekte suchen",
+  "searchPlaceholder": "Name oder Projektnummer suchen",
+  "items": "{count, plural, one {Projekt} other {Projekte}}",
+  "loading": "Projekte werden geladen …",
+  "emptySearch": "Kein Projekt passt zu „{term}“.",
+  "emptyTitle": "Noch keine Projekte",
+  "emptyBody": "Legen Sie ein Projekt an, fügen Sie seine Baustellen hinzu und weisen Sie die Kolonnen zu.",
+  "emptyViewTitle": "Keine Projekte mit Status {status}",
+  "emptyViewBody": "Projekte erscheinen hier, sobald sie diesen Status haben.",
+  "actions": {
+    "open": "Projekt öffnen",
+    "archive": "Projekt archivieren",
+    "restore": "Wiederherstellen",
+    "cancel": "Abbrechen",
+    "addSite": "Baustelle hinzufügen",
+    "assignTeam": "Kolonne zuweisen",
+    "edit": "Bearbeiten",
+    "more": "Mehr",
+    "retry": "Erneut versuchen"
+  },
+  "timeline": {
+    "to": "bis {date}",
+    "from": "Ab {date}",
+    "until": "Bis {date}",
+    "openEnd": "Offenes Ende"
+  },
+  "form": {
+    "required": "Geben Sie einen Wert ein.",
+    "tooLong": "Höchstens {max} Zeichen.",
+    "endsBeforeStart": "Das Ende darf nicht vor dem Beginn liegen.",
+    "name": "Projektname",
+    "code": "Projektnummer",
+    "codeHint": "Erscheint in Stundenzetteln, Berichten und der App. Sie lässt sich später nicht ändern.",
+    "codeTaken": "Diese Projektnummer hat bereits ein anderes Projekt.",
+    "client": "Auftraggeber",
+    "status": "Status",
+    "statusHint": "Nur aktive Projekte erscheinen in der Baustellenliste der App.",
+    "description": "Beschreibung",
+    "startsOn": "Beginn",
+    "endsOn": "Geplantes Ende",
+    "clearDate": "Leeren",
+    "coordinateInvalid": "Geben Sie eine Zahl von −{limit} bis {limit} ein, z. B. 51.3397.",
+    "coordinatesTogether": "Geben Sie Breiten- und Längengrad an oder keines von beiden."
+  },
+  "siteForm": {
+    "name": "Name der Baustelle",
+    "nameHint": "Diesen Namen wählen die Beschäftigten beim Einstempeln in der App.",
+    "nameTaken": "Dieses Projekt hat bereits eine Baustelle mit diesem Namen.",
+    "description": "Kurzer Hinweis",
+    "descriptionHint": "Steht in der Baustellenliste der App unter dem Namen.",
+    "addressLine": "Straße und Hausnummer",
+    "postalCode": "PLZ",
+    "city": "Ort",
+    "position": "Position auf der Karte",
+    "optional": "optional",
+    "latitude": "Breitengrad",
+    "longitude": "Längengrad",
+    "latitudeExample": "51.3397",
+    "longitudeExample": "12.3731",
+    "positionHint": "In Dezimalgrad. Die Anwesenheit zeigt erfasste Start- und Stopp-Orte neben dieser Markierung."
+  },
+  "toast": {
+    "saved": "{name} gespeichert",
+    "archived": "{name} archiviert",
+    "restored": "{name} wiederhergestellt",
+    "siteSaved": "{name} gespeichert",
+    "siteAdded": "{name} hinzugefügt",
+    "siteActivated": "{name} ist wieder in der Baustellenliste der App",
+    "siteDeactivated": "{name} aus der Baustellenliste der App entfernt",
+    "teamAssigned": "{team} zugewiesen · {count, plural, one {# Person} other {# Personen}}",
+    "teamRemoved": "{team} vom Projekt entfernt",
+    "created": "{name} angelegt · {sites, plural, =0 {keine Baustelle} one {# Baustelle} other {# Baustellen}} · {teams, plural, =0 {keine Kolonne} one {# Kolonne} other {# Kolonnen}} zugewiesen",
+    "openProject": "Projekt öffnen"
+  },
+  "edit": {
+    "title": "Projekt bearbeiten",
+    "save": "Änderungen speichern",
+    "failed": "Das Projekt konnte nicht gespeichert werden"
+  },
+  "conflict": {
+    "title": "Projekt wurde inzwischen geändert",
+    "siteTitle": "Baustelle wurde inzwischen geändert",
+    "body": "Jemand anderes hat zuerst gespeichert. Laden Sie neu, um den aktuellen Stand zu sehen, und ändern Sie dann erneut."
+  },
+  "archive": {
+    "title": "{name} archivieren?",
+    "endsOn": "geplantes Ende {date}",
+    "keepsRecords": "Stundenzettel, Anwesenheit und Berichte des Projekts bleiben unverändert.",
+    "leavesApp": "Die Beschäftigten können seine Baustellen in der App nicht mehr wählen.",
+    "restorable": "Sie können es im Reiter „Archiviert“ wiederherstellen.",
+    "confirm": "Projekt archivieren",
+    "failed": "Das Projekt konnte nicht archiviert werden"
+  },
+  "restore": {
+    "title": "{name} wiederherstellen?",
+    "status": "Status nach dem Wiederherstellen",
+    "confirm": "Projekt wiederherstellen",
+    "failed": "Das Projekt konnte nicht wiederhergestellt werden"
+  },
+  "siteDialog": {
+    "newTitle": "Baustelle hinzufügen",
+    "newSubtitle": "Beschäftigte, die dem Projekt zugewiesen sind, können sie in der App wählen.",
+    "editTitle": "Baustelle bearbeiten",
+    "save": "Änderungen speichern",
+    "add": "Baustelle hinzufügen",
+    "failed": "Die Baustelle konnte nicht gespeichert werden",
+    "active": "In der Baustellenliste der App",
+    "activeHint": "Ausschalten, wenn die Arbeit an dieser Baustelle beendet ist. Erfasste Stunden bleiben."
+  },
+  "assign": {
+    "title": "Kolonne zuweisen",
+    "confirm": "Kolonne zuweisen",
+    "failed": "Die Kolonne konnte nicht zugewiesen werden",
+    "team": "Kolonne",
+    "teamHint": "Alle Mitglieder werden zugewiesen; wer später dazukommt oder geht, folgt automatisch.",
+    "teamRequired": "Wählen Sie eine Kolonne.",
+    "teamsFailed": "Kolonnen konnten nicht geladen werden",
+    "loadingTeams": "Kolonnen werden geladen …",
+    "pickTeam": "Kolonne wählen",
+    "alreadyOn": "{team} (bereits im Projekt)",
+    "members": "{count, plural, =0 {Noch keine Mitglieder} one {# Mitglied wird zugewiesen} other {# Mitglieder werden zugewiesen}}",
+    "site": "Baustelle",
+    "siteHint": "Eine Baustelle oder alle Baustellen des Projekts, auch später hinzugefügte.",
+    "allSites": "Alle Baustellen",
+    "from": "Ab",
+    "fromRequired": "Wählen Sie den ersten Tag.",
+    "to": "Bis",
+    "toHint": "Leer lassen, solange das Ende offen ist.",
+    "overlap": "Diese Kolonne ist dem Projekt für einen Teil dieses Zeitraums bereits zugewiesen."
+  },
+  "removeTeam": {
+    "title": "{team} vom Projekt entfernen?",
+    "body": "Die Mitglieder können die Baustellen des Projekts in der App nicht mehr wählen. Erfasste Stunden bleiben.",
+    "confirm": "Kolonne entfernen",
+    "failed": "Die Kolonne konnte nicht entfernt werden"
+  },
+  "siteActive": {
+    "deactivateTitle": "{name} aus der Baustellenliste der App entfernen?",
+    "deactivateBody": "Die Beschäftigten können diese Baustelle beim Einstempeln nicht mehr wählen. Erfasste Stunden und Orte bleiben.",
+    "deactivate": "Aus der App entfernen",
+    "activateTitle": "{name} wieder in die Baustellenliste der App aufnehmen?",
+    "activateBody": "Beschäftigte, die dem Projekt zugewiesen sind, können diese Baustelle beim Einstempeln wieder wählen.",
+    "activate": "Wieder in die App",
+    "failed": "Die Baustelle konnte nicht geändert werden"
+  },
+  "detail": {
+    "pageTitle": "Projekt",
+    "loading": "Projekt wird geladen …",
+    "notFoundTitle": "Projekt nicht gefunden",
+    "notFoundBody": "Es wurde vielleicht entfernt, oder der Link ist falsch.",
+    "backToList": "Zurück zu den Projekten",
+    "errorTitle": "Das Projekt konnte nicht geladen werden",
+    "archivedTitle": "Dieses Projekt ist archiviert",
+    "archivedBody": "Es ist in den Listen und der App ausgeblendet. Seine Daten bleiben in Berichten und Exporten.",
+    "notInApp": {
+      "PLANNED": {
+        "title": "Geplant: noch nicht in der App",
+        "body": "Nur aktive Projekte erscheinen in der Baustellenliste der App. Setzen Sie den Status auf Aktiv, wenn die Arbeit beginnt."
+      },
+      "COMPLETED": {
+        "title": "Abgeschlossen: nicht in der App",
+        "body": "Nur aktive Projekte erscheinen in der Baustellenliste der App. Erfasste Stunden bleiben in den Berichten."
+      }
+    }
+  },
+  "tiles": {
+    "sites": "Baustellen",
+    "sitesActive": "{count, plural, =0 {Keine aktiv} other {# aktiv}}",
+    "teams": "Kolonnen",
+    "noTeams": "Keine Kolonne zugewiesen",
+    "teamsUpcoming": "{count, plural, =0 {Alle arbeiten jetzt} one {# beginnt später} other {# beginnen später}}",
+    "employees": "Zuweisungen heute",
+    "employeesCaption": "Über Kolonnen oder einzeln",
+    "end": "Geplantes Ende",
+    "openEnd": "Offen",
+    "since": "Beginn {date}",
+    "noStart": "Kein Beginn"
+  },
+  "sites": {
+    "pageTitle": "Baustelle",
+    "title": "Baustellen",
+    "columns": {
+      "site": "Baustelle",
+      "teams": "Kolonnen",
+      "pin": "Karte",
+      "status": "Status"
+    },
+    "selected": "(ausgewählt)",
+    "noTeam": "Keine Kolonne",
+    "located": "Markiert",
+    "noPin": "Keine Markierung",
+    "details": "Details",
+    "edit": "Baustelle bearbeiten",
+    "emptyTitle": "Noch keine Baustellen",
+    "emptyBody": "Fügen Sie die Baustellen hinzu, an denen die Kolonnen einstempeln.",
+    "loadingSite": "Baustelle wird geladen …",
+    "opening": "Baustelle wird geöffnet …",
+    "inactiveTitle": "Nicht in der App",
+    "inactiveBody": "Die Beschäftigten können diese Baustelle beim Einstempeln nicht wählen.",
+    "address": "Adresse",
+    "description": "Kurzer Hinweis",
+    "position": "Position",
+    "coordinates": "{latitude} · {longitude}",
+    "noPinLong": "Keine Markierung gesetzt",
+    "created": "Hinzugefügt",
+    "updated": "Zuletzt geändert",
+    "teamsHere": "Kolonnen an dieser Baustelle",
+    "noTeamLong": "Hier arbeitet noch keine Kolonne.",
+    "thisSite": "Diese Baustelle",
+    "notFoundTitle": "Baustelle nicht gefunden",
+    "notFoundBody": "Sie wurde vielleicht entfernt, oder der Link ist falsch.",
+    "errorTitle": "Die Baustelle konnte nicht geladen werden"
+  },
+  "employees": {
+    "title": "Zugewiesene Beschäftigte",
+    "description": "Heute zugewiesen, über eine Kolonne oder einzeln",
+    "columns": {
+      "employee": "Beschäftigte",
+      "site": "Baustelle",
+      "period": "Zugewiesen"
+    },
+    "items": "{count, plural, one {Person} other {Personen}}",
+    "emptyTitle": "Heute niemand zugewiesen",
+    "emptyBody": "Weisen Sie eine Kolonne zu, damit ihre Mitglieder die Baustellen des Projekts wählen können."
+  },
+  "details": {
+    "title": "Projektdaten",
+    "code": "Projektnummer",
+    "client": "Auftraggeber",
+    "status": "Status",
+    "start": "Beginn",
+    "end": "Geplantes Ende",
+    "notSet": "Nicht angegeben",
+    "description": "Beschreibung",
+    "created": "Angelegt",
+    "updated": "Zuletzt geändert"
+  },
+  "teams": {
+    "title": "Zugewiesene Kolonnen",
+    "loading": "Kolonnen werden geladen …",
+    "failed": "Kolonnen konnten nicht geladen werden",
+    "empty": "Diesem Projekt ist noch keine Kolonne zugewiesen.",
+    "phase": {
+      "current": "Arbeitet jetzt",
+      "upcoming": "Beginnt später",
+      "ended": "Beendet"
+    },
+    "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
+    "remove": "{team} vom Projekt entfernen"
+  },
+  "history": {
+    "title": "Verlauf",
+    "loading": "Verlauf wird geladen …",
+    "empty": "Noch keine Änderungen erfasst.",
+    "withStatus": "{action} · {status}"
+  },
+  "new": {
+    "denied": "Zum Anlegen von Projekten brauchen Sie das Recht, Projekte zu verwalten.",
+    "title": "Neues Projekt",
+    "description": "Beschreiben Sie das Projekt, fügen Sie die ersten Baustellen hinzu und wählen Sie die Kolonnen.",
+    "create": "Projekt anlegen",
+    "failed": "Das Projekt konnte nicht angelegt werden",
+    "invalid": "Prüfen Sie die markierten Felder.",
+    "partialTitle": "{name} wurde angelegt, aber nicht alles wurde hinzugefügt",
+    "partialBody": "Öffnen Sie das Projekt, um das Fehlende zu ergänzen:",
+    "failedSite": "Baustelle {name}: {reason}",
+    "failedTeam": "Kolonne {name}: {reason}",
+    "projectTitle": "Projekt",
+    "projectDescription": "Name und Projektnummer, wie sie in Stundenzetteln, Berichten und der Baustellenliste der App erscheinen.",
+    "sitesTitle": "Baustellen",
+    "sitesDescription": "Wo die Beschäftigten einstempeln. Weitere Baustellen lassen sich später hinzufügen.",
+    "noSites": "Noch keine Baustelle. Sie können Baustellen später auf der Projektseite hinzufügen.",
+    "siteNumber": "Baustelle {number}",
+    "removeSite": "Baustelle {number} entfernen",
+    "addSite": "Baustelle hinzufügen",
+    "addAnotherSite": "Weitere Baustelle hinzufügen",
+    "teamsTitle": "Kolonnen",
+    "teamsDescription": "Wer an diesem Projekt arbeitet. Jedes Mitglied einer Kolonne wird allen Baustellen zugewiesen.",
+    "teamsHint": "Wählen Sie Kolonnen und den Tag, an dem jede hier beginnt. Kolonnen lassen sich auch später zuweisen.",
+    "noTeams": "Es gibt noch keine aktiven Kolonnen. Kolonnen lassen sich später auf der Projektseite zuweisen.",
+    "startsHere": "Beginn",
+    "startsHereFor": "Erster Tag von {team} in diesem Projekt",
+    "summaryTitle": "Zusammenfassung",
+    "summaryEmpty": "–",
+    "summaryProject": "Projekt",
+    "summaryCode": "Projektnummer",
+    "summaryClient": "Auftraggeber",
+    "summaryStatus": "Status",
+    "summaryTimeline": "Zeitraum",
+    "summarySites": "Baustellen",
+    "summaryTeams": "Kolonnen",
+    "summaryMembers": "{count, plural, one {(# Mitglied)} other {(# Mitglieder)}}",
+    "summaryInApp": "Die Baustellen erscheinen nach dem Anlegen in der App der zugewiesenen Beschäftigten.",
+    "summaryNotInApp": "Die Baustellen erscheinen in der App, sobald der Status des Projekts Aktiv ist."
+  }
+}

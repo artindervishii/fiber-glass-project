@@ -1,1 +1,328 @@
-{}
+{
+  "title": "Projektet & kantieret",
+  "denied": "Projektet dhe kantieret i shohin menaxherët e projekteve, përgjegjësit e skuadrave, burimet njerëzore, pagat dhe administratorët.",
+  "newProject": "Projekt i ri",
+  "viewsLabel": "Projektet sipas statusit",
+  "views": {
+    "ALL": "Të gjitha",
+    "ACTIVE": "Aktive",
+    "PLANNED": "Të planifikuara",
+    "COMPLETED": "Të përfunduara",
+    "ARCHIVED": "Të arkivuara"
+  },
+  "summary": {
+    "ACTIVE": "{count} aktive",
+    "PLANNED": "{count} të planifikuara",
+    "COMPLETED": "{count} të përfunduara"
+  },
+  "status": {
+    "PLANNED": "I planifikuar",
+    "ACTIVE": "Aktiv",
+    "COMPLETED": "I përfunduar",
+    "ARCHIVED": "I arkivuar"
+  },
+  "columns": {
+    "project": "Projekti",
+    "client": "Klienti",
+    "sites": "Kantieret",
+    "timeline": "Periudha",
+    "status": "Statusi"
+  },
+  "noClient": "Pa klient",
+  "noDates": "Pa data",
+  "searchLabel": "Kërko projekte",
+  "searchPlaceholder": "Kërko emrin ose numrin",
+  "items": "{count, plural, one {projekt} other {projekte}}",
+  "loading": "Projektet po ngarkohen…",
+  "emptySearch": "Asnjë projekt nuk përputhet me “{term}”.",
+  "emptyTitle": "Ende pa projekte",
+  "emptyBody": "Krijoni një projekt, shtoni kantieret e tij dhe caktoni skuadrat që punojnë atje.",
+  "emptyViewTitle": "Asnjë projekt me statusin {status}",
+  "emptyViewBody": "Projektet shfaqen këtu kur kanë këtë status.",
+  "actions": {
+    "open": "Hap projektin",
+    "archive": "Arkivo projektin",
+    "restore": "Rikthe",
+    "cancel": "Anulo",
+    "addSite": "Shto kantier",
+    "assignTeam": "Cakto skuadër",
+    "edit": "Ndrysho",
+    "more": "Më shumë",
+    "retry": "Provo përsëri"
+  },
+  "timeline": {
+    "to": "deri më {date}",
+    "from": "Nga {date}",
+    "until": "Deri më {date}",
+    "openEnd": "Pa datë mbarimi"
+  },
+  "form": {
+    "required": "Shkruani një vlerë.",
+    "tooLong": "Përdorni jo më shumë se {max} shenja.",
+    "endsBeforeStart": "Mbarimi nuk mund të jetë para fillimit.",
+    "name": "Emri i projektit",
+    "code": "Numri i projektit",
+    "codeHint": "Shfaqet në fletët e orëve, raportet dhe aplikacion. Nuk mund të ndryshohet më vonë.",
+    "codeTaken": "Ky numër përdoret tashmë nga një projekt tjetër.",
+    "client": "Klienti",
+    "status": "Statusi",
+    "statusHint": "Vetëm projektet aktive shfaqen në listën e kantiereve të aplikacionit.",
+    "description": "Përshkrimi",
+    "startsOn": "Fillimi",
+    "endsOn": "Mbarimi i planifikuar",
+    "clearDate": "Pastro",
+    "coordinateInvalid": "Shkruani një numër nga −{limit} deri në {limit}, p.sh. 51.3397.",
+    "coordinatesTogether": "Shkruani gjerësinë dhe gjatësinë gjeografike, ose asnjërën."
+  },
+  "siteForm": {
+    "name": "Emri i kantierit",
+    "nameHint": "Punonjësit e zgjedhin këtë emër në aplikacion kur fillojnë punën.",
+    "nameTaken": "Ky projekt ka tashmë një kantier me këtë emër.",
+    "description": "Shënim i shkurtër",
+    "descriptionHint": "Shfaqet nën emër në listën e kantiereve të aplikacionit.",
+    "addressLine": "Rruga dhe numri",
+    "postalCode": "Kodi postar",
+    "city": "Qyteti",
+    "position": "Pozicioni në hartë",
+    "optional": "opsionale",
+    "latitude": "Gjerësia gjeografike",
+    "longitude": "Gjatësia gjeografike",
+    "latitudeExample": "51.3397",
+    "longitudeExample": "12.3731",
+    "positionHint": "Në gradë dhjetore. Prania tregon vendet e regjistruara të fillimit dhe mbarimit pranë kësaj shenje."
+  },
+  "toast": {
+    "saved": "{name} u ruajt",
+    "archived": "{name} u arkivua",
+    "restored": "{name} u rikthye",
+    "siteSaved": "{name} u ruajt",
+    "siteAdded": "{name} u shtua",
+    "siteActivated": "{name} është sërish në listën e kantiereve të aplikacionit",
+    "siteDeactivated": "{name} u hoq nga lista e kantiereve të aplikacionit",
+    "teamAssigned": "{team} u caktua · {count, plural, one {# punonjës} other {# punonjës}}",
+    "teamRemoved": "{team} u hoq nga projekti",
+    "created": "{name} u krijua · {sites, plural, =0 {asnjë kantier} one {# kantier} other {# kantiere}} · {teams, plural, =0 {asnjë skuadër} one {# skuadër} other {# skuadra}} të caktuara",
+    "openProject": "Hap projektin"
+  },
+  "edit": {
+    "title": "Ndrysho projektin",
+    "save": "Ruaj ndryshimet",
+    "failed": "Projekti nuk u ruajt"
+  },
+  "conflict": {
+    "title": "Projekti u ndryshua ndërkohë",
+    "siteTitle": "Kantieri u ndryshua ndërkohë",
+    "body": "Dikush tjetër ruajti një ndryshim më parë. Ringarkoni për të parë versionin aktual, pastaj bëni sërish ndryshimin."
+  },
+  "archive": {
+    "title": "Të arkivohet {name}?",
+    "endsOn": "mbarimi i planifikuar {date}",
+    "keepsRecords": "Fletët e orëve, prania dhe raportet e projektit mbeten siç janë.",
+    "leavesApp": "Punonjësit nuk mund t'i zgjedhin më kantieret e tij në aplikacion.",
+    "restorable": "Mund ta riktheni nga skeda “Të arkivuara”.",
+    "confirm": "Arkivo projektin",
+    "failed": "Projekti nuk u arkivua"
+  },
+  "restore": {
+    "title": "Të rikthehet {name}?",
+    "status": "Statusi pas rikthimit",
+    "confirm": "Rikthe projektin",
+    "failed": "Projekti nuk u rikthye"
+  },
+  "siteDialog": {
+    "newTitle": "Shto kantier",
+    "newSubtitle": "Punonjësit e caktuar në projekt mund ta zgjedhin në aplikacion.",
+    "editTitle": "Ndrysho kantierin",
+    "save": "Ruaj ndryshimet",
+    "add": "Shto kantier",
+    "failed": "Kantieri nuk u ruajt",
+    "active": "Në listën e kantiereve të aplikacionit",
+    "activeHint": "Çaktivizojeni kur puna në këtë kantier mbaron. Orët e regjistruara mbeten."
+  },
+  "assign": {
+    "title": "Cakto skuadër",
+    "confirm": "Cakto skuadrën",
+    "failed": "Skuadra nuk u caktua",
+    "team": "Skuadra",
+    "teamHint": "Caktohen të gjithë anëtarët; ata që hyjnë ose dalin më vonë ndjekin automatikisht.",
+    "teamRequired": "Zgjidhni një skuadër.",
+    "teamsFailed": "Skuadrat nuk u ngarkuan",
+    "loadingTeams": "Skuadrat po ngarkohen…",
+    "pickTeam": "Zgjidhni skuadrën",
+    "alreadyOn": "{team} (tashmë në projekt)",
+    "members": "{count, plural, =0 {Ende pa anëtarë} one {Caktohet # anëtar} other {Caktohen # anëtarë}}",
+    "site": "Kantieri",
+    "siteHint": "Një kantier, ose të gjithë kantieret e projektit, edhe ata që shtohen më vonë.",
+    "allSites": "Të gjithë kantieret",
+    "from": "Nga",
+    "fromRequired": "Zgjidhni ditën e parë.",
+    "to": "Deri",
+    "toHint": "Lëreni bosh nëse mbarimi është i hapur.",
+    "overlap": "Kjo skuadër është caktuar tashmë në projekt për një pjesë të kësaj periudhe."
+  },
+  "removeTeam": {
+    "title": "Të hiqet {team} nga projekti?",
+    "body": "Anëtarët nuk mund t'i zgjedhin më kantieret e projektit në aplikacion. Orët e regjistruara mbeten.",
+    "confirm": "Hiq skuadrën",
+    "failed": "Skuadra nuk u hoq"
+  },
+  "siteActive": {
+    "deactivateTitle": "Të hiqet {name} nga lista e kantiereve të aplikacionit?",
+    "deactivateBody": "Punonjësit nuk mund ta zgjedhin më këtë kantier kur fillojnë punën. Orët dhe vendet e regjistruara mbeten.",
+    "deactivate": "Hiq nga aplikacioni",
+    "activateTitle": "Të kthehet {name} në listën e kantiereve të aplikacionit?",
+    "activateBody": "Punonjësit e caktuar në projekt mund ta zgjedhin sërish këtë kantier kur fillojnë punën.",
+    "activate": "Ktheje në aplikacion",
+    "failed": "Kantieri nuk u ndryshua"
+  },
+  "detail": {
+    "pageTitle": "Projekti",
+    "loading": "Projekti po ngarkohet…",
+    "notFoundTitle": "Projekti nuk u gjet",
+    "notFoundBody": "Mund të jetë hequr, ose lidhja është e gabuar.",
+    "backToList": "Kthehu te projektet",
+    "errorTitle": "Projekti nuk u ngarkua",
+    "archivedTitle": "Ky projekt është arkivuar",
+    "archivedBody": "Është i fshehur në lista dhe në aplikacion. Të dhënat e tij mbeten në raporte dhe eksporte.",
+    "notInApp": {
+      "PLANNED": {
+        "title": "I planifikuar: ende jo në aplikacion",
+        "body": "Vetëm projektet aktive shfaqen në listën e kantiereve të aplikacionit. Vendoseni statusin Aktiv kur fillon puna."
+      },
+      "COMPLETED": {
+        "title": "I përfunduar: jo në aplikacion",
+        "body": "Vetëm projektet aktive shfaqen në listën e kantiereve të aplikacionit. Orët e regjistruara mbeten në raporte."
+      }
+    }
+  },
+  "tiles": {
+    "sites": "Kantieret",
+    "sitesActive": "{count, plural, =0 {Asnjë aktiv} one {# aktiv} other {# aktive}}",
+    "teams": "Skuadrat",
+    "noTeams": "Asnjë skuadër e caktuar",
+    "teamsUpcoming": "{count, plural, =0 {Të gjitha punojnë tani} one {# fillon më vonë} other {# fillojnë më vonë}}",
+    "employees": "Caktimet sot",
+    "employeesCaption": "Përmes skuadrave ose një nga një",
+    "end": "Mbarimi i planifikuar",
+    "openEnd": "I hapur",
+    "since": "Fillimi {date}",
+    "noStart": "Pa datë fillimi"
+  },
+  "sites": {
+    "pageTitle": "Kantieri",
+    "title": "Kantieret",
+    "columns": {
+      "site": "Kantieri",
+      "teams": "Skuadrat",
+      "pin": "Harta",
+      "status": "Statusi"
+    },
+    "selected": "(i zgjedhur)",
+    "noTeam": "Pa skuadër",
+    "located": "Me shenjë",
+    "noPin": "Pa shenjë",
+    "details": "Detajet",
+    "edit": "Ndrysho kantierin",
+    "emptyTitle": "Ende pa kantiere",
+    "emptyBody": "Shtoni kantieret ku skuadrat fillojnë punën.",
+    "loadingSite": "Kantieri po ngarkohet…",
+    "opening": "Kantieri po hapet…",
+    "inactiveTitle": "Jo në aplikacion",
+    "inactiveBody": "Punonjësit nuk mund ta zgjedhin këtë kantier kur fillojnë punën.",
+    "address": "Adresa",
+    "description": "Shënim i shkurtër",
+    "position": "Pozicioni",
+    "coordinates": "{latitude} · {longitude}",
+    "noPinLong": "Pa shenjë në hartë",
+    "created": "Shtuar",
+    "updated": "Ndryshuar së fundi",
+    "teamsHere": "Skuadrat në këtë kantier",
+    "noTeamLong": "Ende nuk punon asnjë skuadër këtu.",
+    "thisSite": "Ky kantier",
+    "notFoundTitle": "Kantieri nuk u gjet",
+    "notFoundBody": "Mund të jetë hequr, ose lidhja është e gabuar.",
+    "errorTitle": "Kantieri nuk u ngarkua"
+  },
+  "employees": {
+    "title": "Punonjësit e caktuar",
+    "description": "Të caktuar sot, përmes një skuadre ose një nga një",
+    "columns": {
+      "employee": "Punonjësi",
+      "site": "Kantieri",
+      "period": "Caktuar"
+    },
+    "items": "{count, plural, one {punonjës} other {punonjës}}",
+    "emptyTitle": "Askush i caktuar sot",
+    "emptyBody": "Caktoni një skuadër që anëtarët e saj të kenë qasje te kantieret e projektit."
+  },
+  "details": {
+    "title": "Të dhënat e projektit",
+    "code": "Numri i projektit",
+    "client": "Klienti",
+    "status": "Statusi",
+    "start": "Fillimi",
+    "end": "Mbarimi i planifikuar",
+    "notSet": "Pa vendosur",
+    "description": "Përshkrimi",
+    "created": "Krijuar",
+    "updated": "Ndryshuar së fundi"
+  },
+  "teams": {
+    "title": "Skuadrat e caktuara",
+    "loading": "Skuadrat po ngarkohen…",
+    "failed": "Skuadrat nuk u ngarkuan",
+    "empty": "Ende nuk është caktuar asnjë skuadër në këtë projekt.",
+    "phase": {
+      "current": "Punon tani",
+      "upcoming": "Fillon më vonë",
+      "ended": "Mbaroi"
+    },
+    "members": "{count, plural, one {# anëtar} other {# anëtarë}}",
+    "remove": "Hiq {team} nga projekti"
+  },
+  "history": {
+    "title": "Historiku",
+    "loading": "Historiku po ngarkohet…",
+    "empty": "Ende pa ndryshime të regjistruara.",
+    "withStatus": "{action} · {status}"
+  },
+  "new": {
+    "denied": "Për të krijuar projekte duhet e drejta për të menaxhuar projektet.",
+    "title": "Projekt i ri",
+    "description": "Përshkruani projektin, shtoni kantieret e para dhe zgjidhni skuadrat që punojnë atje.",
+    "create": "Krijo projektin",
+    "failed": "Projekti nuk u krijua",
+    "invalid": "Kontrolloni fushat e shënuara.",
+    "partialTitle": "{name} u krijua, por jo gjithçka u shtua",
+    "partialBody": "Hapni projektin për të shtuar atë që mungon:",
+    "failedSite": "Kantieri {name}: {reason}",
+    "failedTeam": "Skuadra {name}: {reason}",
+    "projectTitle": "Projekti",
+    "projectDescription": "Emri dhe numri siç shfaqen në fletët e orëve, raportet dhe listën e kantiereve të aplikacionit.",
+    "sitesTitle": "Kantieret",
+    "sitesDescription": "Ku punonjësit fillojnë punën. Kantiere të tjera mund të shtohen më vonë.",
+    "noSites": "Ende pa kantier. Mund të shtoni kantiere më vonë në faqen e projektit.",
+    "siteNumber": "Kantieri {number}",
+    "removeSite": "Hiq kantierin {number}",
+    "addSite": "Shto kantier",
+    "addAnotherSite": "Shto një kantier tjetër",
+    "teamsTitle": "Skuadrat",
+    "teamsDescription": "Kush punon në këtë projekt. Çdo anëtar i skuadrës caktohet në të gjithë kantieret e tij.",
+    "teamsHint": "Zgjidhni skuadrat dhe ditën kur secila fillon këtu. Skuadrat mund të caktohen edhe më vonë.",
+    "noTeams": "Ende nuk ka skuadra aktive. Skuadrat mund të caktohen më vonë në faqen e projektit.",
+    "startsHere": "Fillon",
+    "startsHereFor": "Dita e parë e {team} në këtë projekt",
+    "summaryTitle": "Përmbledhje",
+    "summaryEmpty": "–",
+    "summaryProject": "Projekti",
+    "summaryCode": "Numri",
+    "summaryClient": "Klienti",
+    "summaryStatus": "Statusi",
+    "summaryTimeline": "Periudha",
+    "summarySites": "Kantieret",
+    "summaryTeams": "Skuadrat",
+    "summaryMembers": "{count, plural, one {(# anëtar)} other {(# anëtarë)}}",
+    "summaryInApp": "Kantieret shfaqen në aplikacionin e punonjësve të caktuar sapo të krijohet projekti.",
+    "summaryNotInApp": "Kantieret shfaqen në aplikacion kur statusi i projektit është Aktiv."
+  }
+}
