@@ -21,10 +21,9 @@ function flatten(tree: Tree, prefix = ''): Map<string, string> {
   return out;
 }
 
-/** ICU argument names: `{name}`, `{count, plural, …}`, nested branches included. */
-/** Argument names of an ICU message; the text of plural and select branches (`one {entry}`) is not one. */
+/** Argument names of an ICU message; the text of plural and select branches (`one {entry}`, `=0 {Nobody}`) is not one. */
 export function placeholders(message: string): string[] {
-  const argument = /(?<!\b(?:zero|one|two|few|many|other|=\d+)\s*)\{\s*([A-Za-z_][\w]*)\s*[,}]/g;
+  const argument = /(?<!(?:\b(?:zero|one|two|few|many|other)|=\d+)\s*)\{\s*([A-Za-z_][\w]*)\s*[,}]/g;
   return [...new Set([...message.matchAll(argument)].map((m) => m[1]!))].sort();
 }
 
@@ -58,5 +57,12 @@ describe('translation files', () => {
     expect(placeholders('{count, plural, one {# day for {name}} other {# days}}')).toEqual(['count', 'name']);
     expect(placeholders('No placeholders here')).toEqual([]);
     expect(placeholders('{count, plural, one {Eintrag} other {Einträge}}')).toEqual(['count']);
+    expect(placeholders('{count, plural, =0 {Nobody} one {# employee} other {# employees}}')).toEqual([
+      'count',
+    ]);
+    expect(placeholders('{count, plural, =0 {{name} alone} other {# with {name}}}')).toEqual([
+      'count',
+      'name',
+    ]);
   });
 });

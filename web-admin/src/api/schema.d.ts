@@ -250,6 +250,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attendance/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one stored attendance event
+         * @description The same item as the list, for links to an event. Needs attendance.read for the team or all employees; an event outside the caller's scope is NOT_FOUND. Viewing is audited.
+         */
+        get: operations["getAttendanceEvent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attendance/events/{eventId}/resolve": {
         parameters: {
             query?: never;
@@ -741,7 +761,7 @@ export interface paths {
         };
         /**
          * List employees
-         * @description Scoped: supervisors see their teams, HR/admin everyone. Sort: lastName, firstName, employeeNumber.
+         * @description Scoped: supervisors see their teams, HR/admin everyone. Each row has the work schedule, the team's supervisor and, where the caller may read the employee's attendance, the current attendanceState. Sort: lastName, firstName, employeeNumber.
          */
         get: operations["listEmployees"];
         put?: never;
@@ -2671,6 +2691,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Company policies that change how the dashboard labels figures. Read-only; they are changed under company settings. */
+        AccessPolicies: {
+            /**
+             * @description Whether overtime counts beyond the daily or the weekly target, e.g. for labelling overtime "daily" or "weekly".
+             * @enum {string}
+             */
+            overtimeRule: "AFTER_DAILY_TARGET" | "AFTER_WEEKLY_TARGET";
+        };
         /** @description What the signed-in account may do. Only for showing or hiding UI: the server checks every request itself. */
         AccessResponse: {
             /** @description True when the account holds an administration permission or may read or review other employees' records (TEAM or ALL scope). */
@@ -2682,6 +2710,8 @@ export interface components {
             employeeId?: string;
             /** @description Sorted by code. */
             permissions: components["schemas"]["EffectivePermission"][];
+            /** @description Present when canUseDashboard is true. */
+            policies?: components["schemas"]["AccessPolicies"];
             /**
              * @example [
              *       "EMPLOYEE",
@@ -3852,6 +3882,11 @@ export interface components {
         /** @description Employee row in lists. */
         EmployeeSummaryResponse: {
             active: boolean;
+            /**
+             * @description Current state, as on the live attendance status (a session that crossed midnight still counts). Present only when the caller may read this employee's attendance.
+             * @enum {string}
+             */
+            attendanceState?: "NOT_WORKING" | "WORKING" | "ON_BREAK";
             /** @example Arben Krasniqi */
             displayName: string;
             email?: string;
@@ -3864,7 +3899,11 @@ export interface components {
             jobTitle?: string;
             /** @example Krasniqi */
             lastName: string;
+            /** @description The first supervisor of the employee's active team, by name; absent without one. */
+            supervisor?: components["schemas"]["EmployeeRef"];
             team?: components["schemas"]["IdName"];
+            /** @description The work schedule the targets come from. */
+            workSchedule?: components["schemas"]["WorkScheduleRef"];
         };
         EventResolution: {
             /** Format: date-time */
@@ -7786,6 +7825,46 @@ export interface operations {
             };
         };
     };
+    getAttendanceEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceEventResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     resolveAttendanceEvent: {
         parameters: {
             query?: never;
@@ -9001,6 +9080,8 @@ export interface operations {
                 active?: boolean | null;
                 /** @description Role code, e.g. SUPERVISOR: only employees whose account holds that role (Settings > Roles: totalItems is the role's number of users). */
                 role?: string | null;
+                /** @description Status of the newest invitation (PENDING, ACCEPTED, EXPIRED, REVOKED) or NONE: never invited. */
+                invitation?: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED" | "NONE" | null;
                 /** @description Zero-based page index (0..N) */
                 page?: number;
                 /** @description The size of the page to be returned */
