@@ -192,21 +192,20 @@ export function useChangeMembership(teamId: string) {
 export type DashboardOverview = components['schemas']['DashboardOverviewResponse'];
 export type MemberStatus = components['schemas']['TeamMemberStatusResponse'];
 
-/** The dashboard counts for one team (live attendance, leave, overtime), as the backend computes them. */
-export function teamOverviewQuery(teamId: string) {
+/** The dashboard counts (live attendance, leave, overtime) for one team, or every team the account sees. */
+export function teamOverviewQuery(teamId: string | undefined) {
   return {
-    queryKey: ['dashboard', 'overview', { teamId }] as const,
+    queryKey: ['dashboard', 'overview', { teamId: teamId ?? null }] as const,
     queryFn: ({ signal }: { signal: AbortSignal }) =>
-      unwrap(api.GET('/api/v1/dashboard/overview', { params: { query: { teamId } }, signal })),
+      unwrap(api.GET('/api/v1/dashboard/overview', { params: { query: teamId ? { teamId } : {} }, signal })),
     refetchInterval: 60_000,
   };
 }
 
-export function useTeamOverview(teamId: string, enabled = true) {
+export function useTeamOverview(teamId: string | undefined, enabled = true) {
   return useQuery({ ...teamOverviewQuery(teamId), enabled });
 }
 
-/** Live attendance of a team's members (state, clock-in, today's minutes). */
 export function useTeamStatus(teamId: string, enabled = true) {
   return useQuery({
     queryKey: ['attendance', 'status', { teamId }] as const,
