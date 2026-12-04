@@ -1,1 +1,22 @@
-{}
+{
+  "format": {
+    "today": "Sot · {time}",
+    "yesterday": "Dje · {time}",
+    "dayAndTime": "{day} · {time}",
+    "days": "{count, plural, one {# ditë} other {# ditë}}",
+    "hours": "{value} orë"
+  },
+  "lookups": {
+    "team": "Ekipi",
+    "oneTeam": "1 ekip",
+    "loadingTeams": "Po ngarkohen ekipet…",
+    "teamsFailed": "Ekipet nuk u ngarkuan.",
+    "noTeams": "Ende asnjë ekip."
+  },
+  "parts": {
+    "previous": "Mbrapa",
+    "next": "Para",
+    "firstWaiting": "E para në pritje",
+    "position": "{position} nga {total}"
+  }
+}

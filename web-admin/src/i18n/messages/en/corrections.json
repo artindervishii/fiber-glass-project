@@ -1,1 +1,184 @@
-{}
+{
+  "title": "Time Corrections",
+  "description": "Requests employees sent from the mobile app",
+  "denied": "Your role doesn't include correction requests. Ask an administrator if you need them.",
+  "summary": "{count, plural, one {# request waits} other {# requests wait}} for a decision · oldest from {oldest}",
+  "summaryCount": "{count, plural, one {# request waits} other {# requests wait}} for a decision",
+  "summaryNone": "No request is waiting for a decision",
+  "viewsLabel": "Requests by status",
+  "views": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled",
+    "ALL": "All requests"
+  },
+  "filters": {
+    "employee": "Employee"
+  },
+  "columns": {
+    "employee": "Employee",
+    "day": "Working day",
+    "recorded": "Recorded",
+    "requested": "Requested",
+    "reason": "Reason",
+    "submitted": "Submitted",
+    "status": "Status"
+  },
+  "breakShort": "Break {value}",
+  "noEntry": "No entry",
+  "noChange": "No change",
+  "field": {
+    "start": "Start",
+    "end": "End",
+    "break": "Break"
+  },
+  "items": "{count, plural, one {request} other {requests}}",
+  "loading": "Loading requests…",
+  "emptyFiltered": "No requests match these filters.",
+  "emptyPendingTitle": "Nothing waiting",
+  "emptyPendingBody": "Every correction request has been decided.",
+  "emptyTitle": "No requests",
+  "emptyBody": "Requests appear here when employees send them from the app.",
+  "reason": {
+    "FORGOT_TO_START": "Forgot to clock in",
+    "FORGOT_TO_STOP": "Forgot to clock out",
+    "FORGOT_BREAK": "Break not recorded",
+    "BATTERY_EMPTY": "Phone battery empty",
+    "NO_SIGNAL": "No signal",
+    "OTHER": "Other reason"
+  },
+  "type": {
+    "MISSING_START": "Missing start",
+    "MISSING_END": "Missing end",
+    "WRONG_TIMES": "Wrong times",
+    "WRONG_BREAK": "Wrong break"
+  },
+  "review": {
+    "pageTitle": "Correction request",
+    "loading": "Loading the request…",
+    "notFoundTitle": "This request does not exist",
+    "notFoundBody": "It may have been removed, or the link is wrong.",
+    "backToInbox": "Back to Time Corrections",
+    "errorTitle": "The request could not be loaded",
+    "title": "Correction for {day}",
+    "subtitle": "{name} · {number} · submitted {submitted}",
+    "queueLabel": "Waiting requests",
+    "changeTitle": "Requested change",
+    "applied": "Applied",
+    "zoneNote": "Times are shown in the employee's time zone ({zone}).",
+    "valueColumn": "Value",
+    "recordedColumn": "Recorded by the app",
+    "requestedColumn": "Requested by the employee",
+    "changeColumn": "Change",
+    "changed": "Changed",
+    "recordedBar": "Recorded",
+    "requestedBar": "Requested",
+    "reasonTitle": "Reason from the employee",
+    "noNote": "No note added.",
+    "decisionTitle": "Decision",
+    "message": "Message to the employee",
+    "messageHint": "Shown in the mobile app · {count} of {max} characters",
+    "approve": "Approve correction",
+    "reject": "Reject",
+    "shortcuts": "Shortcuts: <approve></approve> approve · <reject></reject> reject",
+    "readOnly": "You can see this request. Deciding it needs the permission to approve corrections.",
+    "conflictTitle": "This request was already decided",
+    "conflictBody": "Someone decided or changed this request after you opened it. Nothing was saved. Reload to see its current state.",
+    "reloadRequest": "Reload request"
+  },
+  "context": {
+    "title": "The day as recorded",
+    "description": "From the employee's timesheet; opening it is written to the audit log",
+    "loading": "Loading the day…",
+    "unavailable": "The recorded day could not be loaded.",
+    "noSessions": "No working session was recorded on this day.",
+    "session": "Working session",
+    "sessionAt": "Working session at {site}",
+    "open": "still open",
+    "stopLocation": "Location at clock-out: {location}",
+    "captured": "captured",
+    "accuracy": "±{meters} m",
+    "crewTitle": "Crew at the same job site",
+    "crewBody": "Clocked out at {time}",
+    "target": "Daily target {value} h"
+  },
+  "flag": {
+    "CORRECTED": "corrected",
+    "CROSSES_MIDNIGHT": "crosses midnight",
+    "BREAK_TOO_SHORT": "break too short",
+    "OVER_DAILY_LIMIT": "over the daily limit",
+    "NEEDS_REVIEW": "needs review",
+    "MISSING_CLOCK_OUT": "no clock-out"
+  },
+  "location": {
+    "CAPTURED": "captured",
+    "UNAVAILABLE": "no GPS position",
+    "PERMISSION_DENIED": "location turned off"
+  },
+  "dayStatus": {
+    "MISSING_CLOCK_OUT": "Missing clock-out",
+    "CORRECTION_PENDING": "Correction pending",
+    "NEEDS_REVIEW": "Needs review",
+    "INCOMPLETE": "Incomplete"
+  },
+  "effect": {
+    "title": "Effect on the timesheet",
+    "unknown": "The new total is not known for this request.",
+    "changeLabel": "Day total {from} now, {to} if approved",
+    "ifApproved": "{value} h if approved",
+    "applied": "{day} now shows {value} h.",
+    "appliedNoValue": "The corrected values are on the timesheet.",
+    "unchangedWith": "{day} stays at {value} h.",
+    "unchanged": "The timesheet stays as recorded.",
+    "note": "Day total now and once approved, as the backend calculates it."
+  },
+  "history": {
+    "title": "Request history",
+    "PENDING": "Waiting for a decision",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled by the employee",
+    "waiting": "Waiting for a decision",
+    "reviewer": "Reviewer: {name}",
+    "submitted": "Request sent from the app",
+    "earlier": "Other requests from this employee"
+  },
+  "outcome": {
+    "PENDING": "Waiting for a decision",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled by the employee",
+    "PENDINGBy": "Waiting for {name}",
+    "APPROVEDBy": "Approved by {name}",
+    "REJECTEDBy": "Rejected by {name}",
+    "CANCELLEDBy": "Cancelled by {name}",
+    "message": "Message",
+    "notified": "The employee was notified in the mobile app.",
+    "next": "Next waiting request",
+    "nextNamed": "Next request · {name}"
+  },
+  "approveDialog": {
+    "title": "Approve this correction?",
+    "subtitle": "The recorded values stay in the audit log",
+    "cancel": "Cancel",
+    "failed": "The correction was not approved",
+    "day": "Working day",
+    "newTotal": "New day total",
+    "notice": "{name} is notified in the mobile app."
+  },
+  "rejectDialog": {
+    "title": "Reject this correction?",
+    "confirm": "Reject request",
+    "failed": "The request was not rejected",
+    "message": "Message to the employee",
+    "messageRequired": "Say why, so the employee can send a better request.",
+    "messageHint": "Shown in the mobile app · {count} of {max} characters",
+    "notice": "The recorded entry stays on the timesheet. The employee can send a new request."
+  },
+  "toast": {
+    "approved": "Correction approved",
+    "approvedWith": "Correction approved · {day} now shows {value} h",
+    "rejected": "Correction rejected · the employee was notified"
+  }
+}
