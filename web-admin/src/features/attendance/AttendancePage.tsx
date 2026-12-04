@@ -31,7 +31,7 @@ import {
   useAttendanceEvents,
   useAttendanceMap,
   useAttendanceStatus,
-  useFindEvent,
+  useAttendanceEvent,
 } from './api';
 import { LocationInfo } from './LocationInfo';
 import { AttendanceMapView } from './MapView';
@@ -560,10 +560,10 @@ function DayTable({ date, isToday, teamId }: { date: string; isToday: boolean; t
   );
 }
 
-/** `?event={id}`: finds the event, then opens the drawer on its employee and day with it marked. */
+/** `?event={id}`: loads the event, then opens the drawer on its employee and day with it marked. */
 function EventDrawer({ eventId, onClose }: { eventId: string; onClose: () => void }) {
   const t = useTranslations('attendance.eventLink');
-  const found = useFindEvent(eventId);
+  const found = useAttendanceEvent(eventId);
   if (found.isPending) {
     return (
       <div role="status" className="sr-only">

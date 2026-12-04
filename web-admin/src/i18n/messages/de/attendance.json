@@ -68,10 +68,10 @@
   "emptyDay": "An diesem Tag wurde nichts erfasst",
   "emptyDayBody": "Sitzungen erscheinen hier, sobald jemand eingestempelt hat.",
   "eventLink": {
-    "finding": "Anwesenheitsereignis wird gesucht",
+    "finding": "Anwesenheitsereignis wird geladen",
     "failed": "Das Anwesenheitsereignis konnte nicht geladen werden",
     "notFoundTitle": "Anwesenheitsereignis nicht gefunden",
-    "notFoundBody": "Es ist möglicherweise älter als die Ereignisse, die das Dashboard durchsuchen kann, oder Sie haben keinen Zugriff darauf.",
+    "notFoundBody": "Es wurde möglicherweise entfernt, oder es gehört zu Mitarbeitenden außerhalb Ihrer Teams.",
     "dismiss": "Schließen"
   },
   "location": {
