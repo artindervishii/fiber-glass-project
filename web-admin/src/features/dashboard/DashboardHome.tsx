@@ -152,7 +152,7 @@ function NeedsAttention({
     );
   }
   return (
-    <Card title={t('title')} flush>
+    <Card title={t('title')} aria-label={t('title')} flush>
       {body}
     </Card>
   );
@@ -218,6 +218,7 @@ function RightNow({ overview }: { overview: DashboardOverview }) {
   return (
     <Card
       title={t('title')}
+      aria-label={t('title')}
       description={t('updated', { time: clock(overview.generatedAt) })}
       actions={<HeaderLink href={'/attendance' as Route}>{t('open')}</HeaderLink>}
     >
@@ -249,7 +250,7 @@ function RightNow({ overview }: { overview: DashboardOverview }) {
 function RightNowSkeleton() {
   const t = useTranslations('dashboard.now');
   return (
-    <Card title={t('title')}>
+    <Card title={t('title')} aria-label={t('title')}>
       <div role="status" aria-label={t('loading')} className="flex flex-col gap-16">
         <Skeleton className="h-8 w-full" />
         <div className="grid grid-cols-2 gap-16">
@@ -286,6 +287,7 @@ function ThisWeek({
   return (
     <Card
       title={t('title', { week: getISOWeek(toDate(weekStart)) })}
+      aria-label={t('title', { week: getISOWeek(toDate(weekStart)) })}
       description={day.span(weekStart, addDaysIso(weekStart, 6))}
       actions={<HeaderLink href={'/working-hours' as Route}>{t('open')}</HeaderLink>}
       flush
