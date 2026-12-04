@@ -84,6 +84,21 @@ describe('correction request', () => {
     });
   });
 
+  it('sends a time left as recorded unchanged, seconds included', () => {
+    const complete = session({
+      startedAt: '2026-11-26T06:05:23Z',
+      endedAt: '2026-11-26T15:20:41Z',
+      flags: [],
+    });
+    const day = missingClockOutDay({ sessions: [complete], statuses: [] });
+    // Only the start moves (07:05 → 06:30 in Berlin); the end stays exactly as the app recorded it.
+    expect(buildCorrectionRequest(day, complete, values({ start: '06:30' })).requested).toEqual({
+      startAt: '2026-11-26T05:30:00Z',
+      endAt: '2026-11-26T15:20:41Z',
+      breakMinutes: 45,
+    });
+  });
+
   it('tells a break-only change from changed times', () => {
     const complete = session({ endedAt: '2026-11-26T15:00:00Z', flags: [] });
     expect(correctionType(complete, values({ end: '16:00', breakMinutes: 30 }), 'Europe/Berlin')).toBe(
