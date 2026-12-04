@@ -59,7 +59,7 @@
     "companyNews": "Lajmet e kompanisë",
     "companyNewsCaption": "Udhëzime dhe njoftime",
     "syncProblems": "Probleme sinkronizimi",
-    "syncProblemsCaption": "Kur një regjistrim nuk mund të dërgohet",
+    "syncProblemsCaption": "Kur një regjistrim refuzohet ose shënohet për kontroll",
     "quietHours": "Orët e qeta",
     "quietHoursLabel": "Pa zë nga {{start}} deri {{end}}",
     "quietHoursCaption": "Kujtesat e kohëmatësit vijnë gjithsesi",

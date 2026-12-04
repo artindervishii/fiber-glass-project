@@ -43,8 +43,8 @@
     },
     "SYNC_PROBLEM": {
       "title": "Sync problem",
-      "body_one": "{{count}} entry could not be sent. Open to try again.",
-      "body_other": "{{count}} entries could not be sent. Open to try again."
+      "body_one": "{{count}} entry was rejected or flagged for review. Your hours show which one.",
+      "body_other": "{{count}} entries were rejected or flagged for review. Your hours show which ones."
     },
     "ANNOUNCEMENT": {
       "title": "Company news"

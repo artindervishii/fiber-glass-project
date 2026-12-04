@@ -61,7 +61,7 @@ describe('notificationContent', () => {
     expect(notificationContent(notification({ type: 'LEAVE_APPROVED' }), 'en').body).toBeUndefined();
     expect(
       notificationContent(notification({ type: 'SYNC_PROBLEM', params: { count: '3' } }), 'en').body,
-    ).toBe('3 entries could not be sent. Open to try again.');
+    ).toBe('3 entries were rejected or flagged for review. Your hours show which ones.');
   });
 
   it('uses the announcement’s own title and body', () => {

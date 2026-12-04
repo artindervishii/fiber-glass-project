@@ -59,7 +59,7 @@
     "companyNews": "Company news",
     "companyNewsCaption": "Briefings and announcements",
     "syncProblems": "Sync problems",
-    "syncProblemsCaption": "When an entry cannot be sent",
+    "syncProblemsCaption": "When an entry is rejected or flagged for review",
     "quietHours": "Quiet hours",
     "quietHoursLabel": "Mute from {{start}} to {{end}}",
     "quietHoursCaption": "Timer reminders still come through",
