@@ -22,7 +22,7 @@ Workforce system for a fibre-optic construction company: an Expo employee app (`
 The app and the dashboard share one brand, each at its own density. The app is simple and large, for gloves and sunlight. The dashboard is compact, for working with data all day.
 - **Colour.**
   - Neutral backgrounds and surfaces do most of the work.
-  - Brand navy (the ink colour) is the primary action and the selected state. Cyan marks only focus, small selection details and the logo, never large fills.
+  - Brand navy (the ink colour) is the primary action and the selected state. In dark mode the primary is inverted, the same way in both apps: an off-white fill with navy text. Cyan marks only focus, small selection details and the logo, never large fills.
   - Semantic colours: green for success, amber for attention, red for destructive actions and errors, grey for neutral.
   - Status is a small dot or icon plus a text label, never colour alone.
   - One accent colour per view.
