@@ -21,6 +21,7 @@ public record ReportApprovalWeeks(
         long includedTimesheets,
         @Schema(description = "Every ISO week touching the period, oldest first.") List<Week> weeks) {
 
+    @Schema(name = "ReportApprovalWeek", description = "One ISO week of the period.")
     public record Week(
             @Schema(description = "ISO week.", example = "2026-W48") String week,
             @Schema(description = "Its Monday, possibly before the period.", example = "2026-11-23") LocalDate weekStart,
