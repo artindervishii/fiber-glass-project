@@ -7,6 +7,7 @@ import com.fiberglassaa.identity.api.CreateEmployeeRequest;
 import com.fiberglassaa.identity.api.EmployeeCreatedResponse;
 import com.fiberglassaa.identity.api.EmployeeResponse;
 import com.fiberglassaa.identity.api.EmployeeSummaryResponse;
+import com.fiberglassaa.identity.api.InvitationFilter;
 import com.fiberglassaa.identity.api.InvitationResponse;
 import com.fiberglassaa.identity.api.PasswordResetResponse;
 import com.fiberglassaa.identity.api.UpdateEmployeeRequest;
@@ -43,7 +44,8 @@ public class EmployeeController {
 
     @GetMapping
     @Operation(summary = "List employees", description = "Scoped: supervisors see their teams, HR/admin everyone. "
-            + "Sort: lastName, firstName, employeeNumber.")
+            + "Each row has the work schedule, the team's supervisor and, where the caller may read the employee's "
+            + "attendance, the current attendanceState. Sort: lastName, firstName, employeeNumber.")
     public PageResponse<EmployeeSummaryResponse> listEmployees(
             @Parameter(description = "Matches name, employee number or email.") @RequestParam(required = false) @Nullable String search,
             @RequestParam(required = false) @Nullable UUID teamId,
@@ -51,8 +53,11 @@ public class EmployeeController {
             @Parameter(description = "Role code, e.g. SUPERVISOR: only employees whose account holds that role "
                     + "(Settings > Roles: totalItems is the role's number of users).")
             @RequestParam(required = false) @Nullable String role,
+            @Parameter(description = "Status of the newest invitation (PENDING, ACCEPTED, EXPIRED, REVOKED) or NONE: "
+                    + "never invited.")
+            @RequestParam(required = false) @Nullable InvitationFilter invitation,
             @ParameterObject Pageable pageable) {
-        return employees.list(search, teamId, active, role, pageable);
+        return employees.list(search, teamId, active, role, invitation, pageable);
     }
 
     @PostMapping

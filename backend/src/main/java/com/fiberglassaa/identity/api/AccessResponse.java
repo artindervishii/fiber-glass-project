@@ -14,5 +14,6 @@ public record AccessResponse(
         @Schema(description = "Sorted by code.") List<EffectivePermission> permissions,
         @Schema(description = "True when the account holds an administration permission or may read or review "
                 + "other employees' records (TEAM or ALL scope).")
-        boolean canUseDashboard) {
+        boolean canUseDashboard,
+        @Schema(description = "Present when canUseDashboard is true.") @Nullable AccessPolicies policies) {
 }

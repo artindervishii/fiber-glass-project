@@ -4,8 +4,10 @@ import com.fiberglassaa.common.security.CurrentUser;
 import com.fiberglassaa.common.security.CurrentUserProvider;
 import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.Scope;
+import com.fiberglassaa.identity.api.AccessPolicies;
 import com.fiberglassaa.identity.api.AccessResponse;
 import com.fiberglassaa.identity.api.EffectivePermission;
+import com.fiberglassaa.organization.CompanySettingsService;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -32,16 +34,21 @@ public class AccessService {
             .collect(Collectors.toUnmodifiableSet());
 
     private final CurrentUserProvider currentUser;
+    private final CompanySettingsService settings;
 
-    public AccessService(CurrentUserProvider currentUser) {
+    public AccessService(CurrentUserProvider currentUser, CompanySettingsService settings) {
         this.currentUser = currentUser;
+        this.settings = settings;
     }
 
+    /** With the company policies the dashboard labels by, for accounts that may use the dashboard. */
     public AccessResponse myAccess() {
         CurrentUser user = currentUser.current();
         List<EffectivePermission> permissions = effectivePermissions(user.permissions());
+        boolean dashboard = canUseDashboard(permissions);
+        AccessPolicies policies = dashboard ? new AccessPolicies(settings.attendancePolicy().overtimeRule()) : null;
         return new AccessResponse(user.userId(), user.employeeId(), user.roles().stream().sorted().toList(),
-                permissions, canUseDashboard(permissions));
+                permissions, dashboard, policies);
     }
 
     /** Scoped codes ({@code leave.read.team}) collapse to their base with the widest scope held. */
