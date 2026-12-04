@@ -8,6 +8,7 @@ import { AppButton } from '../AppButton';
 import { BottomSheet } from '../BottomSheet';
 import { ChoiceChip } from '../ChoiceChip';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { ScreenHeader } from '../Headers';
 import { Text } from '../Text';
 import { TextField } from '../TextField';
 import { showToast, ToastHost, useToastStore } from '../Toast';
@@ -182,5 +183,45 @@ describe('Toast', () => {
     await act(async () => useToastStore.getState().dismiss(useToastStore.getState().current?.id ?? -1));
     expect(screen.getByText('Saved on your device')).toBeTruthy();
     jest.useRealTimers();
+  });
+});
+
+describe('ScreenHeader', () => {
+  function layout(width: number) {
+    return { nativeEvent: { layout: { x: 0, y: 0, width, height: 24 } } };
+  }
+
+  async function renderHeader() {
+    await renderWithProviders(
+      <ScreenHeader
+        title="Benachrichtigungen"
+        onBack={jest.fn()}
+        action={<Text>Alle gelesen</Text>}
+      />,
+    );
+  }
+
+  it('keeps the title beside the action while it fits on one line', async () => {
+    await renderHeader();
+    await fireEvent(screen.getByTestId('screen-header-slot'), 'layout', layout(180));
+    await fireEvent(screen.getByTestId('screen-header-measure', { includeHiddenElements: true }), 'layout', layout(180));
+    expect(screen.queryByTestId('screen-header-stacked')).toBeNull();
+    expect(screen.getByRole('header', { name: 'Benachrichtigungen' })).toBeTruthy();
+  });
+
+  it('moves a title that does not fit beside the action to its own line, whole', async () => {
+    await renderHeader();
+    await fireEvent(screen.getByTestId('screen-header-slot'), 'layout', layout(140));
+    await fireEvent(screen.getByTestId('screen-header-measure', { includeHiddenElements: true }), 'layout', layout(236));
+    const stacked = screen.getByTestId('screen-header-stacked');
+    expect(screen.getByRole('header', { name: 'Benachrichtigungen' })).toBeTruthy();
+    expect(stacked).toContainElement(screen.getByTestId('screen-header-title'));
+    expect(screen.getByText('Alle gelesen')).toBeTruthy();
+  });
+
+  it('lets a long title wrap instead of cutting it off', async () => {
+    await renderWithProviders(<ScreenHeader title="Korrektur beantragen" onBack={jest.fn()} />);
+    expect(screen.getByTestId('screen-header-title').props.numberOfLines).toBe(2);
+    expect(screen.queryByTestId('screen-header-measure', { includeHiddenElements: true })).toBeNull();
   });
 });

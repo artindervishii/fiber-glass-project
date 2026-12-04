@@ -1,5 +1,5 @@
 import { ArrowLeft, Bell } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -144,42 +144,86 @@ export interface ScreenHeaderProps {
   showDivider?: boolean;
 }
 
-/** Title bar (56, back button 48 × 48, Heading/Screen 18) or the tab-screen title (Title/Large 24). */
+/**
+ * Title bar (56, back button 48 × 48, Heading/Screen 18) or the tab-screen title (Title/Large 24). Long titles
+ * wrap to a second line. With an action, a title that does not fit beside it on one line (a long German word at
+ * a large font scale) moves to its own line below the back button and the action, so neither is cut off.
+ */
 export function ScreenHeader({ title, onBack, action, showDivider = false }: ScreenHeaderProps) {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const variant = onBack ? 'headingScreen' : 'titleLarge';
+  // The slot's width is the same in both layouts, and the measured title is capped at the header's width, which
+  // is always wider than the slot: so "wider than the slot" is exact and the layout cannot flip back and forth.
+  const [slotWidth, setSlotWidth] = useState(0);
+  const [titleWidth, setTitleWidth] = useState(0);
+  const stacked = action != null && slotWidth > 0 && titleWidth > slotWidth;
+  const titleText = (
+    <Text variant={variant} numberOfLines={2} accessibilityRole="header" testID="screen-header-title">
+      {title}
+    </Text>
+  );
   return (
     <View
-      style={[
-        styles.screenHeader,
-        {
-          minHeight: theme.size.header,
-          paddingLeft: onBack ? theme.space[8] : theme.size.screenMargin,
-          paddingRight: action ? theme.space[8] : theme.size.screenMargin,
-          gap: theme.space[4],
-          borderBottomColor: theme.colors.borderDefault,
-          borderBottomWidth: showDivider ? 1 : 0,
-          backgroundColor: theme.colors.backgroundApp,
-        },
-      ]}
+      style={{
+        borderBottomColor: theme.colors.borderDefault,
+        borderBottomWidth: showDivider ? 1 : 0,
+        backgroundColor: theme.colors.backgroundApp,
+      }}
     >
-      {onBack ? (
-        <IconButton
-          icon={ArrowLeft}
-          accessibilityLabel={t('actions.back')}
-          onPress={onBack}
-          testID="header-back"
-        />
-      ) : null}
-      <Text
-        variant={onBack ? 'headingScreen' : 'titleLarge'}
-        numberOfLines={1}
-        style={styles.flex}
-        accessibilityRole="header"
+      <View
+        style={[
+          styles.screenHeader,
+          {
+            minHeight: theme.size.header,
+            paddingLeft: onBack ? theme.space[8] : theme.size.screenMargin,
+            paddingRight: action ? theme.space[8] : theme.size.screenMargin,
+            gap: theme.space[4],
+          },
+        ]}
       >
-        {title}
-      </Text>
-      {action}
+        {onBack ? (
+          <IconButton
+            icon={ArrowLeft}
+            accessibilityLabel={t('actions.back')}
+            onPress={onBack}
+            testID="header-back"
+          />
+        ) : null}
+        <View
+          style={styles.flex}
+          onLayout={(event) => setSlotWidth(event.nativeEvent.layout.width)}
+          testID="screen-header-slot"
+        >
+          {stacked ? null : titleText}
+        </View>
+        {action}
+      </View>
+      {stacked ? (
+        <View
+          style={{ paddingHorizontal: theme.size.screenMargin, paddingBottom: theme.space[8] }}
+          testID="screen-header-stacked"
+        >
+          {titleText}
+        </View>
+      ) : null}
+      {action != null ? (
+        <View
+          style={styles.measure}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Text
+            variant={variant}
+            numberOfLines={1}
+            onLayout={(event) => setTitleWidth(event.nativeEvent.layout.width)}
+            testID="screen-header-measure"
+          >
+            {title}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -189,6 +233,8 @@ const styles = StyleSheet.create({
   iconButton: { alignItems: 'center', justifyContent: 'center' },
   homeHeader: { flexDirection: 'row', alignItems: 'center' },
   screenHeader: { flexDirection: 'row', alignItems: 'center' },
+  // Off-screen copy of the title on one line, sized to its text (at most the header's width), for measuring.
+  measure: { position: 'absolute', left: 0, top: 0, flexDirection: 'row', opacity: 0 },
   badge: {
     position: 'absolute',
     minWidth: BADGE + BADGE_RING * 2,
