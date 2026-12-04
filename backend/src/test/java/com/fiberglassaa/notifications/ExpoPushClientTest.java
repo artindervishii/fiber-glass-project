@@ -44,7 +44,7 @@ class ExpoPushClientTest {
         ExpoPushClient client = new ExpoPushClient("secret-token", builder);
         List<Message> messages = new ArrayList<>();
         for (int i = 0; i < 120; i++) {
-            // The second one is silent (an IMPORTANT announcement): no sound key at all.
+            // The second one is silent (an IMPORTANT announcement): no sound key, on the app's quiet channel.
             messages.add(Message.of("ExponentPushToken[device" + i + "]", "Leave request", "Your leave request was updated.",
                     Map.of("screen", "LEAVE_REQUEST"), i == 1));
         }
@@ -56,7 +56,9 @@ class ExpoPushClientTest {
                 .andExpect(jsonPath("$[0].title").value("Leave request"))
                 .andExpect(jsonPath("$[0].data.screen").value("LEAVE_REQUEST"))
                 .andExpect(jsonPath("$[0].sound").value("default"))
+                .andExpect(jsonPath("$[0].channelId").doesNotExist())
                 .andExpect(jsonPath("$[1].sound").doesNotExist())
+                .andExpect(jsonPath("$[1].channelId").value("quiet"))
                 .andExpect(jsonPath("$[1].priority").value("high"))
                 .andRespond(withSuccess(okTickets(0, 100), MediaType.APPLICATION_JSON));
         server.expect(requestTo(URL + "/send"))

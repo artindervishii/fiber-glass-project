@@ -99,6 +99,8 @@ class AnnouncementPriorityTest {
         mvc.perform(post("/api/v1/announcements/{id}/reminders", id).header(HttpHeaders.AUTHORIZATION, hrBearer()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.remindedCount").value(1));
         assertThat(silentFlags()).containsExactly(true);
+        assertThat(jdbc.queryForObject("select data ->> 'priority' from push_outbox where employee_id = ?",
+                String.class, crew.employeeId())).isEqualTo("NORMAL");
     }
 
     @Test
@@ -147,23 +149,31 @@ class AnnouncementPriorityTest {
     }
 
     @Test
-    void onlyUrgentPushesPlayASound() throws Exception {
+    void onlyUrgentPushesPlayASoundAndSilentOnesUseTheQuietChannel() throws Exception {
         jdbc.update("delete from push_outbox");
         when(expo.send(anyList())).thenAnswer(call -> call.<List<Message>>getArgument(0).stream()
                 .map(message -> new Ticket(true, "ticket-" + UUID.randomUUID(), null)).toList());
-        publish("Briefing", "IMPORTANT");
+        String briefing = publish("Briefing", "IMPORTANT");
         publish("Gas leak at Lot 4", "URGENT");
+        // A reminder of the IMPORTANT one goes out the same way, with its priority.
+        mvc.perform(post("/api/v1/announcements/{id}/reminders", briefing)
+                        .header(HttpHeaders.AUTHORIZATION, hrBearer()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.remindedCount").value(1));
 
         dispatcher.dispatch();
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Message>> sent = ArgumentCaptor.forClass(List.class);
         verify(expo).send(sent.capture());
-        Map<String, String> soundByBody = new LinkedHashMap<>();
-        sent.getValue().stream().filter(message -> message.to().equals(pushToken))
-                .forEach(message -> soundByBody.put(message.body(), String.valueOf(message.sound())));
-        assertThat(soundByBody).containsExactlyInAnyOrderEntriesOf(Map.of("Briefing", "null",
-                "Gas leak at Lot 4", "default"));
+        // body: sound, Android channel (absent = the app's default channel, which rings), data.priority
+        List<String> pushes = sent.getValue().stream().filter(message -> message.to().equals(pushToken))
+                .map(message -> message.body() + ": " + message.sound() + ", " + message.channelId() + ", "
+                        + message.data().get("priority"))
+                .toList();
+        assertThat(pushes).containsExactlyInAnyOrder("Briefing: null, quiet, IMPORTANT",
+                "Gas leak at Lot 4: default, null, URGENT", "Briefing: null, quiet, IMPORTANT");
+        assertThat(sent.getValue()).allSatisfy(message -> assertThat(message.data())
+                .containsKeys("notificationId", "screen", "id"));
     }
 
     @Test

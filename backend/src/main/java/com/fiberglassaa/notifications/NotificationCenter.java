@@ -157,14 +157,21 @@ class NotificationCenter {
             String title = draft.title();
             String body = kind.showsTitle() && title != null && !title.isBlank() ? title.strip() : text.body();
             boolean silent = draft.priority() != null && draft.priority() != AnnouncementPriority.URGENT;
+            Map<String, String> payload = data;
+            if (draft.priority() != null) {
+                // Lets the app's foreground handler play a sound for URGENT announcements only.
+                payload = new LinkedHashMap<>(data);
+                payload.put("priority", draft.priority().name());
+            }
             outbox.save(new PushOutboxItem(employeeId, notificationId, text.title(), body,
-                    json.writeValueAsString(data), silent, now));
+                    json.writeValueAsString(payload), silent, now));
         }
     }
 
     /**
      * Where the app goes when the push is tapped, shaped like {@link NotificationTarget}: {@code screen},
-     * {@code id?}, {@code date?}. Never text, names or other personal values.
+     * {@code id?}, {@code date?}. Never text, names or other personal values. Announcement pushes also carry their
+     * {@code priority}.
      */
     private static Map<String, String> targetData(NotificationTarget target) {
         Map<String, String> data = new LinkedHashMap<>();

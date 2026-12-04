@@ -108,6 +108,9 @@ class PushDeliveryTest {
         assertThat(message.body()).doesNotContain("26").doesNotContain(me.employeeNumber());
         assertThat(message.data()).containsEntry("screen", "DAY").containsEntry("date", "2026-11-26")
                 .containsKey("notificationId").doesNotContainKey("id").hasSize(3);
+        // Pushes other than announcements ring on the app's default channel.
+        assertThat(message.sound()).isEqualTo("default");
+        assertThat(message.channelId()).isNull();
         assertThat(count("select count(*) from push_outbox where employee_id = ?", me.employeeId())).isZero();
         assertThat(count("select count(*) from push_tickets t join push_devices d on d.id = t.device_id where d.user_id = ?",
                 me.userId())).isEqualTo(2);

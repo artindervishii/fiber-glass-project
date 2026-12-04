@@ -59,13 +59,21 @@ class ExpoPushClient {
         return rest != null;
     }
 
+    /**
+     * The Android notification channel of silent pushes. From Android 8 the channel, not {@code sound}, decides
+     * whether a push rings; the app creates this one with high importance and no sound. Pushes with sound have no
+     * channel and use the app's {@code default} channel.
+     */
+    static final String QUIET_CHANNEL = "quiet";
+
     /** One push to one device. {@code data} reaches the app only, it is never shown. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Message(String to, String title, String body, Map<String, String> data, @Nullable String sound,
-                   String priority) {
+                   @Nullable String channelId, String priority) {
 
         static Message of(String to, String title, String body, Map<String, String> data, boolean silent) {
-            return new Message(to, title, body, data, silent ? null : "default", "high");
+            return new Message(to, title, body, data, silent ? null : "default", silent ? QUIET_CHANNEL : null,
+                    "high");
         }
     }
 
