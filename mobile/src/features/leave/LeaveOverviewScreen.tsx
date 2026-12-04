@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { CalendarDays, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { AppButton, EmptyState, ListGroup, Screen, ScreenHeader, Skeleton, Text } from '@/components';
 import { QueryView } from '@/features/hours/components/QueryView';
@@ -39,8 +39,9 @@ export function LeaveOverviewScreen() {
             void balance.refetch();
             void requests.refetch();
           }}
-          tintColor={theme.colors.accentDefault}
-          colors={[theme.colors.accentDefault]}
+          tintColor={theme.colors.textSecondary}
+          colors={[theme.colors.textPrimary]}
+          progressBackgroundColor={theme.colors.surfaceRaised}
         />
       }
       testID="leave-overview"
@@ -121,16 +122,14 @@ function RequestLists({
             <Text variant="labelGroup" color="textTertiary" accessibilityRole="header" style={styles.flex}>
               {t('overview.history')}
             </Text>
-            <Pressable
+            <AppButton
+              label={t('overview.seeAll')}
+              variant="ghost"
+              size="compact"
+              fullWidth={false}
               onPress={onSeeAll}
-              accessibilityRole="button"
-              hitSlop={theme.space[12]}
               testID="leave-see-all"
-            >
-              <Text variant="labelField" color="textAccent">
-                {t('overview.seeAll')}
-              </Text>
-            </Pressable>
+            />
           </View>
           <ListGroup testID="leave-history">
             {history.slice(0, HISTORY_PREVIEW).map((request) => (

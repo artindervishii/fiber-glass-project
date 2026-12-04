@@ -3,14 +3,24 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AppButton, BottomSheet, InlineBanner, IconTile, Text } from '@/components';
-import { useTheme } from '@/theme';
+import { AppButton, BottomSheet, Icon, InlineBanner, Text, type LucideIcon } from '@/components';
+import { useTheme, type ColorName } from '@/theme';
 
-function SheetHeading({ title, body, tile }: { title: string; body: string; tile: React.ReactNode }) {
+function SheetHeading({
+  title,
+  body,
+  icon,
+  iconColor,
+}: {
+  title: string;
+  body: string;
+  icon: LucideIcon;
+  iconColor: ColorName;
+}) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.space[12] }}>
-      {tile}
+      <Icon icon={icon} size={theme.size.icon} color={theme.colors[iconColor]} />
       <Text variant="headingH2" accessibilityRole="header">
         {title}
       </Text>
@@ -80,9 +90,8 @@ export function GpsUnavailableSheet({
     >
       <View style={{ gap: theme.space[16] }}>
         <SheetHeading
-          tile={
-            <IconTile icon={LocateOff} background="statusWarningSubtle" color="statusWarningText" size={64} />
-          }
+          icon={LocateOff}
+          iconColor="statusWarningText"
           title={t('gps.title')}
           body={reason === 'servicesOff' ? t('gps.bodyServicesOff') : t('gps.body')}
         />
@@ -141,9 +150,8 @@ export function LocationPermissionSheet({
     >
       <View style={{ gap: theme.space[16] }}>
         <SheetHeading
-          tile={
-            <IconTile icon={MapPinOff} background="statusDangerSubtle" color="statusDangerText" size={64} />
-          }
+          icon={MapPinOff}
+          iconColor="statusDangerText"
           title={t('permission.title')}
           body={t('permission.body')}
         />
@@ -165,14 +173,16 @@ export function LocationPermissionSheet({
               <View
                 style={[
                   styles.step,
-                  { gap: theme.space[12], minHeight: theme.size.touchMinimum - theme.space[4] },
+                  {
+                    gap: theme.space[12],
+                    minHeight: theme.size.touchMinimum,
+                    paddingVertical: theme.space[8],
+                  },
                 ]}
               >
-                <View style={[styles.number, { backgroundColor: theme.colors.actionPrimary }]}>
-                  <Text variant="labelSection" color="actionOnPrimary">
-                    {String(index + 1)}
-                  </Text>
-                </View>
+                <Text variant="numeralBody" color="textSecondary" style={styles.number}>
+                  {String(index + 1)}
+                </Text>
                 <Text variant="bodyStrong" style={styles.flex}>
                   {step}
                 </Text>
@@ -185,18 +195,13 @@ export function LocationPermissionSheet({
   );
 }
 
-const NUMBER_SIZE = 28;
+/** Width of the step number column, so the step texts line up. */
+const NUMBER_COLUMN = 16;
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  steps: { borderWidth: StyleSheet.hairlineWidth * 2 },
+  steps: { borderWidth: 1 },
   step: { flexDirection: 'row', alignItems: 'center' },
-  number: {
-    width: NUMBER_SIZE,
-    height: NUMBER_SIZE,
-    borderRadius: NUMBER_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  divider: { height: StyleSheet.hairlineWidth * 2 },
+  number: { width: NUMBER_COLUMN },
+  divider: { height: 1 },
   flex: { flex: 1 },
 });

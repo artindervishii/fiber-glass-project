@@ -1,36 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
-import { ListGroup, RadioRow, Text } from '@/components';
+import { ListGroup, RadioRow } from '@/components';
 import { currentLanguage, setAppLanguage, type Language } from '@/i18n';
-import { useTheme, withWeight } from '@/theme';
 
 /** Order as drawn: by native name (Deutsch, English, Shqip). */
 const ORDER: readonly Language[] = ['de', 'en', 'sq'];
-const TILE = 40;
-
-function CodeTile({ language, selected }: { language: Language; selected: boolean }) {
-  const theme = useTheme();
-  return (
-    <View
-      style={[
-        styles.tile,
-        {
-          borderRadius: theme.radius.control - theme.space[2],
-          backgroundColor: selected ? theme.colors.accentSubtle : theme.colors.surfaceSunken,
-        },
-      ]}
-    >
-      <Text
-        variant="labelSection"
-        color={selected ? 'textAccentOnSubtle' : 'textSecondary'}
-        style={withWeight('labelSection', 700)}
-      >
-        {language.toUpperCase()}
-      </Text>
-    </View>
-  );
-}
 
 /**
  * Language choice used on the login sheet and the profile Language screen: the change applies at once
@@ -47,21 +21,21 @@ export function LanguageOptions({ onChanged }: { onChanged?: (language: Language
   };
   return (
     <ListGroup>
-      {ORDER.map((language) => (
-        <RadioRow
-          key={language}
-          label={t(`language.${language}`)}
-          caption={t(`languageName.${language}`)}
-          selected={language === selected}
-          onPress={() => choose(language)}
-          leading={<CodeTile language={language} selected={language === selected} />}
-          testID={`language-${language}`}
-        />
-      ))}
+      {ORDER.map((language) => {
+        const label = t(`language.${language}`);
+        const name = t(`languageName.${language}`);
+        return (
+          <RadioRow
+            key={language}
+            label={label}
+            // The name in the current language, unless it would repeat the label ("Deutsch / Deutsch").
+            caption={name === label ? undefined : name}
+            selected={language === selected}
+            onPress={() => choose(language)}
+            testID={`language-${language}`}
+          />
+        );
+      })}
     </ListGroup>
   );
 }
-
-const styles = StyleSheet.create({
-  tile: { width: TILE, height: TILE, alignItems: 'center', justifyContent: 'center' },
-});

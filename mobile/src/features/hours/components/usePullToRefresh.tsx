@@ -17,8 +17,9 @@ export function usePullToRefresh(refresh: () => Promise<unknown>) {
         setRefreshing(true);
         refresh().finally(() => setRefreshing(false));
       }}
-      tintColor={theme.colors.accentDefault}
-      colors={[theme.colors.accentDefault]}
+      tintColor={theme.colors.textSecondary}
+      colors={[theme.colors.textPrimary]}
+      progressBackgroundColor={theme.colors.surfaceRaised}
     />
   );
 }

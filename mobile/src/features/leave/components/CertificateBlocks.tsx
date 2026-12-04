@@ -104,7 +104,7 @@ function DocumentRow({
         style={[styles.center, { width: theme.size.touchMinimum, height: theme.size.touchMinimum }]}
         testID={`document-view-${document.id}`}
       >
-        <Icon icon={Eye} size={theme.size.icon} color={theme.colors.textAccent} />
+        <Icon icon={Eye} size={theme.size.icon} color={theme.colors.textPrimary} />
       </Pressable>
     </View>
   );

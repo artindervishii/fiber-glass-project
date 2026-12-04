@@ -118,7 +118,6 @@
     "autoClose": "Schließt sich nach 3 Sekunden.",
     "undo": "Aus Versehen gestartet? Rückgängig",
     "undone": "Start rückgängig gemacht.",
-    "mapLabel": "Deine Position beim Start",
     "noLocationCaption": "Die Zeit ist erfasst."
   },
   "stop": {

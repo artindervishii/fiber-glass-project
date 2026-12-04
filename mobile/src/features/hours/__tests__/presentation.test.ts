@@ -27,7 +27,7 @@ describe('dayRowModel (week list)', () => {
 
   it('shows approved leave with the credited time', () => {
     expect(rows()[2]).toMatchObject({
-      chip: expect.objectContaining({ label: 'Annual leave', tone: 'accent' }),
+      chip: expect.objectContaining({ label: 'Annual leave', tone: 'neutral' }),
       total: '8:00',
     });
   });

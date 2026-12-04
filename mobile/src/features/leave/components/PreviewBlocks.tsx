@@ -32,7 +32,7 @@ export function WorkingDaysCard({ preview }: { preview: LeavePreview }) {
       accessible
       accessibilityLiveRegion="polite"
       style={{
-        backgroundColor: theme.colors.accentSubtle,
+        backgroundColor: theme.colors.surfaceSunken,
         borderRadius: theme.radius.card,
         padding: theme.space[16],
         gap: theme.space[4],
@@ -61,7 +61,7 @@ export function WorkingDaysChip({ days }: { days: number }) {
   const { t } = useTranslation('common');
   return (
     <StatusChip
-      tone="accent"
+      tone="neutral"
       icon={Check}
       label={t('dateRange.workingDays', { count: days })}
       testID="leave-working-days"

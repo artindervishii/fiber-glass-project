@@ -9,7 +9,6 @@ import {
   AppButton,
   ConfirmDialog,
   haptics,
-  IconTile,
   InlineBanner,
   ListGroup,
   Screen,
@@ -38,7 +37,7 @@ import { CertificateNeededCard, DocumentsCard } from './components/CertificateBl
 import { CertificateEntryCard } from './components/CertificateEntryCard';
 import { FileSourceSheet } from './components/FileSourceSheet';
 import { NoteCard, ResponseCard } from './components/ResponseCard';
-import { certificateSentCaption, formatDateRange, leaveTypeIcon, newestDocument } from './presentation';
+import { certificateSentCaption, formatDateRange, newestDocument } from './presentation';
 import type { LeaveDocument, LeaveRequest } from './types';
 
 /** One leave request: pending, approved, rejected, sick with certificate (leave/details-*, field/*). */
@@ -86,7 +85,6 @@ function LeaveDetails({ request }: { request: LeaveRequest }) {
   const certificates = useCertificateActions();
   const picker = useCertificatePicker((file) => certificates.add(file, request.id));
 
-  const icon = leaveTypeIcon(request.type);
   const typeLabel = t(`leave:type.${request.type}`);
   const dates = formatDateRange(request.startDate, request.endDate, { withYear: true, language });
   const reviewer = request.decidedByName ?? request.reviewerName ?? profile?.supervisor?.name;
@@ -117,7 +115,6 @@ function LeaveDetails({ request }: { request: LeaveRequest }) {
   return (
     <>
       <View style={[styles.row, { gap: theme.space[12] }]}>
-        <IconTile icon={icon.icon} background={icon.background} color={icon.color} size={48} />
         <View style={styles.flex}>
           <Text variant="headingH2" accessibilityRole="header">
             {typeLabel}

@@ -85,7 +85,7 @@ export function statusChip(status: DayStatus, t: TFunction<['hours', 'leave']>):
 }
 
 export function leaveChip(type: LeaveType, t: TFunction<['hours', 'leave']>): DayChip {
-  return { label: t(`leave:type.${type}`), tone: 'accent', icon: CalendarDays };
+  return { label: t(`leave:type.${type}`), tone: 'neutral', icon: CalendarDays };
 }
 
 export type RequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';

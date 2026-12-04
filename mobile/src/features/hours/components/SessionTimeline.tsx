@@ -1,44 +1,23 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
-import { Card, Text } from '@/components';
+import { Card, StrandMarker, Text, type StrandDayKind } from '@/components';
 import { useTheme } from '@/theme';
 
 import type { TimelineEntry, TimelineMarker } from '../timeline';
 
 const MARKER = 14;
-const RING = 2.5;
 const LINE = 2;
 const TIME_COLUMN = 48;
 /** Height of the first text line, so the marker centres on it. */
 const SLOT = 22;
 
-function Marker({ marker }: { marker: TimelineMarker }) {
-  const { colors } = useTheme();
-  if (marker === 'missing') {
-    return (
-      <Svg width={MARKER} height={MARKER}>
-        <Path d="M7 1 L14 13 L0 13 Z" fill={colors.statusDanger} />
-      </Svg>
-    );
-  }
-  const hollow = marker === 'break' || marker === 'running';
-  return (
-    <View
-      style={[
-        styles.marker,
-        hollow
-          ? {
-              backgroundColor: colors.surfaceDefault,
-              borderColor: marker === 'break' ? colors.statusWarning : colors.accentDefault,
-              borderWidth: RING,
-            }
-          : // Text/Primary as drawn: navy in light mode, light in dark mode (dark/day-details).
-            { backgroundColor: colors.textPrimary, borderColor: colors.surfaceDefault, borderWidth: LINE },
-      ]}
-    />
-  );
-}
+/** The week strand's shapes: filled for clock-in and clock-out, ringed for a running session or a break, "!" for missing. */
+const MARKER_KIND: Record<TimelineMarker, StrandDayKind> = {
+  clock: 'recorded',
+  break: 'break',
+  running: 'today',
+  missing: 'attention',
+};
 
 /** Clock-in, breaks and clock-out on a vertical line (hours/day-details). */
 export function SessionTimeline({ entries }: { entries: readonly TimelineEntry[] }) {
@@ -63,12 +42,13 @@ export function SessionTimeline({ entries }: { entries: readonly TimelineEntry[]
               />
             ) : null}
             <View style={styles.markerSlot}>
-              <Marker marker={entry.marker} />
+              <StrandMarker kind={MARKER_KIND[entry.marker]} />
             </View>
             <Text
               variant="titleRow"
               color={entry.tone === 'danger' ? 'statusDangerText' : 'textPrimary'}
               style={styles.time}
+              tabular
             >
               {entry.time}
             </Text>
@@ -92,8 +72,7 @@ export function SessionTimeline({ entries }: { entries: readonly TimelineEntry[]
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   markerSlot: { width: MARKER, height: SLOT, justifyContent: 'center' },
-  marker: { width: MARKER, height: MARKER, borderRadius: MARKER / 2 },
   line: { position: 'absolute', left: MARKER / 2 - LINE / 2, top: SLOT / 2, width: LINE },
-  time: { width: TIME_COLUMN },
+  time: { minWidth: TIME_COLUMN },
   flex: { flex: 1 },
 });

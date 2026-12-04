@@ -14,6 +14,7 @@ import {
   Screen,
   Text,
   WeekStrand,
+  type LucideIcon,
 } from '@/components';
 import { useCurrentUser } from '@/features/auth';
 import { notificationKeys, UrgentAnnouncementBanner, useUnreadCount } from '@/features/notifications';
@@ -111,7 +112,10 @@ export function HomeScreen() {
   const { height } = useWindowDimensions();
   // Footer blocks: two buttons while working or on a break; otherwise a button, plus the hint line
   // before the first start of the day and while locating.
-  const fit = useFooterFit(model.phase === 'dayCompleted' && !flow.starting ? 1 : 2);
+  // A finished day keeps its quieter actions under the content (no footer), so nothing jumps while
+  // "Start another session" locates.
+  const dayDone = model.phase === 'dayCompleted';
+  const fit = useFooterFit(2);
   const [dismissed, setDismissed] = useState<string[]>(() =>
     userId ? (readUserJson<string[]>(userId, DISMISSED_ISSUES_KEY) ?? []) : [],
   );
@@ -239,7 +243,7 @@ export function HomeScreen() {
         />
       </>
     );
-  } else {
+  } else if (!dayDone) {
     const hint = flow.starting
       ? { text: t('hint.locating'), icon: null }
       : issue
@@ -251,38 +255,45 @@ export function HomeScreen() {
             : { text: t('hint.location'), icon: Crosshair };
     footer = (
       <>
-        {phase === 'dayCompleted' && !flow.starting ? (
-          <AppButton
-            label={t('actions.startAnother')}
-            variant="secondary"
-            icon={Play}
-            onPress={flow.start}
-            testID="home-start"
-          />
-        ) : (
-          <AppButton
-            label={t('actions.startWork')}
-            variant="success-hero"
-            icon={Play}
-            iconFilled
-            disabled={flow.starting}
-            loading={flow.starting}
-            loadingLabel={t('actions.locating')}
-            onPress={flow.start}
-            testID="home-start"
-          />
-        )}
-        {phase === 'notWorking' || flow.starting ? (
-          <View style={[styles.hint, { gap: theme.space[8] }]}>
-            {hint.icon ? <Icon icon={hint.icon} size={16} color={theme.colors.textTertiary} /> : null}
-            <Text variant="labelCaption" color="textTertiary" style={styles.hintText}>
-              {hint.text}
-            </Text>
-          </View>
-        ) : null}
+        <AppButton
+          label={t('actions.startWork')}
+          variant="success-hero"
+          icon={Play}
+          iconFilled
+          disabled={flow.starting}
+          loading={flow.starting}
+          loadingLabel={t('actions.locating')}
+          onPress={flow.start}
+          testID="home-start"
+        />
+        <Hint text={hint.text} icon={hint.icon} />
       </>
     );
   }
+
+  const completedActions = dayDone ? (
+    <View style={{ gap: theme.space[8] }} testID="home-completed-actions">
+      <AppButton
+        label={t('actions.startAnother')}
+        variant="secondary"
+        icon={Play}
+        loading={flow.starting}
+        loadingLabel={t('actions.locating')}
+        onPress={flow.start}
+        testID="home-start"
+      />
+      {flow.starting ? (
+        <Hint text={t('hint.locating')} icon={null} />
+      ) : (
+        <AppButton
+          label={t('completed.viewDetails')}
+          variant="ghost"
+          onPress={() => router.push({ pathname: '/hours/day/[date]', params: { date: derived.today } })}
+          testID="home-view-day"
+        />
+      )}
+    </View>
+  ) : null;
 
   const sheet = flow.sheet;
   // The Work started sheet keeps its content while it slides out after closing.
@@ -305,9 +316,11 @@ export function HomeScreen() {
           </View>
         }
         footer={
-          <View onLayout={fit.onFooterLayout} style={{ gap: fit.footerGap }} testID="home-footer">
-            {footer}
-          </View>
+          footer ? (
+            <View onLayout={fit.onFooterLayout} style={{ gap: fit.footerGap }} testID="home-footer">
+              {footer}
+            </View>
+          ) : undefined
         }
         footerMode={fit.pinned ? 'pinned' : 'inline'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -387,6 +400,7 @@ export function HomeScreen() {
               onPress={() => router.push('/hours')}
             />
           ) : null}
+          {completedActions}
         </View>
 
         <WorkStartedSheet
@@ -460,6 +474,19 @@ export function HomeScreen() {
           onCancel={flow.declineNotifications}
         />
       </Screen>
+    </View>
+  );
+}
+
+/** The quiet line under Start Work: what happens to the location, or what to expect while locating. */
+function Hint({ text, icon }: { text: string; icon: LucideIcon | null }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.hint, { gap: theme.space[8] }]}>
+      {icon ? <Icon icon={icon} size={theme.size.iconSm} color={theme.colors.textTertiary} /> : null}
+      <Text variant="labelCaption" color="textTertiary" style={styles.hintText}>
+        {text}
+      </Text>
     </View>
   );
 }

@@ -31,7 +31,8 @@ const TONES: Record<
   warning: { fill: 'statusWarningSubtle', icon: RefreshCw, iconColor: 'statusWarningText' },
   danger: { fill: 'statusDangerSubtle', icon: TriangleAlert, iconColor: 'statusDangerText' },
   success: { fill: 'statusSuccessSubtle', icon: CircleCheck, iconColor: 'statusSuccessText' },
-  info: { fill: 'accentSubtle', icon: Info, iconColor: 'textAccentOnSubtle' },
+  // Information stays neutral: cyan is for focus and small selection details, never a fill.
+  info: { fill: 'surfaceSunken', icon: Info, iconColor: 'textSecondary' },
 };
 
 /**

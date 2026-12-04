@@ -44,8 +44,9 @@ export function HoursScreen() {
         <RefreshControl
           refreshing={active.isRefetching && !active.isPending}
           onRefresh={() => void active.refetch()}
-          tintColor={theme.colors.accentDefault}
-          colors={[theme.colors.accentDefault]}
+          tintColor={theme.colors.textSecondary}
+          colors={[theme.colors.textPrimary]}
+          progressBackgroundColor={theme.colors.surfaceRaised}
         />
       }
       testID="hours-screen"

@@ -2,9 +2,8 @@ import { addDays, startOfISOWeek } from 'date-fns';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
-import { buildMonthGrid, Card, haptics, Text } from '@/components';
+import { buildMonthGrid, Card, haptics, StrandMarker, Text, type StrandDayKind } from '@/components';
 import { isLanguage } from '@/i18n';
 import { formatDate, formatWeekdayShort, toIsoDate } from '@/i18n/format';
 import { useTheme, type ColorName } from '@/theme';
@@ -31,37 +30,16 @@ export function calendarMarker(day: TimesheetDaySummary): CalendarMarker {
   }
 }
 
-const CELL_HEIGHT = 44;
-const CELL_RADIUS = 10;
-const DOT = 7;
-const SHAPE = 9;
+/** Calendar markers use the week strand's shapes so a day reads the same on Home and in Hours. */
+const MARKER_KIND: Record<Exclude<CalendarMarker, null>, StrandDayKind> = {
+  recorded: 'recorded',
+  leave: 'leave',
+  dayOff: 'off',
+  open: 'attention',
+};
 
 function Marker({ marker }: { marker: Exclude<CalendarMarker, null> }) {
-  const { colors } = useTheme();
-  if (marker === 'leave') {
-    return (
-      <Svg width={SHAPE} height={SHAPE}>
-        <Path d="M4.5 0 L9 4.5 L4.5 9 L0 4.5 Z" fill={colors.textAccent} />
-      </Svg>
-    );
-  }
-  if (marker === 'open') {
-    return (
-      <Svg width={SHAPE} height={SHAPE}>
-        <Path d="M4.5 0.5 L9 8.5 L0 8.5 Z" fill={colors.statusDanger} />
-      </Svg>
-    );
-  }
-  return (
-    <View
-      style={{
-        width: DOT,
-        height: DOT,
-        borderRadius: DOT / 2,
-        backgroundColor: marker === 'recorded' ? colors.textPrimary : colors.borderStrong,
-      }}
-    />
-  );
+  return <StrandMarker kind={MARKER_KIND[marker]} />;
 }
 
 export interface MonthCalendarProps {
@@ -96,7 +74,8 @@ export function MonthCalendar({ month, days, onDayPress }: MonthCalendarProps) {
         {weeks.map((week, wi) => (
           <View key={wi} style={styles.week}>
             {week.map((date, di) => {
-              if (!date) return <View key={di} style={[styles.cell, { height: CELL_HEIGHT }]} />;
+              if (!date)
+                return <View key={di} style={[styles.cell, { minHeight: theme.size.touchMinimum }]} />;
               const iso = toIsoDate(date);
               const day = byDate.get(iso);
               return <DayCell key={iso} iso={iso} date={date} day={day} onPress={onDayPress} />;
@@ -160,10 +139,11 @@ function DayCell({
         styles.cell,
         styles.dayCell,
         {
-          height: CELL_HEIGHT,
+          minHeight: theme.size.touchMinimum,
+          paddingVertical: theme.space[4],
           gap: theme.space[2],
-          borderRadius: CELL_RADIUS,
-          // Today on Action/Primary like the week list: navy in light mode, cyan in dark mode.
+          borderRadius: theme.radius.control,
+          // Today on Action/Primary like the week list: navy in light mode, off-white in dark mode.
           backgroundColor: today
             ? theme.colors.actionPrimary
             : pressed
@@ -172,7 +152,7 @@ function DayCell({
         },
       ]}
     >
-      <Text variant="bodyStrong" color={color} align="center">
+      <Text variant="bodyStrong" color={color} align="center" tabular>
         {date.getDate()}
       </Text>
       {marker && !today ? <Marker marker={marker} /> : null}
