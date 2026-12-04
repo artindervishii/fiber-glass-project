@@ -49,6 +49,8 @@ export interface Formatters {
   momentFull: (instant: string) => string;
   /** "3 days" */
   days: (count: number) => string;
+  /** "+2 days", "−1 day": a change of a balance. */
+  signedDays: (count: number) => string;
   /** "1.1 MB", "184 kB" */
   bytes: (size: number) => string;
   /** Grouped digits ("1,840"). */
@@ -118,6 +120,8 @@ export function useFormat(): Formatters {
       momentFull: (instant) =>
         t('dayAndTime', { day: dayFull(todayIn(viewerZone, new Date(instant))), time: time(instant) }),
       days: (count) => t('days', { count }),
+      signedDays: (count) =>
+        `${count > 0 ? '+' : count < 0 ? '−' : ''}${t('days', { count: Math.abs(count) })}`,
       bytes: (size) =>
         size >= 1_000_000
           ? format.number(size / 1_000_000, {

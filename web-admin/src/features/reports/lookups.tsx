@@ -102,11 +102,14 @@ function fileNameOf(response: Response, fallback: string): string {
 }
 
 /**
- * Downloads a file through the dashboard server (which adds the session's token) and hands it to the browser
- * as a download. Nothing is cached: the backend marks files no-store and the object URL is revoked at once.
- * Throws an ApiError when the backend refuses (expired, not allowed), so the caller can say why.
+ * Fetches a file through the dashboard server (which adds the session's token), never from a cache: the backend
+ * marks files no-store. Throws an ApiError when the backend refuses (expired, not allowed), so the caller can say
+ * why.
  */
-export async function downloadThroughBff(path: string, fallbackName: string): Promise<void> {
+export async function fetchThroughBff(
+  path: string,
+  fallbackName: string,
+): Promise<{ blob: Blob; fileName: string }> {
   let response: Response;
   try {
     response = await fetch(bffUrl(path), { credentials: 'same-origin', cache: 'no-store' });
@@ -118,16 +121,22 @@ export async function downloadThroughBff(path: string, fallbackName: string): Pr
     try {
       body = await response.json();
     } catch {
+      // Not a problem document (a proxy error page): the status alone says what went wrong.
       body = undefined;
     }
     throw ApiError.fromProblem(response.status, body);
   }
-  const blob = await response.blob();
+  return { blob: await response.blob(), fileName: fileNameOf(response, fallbackName) };
+}
+
+/** Downloads a file through the dashboard server and hands it to the browser; the object URL is revoked at once. */
+export async function downloadThroughBff(path: string, fallbackName: string): Promise<void> {
+  const { blob, fileName } = await fetchThroughBff(path, fallbackName);
   const url = URL.createObjectURL(blob);
   try {
     const link = document.createElement('a');
     link.href = url;
-    link.download = fileNameOf(response, fallbackName);
+    link.download = fileName;
     link.rel = 'noopener';
     document.body.append(link);
     link.click();
