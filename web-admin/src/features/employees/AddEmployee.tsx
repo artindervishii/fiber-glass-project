@@ -70,6 +70,7 @@ export function AddEmployee() {
 function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => void }) {
   const t = useTranslations('employees.new');
   const tEmployees = useTranslations('employees');
+  const tNav = useTranslations('shell.nav');
   const tLanguages = useTranslations('shell.languages');
   const errorMessage = useErrorMessage();
   const fieldMessage = useFieldErrorMessage();
@@ -129,6 +130,7 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
     <PageBody>
       <form onSubmit={submit} noValidate className="flex flex-col gap-16 tablet:gap-24">
         <PageHeader
+          breadcrumbs={[{ label: tNav('employees'), href: '/employees' }, { label: tEmployees('add') }]}
           title={tEmployees('add')}
           description={t('description')}
           actions={

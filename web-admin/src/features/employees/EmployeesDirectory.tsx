@@ -239,7 +239,7 @@ function Directory() {
           params.set({ page: next || undefined });
         }}
         onPageSizeChange={(next) => setFilter({ size: next === DEFAULT_PAGE_SIZE ? undefined : next })}
-        itemsLabel={(total) => t('count', { count: total })}
+        itemsLabel={(total) => t('items', { count: total })}
         sort={sort}
         onSortChange={(next) =>
           setFilter({

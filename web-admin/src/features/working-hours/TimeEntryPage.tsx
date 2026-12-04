@@ -108,16 +108,16 @@ function Entry({ review, date, today }: { review: WeekReview; date: string; toda
 
   const goTo = (next: string) => params.set({ date: next === today ? undefined : next });
 
+  const crumbs = [
+    { label: tNav('workingHours'), href: '/working-hours' as const },
+    { label: review.employee.displayName },
+  ];
+
   return (
     <PageBody>
-      <PageCrumbs
-        crumbs={[
-          { label: tNav('workingHours'), href: '/working-hours' },
-          { label: review.employee.displayName },
-        ]}
-        title={review.employee.displayName}
-      />
+      <PageCrumbs crumbs={crumbs} title={review.employee.displayName} />
       <PageHeader
+        breadcrumbs={crumbs}
         title={review.employee.displayName}
         description={[review.employee.employeeNumber, review.team?.name].filter(Boolean).join(' · ')}
         actions={

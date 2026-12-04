@@ -11,7 +11,7 @@
     "all": "Alle"
   },
   "loading": "Mitarbeitende werden geladen …",
-  "count": "{count, plural, one {# Mitarbeiter} other {# Mitarbeitende}}",
+  "items": "{count, plural, one {Mitarbeiter/in} other {Mitarbeitende}}",
   "search": "Name, Nummer oder E-Mail suchen",
   "columns": {
     "employee": "Mitarbeiter",

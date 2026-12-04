@@ -33,6 +33,7 @@ import { notify } from '@/components/feedback/Toaster';
 import { SegmentedControl } from '@/components/form/SegmentedControl';
 import { ConfirmDialog } from '@/components/overlay/Dialog';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/overlay/Menu';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PageBody } from '@/components/navigation/PageHeader';
 import { EmptyValue, PersonCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
@@ -196,63 +197,67 @@ function Header({
   onDeactivate: () => void;
 }) {
   const t = useTranslations('teams.detail');
+  const tNav = useTranslations('shell.nav');
   const supervisors = team.supervisors.map((s) => s.displayName).join(', ');
   return (
-    <header className="flex flex-wrap items-start justify-between gap-16">
-      <div className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-12 gap-y-4">
-          <h1 className="fga-heading-page text-text-primary">{team.name}</h1>
-          <StatusBadge status={team.active ? 'ACTIVE' : 'INACTIVE'} />
+    <header className="flex flex-col gap-8">
+      <Breadcrumbs crumbs={[{ label: tNav('teams'), href: '/teams' }, { label: team.name }]} />
+      <div className="flex flex-wrap items-start justify-between gap-16">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-x-12 gap-y-4">
+            <h1 className="fga-heading-page text-text-primary">{team.name}</h1>
+            <StatusBadge status={team.active ? 'ACTIVE' : 'INACTIVE'} />
+          </div>
+          <p className="flex flex-wrap items-center gap-x-6 fga-body-default text-admin-text-tertiary">
+            <span>{supervisors ? t('supervisedBy', { names: supervisors }) : t('noSupervisor')}</span>
+            <span aria-hidden>·</span>
+            <span>{t('memberCount', { count: team.members.length })}</span>
+            {team.description ? (
+              <>
+                <span aria-hidden>·</span>
+                <span className="min-w-0">{team.description}</span>
+              </>
+            ) : null}
+          </p>
         </div>
-        <p className="flex flex-wrap items-center gap-x-6 fga-body-default text-admin-text-tertiary">
-          <span>{supervisors ? t('supervisedBy', { names: supervisors }) : t('noSupervisor')}</span>
-          <span aria-hidden>·</span>
-          <span>{t('memberCount', { count: team.members.length })}</span>
-          {team.description ? (
-            <>
-              <span aria-hidden>·</span>
-              <span className="min-w-0">{team.description}</span>
-            </>
-          ) : null}
-        </p>
-      </div>
-      {manage ? (
-        <div className="flex flex-wrap items-center gap-8">
-          {team.active ? (
-            <Button size="large" icon={<UserPlus strokeWidth={1.75} />} onClick={onAssign}>
-              {t('assign')}
+        {manage ? (
+          <div className="flex flex-wrap items-center gap-8">
+            {team.active ? (
+              <Button size="large" icon={<UserPlus strokeWidth={1.75} />} onClick={onAssign}>
+                {t('assign')}
+              </Button>
+            ) : null}
+            <Button size="large" icon={<Pencil strokeWidth={1.75} />} onClick={onEdit}>
+              {t('edit')}
             </Button>
-          ) : null}
-          <Button size="large" icon={<Pencil strokeWidth={1.75} />} onClick={onEdit}>
-            {t('edit')}
-          </Button>
-          <Menu>
-            <MenuTrigger asChild>
-              <IconButton
-                size="large"
-                variant="outline"
-                label={t('more')}
-                icon={<Ellipsis strokeWidth={1.75} />}
-              />
-            </MenuTrigger>
-            <MenuContent>
-              {team.active ? (
-                <MenuItem icon={<PowerOff strokeWidth={1.75} />} onSelect={onDeactivate}>
-                  {t('deactivate')}
+            <Menu>
+              <MenuTrigger asChild>
+                <IconButton
+                  size="large"
+                  variant="outline"
+                  label={t('more')}
+                  icon={<Ellipsis strokeWidth={1.75} />}
+                />
+              </MenuTrigger>
+              <MenuContent>
+                {team.active ? (
+                  <MenuItem icon={<PowerOff strokeWidth={1.75} />} onSelect={onDeactivate}>
+                    {t('deactivate')}
+                  </MenuItem>
+                ) : (
+                  <MenuItem icon={<Power strokeWidth={1.75} />} onSelect={onDeactivate}>
+                    {t('activate')}
+                  </MenuItem>
+                )}
+                <MenuSeparator />
+                <MenuItem danger icon={<Trash2 strokeWidth={1.75} />} onSelect={onDelete}>
+                  {t('delete')}
                 </MenuItem>
-              ) : (
-                <MenuItem icon={<Power strokeWidth={1.75} />} onSelect={onDeactivate}>
-                  {t('activate')}
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem danger icon={<Trash2 strokeWidth={1.75} />} onSelect={onDelete}>
-                {t('delete')}
-              </MenuItem>
-            </MenuContent>
-          </Menu>
-        </div>
-      ) : null}
+              </MenuContent>
+            </Menu>
+          </div>
+        ) : null}
+      </div>
     </header>
   );
 }

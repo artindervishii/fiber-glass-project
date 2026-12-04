@@ -12,6 +12,7 @@ import { ConnectionBanner } from '@/components/feedback/ConnectionBanner';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { EmptyState, ErrorState } from '@/components/feedback/States';
 import { StatusBadge, StatusMark } from '@/components/feedback/StatusBadge';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PageBody } from '@/components/navigation/PageHeader';
 import { TabLinks } from '@/components/navigation/Tabs';
 import { PageCrumbs, PermissionDenied } from '@/features/shell';
@@ -116,6 +117,10 @@ export function EmployeeProfile({ employeeId, children }: { employeeId: string; 
 
 function ProfileHeader({ employee, onEdit }: { employee: Employee; onEdit: () => void }) {
   const t = useTranslations('employees.profile');
+  const tNav = useTranslations('shell.nav');
+  const tTabs = useTranslations('employees.profile.tabs');
+  const pathname = usePathname();
+  const active = activeProfileTab(pathname, employee.id);
   const can = useCan();
   const clock = useClockTime();
   const teams = useTeamOptions(Boolean(employee.team));
@@ -131,78 +136,91 @@ function ProfileHeader({ employee, onEdit }: { employee: Employee; onEdit: () =>
     .map((s) => s.displayName)
     .join(', ');
 
+  const employees = { label: tNav('employees'), href: '/employees' as const };
+  const crumbs =
+    active === 'overview'
+      ? [employees, { label: employee.displayName }]
+      : [
+          employees,
+          { label: employee.displayName, href: recordRoutes.employee(employee.id) },
+          { label: tTabs(active) },
+        ];
+
   return (
     <>
-      <header className="flex flex-wrap items-start justify-between gap-x-24 gap-y-16">
-        <div className="flex min-w-0 items-center gap-16">
-          <Avatar name={employee.displayName} size="large" className="size-56 fga-heading-section" />
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="flex min-w-0 flex-wrap items-center gap-8">
-              <h1 className="min-w-0 fga-heading-page text-text-primary">{employee.displayName}</h1>
-              <StatusBadge status={status} />
-              {today?.inProgress && today.firstStartAt ? (
-                <StatusMark tone="success">
-                  {t('workingSince', { time: clock(today.firstStartAt, employee.timeZone) })}
-                </StatusMark>
-              ) : null}
-              {employee.account?.lockedUntil ? (
-                <StatusMark tone="warning" icon={Lock}>
-                  {t('signInLocked')}
-                </StatusMark>
-              ) : null}
+      <header className="flex flex-col gap-8">
+        <Breadcrumbs crumbs={crumbs} />
+        <div className="flex flex-wrap items-start justify-between gap-x-24 gap-y-16">
+          <div className="flex min-w-0 items-center gap-16">
+            <Avatar name={employee.displayName} size="large" className="size-56 fga-heading-section" />
+            <div className="flex min-w-0 flex-col gap-4">
+              <div className="flex min-w-0 flex-wrap items-center gap-8">
+                <h1 className="min-w-0 fga-heading-page text-text-primary">{employee.displayName}</h1>
+                <StatusBadge status={status} />
+                {today?.inProgress && today.firstStartAt ? (
+                  <StatusMark tone="success">
+                    {t('workingSince', { time: clock(today.firstStartAt, employee.timeZone) })}
+                  </StatusMark>
+                ) : null}
+                {employee.account?.lockedUntil ? (
+                  <StatusMark tone="warning" icon={Lock}>
+                    {t('signInLocked')}
+                  </StatusMark>
+                ) : null}
+              </div>
+              <p className="flex flex-wrap items-center gap-x-6 fga-body-default text-admin-text-tertiary">
+                <span className="tabular-nums">{employee.employeeNumber}</span>
+                {employee.jobTitle ? <Dot>{employee.jobTitle}</Dot> : null}
+                {employee.team ? (
+                  <Dot>
+                    <Link
+                      href={recordRoutes.team(employee.team.id)}
+                      className="rounded-control text-text-accent outline-none hover:underline focus-visible:shadow-focus-ring"
+                    >
+                      {employee.team.name}
+                    </Link>
+                  </Dot>
+                ) : null}
+                {supervisors ? <Dot>{t('reportsTo', { name: supervisors })}</Dot> : null}
+              </p>
             </div>
-            <p className="flex flex-wrap items-center gap-x-6 fga-body-default text-admin-text-tertiary">
-              <span className="tabular-nums">{employee.employeeNumber}</span>
-              {employee.jobTitle ? <Dot>{employee.jobTitle}</Dot> : null}
-              {employee.team ? (
-                <Dot>
-                  <Link
-                    href={recordRoutes.team(employee.team.id)}
-                    className="rounded-control text-text-accent outline-none hover:underline focus-visible:shadow-focus-ring"
-                  >
-                    {employee.team.name}
-                  </Link>
-                </Dot>
+          </div>
+          {manage ? (
+            <div className="flex flex-wrap items-center gap-8">
+              <Button size="large" icon={<Pencil strokeWidth={1.75} />} onClick={onEdit}>
+                {t('edit')}
+              </Button>
+              {employee.active && employee.account ? (
+                <Button
+                  size="large"
+                  icon={<KeyRound strokeWidth={1.75} />}
+                  onClick={() => setDialog('password')}
+                >
+                  {t('resetPassword')}
+                </Button>
               ) : null}
-              {supervisors ? <Dot>{t('reportsTo', { name: supervisors })}</Dot> : null}
-            </p>
-          </div>
+              {employee.active ? (
+                <Button
+                  size="large"
+                  variant="destructive"
+                  icon={<UserX strokeWidth={1.75} />}
+                  onClick={() => setDialog('deactivate')}
+                >
+                  {t('deactivate')}
+                </Button>
+              ) : (
+                <Button
+                  size="large"
+                  variant="primary"
+                  icon={<UserCheck strokeWidth={1.75} />}
+                  onClick={() => setDialog('activate')}
+                >
+                  {t('activate')}
+                </Button>
+              )}
+            </div>
+          ) : null}
         </div>
-        {manage ? (
-          <div className="flex flex-wrap items-center gap-8">
-            <Button size="large" icon={<Pencil strokeWidth={1.75} />} onClick={onEdit}>
-              {t('edit')}
-            </Button>
-            {employee.active && employee.account ? (
-              <Button
-                size="large"
-                icon={<KeyRound strokeWidth={1.75} />}
-                onClick={() => setDialog('password')}
-              >
-                {t('resetPassword')}
-              </Button>
-            ) : null}
-            {employee.active ? (
-              <Button
-                size="large"
-                variant="destructive"
-                icon={<UserX strokeWidth={1.75} />}
-                onClick={() => setDialog('deactivate')}
-              >
-                {t('deactivate')}
-              </Button>
-            ) : (
-              <Button
-                size="large"
-                variant="primary"
-                icon={<UserCheck strokeWidth={1.75} />}
-                onClick={() => setDialog('activate')}
-              >
-                {t('activate')}
-              </Button>
-            )}
-          </div>
-        ) : null}
       </header>
       <ConnectionBanner />
       {manage ? (
