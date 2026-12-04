@@ -22,17 +22,27 @@ async function renderHero(state: HeroState, scheme: 'light' | 'dark') {
   return borderOf(view, 'hero');
 }
 
-describe('HeroCard outline', () => {
-  it('outlines the running hero in Border/Focus and the idle one in Border/Default in dark mode', async () => {
-    expect(await renderHero('working', 'dark')).toMatchObject({ width: 1, color: palettes.dark.borderFocus });
-    expect(await renderHero('idle', 'dark')).toMatchObject({ width: 1, color: palettes.dark.borderDefault });
+describe('HeroCard surface', () => {
+  it('sits on the card surface with a 1 px Border/Default in every state and both themes', async () => {
+    const states: HeroState[] = ['idle', 'working', 'break', 'completed'];
+    for (const scheme of ['light', 'dark'] as const) {
+      for (const state of states) {
+        expect(await renderHero(state, scheme)).toEqual({
+          width: 1,
+          color: palettes[scheme].borderDefault,
+          fill: palettes[scheme].surfaceDefault,
+        });
+      }
+    }
   });
 
-  it('keeps the outline invisible in light mode and on the orange break hero', async () => {
-    const light = await renderHero('working', 'light');
-    expect(light.color).toBe(light.fill);
-    const onBreak = await renderHero('break', 'dark');
-    expect(onBreak.color).toBe(onBreak.fill);
+  it('draws the running timer with tabular numerals so it does not shift while it ticks', async () => {
+    const view = await renderWithProviders(
+      <HeroCard state="working" label="Working time" value="04:02:18" testID="hero" />,
+    );
+    const value = StyleSheet.flatten(view.getByTestId('hero-value').props.style);
+    expect(value.fontVariant).toEqual(['tabular-nums']);
+    expect(value.color).toBe(palettes.light.textPrimary);
   });
 });
 

@@ -4,7 +4,8 @@ import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/button/Button';
-import { initials } from '@/components/data/Avatar';
+import { Avatar } from '@/components/data/Avatar';
+import { Badge } from '@/components/feedback/StatusBadge';
 import { useSignOut } from '@/features/shell/useSignOut';
 import { AUTH_ROUTES } from '@/lib/auth/routes';
 import { AuthCard, AuthHeading } from './AuthCard';
@@ -33,35 +34,21 @@ export function AccessDeniedCard({ account, signedIn }: { account?: DeniedAccoun
         subtitle={signedIn ? t('body') : t('signedOutBody')}
       />
       {account ? (
-        <div className="flex items-center gap-12 rounded-card border border-admin-border-default bg-admin-surface-subtle p-12">
-          <span
-            aria-hidden
-            className="flex size-36 shrink-0 items-center justify-center rounded-full bg-surface-sunken fga-body-strong text-admin-text-secondary"
-          >
-            {initials(account.name)}
-          </span>
+        <div className="flex items-center gap-12 rounded-menu bg-admin-surface-subtle p-12">
+          <Avatar name={account.name} size="medium" />
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="truncate fg-label-caption text-text-primary">{account.name}</p>
             {meta ? <p className="truncate fga-caption text-admin-text-tertiary">{meta}</p> : null}
           </div>
-          <span className="flex h-20 shrink-0 items-center rounded-control bg-surface-sunken px-8 fga-label text-admin-text-secondary">
-            {t('mobileOnly')}
-          </span>
+          <Badge tone="neutral">{t('mobileOnly')}</Badge>
         </div>
       ) : null}
       {signedIn ? (
-        <Button
-          variant="primary"
-          size="large"
-          fullWidth
-          loading={pending}
-          onClick={() => void signOut()}
-          className="fg-body-small"
-        >
+        <Button variant="primary" size="large" fullWidth loading={pending} onClick={() => void signOut()}>
           {pending ? t('signingOut') : t('signOut')}
         </Button>
       ) : (
-        <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
+        <Button asChild variant="primary" size="large" fullWidth>
           <Link href={AUTH_ROUTES.signIn}>{t('signIn')}</Link>
         </Button>
       )}

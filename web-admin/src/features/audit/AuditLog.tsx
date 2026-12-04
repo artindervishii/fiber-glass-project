@@ -5,16 +5,15 @@ import type { Route } from 'next';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTimeZone, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/button/Button';
-import { Card } from '@/components/data/Card';
 import { type DateRange, addDaysIso, startOfDayInstant } from '@/components/date/dates';
 import { DateRangePicker } from '@/components/date/DateRangePicker';
 import { EmptyState, NoResults } from '@/components/feedback/States';
-import { Badge } from '@/components/feedback/StatusBadge';
+import { StatusMark } from '@/components/feedback/StatusBadge';
 import { Select } from '@/components/form/Select';
 import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
 import { EmptyValue, PersonCell, TwoLineCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
+import { FilterBar } from '@/components/table/FilterBar';
 import { PermissionDenied } from '@/features/shell';
 import { DEFAULT_PAGE_SIZE } from '@/lib/api/pagination';
 import { useCan } from '@/lib/auth/AccessProvider';
@@ -115,9 +114,7 @@ function AuditTrail() {
       helper.accessor('action', {
         header: t('columns.action'),
         cell: ({ row }) => (
-          <Badge tone={actionTone(row.original.action)} dot={false}>
-            {text.action(row.original.action)}
-          </Badge>
+          <StatusMark tone={actionTone(row.original.action)}>{text.action(row.original.action)}</StatusMark>
         ),
       }),
       helper.display({
@@ -149,85 +146,90 @@ function AuditTrail() {
         title={t('title')}
         description={t('description')}
         actions={
-          <span className="flex flex-wrap items-center gap-8">
-            <Badge tone="neutral" icon={Lock} dot={false}>
-              {t('readOnly')}
-            </Badge>
-            <span className="fga-caption text-admin-text-tertiary">{t('readOnlyHint')}</span>
-          </span>
+          <p className="flex items-center gap-6 fga-caption text-admin-text-tertiary">
+            <Lock aria-hidden className="size-12 shrink-0" strokeWidth={2} />
+            <span>
+              <span className="fga-label text-admin-text-secondary">{t('readOnly')}</span>
+              {' · '}
+              {t('readOnlyHint')}
+            </span>
+          </p>
         }
       />
-      <Card flush>
-        <DataTable
-          label={t('title')}
-          toolbar={
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-8">
-              <EmployeeFilter
-                label={t('filters.employee')}
-                value={filters.subject}
-                onChange={(subject) => filter({ subject })}
-              />
-              <DateRangePicker
-                value={filters.range}
-                onValueChange={(range) => filter({ range })}
-                size="filter"
-              />
-              {filters.range ? (
-                <Button variant="ghost" onClick={() => filter({ range: undefined })}>
-                  {t('filters.anyTime')}
-                </Button>
-              ) : null}
-              <EmployeeFilter
-                label={t('filters.actor')}
-                value={filters.actor}
-                onChange={(actor) => filter({ actor })}
-              />
-              <Select
-                value={filters.entityType ?? ALL}
-                onValueChange={(value) => filter({ entityType: value === ALL ? undefined : value })}
-                options={[
-                  { value: ALL, label: t('filters.allRecordTypes') },
-                  ...ENTITY_TYPES.map((type) => ({ value: type, label: text.entity(type) })),
-                ]}
-                size="filter"
-                aria-label={t('filters.recordType')}
-                className="w-auto"
-              />
-            </div>
-          }
-          columns={columns}
-          data={actorWithoutAccount ? [] : (list.data?.items ?? [])}
-          getRowId={(entry) => entry.id}
-          status={actorWithoutAccount ? 'success' : actorAccount.isError ? 'error' : list.status}
-          error={actorAccount.error ?? list.error}
-          onRetry={() => void (actorAccount.isError ? actorAccount.refetch() : list.refetch())}
-          onRowClick={(entry) => openEntry(entry.id)}
-          page={actorWithoutAccount ? undefined : list.data}
-          onPageChange={setPage}
-          onPageSizeChange={(next) => {
-            setSize(next);
-            setPage(0);
-          }}
-          itemsLabel={(total) => t('entries', { count: total })}
-          loadingLabel={t('loading')}
-          fetching={list.isFetching && list.isPlaceholderData}
-          empty={
-            filtered ? (
-              <NoResults
-                title={t('emptyFilteredTitle')}
-                onClear={() => {
-                  setFilters({});
-                  setPage(0);
-                }}
-              >
-                {t('emptyFilteredBody')}
-              </NoResults>
-            ) : (
-              <EmptyState title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
-            )
-          }
-        />
-      </Card>
+      <DataTable
+        label={t('title')}
+        toolbar={
+          <FilterBar
+            onClearAll={
+              filtered
+                ? () =>
+                    filter({ subject: undefined, actor: undefined, entityType: undefined, range: undefined })
+                : undefined
+            }
+            filters={
+              <>
+                <EmployeeFilter
+                  label={t('filters.employee')}
+                  value={filters.subject}
+                  onChange={(subject) => filter({ subject })}
+                />
+                <DateRangePicker
+                  value={filters.range}
+                  onValueChange={(range) => filter({ range })}
+                  size="filter"
+                />
+                <EmployeeFilter
+                  label={t('filters.actor')}
+                  value={filters.actor}
+                  onChange={(actor) => filter({ actor })}
+                />
+                <Select
+                  value={filters.entityType ?? ALL}
+                  onValueChange={(value) => filter({ entityType: value === ALL ? undefined : value })}
+                  options={[
+                    { value: ALL, label: t('filters.allRecordTypes') },
+                    ...ENTITY_TYPES.map((type) => ({ value: type, label: text.entity(type) })),
+                  ]}
+                  size="filter"
+                  aria-label={t('filters.recordType')}
+                  className="w-auto"
+                />
+              </>
+            }
+          />
+        }
+        columns={columns}
+        data={actorWithoutAccount ? [] : (list.data?.items ?? [])}
+        getRowId={(entry) => entry.id}
+        status={actorWithoutAccount ? 'success' : actorAccount.isError ? 'error' : list.status}
+        error={actorAccount.error ?? list.error}
+        onRetry={() => void (actorAccount.isError ? actorAccount.refetch() : list.refetch())}
+        onRowClick={(entry) => openEntry(entry.id)}
+        page={actorWithoutAccount ? undefined : list.data}
+        onPageChange={setPage}
+        onPageSizeChange={(next) => {
+          setSize(next);
+          setPage(0);
+        }}
+        itemsLabel={(total) => t('entries', { count: total })}
+        loadingLabel={t('loading')}
+        fetching={list.isFetching && list.isPlaceholderData}
+        empty={
+          filtered ? (
+            <NoResults
+              title={t('emptyFilteredTitle')}
+              onClear={() => {
+                setFilters({});
+                setPage(0);
+              }}
+            >
+              {t('emptyFilteredBody')}
+            </NoResults>
+          ) : (
+            <EmptyState title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
+          )
+        }
+      />
       <AuditEntryDrawer
         entryId={entryId}
         listed={list.data?.items.find((entry) => entry.id === entryId)}

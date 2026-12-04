@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -30,6 +31,8 @@ interface WorkSessionRepository extends JpaRepository<WorkSession, UUID> {
 
     Optional<WorkSession> findByEmployeeIdAndEndKind(UUID employeeId, SessionEndKind endKind);
 
+    /** With their breaks in the same query (one statement for any number of employees). */
+    @EntityGraph(attributePaths = "breaks")
     List<WorkSession> findByEmployeeIdInAndEndKind(Collection<UUID> employeeIds, SessionEndKind endKind);
 
     List<WorkSession> findByEndKind(SessionEndKind endKind);

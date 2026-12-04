@@ -52,6 +52,14 @@ public class AttendanceManagementController {
         return events.list(status, employeeId, pageable);
     }
 
+    @GetMapping("/events/{eventId}")
+    @Operation(summary = "Get one stored attendance event",
+            description = "The same item as the list, for links to an event. Needs attendance.read for the team or "
+                    + "all employees; an event outside the caller's scope is NOT_FOUND. Viewing is audited.")
+    public AttendanceEventResponse getAttendanceEvent(@PathVariable UUID eventId) {
+        return events.get(eventId);
+    }
+
     @PostMapping("/events/{eventId}/resolve")
     @Operation(summary = "Resolve an event that needs review",
             description = "Recomputes the affected day. CONFLICT unless the event needs review; a system stop can only be accepted.")

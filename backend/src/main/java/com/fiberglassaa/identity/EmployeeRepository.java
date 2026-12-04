@@ -1,5 +1,6 @@
 package com.fiberglassaa.identity;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -34,7 +35,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     /**
      * Search for the management list. {@code restrictToIds} limits the result to the caller's scope
      * (pass {@code allowAll = true} to ignore it); {@code memberIds} filters by team when not null;
-     * {@code roleCode} keeps employees whose account holds that role.
+     * {@code roleCode} keeps employees whose account holds that role; {@code invitation} (an
+     * {@link com.fiberglassaa.identity.api.InvitationFilter} name) keeps those whose newest invitation has that
+     * status at {@code now}, or NONE: never invited.
      */
     @Query("""
             select e from Employee e
@@ -46,7 +49,21 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
               and (:search is null
                    or lower(e.firstName) like :search or lower(e.lastName) like :search
                    or lower(concat(e.firstName, ' ', e.lastName)) like :search
-                   or lower(e.employeeNumber) like :search or lower(e.email) like :search)""")
+                   or lower(e.employeeNumber) like :search or lower(e.email) like :search)
+              and (:invitation is null
+                   or (:invitation = 'NONE' and not exists (
+                       select p.id from PasswordToken p where p.userId = e.userId
+                         and p.purpose = com.fiberglassaa.identity.api.PasswordTokenPurpose.INVITATION))
+                   or exists (
+                       select p.id from PasswordToken p where p.userId = e.userId
+                         and p.purpose = com.fiberglassaa.identity.api.PasswordTokenPurpose.INVITATION
+                         and p.createdAt = (select max(latest.createdAt) from PasswordToken latest
+                             where latest.userId = e.userId
+                               and latest.purpose = com.fiberglassaa.identity.api.PasswordTokenPurpose.INVITATION)
+                         and (case when p.usedAt is not null then 'ACCEPTED'
+                                   when p.revokedAt is not null then 'REVOKED'
+                                   when p.expiresAt > :now then 'PENDING'
+                                   else 'EXPIRED' end) = :invitation))""")
     Page<Employee> search(@Param("allowAll") boolean allowAll,
                           @Param("restrictToIds") Collection<UUID> restrictToIds,
                           @Param("filterByIds") boolean filterByIds,
@@ -54,6 +71,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
                           @Param("active") Boolean active,
                           @Param("roleCode") String roleCode,
                           @Param("search") String search,
+                          @Param("invitation") String invitation,
+                          @Param("now") Instant now,
                           Pageable pageable);
 
     /**

@@ -229,7 +229,8 @@ describe('company settings', () => {
     backend.PUT.mockImplementation(async (_path: string, init: { body: Record<string, unknown> }) =>
       reply({ ...settings, ...init.body, version: 8 }),
     );
-    const user = userEvent.setup();
+    // Long typing: skip the per-keystroke timer so the test stays fast on a busy machine.
+    const user = userEvent.setup({ delay: null });
     renderAs(admin, <CompanySection />);
 
     const name = await screen.findByLabelText('Company name');
@@ -255,7 +256,8 @@ describe('company settings', () => {
     });
     expect(init.body).not.toHaveProperty('supportPhone', '');
     expect(await screen.findByText('All changes saved')).toBeInTheDocument();
-  });
+    // The whole company form renders and saves here: about 3 s alone, longer when the full suite runs in parallel.
+  }, 15_000);
 
   it('checks the email before saving', async () => {
     backend.GET.mockResolvedValue(reply(settings));
@@ -637,7 +639,8 @@ describe('roles and permissions', () => {
       path === '/api/v1/permissions' ? reply(permissions) : reply([supervisor]),
     );
     renderAs(admin, <RolesSection />);
-    expect(await screen.findByRole('heading', { name: /^Supervisor\s*2 permissions$/ })).toBeInTheDocument();
+    const heading = await screen.findByRole('heading', { name: 'Supervisor' });
+    expect(within(heading.closest('section')!).getByText('2 permissions')).toBeInTheDocument();
     expect(screen.queryByText('Users with this role')).not.toBeInTheDocument();
     expect(backend.GET).not.toHaveBeenCalledWith('/api/v1/employees', expect.anything());
   });

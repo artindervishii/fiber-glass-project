@@ -103,9 +103,6 @@
     "themeLight": "Hell",
     "themeDark": "Dunkel",
     "themeSystem": "System",
-    "themeSwitch": "Farbschema",
-    "lightTheme": "Helles Farbschema",
-    "darkTheme": "Dunkles Farbschema",
     "languageButton": "Sprache: {language}",
     "signOut": "Abmelden",
     "signingOut": "Abmeldung läuft …",
@@ -124,11 +121,6 @@
     "en": "English",
     "de": "Deutsch",
     "sq": "Shqip"
-  },
-  "languageCodes": {
-    "en": "EN",
-    "de": "DE",
-    "sq": "SQ"
   },
   "unavailable": {
     "title": "Der Server ist nicht erreichbar",

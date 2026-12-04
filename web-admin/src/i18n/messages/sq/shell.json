@@ -103,9 +103,6 @@
     "themeLight": "E çelët",
     "themeDark": "E errët",
     "themeSystem": "Sistemi",
-    "themeSwitch": "Tema",
-    "lightTheme": "Tema e çelët",
-    "darkTheme": "Tema e errët",
     "languageButton": "Gjuha: {language}",
     "signOut": "Dil",
     "signingOut": "Duke dalë…",
@@ -124,11 +121,6 @@
     "en": "English",
     "de": "Deutsch",
     "sq": "Shqip"
-  },
-  "languageCodes": {
-    "en": "EN",
-    "de": "DE",
-    "sq": "SQ"
   },
   "unavailable": {
     "title": "Serveri nuk arrihet",

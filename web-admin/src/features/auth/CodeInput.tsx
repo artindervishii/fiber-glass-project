@@ -35,7 +35,7 @@ export function CodeInput({ value, onChange, disabled = false, invalid, autoFocu
           key={index}
           aria-hidden
           className={cn(
-            'flex h-56 min-w-0 flex-1 items-center justify-center rounded-card border border-admin-border-input bg-surface-default fga-heading-page text-text-primary tabular-nums transition-[border-color,box-shadow]',
+            'flex h-56 min-w-0 flex-1 items-center justify-center rounded-menu border border-admin-border-input bg-surface-default fga-heading-page text-text-primary tabular-nums transition-[border-color,box-shadow]',
             focused && index === active && 'border-border-focus shadow-input-focus-ring',
             isInvalid && 'border-status-danger',
             disabled && 'border-admin-border-default bg-surface-sunken text-admin-text-tertiary',

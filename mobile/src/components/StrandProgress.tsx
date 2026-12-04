@@ -17,7 +17,7 @@ export interface StrandProgressProps {
 const HEIGHT = 14;
 const TRACK = 4;
 
-/** Progress as a fibre strand: sunken track, accent fill and a "today" marker at the tip. */
+/** Progress as a fibre strand: a quiet track, the ink fill (navy; off-white in dark) and a marker at the tip. */
 export function StrandProgress({ value, target, accessibilityLabel, testID }: StrandProgressProps) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -33,8 +33,8 @@ export function StrandProgress({ value, target, accessibilityLabel, testID }: St
       accessibilityValue={{ min: 0, max: target, now: Math.min(value, target) }}
       style={styles.root}
     >
-      <View style={[styles.track, { backgroundColor: theme.colors.surfaceSunken }]} />
-      <View style={[styles.track, { width: ratio * width, backgroundColor: theme.colors.accentDefault }]} />
+      <View style={[styles.track, { backgroundColor: theme.colors.borderDefault }]} />
+      <View style={[styles.track, { width: ratio * width, backgroundColor: theme.colors.actionPrimary }]} />
       {width > 0 ? (
         <View style={[styles.tip, { left: tip }]}>
           <StrandMarker kind="today" />

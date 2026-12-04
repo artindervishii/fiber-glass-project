@@ -114,7 +114,7 @@ export function TwoStepForm({ next }: { next?: string }) {
       <AuthCard>
         <AuthHeading icon={<Shield strokeWidth={1.75} />} title={t('title')} />
         <NoticeBanner notice={restart} />
-        <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
+        <Button asChild variant="primary" size="large" fullWidth>
           <Link href={signInHref}>{t('backToSignIn')}</Link>
         </Button>
       </AuthCard>
@@ -159,14 +159,7 @@ export function TwoStepForm({ next }: { next?: string }) {
             />
           </Field>
         )}
-        <Button
-          type="submit"
-          variant="primary"
-          size="large"
-          fullWidth
-          loading={pending}
-          className="fg-body-small"
-        >
+        <Button type="submit" variant="primary" size="large" fullWidth loading={pending}>
           {pending ? t('submitting') : t('submit')}
         </Button>
       </form>

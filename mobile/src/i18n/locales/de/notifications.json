@@ -14,7 +14,8 @@
     "todayNew_one": "Heute · {{count}} neu",
     "todayNew_other": "Heute · {{count}} neu",
     "yesterday": "Gestern",
-    "earlier": "Früher"
+    "earlier": "Früher",
+    "pinned": "Angeheftet"
   },
   "workingDays_one": "{{count}} Arbeitstag",
   "workingDays_other": "{{count}} Arbeitstage",
@@ -56,10 +57,17 @@
     "title": "Firmen-News",
     "company": "Deine Firma",
     "allCrews": "Alle Kolonnen",
-    "gotIt": "Verstanden"
+    "gotIt": "Verstanden",
+    "sentToYou": "An dich gesendet",
+    "confirmPrompt": "Bitte bestätige, dass du das gelesen hast.",
+    "confirm": "Lesen bestätigen",
+    "confirmedToday": "Du hast heute um {{time}} bestätigt, dass du es gelesen hast.",
+    "confirmedOn": "Du hast am {{date}} um {{time}} bestätigt, dass du es gelesen hast.",
+    "confirmOffline": "Du bist offline. Zum Bestätigen brauchst du eine Verbindung."
   },
   "channel": {
-    "name": "Neuigkeiten"
+    "name": "Neuigkeiten",
+    "quietName": "Stille Neuigkeiten"
   },
   "softPrompt": {
     "leave": "Benachrichtigen, sobald entschieden ist",
@@ -67,5 +75,14 @@
     "centre": "Benachrichtigungen einschalten",
     "body": "Genehmigungen und Erinnerungen erreichen dich auch bei geschlossener App.",
     "action": "Einschalten"
+  },
+  "priority": {
+    "IMPORTANT": "Wichtig",
+    "URGENT": "Dringend"
+  },
+  "urgent": {
+    "one": "Dringende Mitteilung · Zum Lesen tippen",
+    "more_one": "Dringend · +{{count}} weitere",
+    "more_other": "Dringend · +{{count}} weitere"
   }
 }

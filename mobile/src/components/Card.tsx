@@ -5,13 +5,16 @@ import { useTheme, type Theme } from '@/theme';
 
 import { haptics } from './haptics';
 
-/** `surface`: the white list card. `brand`: the navy card (leave balance; the Home hero follows the same rule). */
-export type CardTone = 'surface' | 'brand';
-
 /**
- * 1 px outline of a navy brand card. Light draws it in the fill colour, so it disappears; dark outlines the
- * card in Border/Default, or Border/Focus while something is live (design/screens/dark/home-*, leave-overview).
+ * - `surface`: the card surface with a 1 px outline (lists, summaries).
+ * - `sunken`: a tonal block without an outline (read-only summaries, recorded values).
+ * - `brand`: the navy surface. Not for data; kept for screens that still draw it.
+ *
+ * No card inside a card, and no shadow on any of them.
  */
+export type CardTone = 'surface' | 'sunken' | 'brand';
+
+/** 1 px outline of a navy brand card: invisible in light mode, Border/Default in dark (Border/Focus while live). */
 export function brandCardBorder(theme: Theme, live = false): string {
   if (theme.scheme !== 'dark') return theme.colors.surfaceBrand;
   return live ? theme.colors.borderFocus : theme.colors.borderDefault;
@@ -22,19 +25,28 @@ export interface CardProps {
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
-  /** Default 16 (list rows); pass 0 for grouped lists that pad their rows. */
+  /** Default 16; pass 0 for grouped content that pads its own rows. */
   padding?: number;
   tone?: CardTone;
-  /** Brand tone only: the dark-mode outline turns Border/Focus (a running timer). */
+  /** Brand tone only: the dark-mode outline turns Border/Focus. */
   live?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-/**
- * Card surface (handoff 1): 1 px outline, radius 16, no shadow. `surface`: Surface/Default with Border/Default,
- * Surface/Pressed when pressed. `brand`: Surface/Brand with the brand outline.
- */
+function fillFor(theme: Theme, tone: CardTone): string {
+  if (tone === 'brand') return theme.colors.surfaceBrand;
+  if (tone === 'sunken') return theme.colors.surfaceSunken;
+  return theme.colors.surfaceDefault;
+}
+
+function borderFor(theme: Theme, tone: CardTone, live: boolean): string {
+  if (tone === 'brand') return brandCardBorder(theme, live);
+  if (tone === 'sunken') return theme.colors.surfaceSunken;
+  return theme.colors.borderDefault;
+}
+
+/** Card: radius 12, 1 px outline or a tonal fill, pressed state on the surface. */
 export function Card({
   children,
   onPress,
@@ -47,13 +59,12 @@ export function Card({
   testID,
 }: CardProps) {
   const theme = useTheme();
-  const brand = tone === 'brand';
   const base = {
     borderRadius: theme.radius.card,
-    borderColor: brand ? brandCardBorder(theme, live) : theme.colors.borderDefault,
+    borderColor: borderFor(theme, tone, live),
     padding: padding ?? theme.space[16],
   };
-  const fill = brand ? theme.colors.surfaceBrand : theme.colors.surfaceDefault;
+  const fill = fillFor(theme, tone);
   if (!onPress) {
     return (
       <View
@@ -80,9 +91,8 @@ export function Card({
       style={({ pressed }) => [
         styles.card,
         base,
-        // Surface/Pressed belongs to the white card; a pressed brand card dims instead.
-        { backgroundColor: pressed && !brand ? theme.colors.surfacePressed : fill },
-        pressed && brand ? styles.brandPressed : null,
+        { backgroundColor: pressed && tone !== 'brand' ? theme.colors.surfacePressed : fill },
+        pressed && tone === 'brand' ? styles.brandPressed : null,
         style,
       ]}
     >

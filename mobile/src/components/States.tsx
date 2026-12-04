@@ -11,12 +11,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { useTheme, withWeight } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { AppButton, type AppButtonProps } from './AppButton';
 import { Card } from './Card';
-import { type LucideIcon } from './icons';
-import { IconTile } from './IconTile';
+import { Icon, type LucideIcon } from './icons';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
 
@@ -27,30 +26,24 @@ export interface EmptyStateProps {
   title: string;
   body?: string;
   action?: Pick<AppButtonProps, 'label' | 'onPress' | 'icon' | 'variant'>;
-  /** `screen`: centred on an empty screen (96 px icon); `card`: inside a list area. */
+  /** `screen`: centred on an empty screen; `card`: inside a list area, in a card. */
   variant?: 'screen' | 'card';
   testID?: string;
 }
 
-/** One icon, one sentence of help and, where it makes sense, the next action. */
+/** A small icon, one sentence of help and, where it makes sense, one action. No illustration. */
 export function EmptyState({ icon, title, body, action, variant = 'screen', testID }: EmptyStateProps) {
   const theme = useTheme();
   const screen = variant === 'screen';
   const content = (
-    <View style={[styles.centered, { gap: screen ? theme.space[16] : theme.space[12] }]} testID={testID}>
-      {/* Card (leave/no-requests): 80 px tile, 17/24 semibold title, FG/Body/Default body. */}
-      <IconTile icon={icon} round size={screen ? 96 : 80} iconSize={screen ? 44 : 36} />
-      <View style={{ gap: theme.space[8] }}>
-        <Text
-          variant={screen ? 'headingH2' : 'bodyLarge'}
-          style={screen ? undefined : withWeight('bodyLarge', 600)}
-          align="center"
-          accessibilityRole="header"
-        >
+    <View style={[styles.centered, { gap: theme.space[12] }]} testID={testID}>
+      <Icon icon={icon} size={theme.size.icon} color={theme.colors.textSecondary} />
+      <View style={{ gap: theme.space[4] }}>
+        <Text variant={screen ? 'headingH2' : 'bodyStrong'} align="center" accessibilityRole="header">
           {title}
         </Text>
         {body ? (
-          <Text variant="bodyDefault" color="textSecondary" align="center">
+          <Text variant={screen ? 'bodyDefault' : 'bodySmall'} color="textSecondary" align="center">
             {body}
           </Text>
         ) : null}
@@ -58,18 +51,18 @@ export function EmptyState({ icon, title, body, action, variant = 'screen', test
       {action ? (
         <AppButton
           {...action}
-          variant={action.variant ?? (screen ? 'secondary' : 'primary')}
-          size={screen ? 'default' : 'compact'}
-          style={{
-            alignSelf: 'stretch',
-            marginTop: theme.space[8],
-            marginHorizontal: screen ? theme.space[16] : 0,
-          }}
+          variant={action.variant ?? 'secondary'}
+          fullWidth={false}
+          style={[styles.selfCentered, { marginTop: theme.space[4] }]}
         />
       ) : null}
     </View>
   );
-  return screen ? content : <Card padding={theme.space[24]}>{content}</Card>;
+  return screen ? (
+    <View style={{ paddingHorizontal: theme.size.screenMargin }}>{content}</View>
+  ) : (
+    <Card padding={theme.space[24]}>{content}</Card>
+  );
 }
 
 // ---------------------------------------------------------------- FullScreenError
@@ -89,7 +82,7 @@ export interface FullScreenErrorProps {
   testID?: string;
 }
 
-/** Server error screen (design/screens/error/server-error): icon, title, body, Try again, reference. */
+/** Error screen: a small icon, the title, what to do next, Try again, and the reference for support. */
 export function FullScreenError({
   title,
   body,
@@ -107,18 +100,11 @@ export function FullScreenError({
     .join(' · ');
   return (
     <View
-      style={[styles.fullScreen, { paddingHorizontal: theme.space[12], gap: theme.space[16] }]}
+      style={[styles.fullScreen, { paddingHorizontal: theme.size.screenMargin, gap: theme.space[12] }]}
       testID={testID}
     >
-      <IconTile
-        icon={CloudAlert}
-        round
-        size={96}
-        iconSize={44}
-        background="statusDangerSubtle"
-        color="statusDangerText"
-      />
-      <View style={{ gap: theme.space[8] }}>
+      <Icon icon={CloudAlert} size={theme.size.icon} color={theme.colors.statusDangerText} />
+      <View style={{ gap: theme.space[4] }}>
         <Text variant="headingH2" align="center" accessibilityRole="header">
           {title ?? t('errorScreen.title')}
         </Text>
@@ -126,27 +112,29 @@ export function FullScreenError({
           {body ?? t('errorScreen.body')}
         </Text>
       </View>
-      <View
-        style={[
-          styles.actions,
-          { gap: theme.space[12], paddingHorizontal: theme.space[20], marginTop: theme.space[8] },
-        ]}
-      >
+      <View style={[styles.centered, { gap: theme.space[8], marginTop: theme.space[4] }]}>
         {onRetry ? (
           <AppButton
             label={t('actions.retry')}
             icon={RefreshCw}
             onPress={onRetry}
             loading={retrying}
+            fullWidth={false}
             testID="error-retry"
           />
         ) : null}
         {secondaryAction ? (
-          <AppButton label={secondaryAction.label} variant="secondary" onPress={secondaryAction.onPress} />
+          <AppButton
+            label={secondaryAction.label}
+            variant="ghost"
+            fullWidth={false}
+            onPress={secondaryAction.onPress}
+            style={styles.selfCentered}
+          />
         ) : null}
       </View>
       {caption ? (
-        <Text variant="labelCaption" color="textTertiary" align="center" selectable>
+        <Text variant="labelCaption" color="textSecondary" align="center" selectable>
           {caption}
         </Text>
       ) : null}
@@ -181,8 +169,8 @@ export function LoadingState({ label, testID }: LoadingStateProps) {
       testID={testID}
       accessibilityLabel={text}
     >
-      <Spinner size={28} color={theme.colors.accentDefault} />
-      <Text variant="bodyStrong" color="textPrimary">
+      <Spinner size={theme.size.icon} color={theme.colors.textSecondary} />
+      <Text variant="bodyDefault" color="textSecondary">
         {text}
       </Text>
     </View>
@@ -217,7 +205,7 @@ export function Skeleton({ width = '100%', height, radius, style }: SkeletonProp
           width,
           height,
           borderRadius: radius ?? theme.radius.chip,
-          backgroundColor: theme.colors.surfaceSunken,
+          backgroundColor: theme.colors.actionSecondary,
         },
         animated,
         style,
@@ -228,7 +216,7 @@ export function Skeleton({ width = '100%', height, radius, style }: SkeletonProp
 
 const styles = StyleSheet.create({
   centered: { alignItems: 'center' },
+  selfCentered: { alignSelf: 'center' },
   fullScreen: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
-  actions: { alignSelf: 'stretch' },
 });

@@ -17,19 +17,24 @@ function props(activeIndex: number): BottomTabBarProps {
 }
 
 describe('TabBar', () => {
-  it('draws the active pill as its own rounded view on the focused tab only', async () => {
+  it('marks the focused tab with the ink icon and label, a heavier label and the accent indicator', async () => {
     const view = await renderWithProviders(<TabBar {...props(1)} />);
-    const pill = StyleSheet.flatten(view.getByTestId('tab-hours-pill').props.style);
-    expect(pill).toMatchObject({ borderRadius: 10, width: 60, height: 32 });
-    expect(pill.backgroundColor).toBe(palettes.light.navigationActivePill);
-    expect(view.queryByTestId('tab-index-pill')).toBeNull();
-    expect(view.queryByTestId('tab-leave-pill')).toBeNull();
-    expect(view.queryByTestId('tab-profile-pill')).toBeNull();
+    const indicator = StyleSheet.flatten(view.getByTestId('tab-hours-indicator').props.style);
+    expect(indicator.backgroundColor).toBe(palettes.light.accentDefault);
+    expect(view.queryByTestId('tab-index-indicator')).toBeNull();
+    expect(view.queryByTestId('tab-leave-indicator')).toBeNull();
+    expect(view.queryByTestId('tab-profile-indicator')).toBeNull();
+    const active = StyleSheet.flatten(view.getByText('Hours').props.style);
+    const idle = StyleSheet.flatten(view.getByText('Leave').props.style);
+    expect(active.color).toBe(palettes.light.textPrimary);
+    expect(idle.color).toBe(palettes.light.textTertiary);
+    expect(active.fontFamily).not.toBe(idle.fontFamily);
+    expect(view.getByTestId('tab-hours').props.accessibilityState).toMatchObject({ selected: true });
   });
 
-  it('puts the pill on whichever tab is active', async () => {
+  it('moves the indicator to whichever tab is active', async () => {
     const view = await renderWithProviders(<TabBar {...props(2)} />);
-    expect(view.getByTestId('tab-leave-pill')).toBeTruthy();
-    expect(view.queryByTestId('tab-hours-pill')).toBeNull();
+    expect(view.getByTestId('tab-leave-indicator')).toBeTruthy();
+    expect(view.queryByTestId('tab-hours-indicator')).toBeNull();
   });
 });

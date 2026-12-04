@@ -47,7 +47,7 @@ export function CompanyLogo({ logo, companyName }: { logo?: Logo; companyName: s
 
   return (
     <div className="flex flex-wrap items-center gap-16">
-      <span className="flex aspect-square w-logo-tile shrink-0 items-center justify-center overflow-hidden rounded-dialog border border-admin-border-default bg-surface-sunken text-admin-text-tertiary [&_svg]:size-24">
+      <span className="flex aspect-square w-logo-tile shrink-0 items-center justify-center overflow-hidden rounded-menu border border-admin-border-default bg-surface-sunken text-admin-text-tertiary [&_svg]:size-24">
         {logo ? (
           // A plain img: the logo comes through the dashboard server with the session cookie, not next/image.
           // eslint-disable-next-line @next/next/no-img-element

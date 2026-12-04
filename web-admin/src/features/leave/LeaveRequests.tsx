@@ -1,0 +1,410 @@
+'use client';
+
+import { CalendarDays, CircleCheck, Lock, Paperclip, Scale } from 'lucide-react';
+import Link from 'next/link';
+import type { Route } from 'next';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/button/Button';
+import { Card } from '@/components/data/Card';
+import { StatCard } from '@/components/data/Stat';
+import { DateRangePicker } from '@/components/date/DateRangePicker';
+import type { DateRange } from '@/components/date/dates';
+import { EmptyState, NoResults } from '@/components/feedback/States';
+import { Badge, StatusBadge } from '@/components/feedback/StatusBadge';
+import { FilterChip, FilterChipClear } from '@/components/form/FilterChip';
+import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
+import { Tabs } from '@/components/navigation/Tabs';
+import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@/components/overlay/Menu';
+import { EmptyValue, NumberCell, PersonCell, TwoLineCell } from '@/components/table/cells';
+import { DataTable, dataTableColumns } from '@/components/table/DataTable';
+import { FilterBar } from '@/components/table/FilterBar';
+import { EmployeeFilter, type PickedEmployee } from '@/features/audit/EmployeeFilter';
+import { useFormat } from '@/features/reports/format';
+import { TeamFilter } from '@/features/reports/lookups';
+import { PermissionDenied } from '@/features/shell';
+import { ApiError } from '@/lib/api/errors';
+import { DEFAULT_PAGE_SIZE, type SortState } from '@/lib/api/pagination';
+import { useCan } from '@/lib/auth/AccessProvider';
+import { recordRoutes } from '@/lib/routes/records';
+import {
+  LEAVE_STATUSES,
+  LEAVE_TYPES,
+  type LeaveRequest,
+  type LeaveSort,
+  type LeaveStatus,
+  type LeaveType,
+  useLeaveCount,
+  useLeaveRequests,
+  useOverview,
+  usePendingLeaveQueue,
+} from './api';
+import { LEAVE_TYPE_TONE } from './leaveView';
+
+type View = LeaveStatus | 'ALL';
+const VIEWS: readonly View[] = [...LEAVE_STATUSES, 'ALL'];
+
+/** Leave Management (09): requests from the mobile app, waiting ones first, with the leave counts of today. */
+export function LeaveRequests() {
+  const t = useTranslations('leave');
+  const tNav = useTranslations('shell.nav');
+  const can = useCan();
+  if (!can('leave.read', 'TEAM') && !can('leave.approve') && !can('leave.balances.manage')) {
+    return (
+      <PageBody>
+        <PermissionDenied area={tNav('leave')}>{t('denied')}</PermissionDenied>
+      </PageBody>
+    );
+  }
+  return <Requests />;
+}
+
+function Requests() {
+  const t = useTranslations('leave');
+  const tNav = useTranslations('shell.nav');
+  const router = useRouter();
+  const format = useFormat();
+  const can = useCan();
+  const canRead = can('leave.read', 'TEAM');
+  const canMedical = can('documents.medical.read');
+  const [view, setView] = useState<View>('PENDING');
+  const [teamId, setTeamId] = useState<string>();
+  const [employee, setEmployee] = useState<PickedEmployee>();
+  const [type, setType] = useState<LeaveType>();
+  const [period, setPeriod] = useState<DateRange>();
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState<number>(DEFAULT_PAGE_SIZE);
+  const [sort, setSort] = useState<SortState<LeaveSort>>({ field: 'submittedAt', direction: 'asc' });
+
+  const list = useLeaveRequests({
+    status: view === 'ALL' ? undefined : view,
+    type,
+    teamId,
+    employeeId: employee?.id,
+    from: period?.from,
+    to: period?.to,
+    page,
+    size,
+    sort,
+  });
+  const queue = usePendingLeaveQueue();
+  const overview = useOverview(canRead);
+  const counts = {
+    PENDING: useLeaveCount('PENDING', teamId),
+    APPROVED: useLeaveCount('APPROVED', teamId),
+    REJECTED: useLeaveCount('REJECTED', teamId),
+    CANCELLED: useLeaveCount('CANCELLED', teamId),
+  };
+  const pending = counts.PENDING.data;
+  const oldest = queue.data?.items[0];
+  const leave = overview.data?.leave;
+
+  const filtered = Boolean(teamId || employee || type || period);
+  const resetPage = () => setPage(0);
+  const clearFilters = () => {
+    setTeamId(undefined);
+    setEmployee(undefined);
+    setType(undefined);
+    setPeriod(undefined);
+    resetPage();
+  };
+
+  const columns = useMemo(() => {
+    const helper = dataTableColumns<LeaveRequest>();
+    return helper.columns([
+      helper.display({
+        id: 'employee',
+        header: t('columns.employee'),
+        cell: ({ row }) => (
+          <PersonCell
+            name={row.original.employee.displayName}
+            secondary={row.original.employee.employeeNumber}
+          />
+        ),
+      }),
+      helper.accessor('type', {
+        header: t('columns.type'),
+        enableSorting: false,
+        cell: ({ row }) => (
+          <Badge tone={LEAVE_TYPE_TONE[row.original.type]}>{t(`type.${row.original.type}`)}</Badge>
+        ),
+      }),
+      helper.accessor('startDate', {
+        id: 'startDate',
+        header: t('columns.dates'),
+        enableSorting: true,
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap tabular-nums">
+            {format.range(row.original.startDate, row.original.endDate)}
+          </span>
+        ),
+      }),
+      helper.accessor('workingDays', {
+        header: t('columns.days'),
+        enableSorting: false,
+        meta: { align: 'right' },
+        cell: ({ row }) =>
+          row.original.unpaidDays > 0 ? (
+            <TwoLineCell
+              primary={<NumberCell>{row.original.workingDays}</NumberCell>}
+              secondary={t('unpaidDays', { count: row.original.unpaidDays })}
+            />
+          ) : (
+            <NumberCell>{row.original.workingDays}</NumberCell>
+          ),
+      }),
+      helper.display({
+        id: 'certificate',
+        header: t('columns.certificate'),
+        cell: ({ row }) => {
+          const request = row.original;
+          if (request.type !== 'SICK') return <EmptyValue label={t('certificate.notNeeded')} />;
+          if (!canMedical) {
+            return (
+              <span className="inline-flex items-center gap-4 fga-caption text-admin-text-tertiary">
+                <Lock aria-hidden className="size-12" strokeWidth={1.75} />
+                {t('certificate.restrictedShort')}
+              </span>
+            );
+          }
+          if (request.documents.length > 0) {
+            return (
+              <Badge tone="neutral" icon={Paperclip}>
+                {t('certificate.attached')}
+              </Badge>
+            );
+          }
+          if (!request.certificateRequired) return <EmptyValue label={t('certificate.notRequired')} />;
+          return (
+            <span className="fga-caption text-status-warning-text">
+              {request.certificateDueOn
+                ? t('certificate.dueOn', { date: format.day(request.certificateDueOn) })
+                : t('certificate.missing')}
+            </span>
+          );
+        },
+      }),
+      helper.accessor('submittedAt', {
+        id: 'submittedAt',
+        header: t('columns.submitted'),
+        enableSorting: true,
+        cell: ({ row }) => (
+          <time dateTime={row.original.submittedAt} className="whitespace-nowrap">
+            {format.moment(row.original.submittedAt)}
+          </time>
+        ),
+      }),
+      helper.accessor('status', {
+        header: t('columns.status'),
+        enableSorting: false,
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      }),
+    ]);
+  }, [canMedical, format, t]);
+
+  const notAllowed = list.error instanceof ApiError && list.error.status === 403;
+  if (notAllowed) {
+    return (
+      <PageBody>
+        <PageHeader title={t('title')} />
+        <PermissionDenied area={tNav('leave')}>{t('denied')}</PermissionDenied>
+      </PageBody>
+    );
+  }
+
+  return (
+    <PageBody>
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          canRead ? (
+            <>
+              <Button asChild size="large">
+                <Link href={'/leave/balances' as Route}>
+                  <Scale aria-hidden strokeWidth={1.75} />
+                  {t('balancesLink')}
+                </Link>
+              </Button>
+              <Button asChild size="large">
+                <Link href={'/leave-calendar' as Route}>
+                  <CalendarDays aria-hidden strokeWidth={1.75} />
+                  {t('calendarLink')}
+                </Link>
+              </Button>
+            </>
+          ) : undefined
+        }
+      />
+      <div className="grid gap-12 tablet:grid-cols-3">
+        <StatCard
+          label={t('tiles.waiting')}
+          value={pending ?? '–'}
+          loading={counts.PENDING.isPending}
+          caption={
+            oldest
+              ? t('tiles.oldest', { day: format.dayOf(oldest.submittedAt) })
+              : pending === 0
+                ? t('tiles.nothingWaiting')
+                : undefined
+          }
+        />
+        {canRead && !overview.isError ? (
+          <>
+            <StatCard
+              label={t('tiles.awayToday')}
+              value={leave?.onLeaveToday ?? '–'}
+              loading={overview.isPending}
+              caption={t('tiles.awayTodayCaption')}
+            />
+            <StatCard
+              label={t('tiles.nextWeek')}
+              value={leave?.onLeaveNext7Days ?? '–'}
+              loading={overview.isPending}
+              caption={t('tiles.nextWeekCaption')}
+            />
+          </>
+        ) : null}
+      </div>
+      <Tabs
+        aria-label={t('viewsLabel')}
+        value={view}
+        onValueChange={(next) => {
+          setView(next);
+          setSort({ field: 'submittedAt', direction: next === 'PENDING' ? 'asc' : 'desc' });
+          resetPage();
+        }}
+        items={VIEWS.map((value) => ({
+          value,
+          label: t(`views.${value}`),
+          count: value === 'ALL' ? undefined : counts[value].data,
+        }))}
+      />
+      <Card flush>
+        <DataTable
+          label={t('title')}
+          toolbar={
+            <FilterBar
+              filters={
+                <>
+                  <EmployeeFilter
+                    label={t('filters.employee')}
+                    value={employee}
+                    onChange={(next) => {
+                      setEmployee(next);
+                      resetPage();
+                    }}
+                  />
+                  <TeamFilter
+                    value={teamId}
+                    onChange={(next) => {
+                      setTeamId(next);
+                      resetPage();
+                    }}
+                  />
+                  <TypeFilter
+                    value={type}
+                    onChange={(next) => {
+                      setType(next);
+                      resetPage();
+                    }}
+                  />
+                  <DateRangePicker
+                    aria-label={t('filters.period')}
+                    value={period}
+                    onValueChange={(next) => {
+                      setPeriod(next);
+                      resetPage();
+                    }}
+                    size="filter"
+                  />
+                  {period ? (
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setPeriod(undefined);
+                        resetPage();
+                      }}
+                    >
+                      {t('filters.anyTime')}
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
+          }
+          columns={columns}
+          data={list.data?.items ?? []}
+          getRowId={(row) => row.id}
+          status={list.status}
+          error={list.error}
+          onRetry={() => void list.refetch()}
+          onRowClick={(row) => router.push(recordRoutes.leaveRequest(row.id) as Route)}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(
+              next && (next.field === 'submittedAt' || next.field === 'startDate')
+                ? { field: next.field, direction: next.direction }
+                : { field: 'submittedAt', direction: 'desc' },
+            );
+            resetPage();
+          }}
+          page={list.data}
+          onPageChange={setPage}
+          onPageSizeChange={(next) => {
+            setSize(next);
+            resetPage();
+          }}
+          itemsLabel={(total) => t('items', { count: total })}
+          loadingLabel={t('loading')}
+          fetching={list.isFetching && list.isPlaceholderData}
+          empty={
+            filtered ? (
+              <NoResults onClear={clearFilters}>{t('emptyFiltered')}</NoResults>
+            ) : view === 'PENDING' ? (
+              <EmptyState icon={<CircleCheck strokeWidth={1.75} />} title={t('emptyPendingTitle')}>
+                {t('emptyPendingBody')}
+              </EmptyState>
+            ) : (
+              <EmptyState title={t('emptyTitle')}>{t('emptyBody')}</EmptyState>
+            )
+          }
+        />
+      </Card>
+    </PageBody>
+  );
+}
+
+function TypeFilter({
+  value,
+  onChange,
+}: {
+  value: LeaveType | undefined;
+  onChange: (type: LeaveType | undefined) => void;
+}) {
+  const t = useTranslations('leave');
+  const label = t('filters.type');
+  return (
+    <span className="inline-flex">
+      <Menu>
+        <MenuTrigger asChild>
+          <FilterChip label={label} value={value ? t(`type.${value}`) : undefined} />
+        </MenuTrigger>
+        <MenuContent align="start" label={label}>
+          <MenuRadioGroup
+            value={value ?? ''}
+            onValueChange={(next) => onChange((next || undefined) as LeaveType | undefined)}
+          >
+            {LEAVE_TYPES.map((option) => (
+              <MenuRadioItem key={option} value={option}>
+                {t(`type.${option}`)}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>
+      {value ? <FilterChipClear label={label} onClear={() => onChange(undefined)} /> : null}
+    </span>
+  );
+}

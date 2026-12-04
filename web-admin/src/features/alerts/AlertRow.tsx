@@ -15,7 +15,7 @@ function actionKey(alert: Alert): 'review' | 'open' {
 }
 
 /**
- * One alert: a tinted icon, what happened, the detail line and when. Unread alerts carry the cyan dot; alerts
+ * One alert: an icon in its tone's colour, what happened, the detail line and when. Unread alerts carry a dot; alerts
  * somebody already dealt with say so. Opening one marks it as read. `panel` is the bell's compact row; `page`
  * is the System alerts row with the time and the drawn Review/Open button on the right (the whole row is the
  * link, so the button is only its visible end).
@@ -40,18 +40,12 @@ export function AlertRow({
 
   const content = (
     <>
-      <span
-        aria-hidden
-        className={cn(
-          'flex size-32 shrink-0 items-center justify-center rounded-control [&_svg]:size-16',
-          toneClasses[tone],
-        )}
-      >
+      <span aria-hidden className={cn('flex h-20 shrink-0 items-center [&_svg]:size-16', toneClasses[tone])}>
         <Icon strokeWidth={1.75} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span
-          className={cn('text-text-primary', unread ? 'fga-body-strong' : 'fga-body-default font-medium')}
+          className={cn(unread ? 'fga-body-strong text-text-primary' : 'fga-body-default text-text-primary')}
         >
           {text.title}
         </span>
@@ -83,7 +77,7 @@ export function AlertRow({
         </>
       ) : null}
       {unread ? (
-        <span className={cn('mt-6 size-8 shrink-0 rounded-full bg-brand-fiber-cyan', page && 'tablet:mt-0')}>
+        <span className={cn('mt-6 size-8 shrink-0 rounded-full bg-action-primary', page && 'tablet:mt-0')}>
           <span className="sr-only">{t('unread')}</span>
         </span>
       ) : page ? (

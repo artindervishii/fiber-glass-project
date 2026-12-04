@@ -1,17 +1,13 @@
 'use client';
 
-import { ChevronDown, Globe, Moon, Sun } from 'lucide-react';
+import { ChevronDown, Globe } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@/components/overlay/Menu';
 import { isLocale, LOCALES } from '@/i18n/config';
-import { cn } from '@/lib/cn';
 import { usePreferences } from '@/lib/preferences/PreferencesProvider';
 
-/**
- * Language switch: "EN ▾" in the top bar, or the bordered "English ▾" button at the top of the sign-in pages.
- * The menu lists Deutsch, English and Shqip.
- */
-export function LanguageMenu({ variant = 'bar' }: { variant?: 'bar' | 'auth' }) {
+/** The bordered "English ▾" language button at the top of the sign-in pages: Deutsch, English and Shqip. */
+export function LanguageMenu() {
   const t = useTranslations('shell');
   const { locale, setLocale, localePending } = usePreferences();
   return (
@@ -19,20 +15,11 @@ export function LanguageMenu({ variant = 'bar' }: { variant?: 'bar' | 'auth' }) 
       <MenuTrigger
         aria-label={t('account.languageButton', { language: t(`languages.${locale}`) })}
         aria-busy={localePending || undefined}
-        className={cn(
-          'flex shrink-0 items-center gap-6 rounded-control text-admin-text-secondary transition-colors outline-none focus-visible:shadow-focus-ring',
-          variant === 'bar'
-            ? 'h-32 px-8 hover:bg-surface-sunken data-[state=open]:bg-surface-sunken'
-            : 'h-32 border border-admin-border-strong bg-surface-default px-12 hover:bg-admin-surface-subtle data-[state=open]:bg-admin-surface-subtle',
-        )}
+        className="flex h-control-default shrink-0 items-center gap-6 rounded-control border border-admin-border-strong bg-surface-default px-12 text-text-primary transition-colors duration-150 outline-none hover:bg-admin-surface-subtle focus-visible:shadow-focus-ring data-[state=open]:bg-admin-surface-subtle"
       >
-        <Globe aria-hidden className="size-16" strokeWidth={1.75} />
-        {variant === 'bar' ? (
-          <span className="fg-label-tab">{t(`languageCodes.${locale}`)}</span>
-        ) : (
-          <span className="fga-body-default font-medium">{t(`languages.${locale}`)}</span>
-        )}
-        <ChevronDown aria-hidden className={variant === 'bar' ? 'size-12' : 'size-16'} strokeWidth={1.75} />
+        <Globe aria-hidden className="size-16 text-admin-text-tertiary" strokeWidth={1.75} />
+        <span className="fga-body-strong">{t(`languages.${locale}`)}</span>
+        <ChevronDown aria-hidden className="size-16 text-admin-text-tertiary" strokeWidth={1.75} />
       </MenuTrigger>
       <MenuContent align="end" label={t('account.language')}>
         <LanguageOptions value={locale} onChange={setLocale} />
@@ -66,57 +53,5 @@ export function LanguageOptions({
         </MenuRadioItem>
       ))}
     </MenuRadioGroup>
-  );
-}
-
-/**
- * Light / dark switch in the top bar (62×30). With the System setting neither is pressed and the one that
- * matches the system is drawn raised.
- */
-export function ThemeSwitch() {
-  const t = useTranslations('shell');
-  const { theme, setTheme } = usePreferences();
-  const options = [
-    {
-      value: 'light' as const,
-      label: t('account.lightTheme'),
-      icon: Sun,
-      systemRaised:
-        'bg-surface-default text-text-primary shadow-card dark:bg-transparent dark:text-admin-text-tertiary dark:shadow-none',
-    },
-    {
-      value: 'dark' as const,
-      label: t('account.darkTheme'),
-      icon: Moon,
-      systemRaised: 'dark:bg-surface-default dark:text-text-primary dark:shadow-card',
-    },
-  ];
-  return (
-    <div
-      role="group"
-      aria-label={t('account.themeSwitch')}
-      className="flex h-28 shrink-0 gap-2 rounded-control bg-surface-sunken p-2"
-    >
-      {options.map((option) => {
-        const pressed = theme === option.value;
-        const Icon = option.icon;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={pressed}
-            aria-label={option.label}
-            onClick={() => setTheme(option.value)}
-            className={cn(
-              'flex h-full w-28 items-center justify-center rounded-cell text-admin-text-tertiary transition-colors outline-none hover:text-text-primary focus-visible:shadow-focus-ring',
-              pressed && 'bg-surface-default text-text-primary shadow-card',
-              theme === 'system' && option.systemRaised,
-            )}
-          >
-            <Icon aria-hidden className="size-16" strokeWidth={1.75} />
-          </button>
-        );
-      })}
-    </div>
   );
 }

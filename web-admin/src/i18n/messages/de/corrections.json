@@ -1,1 +1,184 @@
-{}
+{
+  "title": "Zeitkorrekturen",
+  "description": "Anträge, die Mitarbeitende aus der mobilen App senden",
+  "denied": "Ihre Rolle umfasst keine Korrekturanträge. Fragen Sie die Administration, wenn Sie sie brauchen.",
+  "summary": "{count, plural, one {# Antrag wartet} other {# Anträge warten}} auf eine Entscheidung · ältester vom {oldest}",
+  "summaryCount": "{count, plural, one {# Antrag wartet} other {# Anträge warten}} auf eine Entscheidung",
+  "summaryNone": "Kein Antrag wartet auf eine Entscheidung",
+  "viewsLabel": "Anträge nach Status",
+  "views": {
+    "PENDING": "Offen",
+    "APPROVED": "Genehmigt",
+    "REJECTED": "Abgelehnt",
+    "CANCELLED": "Zurückgezogen",
+    "ALL": "Alle Anträge"
+  },
+  "filters": {
+    "employee": "Mitarbeitende"
+  },
+  "columns": {
+    "employee": "Mitarbeitende",
+    "day": "Arbeitstag",
+    "recorded": "Erfasst",
+    "requested": "Beantragt",
+    "reason": "Grund",
+    "submitted": "Eingereicht",
+    "status": "Status"
+  },
+  "breakShort": "Pause {value}",
+  "noEntry": "Kein Eintrag",
+  "noChange": "Keine Änderung",
+  "field": {
+    "start": "Beginn",
+    "end": "Ende",
+    "break": "Pause"
+  },
+  "items": "{count, plural, one {Antrag} other {Anträge}}",
+  "loading": "Anträge werden geladen…",
+  "emptyFiltered": "Keine Anträge zu diesen Filtern.",
+  "emptyPendingTitle": "Nichts offen",
+  "emptyPendingBody": "Über jeden Korrekturantrag wurde entschieden.",
+  "emptyTitle": "Keine Anträge",
+  "emptyBody": "Anträge erscheinen hier, sobald Mitarbeitende sie aus der App senden.",
+  "reason": {
+    "FORGOT_TO_START": "Einstempeln vergessen",
+    "FORGOT_TO_STOP": "Ausstempeln vergessen",
+    "FORGOT_BREAK": "Pause nicht erfasst",
+    "BATTERY_EMPTY": "Handy-Akku leer",
+    "NO_SIGNAL": "Kein Empfang",
+    "OTHER": "Anderer Grund"
+  },
+  "type": {
+    "MISSING_START": "Beginn fehlt",
+    "MISSING_END": "Ende fehlt",
+    "WRONG_TIMES": "Falsche Zeiten",
+    "WRONG_BREAK": "Falsche Pause"
+  },
+  "review": {
+    "pageTitle": "Korrekturantrag",
+    "loading": "Antrag wird geladen…",
+    "notFoundTitle": "Diesen Antrag gibt es nicht",
+    "notFoundBody": "Er wurde vielleicht entfernt, oder der Link ist falsch.",
+    "backToInbox": "Zurück zu den Zeitkorrekturen",
+    "errorTitle": "Der Antrag konnte nicht geladen werden",
+    "title": "Korrektur für {day}",
+    "subtitle": "{name} · {number} · eingereicht {submitted}",
+    "queueLabel": "Offene Anträge",
+    "changeTitle": "Beantragte Änderung",
+    "applied": "Übernommen",
+    "zoneNote": "Zeiten in der Zeitzone der Mitarbeiterin bzw. des Mitarbeiters ({zone}).",
+    "valueColumn": "Wert",
+    "recordedColumn": "Von der App erfasst",
+    "requestedColumn": "Beantragt",
+    "changeColumn": "Änderung",
+    "changed": "Geändert",
+    "recordedBar": "Erfasst",
+    "requestedBar": "Beantragt",
+    "reasonTitle": "Begründung",
+    "noNote": "Keine Notiz hinzugefügt.",
+    "decisionTitle": "Entscheidung",
+    "message": "Nachricht an die Person",
+    "messageHint": "Wird in der mobilen App angezeigt · {count} von {max} Zeichen",
+    "approve": "Korrektur genehmigen",
+    "reject": "Ablehnen",
+    "shortcuts": "Tastenkürzel: <approve></approve> genehmigen · <reject></reject> ablehnen",
+    "readOnly": "Sie können diesen Antrag ansehen. Zum Entscheiden brauchen Sie die Berechtigung, Korrekturen zu genehmigen.",
+    "conflictTitle": "Über diesen Antrag wurde bereits entschieden",
+    "conflictBody": "Jemand hat den Antrag entschieden oder geändert, nachdem Sie ihn geöffnet haben. Nichts wurde gespeichert. Laden Sie neu, um den aktuellen Stand zu sehen.",
+    "reloadRequest": "Antrag neu laden"
+  },
+  "context": {
+    "title": "Der Tag wie erfasst",
+    "description": "Aus dem Stundenzettel; das Öffnen wird im Audit-Protokoll vermerkt",
+    "loading": "Tag wird geladen…",
+    "unavailable": "Der erfasste Tag konnte nicht geladen werden.",
+    "noSessions": "An diesem Tag wurde keine Arbeitszeit erfasst.",
+    "session": "Arbeitszeit",
+    "sessionAt": "Arbeitszeit auf {site}",
+    "open": "noch offen",
+    "stopLocation": "Standort beim Ausstempeln: {location}",
+    "captured": "erfasst",
+    "accuracy": "±{meters} m",
+    "crewTitle": "Kolonne auf derselben Baustelle",
+    "crewBody": "Ausgestempelt um {time}",
+    "target": "Tagessoll {value} Std."
+  },
+  "flag": {
+    "CORRECTED": "korrigiert",
+    "CROSSES_MIDNIGHT": "über Mitternacht",
+    "BREAK_TOO_SHORT": "Pause zu kurz",
+    "OVER_DAILY_LIMIT": "über der Tageshöchstzeit",
+    "NEEDS_REVIEW": "zu prüfen",
+    "MISSING_CLOCK_OUT": "kein Ausstempeln"
+  },
+  "location": {
+    "CAPTURED": "erfasst",
+    "UNAVAILABLE": "keine GPS-Position",
+    "PERMISSION_DENIED": "Standort ausgeschaltet"
+  },
+  "dayStatus": {
+    "MISSING_CLOCK_OUT": "Ausstempeln fehlt",
+    "CORRECTION_PENDING": "Korrektur offen",
+    "NEEDS_REVIEW": "Zu prüfen",
+    "INCOMPLETE": "Unvollständig"
+  },
+  "effect": {
+    "title": "Auswirkung auf den Stundenzettel",
+    "unknown": "Die neue Summe ist für diesen Antrag nicht bekannt.",
+    "changeLabel": "Tagessumme jetzt {from}, nach Genehmigung {to}",
+    "ifApproved": "{value} Std. nach Genehmigung",
+    "applied": "{day} zeigt jetzt {value} Std.",
+    "appliedNoValue": "Die korrigierten Werte stehen im Stundenzettel.",
+    "unchangedWith": "{day} bleibt bei {value} Std.",
+    "unchanged": "Der Stundenzettel bleibt wie erfasst.",
+    "note": "Tagessumme jetzt und nach Genehmigung, wie das Backend sie berechnet."
+  },
+  "history": {
+    "title": "Verlauf",
+    "PENDING": "Wartet auf Entscheidung",
+    "APPROVED": "Genehmigt",
+    "REJECTED": "Abgelehnt",
+    "CANCELLED": "Von der Person zurückgezogen",
+    "waiting": "Wartet auf Entscheidung",
+    "reviewer": "Prüfung: {name}",
+    "submitted": "Antrag aus der App gesendet",
+    "earlier": "Weitere Anträge dieser Person"
+  },
+  "outcome": {
+    "PENDING": "Wartet auf Entscheidung",
+    "APPROVED": "Genehmigt",
+    "REJECTED": "Abgelehnt",
+    "CANCELLED": "Von der Person zurückgezogen",
+    "PENDINGBy": "Wartet auf {name}",
+    "APPROVEDBy": "Genehmigt von {name}",
+    "REJECTEDBy": "Abgelehnt von {name}",
+    "CANCELLEDBy": "Zurückgezogen von {name}",
+    "message": "Nachricht",
+    "notified": "Die Person wurde in der mobilen App benachrichtigt.",
+    "next": "Nächster offener Antrag",
+    "nextNamed": "Nächster Antrag · {name}"
+  },
+  "approveDialog": {
+    "title": "Diese Korrektur genehmigen?",
+    "subtitle": "Die erfassten Werte bleiben im Audit-Protokoll",
+    "cancel": "Abbrechen",
+    "failed": "Die Korrektur wurde nicht genehmigt",
+    "day": "Arbeitstag",
+    "newTotal": "Neue Tagessumme",
+    "notice": "{name} wird in der mobilen App benachrichtigt."
+  },
+  "rejectDialog": {
+    "title": "Diese Korrektur ablehnen?",
+    "confirm": "Antrag ablehnen",
+    "failed": "Der Antrag wurde nicht abgelehnt",
+    "message": "Nachricht an die Person",
+    "messageRequired": "Nennen Sie den Grund, damit ein besserer Antrag möglich ist.",
+    "messageHint": "Wird in der mobilen App angezeigt · {count} von {max} Zeichen",
+    "notice": "Der erfasste Eintrag bleibt im Stundenzettel. Die Person kann einen neuen Antrag senden."
+  },
+  "toast": {
+    "approved": "Korrektur genehmigt",
+    "approvedWith": "Korrektur genehmigt · {day} zeigt jetzt {value} Std.",
+    "rejected": "Korrektur abgelehnt · die Person wurde benachrichtigt"
+  }
+}

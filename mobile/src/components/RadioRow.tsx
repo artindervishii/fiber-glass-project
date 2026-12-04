@@ -18,10 +18,10 @@ export interface RadioRowProps {
   testID?: string;
 }
 
-const OUTER = 22;
+const OUTER = 20;
 const INNER = 10;
 
-/** Single-choice list row (language, appearance) with the radio at the trailing edge, as on the profile screens. */
+/** Single-choice list row (language, appearance) with the radio at the trailing edge; selected is the brand ink. */
 export function RadioRow({ label, caption, selected, onPress, leading, testID }: RadioRowProps) {
   const theme = useTheme();
   const grouped = useInListGroup();
@@ -39,7 +39,7 @@ export function RadioRow({ label, caption, selected, onPress, leading, testID }:
         styles.row,
         {
           gap: theme.space[12],
-          minHeight: theme.size.button + theme.space[8],
+          minHeight: theme.size.listRow,
           paddingVertical: theme.space[12],
           backgroundColor: pressed ? theme.colors.surfacePressed : undefined,
         },
@@ -50,7 +50,7 @@ export function RadioRow({ label, caption, selected, onPress, leading, testID }:
       <View style={styles.texts}>
         <Text variant="bodyStrong">{label}</Text>
         {caption ? (
-          <Text variant="labelCaption" color="textTertiary">
+          <Text variant="labelCaption" color="textSecondary">
             {caption}
           </Text>
         ) : null}
@@ -58,10 +58,10 @@ export function RadioRow({ label, caption, selected, onPress, leading, testID }:
       <View
         style={[
           styles.outer,
-          { borderColor: selected ? theme.colors.accentDefault : theme.colors.borderStrong },
+          { borderColor: selected ? theme.colors.actionPrimary : theme.colors.borderStrong },
         ]}
       >
-        {selected ? <View style={[styles.inner, { backgroundColor: theme.colors.accentDefault }]} /> : null}
+        {selected ? <View style={[styles.inner, { backgroundColor: theme.colors.actionPrimary }]} /> : null}
       </View>
     </Pressable>
   );

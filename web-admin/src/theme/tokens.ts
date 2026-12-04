@@ -210,7 +210,7 @@ export const themeKeys = {
     'sidebar-expanded',
   ],
   radius: ['none', 'cell', 'control', 'menu', 'card', 'dialog', 'full'],
-  shadow: ['card', 'overlay', 'focus-ring', 'input-focus-ring'],
+  shadow: ['card', 'overlay', 'focus-ring', 'input-focus-ring', 'tab-rule'],
   textStyle: [
     'fga-display-kpi',
     'fga-heading-page',

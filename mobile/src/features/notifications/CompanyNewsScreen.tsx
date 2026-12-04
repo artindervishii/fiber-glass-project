@@ -3,7 +3,19 @@ import { CalendarDays, MapPin, Megaphone } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AppButton, Card, Icon, IconTile, Screen, ScreenHeader, Skeleton, Text } from '@/components';
+import { isApiError, useErrorMessage } from '@/api';
+import {
+  AppButton,
+  Card,
+  Icon,
+  IconTile,
+  InlineBanner,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  StatusChip,
+  Text,
+} from '@/components';
 import { QueryView } from '@/features/hours/components/QueryView';
 import { formatDateTime } from '@/features/hours/datetime';
 import { useMyProfile } from '@/features/profile/api';
@@ -11,7 +23,8 @@ import { isLanguage } from '@/i18n';
 import { formatTime, formatWeekdayDate } from '@/i18n/format';
 import { useTheme } from '@/theme';
 
-import { useAnnouncement } from './api';
+import { useAnnouncement, useConfirmAnnouncement } from './api';
+import { confirmedCaption, priorityChip } from './presentation';
 import type { Announcement } from './types';
 
 /** Company news detail (notifications/company-news). */
@@ -23,7 +36,7 @@ export function CompanyNewsScreen({ id }: { id: string }) {
   return (
     <Screen
       header={<ScreenHeader title={t('news.title')} onBack={() => router.back()} />}
-      footer={<AppButton label={t('news.gotIt')} onPress={() => router.back()} testID="news-got-it" />}
+      footer={<NewsFooter id={id} announcement={announcement.data} onDone={() => router.back()} />}
       testID="company-news"
     >
       <QueryView
@@ -52,7 +65,10 @@ function News({ announcement }: { announcement: Announcement }) {
   const audience =
     announcement.audience === 'ALL'
       ? t('news.allCrews')
-      : announcement.teams.map((team) => team.name).join(', ');
+      : announcement.audience === 'TEAMS' && announcement.teams.length > 0
+        ? announcement.teams.map((team) => team.name).join(', ')
+        : t('news.sentToYou');
+  const chip = priorityChip(announcement.priority, language);
   const start = announcement.eventStartsAt;
   const end = announcement.eventEndsAt;
   const author = [announcement.publishedByName, announcement.publishedByJobTitle].filter(Boolean).join(' · ');
@@ -68,6 +84,9 @@ function News({ announcement }: { announcement: Announcement }) {
           </Text>
         </View>
       </View>
+      {chip ? (
+        <StatusChip label={chip.label} tone={chip.tone} icon={chip.icon} testID="news-priority" />
+      ) : null}
       <Text variant="headingH1" accessibilityRole="header">
         {announcement.title}
       </Text>
@@ -114,6 +133,62 @@ function News({ announcement }: { announcement: Announcement }) {
           {author}
         </Text>
       ) : null}
+    </>
+  );
+}
+
+/**
+ * "Confirm I've read it" while the office waits for a confirmation, then when it was confirmed. There is
+ * no outbox for this: offline, the press fails at once and says that a connection is needed.
+ */
+function NewsFooter({
+  id,
+  announcement,
+  onDone,
+}: {
+  id: string;
+  announcement: Announcement | undefined;
+  onDone: () => void;
+}) {
+  const { t, i18n } = useTranslation('notifications');
+  const message = useErrorMessage();
+  const confirm = useConfirmAnnouncement(id);
+  const timeZone = useMyProfile().data?.timeZone;
+  const language = isLanguage(i18n.language) ? i18n.language : undefined;
+
+  if (announcement?.confirmationRequested && !announcement.confirmedAt) {
+    const error = confirm.error;
+    const offline = isApiError(error) && error.kind === 'network';
+    return (
+      <>
+        {error ? (
+          <InlineBanner
+            tone={offline ? 'offline' : 'danger'}
+            title={offline ? t('news.confirmOffline') : message(error)}
+            testID="news-confirm-error"
+          />
+        ) : (
+          <Text variant="bodySmall" color="textSecondary">
+            {t('news.confirmPrompt')}
+          </Text>
+        )}
+        <AppButton
+          label={t('news.confirm')}
+          loading={confirm.isPending}
+          onPress={() => confirm.mutate()}
+          testID="news-confirm"
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      {announcement?.confirmedAt ? (
+        <Text variant="bodySmall" color="textSecondary" testID="news-confirmed">
+          {confirmedCaption(announcement.confirmedAt, { timeZone, language })}
+        </Text>
+      ) : null}
+      <AppButton label={t('news.gotIt')} onPress={onDone} testID="news-got-it" />
     </>
   );
 }

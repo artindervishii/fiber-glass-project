@@ -3,22 +3,24 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { Tabs as TabsPrimitive } from 'radix-ui';
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import { Counter } from '../data/Counter';
 
 /*
- * Tabs: 24 px apart on a bottom border, all FGA/Body/Strong; the active tab is primary text with a 2 px ink
- * underline and a tinted counter, the others tertiary with a grey counter.
+ * Tabs: 24 px apart on a bottom rule, all FGA/Body/Strong; the active tab is primary text with a 2 px ink
+ * underline and a tinted counter, the others tertiary with a grey counter. The rule is an inset shadow (not a
+ * border the tabs overlap with a negative margin), so the row scrolls sideways on narrow screens without
+ * overflowing vertically; the focus ring is drawn inside the tab, where the scrolling row cannot clip it.
  */
 
 const tabClasses = cn(
-  'relative -mb-px inline-flex h-40 shrink-0 items-center gap-6 rounded-t-cell border-b-2 border-transparent fga-body-strong whitespace-nowrap text-admin-text-tertiary transition-colors duration-150 outline-none',
-  'hover:text-text-primary focus-visible:shadow-focus-ring',
+  'relative inline-flex h-40 shrink-0 items-center gap-6 rounded-t-cell border-b-2 border-transparent fga-body-strong whitespace-nowrap text-admin-text-tertiary transition-colors duration-150 outline-none',
+  'hover:text-text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus focus-visible:outline-solid',
 );
 const activeClasses = 'border-text-primary text-text-primary';
 
-const listClasses = 'flex items-end gap-24 overflow-x-auto border-b border-admin-border-default';
+const listClasses = 'relative flex items-end gap-24 overflow-x-auto overflow-y-hidden shadow-tab-rule';
 
 export interface TabItem<V extends string = string> {
   value: V;
@@ -108,8 +110,20 @@ export function TabLinks({
   className?: string;
   'aria-label': string;
 }) {
+  const navRef = useRef<HTMLElement>(null);
+  const activeHref = items.find((item) => item.active)?.href;
+  // On a narrow screen the row scrolls sideways: bring the open page's tab into view, without moving the page.
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !link) return;
+    const row = nav.getBoundingClientRect();
+    const tab = link.getBoundingClientRect();
+    if (tab.left < row.left) nav.scrollLeft += tab.left - row.left;
+    else if (tab.right > row.right) nav.scrollLeft += tab.right - row.right;
+  }, [activeHref]);
   return (
-    <nav className={cn(listClasses, className)} {...aria}>
+    <nav ref={navRef} className={cn(listClasses, className)} {...aria}>
       {items.map((item) => (
         <Link
           key={item.href}

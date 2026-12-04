@@ -109,14 +109,7 @@ export function ForgotPasswordForm() {
             />
           </Field>
         </fieldset>
-        <Button
-          type="submit"
-          variant="primary"
-          size="large"
-          fullWidth
-          loading={send.isPending}
-          className="fg-body-small"
-        >
+        <Button type="submit" variant="primary" size="large" fullWidth loading={send.isPending}>
           {send.isPending ? t('sending') : t('submit')}
         </Button>
       </form>
@@ -165,7 +158,7 @@ function ResetLinkSent({
         subtitle={t('sentBody', { login })}
       />
       {notice ? <NoticeBanner notice={notice} /> : null}
-      <Button asChild variant="primary" size="large" fullWidth className="fg-body-small">
+      <Button asChild variant="primary" size="large" fullWidth>
         <Link href={AUTH_ROUTES.signIn}>{t('backToSignIn')}</Link>
       </Button>
       <p className="flex flex-wrap items-center justify-center gap-x-8 fga-body-default text-admin-text-tertiary">

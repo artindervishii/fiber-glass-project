@@ -1,1 +1,56 @@
-{}
+{
+  "title": "Urlaubskalender",
+  "description": "Genehmigter und beantragter Urlaub der Mitarbeitenden in Ihren Teams · Feiertage je nach Region der Person",
+  "denied": "Ihre Rolle umfasst den Urlaubskalender nicht. Fragen Sie die Administration, wenn Sie ihn brauchen.",
+  "previousMonth": "Vorheriger Monat",
+  "nextMonth": "Nächster Monat",
+  "previousWeek": "Vorherige Woche",
+  "nextWeek": "Nächste Woche",
+  "today": "Heute",
+  "modeLabel": "Kalenderansicht",
+  "month": "Monat",
+  "week": "Woche",
+  "search": "Mitarbeitende suchen",
+  "showPending": "Beantragte zeigen",
+  "loading": "Urlaubskalender wird geladen…",
+  "failed": "Der Urlaubskalender konnte nicht geladen werden",
+  "emptyFiltered": "Keine Mitarbeitenden zu diesen Filtern.",
+  "emptyTitle": "Keine Mitarbeitenden",
+  "emptyBody": "In Ihren Teams ist in diesem Zeitraum niemand beschäftigt.",
+  "gridLabel": "Urlaubskalender · {period}",
+  "items": "{count, plural, one {Person} other {Personen}}",
+  "holidays": "Feiertage: {list}",
+  "legend": {
+    "annual": "Erholungsurlaub",
+    "sick": "Krankmeldung",
+    "other": "Unbezahlt / sonstige",
+    "pending": "Beantragt",
+    "holiday": "Wochenende oder Feiertag"
+  },
+  "grid": {
+    "employee": "Mitarbeitende",
+    "today": "heute",
+    "noTeam": "Kein Team",
+    "availability": "Wer ist verfügbar?",
+    "availabilityOf": "Wer ist in {team} verfügbar?",
+    "barApproved": "{name}: {type}, genehmigt, {range}",
+    "barPending": "{name}: {type}, beantragt, {range}",
+    "thisRequest": "Dieser Antrag {range}",
+    "pendingShort": "Beantragt"
+  },
+  "availability": {
+    "title": "{team} · {day}",
+    "close": "Schließen",
+    "previousDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag",
+    "holiday": "Feiertag: {name}",
+    "holidayBody": "An Feiertagen zählen keine Urlaubstage.",
+    "weekend": "Wochenende",
+    "weekendBody": "Wer am Wochenende arbeitet, hängt vom Arbeitszeitmodell der Person ab.",
+    "approved": "Genehmigter Urlaub",
+    "pending": "Offene Anträge",
+    "available": "Nicht im Urlaub",
+    "nobody": "Niemand",
+    "note": "Nur aus dem Urlaubskalender: Anwesenheit und Arbeitszeitmodelle sind nicht Teil dieser Liste."
+  }
+}

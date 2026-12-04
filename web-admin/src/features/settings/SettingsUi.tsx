@@ -10,8 +10,8 @@ import { Input } from '@/components/form/Input';
 import { cn } from '@/lib/cn';
 
 /*
- * Building blocks of the Settings pages (15 Settings): a section header with the save status, cards of
- * rows with the label and hint on the left and the control on the right, and a bar to save or discard.
+ * Building blocks of the Settings pages: a section header with the save status, cards of rows with the label and
+ * hint on the left and the control on the right, and a floating bar to save or discard.
  */
 
 export type SaveStatus = 'saved' | 'unsaved' | 'saving';
@@ -29,7 +29,7 @@ export function SettingsSectionHeader({
   return (
     <header className="flex flex-wrap items-start justify-between gap-x-24 gap-y-4">
       <div className="flex min-w-0 flex-col gap-2">
-        <h2 className="fga-heading-dialog text-text-primary">{title}</h2>
+        <h2 className="fga-heading-section text-text-primary">{title}</h2>
         <p className="fga-body-default text-admin-text-tertiary">{description}</p>
       </div>
       {status ? (
@@ -80,8 +80,8 @@ export function SettingRow({ label, hint, error, children, className }: SettingR
       <div
         className={cn('flex flex-wrap items-center justify-between gap-x-24 gap-y-8 px-16 py-12', className)}
       >
-        <div className="flex min-w-0 flex-1 basis-120 flex-col gap-2">
-          <label htmlFor={id} className="fga-body-default text-text-primary">
+        <div className="flex min-w-0 flex-1 basis-setting-label flex-col gap-2">
+          <label htmlFor={id} className="fga-body-strong text-text-primary">
             {label}
           </label>
           {hint ? (
@@ -144,7 +144,7 @@ export function SaveBar({
   const t = useTranslations('settings');
   if (!visible) return null;
   return (
-    <div className="sticky bottom-16 z-10 flex flex-wrap items-center justify-between gap-12 rounded-card border border-admin-border-default bg-surface-default px-16 py-8 shadow-overlay">
+    <div className="sticky bottom-16 z-10 flex flex-wrap items-center justify-between gap-12 rounded-card border border-admin-border-default bg-surface-raised py-8 pr-8 pl-16 shadow-overlay motion-safe:animate-fade-in">
       <p className="fga-body-default text-admin-text-secondary">{t('status.unsavedHint')}</p>
       <div className="flex items-center gap-8">
         <Button onClick={onDiscard} disabled={saving}>
