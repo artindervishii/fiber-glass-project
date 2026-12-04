@@ -419,8 +419,8 @@ function TeamPicker({
             <li
               key={team.id}
               className={cn(
-                'py-10 flex flex-col gap-8 px-12 tablet:flex-row tablet:items-center tablet:justify-between',
-                pick && 'bg-admin-selected',
+                'flex flex-col gap-8 px-12 py-8 tablet:flex-row tablet:items-center tablet:justify-between',
+                pick && 'bg-admin-surface-subtle',
               )}
             >
               <div className="flex min-w-0 items-start gap-8">

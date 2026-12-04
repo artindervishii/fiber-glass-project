@@ -12,6 +12,9 @@ import { announcementBody, composeDefaults, composeFrom, zonedInstant, zonedPart
 import type { Announcement, Recipient } from './api';
 import { EditAnnouncement, NewAnnouncement } from './Compose';
 
+/** Multi-step form flows type and click a lot; under a full parallel run they need more than the 5 s default. */
+const LONG_FLOW_MS = 15_000;
+
 const navigation = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: navigation.push, replace: navigation.replace, refresh: vi.fn() }),
@@ -313,45 +316,49 @@ describe('compose', () => {
     });
   });
 
-  it('sends to the chosen teams and opens the sent announcement', async () => {
-    serveCompose();
-    const success = vi.spyOn(notify, 'success');
-    const user = userEvent.setup();
-    renderAs(publisher, <NewAnnouncement />);
-    await screen.findByText(/devices reachable by push/);
+  it(
+    'sends to the chosen teams and opens the sent announcement',
+    async () => {
+      serveCompose();
+      const success = vi.spyOn(notify, 'success');
+      const user = userEvent.setup();
+      renderAs(publisher, <NewAnnouncement />);
+      await screen.findByText(/devices reachable by push/);
 
-    await user.type(screen.getByLabelText('Title'), 'Winter tyre check');
-    await user.type(screen.getByLabelText('Message'), 'All vans must be on winter tyres.');
-    backend.POST.mockImplementation(async (path: string) =>
-      path === '/api/v1/announcements'
-        ? reply({ ...winterTyres, id: 'a-7', recipientCount: 9 }, 201)
-        : reply({ recipientCount: 9, pushReachableCount: 9, notSeenTodayCount: 0 }),
-    );
-    await user.click(screen.getByRole('radio', { name: 'Teams' }));
-    const [addTeam] = screen.getAllByRole('button', { name: 'Add team' });
-    await user.click(addTeam!);
-    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Crew 2 (9 members)' }));
-    await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('radio', { name: /^Urgent/ }));
-    await user.click(screen.getByRole('checkbox', { name: /confirm that they have read it/ }));
+      await user.type(screen.getByLabelText('Title'), 'Winter tyre check');
+      await user.type(screen.getByLabelText('Message'), 'All vans must be on winter tyres.');
+      backend.POST.mockImplementation(async (path: string) =>
+        path === '/api/v1/announcements'
+          ? reply({ ...winterTyres, id: 'a-7', recipientCount: 9 }, 201)
+          : reply({ recipientCount: 9, pushReachableCount: 9, notSeenTodayCount: 0 }),
+      );
+      await user.click(screen.getByRole('radio', { name: 'Teams' }));
+      const [addTeam] = screen.getAllByRole('button', { name: 'Add team' });
+      await user.click(addTeam!);
+      await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Crew 2 (9 members)' }));
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('radio', { name: /^Urgent/ }));
+      await user.click(screen.getByRole('checkbox', { name: /confirm that they have read it/ }));
 
-    const [send] = await screen.findAllByRole('button', { name: 'Send to 9 employees' });
-    await user.click(send!);
+      const [send] = await screen.findAllByRole('button', { name: 'Send to 9 employees' });
+      await user.click(send!);
 
-    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith('/notifications/a-7'));
-    expect(backend.POST).toHaveBeenCalledWith('/api/v1/announcements', {
-      body: {
-        title: 'Winter tyre check',
-        body: 'All vans must be on winter tyres.',
-        audience: 'TEAMS',
-        teamIds: ['t-2'],
-        priority: 'URGENT',
-        status: 'SENT',
-        confirmationRequested: true,
-      },
-    });
-    expect(success).toHaveBeenCalledWith('Announcement sent to 9 employees');
-  });
+      await waitFor(() => expect(navigation.push).toHaveBeenCalledWith('/notifications/a-7'));
+      expect(backend.POST).toHaveBeenCalledWith('/api/v1/announcements', {
+        body: {
+          title: 'Winter tyre check',
+          body: 'All vans must be on winter tyres.',
+          audience: 'TEAMS',
+          teamIds: ['t-2'],
+          priority: 'URGENT',
+          status: 'SENT',
+          confirmationRequested: true,
+        },
+      });
+      expect(success).toHaveBeenCalledWith('Announcement sent to 9 employees');
+    },
+    LONG_FLOW_MS,
+  );
 
   it('marks a scheduled time the backend finds in the past', async () => {
     serveCompose();

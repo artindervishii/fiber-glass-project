@@ -398,12 +398,12 @@ function SitesCard({
         cell: ({ row }) =>
           isLocated(row.original) ? (
             <span className="inline-flex items-center gap-4 whitespace-nowrap">
-              <MapPin aria-hidden className="size-14 text-admin-text-tertiary" strokeWidth={1.75} />
+              <MapPin aria-hidden className="size-16 text-admin-text-tertiary" strokeWidth={1.75} />
               {t('sites.located')}
             </span>
           ) : (
             <span className="inline-flex items-center gap-4 whitespace-nowrap text-admin-text-tertiary">
-              <MapPinOff aria-hidden className="size-14" strokeWidth={1.75} />
+              <MapPinOff aria-hidden className="size-16" strokeWidth={1.75} />
               {t('sites.noPin')}
             </span>
           ),

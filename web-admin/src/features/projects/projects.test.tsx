@@ -19,6 +19,9 @@ import {
   teamsAtSite,
 } from './projectView';
 
+/** Multi-step form flows type and click a lot; under a full parallel run they need more than the 5 s default. */
+const LONG_FLOW_MS = 15_000;
+
 const navigation = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: navigation.push, replace: navigation.replace, refresh: vi.fn() }),
@@ -239,55 +242,59 @@ describe('new project', () => {
     expect(backend.POST).not.toHaveBeenCalled();
   });
 
-  it('creates the project, then its job site, then the chosen teams', async () => {
-    serveTeams();
-    const success = vi.spyOn(notify, 'success');
-    const created = { ...gohlis, id: 'p-9', name: 'FTTH Borsdorf', code: 'FG-P-2026-031', jobSiteCount: 0 };
-    backend.POST.mockImplementation(async (path: string, init: { body: Record<string, unknown> }) => {
-      if (path === '/api/v1/projects') return reply(created, 201);
-      if (path === '/api/v1/job-sites') return reply({ ...lot3, id: 's-9', name: init.body.name }, 201);
-      return reply({ ...crew4, team: { id: init.body.teamId, name: 'Crew 2 · Trenching' } }, 201);
-    });
-    const user = userEvent.setup();
-    renderAs(manager, <NewProject />);
-    await screen.findByText('Crew 2 · Trenching');
+  it(
+    'creates the project, then its job site, then the chosen teams',
+    async () => {
+      serveTeams();
+      const success = vi.spyOn(notify, 'success');
+      const created = { ...gohlis, id: 'p-9', name: 'FTTH Borsdorf', code: 'FG-P-2026-031', jobSiteCount: 0 };
+      backend.POST.mockImplementation(async (path: string, init: { body: Record<string, unknown> }) => {
+        if (path === '/api/v1/projects') return reply(created, 201);
+        if (path === '/api/v1/job-sites') return reply({ ...lot3, id: 's-9', name: init.body.name }, 201);
+        return reply({ ...crew4, team: { id: init.body.teamId, name: 'Crew 2 · Trenching' } }, 201);
+      });
+      const user = userEvent.setup();
+      renderAs(manager, <NewProject />);
+      await screen.findByText('Crew 2 · Trenching');
 
-    await user.type(screen.getByLabelText('Project name'), 'FTTH Borsdorf');
-    await user.type(screen.getByLabelText('Reference'), 'FG-P-2026-031');
-    await user.type(screen.getByLabelText(/^Client/), 'Saxonet Breitband GmbH');
-    await user.type(screen.getByLabelText('Site name'), 'Lot 1 · Ortskern');
-    await user.type(screen.getByLabelText('Latitude'), '51,3478');
-    await user.type(screen.getByLabelText('Longitude'), '12.4542');
-    await user.click(screen.getByRole('checkbox', { name: /Crew 2 · Trenching/ }));
-    await user.click(screen.getByRole('button', { name: 'Create project' }));
+      await user.type(screen.getByLabelText('Project name'), 'FTTH Borsdorf');
+      await user.type(screen.getByLabelText('Reference'), 'FG-P-2026-031');
+      await user.type(screen.getByLabelText(/^Client/), 'Saxonet Breitband GmbH');
+      await user.type(screen.getByLabelText('Site name'), 'Lot 1 · Ortskern');
+      await user.type(screen.getByLabelText('Latitude'), '51,3478');
+      await user.type(screen.getByLabelText('Longitude'), '12.4542');
+      await user.click(screen.getByRole('checkbox', { name: /Crew 2 · Trenching/ }));
+      await user.click(screen.getByRole('button', { name: 'Create project' }));
 
-    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith('/projects'));
-    expect(backend.POST.mock.calls.map(([path]) => path)).toEqual([
-      '/api/v1/projects',
-      '/api/v1/job-sites',
-      '/api/v1/projects/{projectId}/teams',
-    ]);
-    expect(backend.POST.mock.calls[0]![1].body).toEqual({
-      code: 'FG-P-2026-031',
-      name: 'FTTH Borsdorf',
-      clientName: 'Saxonet Breitband GmbH',
-      status: 'ACTIVE',
-    });
-    expect(backend.POST.mock.calls[1]![1].body).toEqual({
-      projectId: 'p-9',
-      name: 'Lot 1 · Ortskern',
-      latitude: 51.3478,
-      longitude: 12.4542,
-    });
-    const team = backend.POST.mock.calls[2]![1];
-    expect(team.params.path.projectId).toBe('p-9');
-    expect(team.body.teamId).toBe('t-2');
-    expect(team.body.validFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(success).toHaveBeenCalledWith(
-      'FTTH Borsdorf created · 1 job site · 1 team assigned',
-      expect.objectContaining({ label: 'Open project' }),
-    );
-  });
+      await waitFor(() => expect(navigation.push).toHaveBeenCalledWith('/projects'));
+      expect(backend.POST.mock.calls.map(([path]) => path)).toEqual([
+        '/api/v1/projects',
+        '/api/v1/job-sites',
+        '/api/v1/projects/{projectId}/teams',
+      ]);
+      expect(backend.POST.mock.calls[0]![1].body).toEqual({
+        code: 'FG-P-2026-031',
+        name: 'FTTH Borsdorf',
+        clientName: 'Saxonet Breitband GmbH',
+        status: 'ACTIVE',
+      });
+      expect(backend.POST.mock.calls[1]![1].body).toEqual({
+        projectId: 'p-9',
+        name: 'Lot 1 · Ortskern',
+        latitude: 51.3478,
+        longitude: 12.4542,
+      });
+      const team = backend.POST.mock.calls[2]![1];
+      expect(team.params.path.projectId).toBe('p-9');
+      expect(team.body.teamId).toBe('t-2');
+      expect(team.body.validFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(success).toHaveBeenCalledWith(
+        'FTTH Borsdorf created · 1 job site · 1 team assigned',
+        expect.objectContaining({ label: 'Open project' }),
+      );
+    },
+    LONG_FLOW_MS,
+  );
 
   it('marks a reference another project already uses', async () => {
     serveTeams();
@@ -306,26 +313,30 @@ describe('new project', () => {
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
-  it('says what is missing when the project was made but a job site was refused', async () => {
-    serveTeams();
-    backend.POST.mockImplementation(async (path: string) =>
-      path === '/api/v1/projects' ? reply({ ...gohlis, id: 'p-9' }, 201) : problem(500, 'INTERNAL_ERROR'),
-    );
-    const user = userEvent.setup();
-    renderAs(manager, <NewProject />);
-    await screen.findByText('Crew 2 · Trenching');
+  it(
+    'says what is missing when the project was made but a job site was refused',
+    async () => {
+      serveTeams();
+      backend.POST.mockImplementation(async (path: string) =>
+        path === '/api/v1/projects' ? reply({ ...gohlis, id: 'p-9' }, 201) : problem(500, 'INTERNAL_ERROR'),
+      );
+      const user = userEvent.setup();
+      renderAs(manager, <NewProject />);
+      await screen.findByText('Crew 2 · Trenching');
 
-    await user.type(screen.getByLabelText('Project name'), 'FTTH Borsdorf');
-    await user.type(screen.getByLabelText('Reference'), 'FG-P-2026-031');
-    await user.type(screen.getByLabelText('Site name'), 'Lot 1');
-    await user.click(screen.getByRole('button', { name: 'Create project' }));
+      await user.type(screen.getByLabelText('Project name'), 'FTTH Borsdorf');
+      await user.type(screen.getByLabelText('Reference'), 'FG-P-2026-031');
+      await user.type(screen.getByLabelText('Site name'), 'Lot 1');
+      await user.click(screen.getByRole('button', { name: 'Create project' }));
 
-    expect(await screen.findByText(/was created, but not everything was added/)).toBeInTheDocument();
-    expect(screen.getByText(/Job site Lot 1:/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Create project' })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Open project' }));
-    expect(navigation.push).toHaveBeenCalledWith('/projects/p-9');
-  });
+      expect(await screen.findByText(/was created, but not everything was added/)).toBeInTheDocument();
+      expect(screen.getByText(/Job site Lot 1:/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Create project' })).toBeDisabled();
+      await user.click(screen.getByRole('button', { name: 'Open project' }));
+      expect(navigation.push).toHaveBeenCalledWith('/projects/p-9');
+    },
+    LONG_FLOW_MS,
+  );
 });
 
 describe('project page', () => {

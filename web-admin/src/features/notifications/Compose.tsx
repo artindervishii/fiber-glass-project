@@ -581,7 +581,7 @@ function AudienceLine({ preview }: { preview: ReturnType<typeof useAudiencePrevi
   }
   return (
     <p role="status" className="flex items-center gap-6 fga-caption text-admin-text-tertiary">
-      <UsersRound aria-hidden className="size-14 shrink-0" strokeWidth={1.75} />
+      <UsersRound aria-hidden className="size-16 shrink-0" strokeWidth={1.75} />
       <span>{content}</span>
     </p>
   );
