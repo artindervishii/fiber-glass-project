@@ -190,8 +190,6 @@ export function ScheduleList() {
       <Card flush>
         <DataTable
           label={t('label')}
-          // No toolbar above the header: a sticky header would sit over the first row inside the card.
-          stickyHeader={false}
           columns={columns}
           data={list.data?.items ?? NO_ROWS}
           getRowId={(row) => row.id}
