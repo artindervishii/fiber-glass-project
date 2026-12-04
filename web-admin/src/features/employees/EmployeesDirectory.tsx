@@ -1,0 +1,399 @@
+'use client';
+
+import type { RowSelectionState } from '@tanstack/react-table';
+import { Clock, Plus, UserCheck, UserX, UsersRound } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useTimeZone, useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/button/Button';
+import { EmptyState, NoResults } from '@/components/feedback/States';
+import { StatusBadge } from '@/components/feedback/StatusBadge';
+import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
+import { Tabs } from '@/components/navigation/Tabs';
+import { BulkBar } from '@/components/table/BulkBar';
+import { EmptyValue, PersonCell } from '@/components/table/cells';
+import { ColumnsMenu, DataTable, dataTableColumns } from '@/components/table/DataTable';
+import { FilterBar } from '@/components/table/FilterBar';
+import { MenuItem, MenuSeparator } from '@/components/overlay/Menu';
+import { PermissionDenied } from '@/features/shell';
+import { DEFAULT_PAGE_SIZE, fromSortParam, type SortState } from '@/lib/api/pagination';
+import { canForOthers } from '@/lib/auth/access';
+import { useAccess, useCan } from '@/lib/auth/AccessProvider';
+import { recordRoutes } from '@/lib/routes/records';
+import { todayIn } from '@/components/date/dates';
+import { useTeamOptions } from '../teams/api';
+import { ActivateDialog, DeactivateDialog } from './AccountDialogs';
+import {
+  EMPLOYEE_SORT_FIELDS,
+  type EmployeeSortField,
+  type EmployeeSummary,
+  useEmployeeCount,
+  useEmployees,
+  useRoles,
+} from './api';
+import { BulkAssignTeamDialog, BulkDeactivateDialog } from './BulkDialogs';
+import { ChoiceFilter } from './ChoiceFilter';
+import { useQueryParams, useSearchParam } from './useQueryParams';
+
+type StatusTab = 'active' | 'inactive' | 'all';
+const STATUS_TABS: readonly StatusTab[] = ['active', 'inactive', 'all'];
+const DEFAULT_SORT: SortState<EmployeeSortField> = { field: 'lastName', direction: 'asc' };
+const HIDEABLE = ['employeeNumber', 'jobTitle', 'team', 'supervisor', 'status'] as const;
+
+/** Employees (04): the directory with status tabs, search, team and role filters, and bulk actions. */
+export function EmployeesDirectory() {
+  const t = useTranslations('employees');
+  const tNav = useTranslations('shell.nav');
+  const access = useAccess();
+  if (
+    !canForOthers(access, 'employees.read') &&
+    !access.permissions.some((p) => p.code === 'employees.manage')
+  ) {
+    return (
+      <PageBody>
+        <PermissionDenied area={tNav('employees')}>{t('denied')}</PermissionDenied>
+      </PageBody>
+    );
+  }
+  return <Directory />;
+}
+
+function Directory() {
+  const t = useTranslations('employees');
+  const router = useRouter();
+  const can = useCan();
+  const timeZone = useTimeZone() ?? 'UTC';
+  const params = useQueryParams();
+  const canManage = can('employees.manage');
+  const canManageTeams = can('teams.manage');
+  const canSeeHours = can('timesheets.read', 'TEAM');
+
+  const status = (STATUS_TABS as readonly string[]).includes(params.get('status') ?? '')
+    ? (params.get('status') as StatusTab)
+    : 'active';
+  const teamId = params.get('team');
+  const role = params.get('role');
+  const page = params.getNumber('page', 0);
+  const size = params.getNumber('size', DEFAULT_PAGE_SIZE);
+  const sort = fromSortParam(params.get('sort'), EMPLOYEE_SORT_FIELDS) ?? DEFAULT_SORT;
+  const [selection, setSelection] = useState<RowSelectionState>({});
+  const {
+    text: searchText,
+    setText: setSearchText,
+    applied: searchApplied,
+  } = useSearchParam(params, { onChange: () => setSelection({}) });
+
+  const [visibility, setVisibility] = useState<Record<string, boolean>>({});
+  const [deactivating, setDeactivating] = useState<EmployeeSummary>();
+  const [activating, setActivating] = useState<EmployeeSummary>();
+  const [bulk, setBulk] = useState<'team' | 'deactivate'>();
+
+  const query = {
+    page,
+    size,
+    sort,
+    search: searchApplied || undefined,
+    teamId,
+    role,
+    active: status === 'all' ? undefined : status === 'active',
+  };
+  const list = useEmployees(query);
+  const activeCount = useEmployeeCount(true);
+  const inactiveCount = useEmployeeCount(false);
+  const teams = useTeamOptions();
+  const roles = useRoles(canManage || can('roles.manage'));
+
+  const supervisorsByTeam = useMemo(
+    () =>
+      new Map(
+        (teams.data ?? []).map((team) => [team.id, team.supervisors.map((s) => s.displayName).join(', ')]),
+      ),
+    [teams.data],
+  );
+
+  const setFilter = (changes: Record<string, string | number | undefined>) => {
+    setSelection({});
+    params.set({ ...changes, page: undefined });
+  };
+
+  const rows = list.data?.items ?? [];
+  const selectedRows = rows.filter((row) => selection[row.id]);
+  const filtered = Boolean(searchApplied || teamId || role);
+
+  const columns = useMemo(() => {
+    const helper = dataTableColumns<EmployeeSummary>();
+    return helper.columns([
+      helper.accessor('lastName', {
+        id: 'lastName',
+        header: t('columns.employee'),
+        meta: { className: 'min-w-56' },
+        cell: ({ row }) => (
+          <Link
+            href={recordRoutes.employee(row.original.id)}
+            className="block rounded-cell outline-none focus-visible:shadow-focus-ring"
+          >
+            <PersonCell name={row.original.displayName} secondary={row.original.email} />
+          </Link>
+        ),
+      }),
+      helper.accessor('employeeNumber', {
+        id: 'employeeNumber',
+        header: t('columns.number'),
+        cell: ({ getValue }) => <span className="whitespace-nowrap tabular-nums">{getValue()}</span>,
+      }),
+      helper.accessor('jobTitle', {
+        id: 'jobTitle',
+        header: t('columns.jobTitle'),
+        enableSorting: false,
+        cell: ({ getValue }) => getValue() ?? <EmptyValue label={t('none')} />,
+      }),
+      helper.display({
+        id: 'team',
+        header: t('columns.team'),
+        cell: ({ row }) =>
+          row.original.team ? (
+            <span className="whitespace-nowrap">{row.original.team.name}</span>
+          ) : (
+            <EmptyValue label={t('noTeam')} />
+          ),
+      }),
+      helper.display({
+        id: 'supervisor',
+        header: t('columns.supervisor'),
+        cell: ({ row }) => {
+          const names = row.original.team ? supervisorsByTeam.get(row.original.team.id) : undefined;
+          return names ? (
+            <span className="whitespace-nowrap">{names}</span>
+          ) : (
+            <EmptyValue label={t('none')} />
+          );
+        },
+      }),
+      helper.display({
+        id: 'status',
+        header: t('columns.status'),
+        cell: ({ row }) => <StatusBadge status={row.original.active ? 'ACTIVE' : 'INACTIVE'} />,
+      }),
+    ]);
+  }, [supervisorsByTeam, t]);
+
+  const columnLabels = HIDEABLE.map((id) => ({
+    id,
+    label: t(`columns.${id === 'employeeNumber' ? 'number' : id}`),
+  }));
+
+  const counts = {
+    active: activeCount.data,
+    inactive: inactiveCount.data,
+    all:
+      activeCount.data !== undefined && inactiveCount.data !== undefined
+        ? activeCount.data + inactiveCount.data
+        : undefined,
+  };
+
+  const teamOptions = (teams.data ?? []).map((team) => ({
+    value: team.id,
+    label: team.name,
+    hint: team.supervisors.map((s) => s.displayName).join(', ') || undefined,
+  }));
+  const roleOptions = (roles.data ?? []).map((r) => ({ value: r.code, label: r.name }));
+  const bulkEnabled = canManage || canManageTeams;
+
+  return (
+    <PageBody>
+      <PageHeader
+        title={t('title')}
+        description={
+          counts.active !== undefined && counts.inactive !== undefined
+            ? t('summary', { active: counts.active, inactive: counts.inactive })
+            : t('description')
+        }
+        actions={
+          canManage ? (
+            <Button asChild variant="primary" size="large" icon={<Plus strokeWidth={1.75} />}>
+              <Link href="/employees/new">{t('add')}</Link>
+            </Button>
+          ) : undefined
+        }
+      />
+      <Tabs<StatusTab>
+        aria-label={t('statusTabs')}
+        value={status}
+        onValueChange={(next) => setFilter({ status: next === 'active' ? undefined : next })}
+        items={STATUS_TABS.map((tab) => ({ value: tab, label: t(`tabs.${tab}`), count: counts[tab] }))}
+      />
+      <DataTable<EmployeeSummary>
+        label={t('title')}
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.id}
+        status={list.status}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+        fetching={list.isFetching && list.isPlaceholderData}
+        loadingLabel={t('loading')}
+        page={list.data}
+        onPageChange={(next) => {
+          setSelection({});
+          params.set({ page: next || undefined });
+        }}
+        onPageSizeChange={(next) => setFilter({ size: next === DEFAULT_PAGE_SIZE ? undefined : next })}
+        itemsLabel={(total) => t('count', { count: total })}
+        sort={sort}
+        onSortChange={(next) =>
+          setFilter({
+            sort:
+              next && (next.field !== DEFAULT_SORT.field || next.direction !== DEFAULT_SORT.direction)
+                ? `${next.field},${next.direction}`
+                : undefined,
+          })
+        }
+        columnVisibility={visibility}
+        onColumnVisibilityChange={setVisibility}
+        rowSelection={bulkEnabled ? selection : undefined}
+        onRowSelectionChange={bulkEnabled ? setSelection : undefined}
+        onRowClick={(row) => router.push(recordRoutes.employee(row.id))}
+        rowActions={(row) => (
+          <>
+            <MenuItem asChild>
+              <Link href={recordRoutes.employee(row.id)}>{t('actions.open')}</Link>
+            </MenuItem>
+            {canSeeHours ? (
+              <MenuItem asChild>
+                <Link href={recordRoutes.employeeHours(row.id, todayIn(timeZone))}>
+                  <Clock aria-hidden strokeWidth={1.75} />
+                  {t('actions.hours')}
+                </Link>
+              </MenuItem>
+            ) : null}
+            {canManage ? (
+              <>
+                <MenuSeparator />
+                {row.active ? (
+                  <MenuItem danger icon={<UserX strokeWidth={1.75} />} onSelect={() => setDeactivating(row)}>
+                    {t('actions.deactivate')}
+                  </MenuItem>
+                ) : (
+                  <MenuItem icon={<UserCheck strokeWidth={1.75} />} onSelect={() => setActivating(row)}>
+                    {t('actions.activate')}
+                  </MenuItem>
+                )}
+              </>
+            ) : null}
+          </>
+        )}
+        toolbar={
+          <FilterBar
+            search={{ value: searchText, onValueChange: setSearchText, label: t('search') }}
+            filters={
+              <>
+                <ChoiceFilter
+                  label={t('filters.team')}
+                  value={teamId}
+                  options={teamOptions}
+                  loading={teams.isPending}
+                  failed={teams.isError}
+                  onChange={(value) => setFilter({ team: value })}
+                />
+                {roles.isSuccess || roles.isPending ? (
+                  <ChoiceFilter
+                    label={t('filters.role')}
+                    value={role}
+                    options={roleOptions}
+                    loading={roles.isPending && roles.fetchStatus !== 'idle'}
+                    onChange={(value) => setFilter({ role: value })}
+                  />
+                ) : null}
+              </>
+            }
+            onClearAll={() => {
+              setSearchText('');
+              setFilter({ q: undefined, team: undefined, role: undefined });
+            }}
+            actions={
+              <ColumnsMenu
+                columns={columnLabels}
+                visibility={visibility}
+                onVisibilityChange={setVisibility}
+                onReset={() => setVisibility({})}
+              />
+            }
+          />
+        }
+        bulkBar={
+          <BulkBar count={selectedRows.length} onClear={() => setSelection({})}>
+            {canManageTeams ? (
+              <Button icon={<UsersRound strokeWidth={1.75} />} onClick={() => setBulk('team')}>
+                {t('bulk.assignTeam')}
+              </Button>
+            ) : null}
+            {canManage ? (
+              <Button
+                variant="destructive"
+                icon={<UserX strokeWidth={1.75} />}
+                disabled={!selectedRows.some((row) => row.active)}
+                onClick={() => setBulk('deactivate')}
+              >
+                {t('bulk.deactivate')}
+              </Button>
+            ) : null}
+          </BulkBar>
+        }
+        empty={
+          filtered ? (
+            <NoResults
+              query={searchApplied || undefined}
+              onClear={() => {
+                setSearchText('');
+                setFilter({ q: undefined, team: undefined, role: undefined });
+              }}
+            >
+              {status === 'active' ? t('noResultsActive') : t('noResults')}
+            </NoResults>
+          ) : (
+            <EmptyState
+              title={status === 'inactive' ? t('emptyInactiveTitle') : t('emptyTitle')}
+              actions={
+                canManage && status !== 'inactive' ? (
+                  <Button asChild variant="primary" icon={<Plus strokeWidth={1.75} />}>
+                    <Link href="/employees/new">{t('add')}</Link>
+                  </Button>
+                ) : undefined
+              }
+            >
+              {status === 'inactive' ? t('emptyInactiveBody') : t('emptyBody')}
+            </EmptyState>
+          )
+        }
+      />
+      {deactivating ? (
+        <DeactivateDialog
+          employeeId={deactivating.id}
+          open
+          onOpenChange={(open) => (open ? undefined : setDeactivating(undefined))}
+        />
+      ) : null}
+      {activating ? (
+        <ActivateDialog
+          employee={activating}
+          open
+          onOpenChange={(open) => (open ? undefined : setActivating(undefined))}
+        />
+      ) : null}
+      <BulkAssignTeamDialog
+        open={bulk === 'team'}
+        employees={selectedRows}
+        teams={teams.data ?? []}
+        onOpenChange={(open) => setBulk(open ? 'team' : undefined)}
+        onDone={() => setSelection({})}
+      />
+      <BulkDeactivateDialog
+        open={bulk === 'deactivate'}
+        employees={selectedRows.filter((row) => row.active)}
+        onOpenChange={(open) => setBulk(open ? 'deactivate' : undefined)}
+        onDone={() => setSelection({})}
+      />
+    </PageBody>
+  );
+}

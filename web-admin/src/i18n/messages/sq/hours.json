@@ -1,1 +1,36 @@
-{}
+{
+  "day": {
+    "today": "Sot",
+    "now": "tani",
+    "target": "Objektivi {time}",
+    "inProgress": "Në vazhdim",
+    "weekend": "Fundjavë",
+    "dayOff": "Ditë pushimi",
+    "holiday": "Festë zyrtare",
+    "noRecord": "Asgjë e regjistruar",
+    "leavePending": "{type} e kërkuar",
+    "leave": {
+      "ANNUAL": "Leje vjetore",
+      "SICK": "Leje mjekësore",
+      "UNPAID": "Leje pa pagesë",
+      "OTHER": "Leje tjetër"
+    },
+    "statuses": {
+      "MISSING_CLOCK_OUT": "Mungon dalja",
+      "NEEDS_REVIEW": "Kërkon shqyrtim",
+      "INCOMPLETE": "E paplotë",
+      "CORRECTION_PENDING": "Korrigjim në pritje"
+    }
+  },
+  "week": {
+    "label": "Java {week} · {range}",
+    "previous": "Java e kaluar",
+    "next": "Java tjetër"
+  },
+  "reviewStatus": {
+    "NOT_REVIEWED": "Pa shqyrtuar",
+    "APPROVED": "E miratuar",
+    "CLARIFICATION_REQUESTED": "Kërkohet sqarim",
+    "REOPENED": "E rihapur"
+  }
+}
