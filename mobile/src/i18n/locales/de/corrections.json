@@ -9,7 +9,7 @@
     "breakValue": "{{value}} Std.",
     "correctStart": "Richtiger Beginn",
     "correctEnd": "Richtiges Ende",
-    "suggested": "Vorschlag: Deine Kolonne hat um {{time}} aufgehört. Tippe auf die Zeit, um sie zu ändern.",
+    "suggested": "Vorschlag: Dein Team hat um {{time}} aufgehört. Tippe auf die Zeit, um sie zu ändern.",
     "breakTotal": "Pause gesamt",
     "breakLess": "Kürzere Pause",
     "breakMore": "Längere Pause",

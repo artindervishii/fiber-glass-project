@@ -132,10 +132,13 @@ async function sendCorrection(note: string): Promise<string> {
   return (await firstAccepted('/api/v1/me/time-corrections', token, bodies)).id;
 }
 
-/** One unpaid day off in the future (unpaid, so repeated runs never use up the annual balance). */
+/**
+ * One unpaid day off in the future (unpaid, so repeated runs never use up the annual balance). The backend takes
+ * leave only up to the end of next year, so the days stay between March and December of next year.
+ */
 async function sendLeave(note: string): Promise<string> {
   const token = await employeeToken(LEAVE_EMPLOYEE);
-  const bodies = weekdays('2027-03-01', 400).map((date) => ({
+  const bodies = weekdays(`${new Date().getUTCFullYear() + 1}-03-01`, 200).map((date) => ({
     type: 'UNPAID',
     startDate: date,
     endDate: date,

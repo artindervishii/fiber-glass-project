@@ -218,8 +218,6 @@ export function ReportCatalog() {
       <Card flush>
         <DataTable
           label={t('catalog.label')}
-          // No toolbar above the header: a sticky header would sit over the first row inside the card.
-          stickyHeader={false}
           columns={columns}
           data={definitions.data ?? NO_ROWS}
           getRowId={(row) => row.key}

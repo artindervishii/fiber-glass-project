@@ -184,6 +184,9 @@ export function AppButton({
   const colors = LOOKS[lookFor(variant)];
   const blocked = disabled || loading;
   const hug = !fullWidth || iconOnly;
+  // Text-only buttons have no edge to keep, so a long label (German at a large font size) wraps onto a second
+  // line instead of losing its last word; filled and outlined buttons keep their fixed height.
+  const wraps = !iconOnly && colors.fill === null && colors.border === null;
 
   const labelColor: ColorName = disabled ? 'textDisabled' : colors.label;
 
@@ -255,7 +258,9 @@ export function AppButton({
             style={[
               styles.body,
               {
-                height: spec.height,
+                ...(wraps
+                  ? { minHeight: spec.height, paddingVertical: theme.space[8] }
+                  : { height: spec.height }),
                 minWidth: spec.height,
                 borderRadius: theme.radius.control,
                 paddingHorizontal: iconOnly ? 0 : spec.padding,
@@ -269,7 +274,13 @@ export function AppButton({
           >
             {glyph}
             {iconOnly ? null : (
-              <Text variant={spec.text} color={labelColor} numberOfLines={1} style={styles.label}>
+              <Text
+                variant={spec.text}
+                color={labelColor}
+                numberOfLines={wraps ? 2 : 1}
+                align={wraps ? 'center' : undefined}
+                style={styles.label}
+              >
                 {loading ? (loadingLabel ?? label) : label}
               </Text>
             )}

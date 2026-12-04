@@ -59,7 +59,7 @@
     "companyNews": "Firmennews",
     "companyNewsCaption": "Unterweisungen und Mitteilungen",
     "syncProblems": "Sync-Probleme",
-    "syncProblemsCaption": "Wenn ein Eintrag nicht gesendet werden kann",
+    "syncProblemsCaption": "Wenn ein Eintrag abgelehnt oder zur Prüfung markiert wird",
     "quietHours": "Ruhezeiten",
     "quietHoursLabel": "Stumm von {{start}} bis {{end}}",
     "quietHoursCaption": "Timer-Erinnerungen kommen trotzdem",

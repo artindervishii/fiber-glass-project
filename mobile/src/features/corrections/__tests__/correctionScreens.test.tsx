@@ -129,7 +129,7 @@ describe('correction form', () => {
     await renderScreen(<CorrectionFormScreen date="2026-11-26" reason="FORGOT_TO_STOP" />);
 
     expect(
-      await screen.findByText('Suggested: your crew stopped at 16:20. Tap the time to change it.'),
+      await screen.findByText('Suggested: your team stopped at 16:20. Tap the time to change it.'),
     ).toBeTruthy();
     expect(await screen.findByText('8:30 h', {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText('Markus Vogel reviews your request.')).toBeTruthy();

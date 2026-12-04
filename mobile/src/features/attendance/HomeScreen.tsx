@@ -169,14 +169,19 @@ export function HomeScreen() {
     setRefreshing(true);
     try {
       await requestSync('manual');
-      await Promise.all([statusQuery.refetch(), unread.refetch()]);
+      await Promise.all([
+        statusQuery.refetch(),
+        unread.refetch(),
+        queryClient.refetchQueries({ queryKey: notificationKeys.urgent, type: 'active' }),
+      ]);
     } finally {
       setRefreshing(false);
     }
   }, [statusQuery, unread]);
 
-  // Back on Home (a tab switch, a screen closed on top): stale status and unread count load again, so
-  // a decision or a corrected clock-out shows up without pull to refresh when no push arrives.
+  // Back on Home (a tab switch, a screen closed on top): stale status, unread count and urgent banner load
+  // again, so a decision, a corrected clock-out or an Urgent announcement shows up without pull to refresh
+  // when no push arrives.
   useFocusEffect(
     useCallback(() => {
       void queryClient.refetchQueries({ queryKey: attendanceKeys.status, stale: true, type: 'active' });
@@ -185,6 +190,7 @@ export function HomeScreen() {
         stale: true,
         type: 'active',
       });
+      void queryClient.refetchQueries({ queryKey: notificationKeys.urgent, stale: true, type: 'active' });
     }, []),
   );
 

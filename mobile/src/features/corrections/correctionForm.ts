@@ -113,6 +113,13 @@ export function buildCorrectionRequest(
   if (start === null || end === null || !values.reason) throw new Error('Correction form is not valid');
   const type = correctionType(session, values, day.timeZone);
   const note = values.note.trim();
+  // A time left as recorded is sent as recorded, seconds included: the form shows whole minutes, and turning an
+  // untouched 16:20:41 into 16:20:00 would shorten the day and show the reviewer a change nobody asked for.
+  const recordedEnd = session && !isMissingEnd(session) ? session.endedAt : undefined;
+  const instant = (recorded: string | undefined, text: string, minutes: number) =>
+    recorded && instantToHhmm(recorded, day.timeZone) === text
+      ? recorded
+      : zonedTimeToInstant(day.date, minutes, day.timeZone);
   return {
     date: day.date,
     ...(session ? { sessionId: session.id } : {}),
@@ -122,8 +129,8 @@ export function buildCorrectionRequest(
       type === 'WRONG_BREAK'
         ? { breakMinutes: values.breakMinutes }
         : {
-            startAt: zonedTimeToInstant(day.date, start, day.timeZone),
-            endAt: zonedTimeToInstant(day.date, end, day.timeZone),
+            startAt: instant(session?.startedAt, values.start, start),
+            endAt: instant(recordedEnd, values.end, end),
             breakMinutes: values.breakMinutes,
           },
     ...(note ? { note } : {}),

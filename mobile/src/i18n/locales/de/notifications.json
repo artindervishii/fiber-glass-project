@@ -43,8 +43,8 @@
     },
     "SYNC_PROBLEM": {
       "title": "Synchronisierungsproblem",
-      "body_one": "{{count}} Eintrag konnte nicht gesendet werden. Öffnen, um es erneut zu versuchen.",
-      "body_other": "{{count}} Einträge konnten nicht gesendet werden. Öffnen, um es erneut zu versuchen."
+      "body_one": "{{count}} Eintrag wurde abgelehnt oder zur Prüfung markiert. Deine Stunden zeigen, welcher.",
+      "body_other": "{{count}} Einträge wurden abgelehnt oder zur Prüfung markiert. Deine Stunden zeigen, welche."
     },
     "ANNOUNCEMENT": {
       "title": "Firmen-News"
@@ -56,7 +56,7 @@
   "news": {
     "title": "Firmen-News",
     "company": "Deine Firma",
-    "allCrews": "Alle Kolonnen",
+    "allCrews": "Alle Teams",
     "gotIt": "Verstanden",
     "sentToYou": "An dich gesendet",
     "confirmPrompt": "Bitte bestätige, dass du das gelesen hast.",

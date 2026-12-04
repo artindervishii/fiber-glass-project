@@ -43,8 +43,8 @@
     },
     "SYNC_PROBLEM": {
       "title": "Problem me sinkronizimin",
-      "body_one": "{{count}} regjistrim nuk u dërgua. Hape për ta provuar sërish.",
-      "body_other": "{{count}} regjistrime nuk u dërguan. Hape për ta provuar sërish."
+      "body_one": "{{count}} regjistrim u refuzua ose u shënua për kontroll. Orët e tua tregojnë cilin.",
+      "body_other": "{{count}} regjistrime u refuzuan ose u shënuan për kontroll. Orët e tua tregojnë cilat."
     },
     "ANNOUNCEMENT": {
       "title": "Lajme nga kompania"

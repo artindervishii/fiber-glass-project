@@ -9,7 +9,7 @@
     "breakValue": "{{value}} h",
     "correctStart": "Correct start",
     "correctEnd": "Correct end",
-    "suggested": "Suggested: your crew stopped at {{time}}. Tap the time to change it.",
+    "suggested": "Suggested: your team stopped at {{time}}. Tap the time to change it.",
     "breakTotal": "Break in total",
     "breakLess": "Shorter break",
     "breakMore": "Longer break",
