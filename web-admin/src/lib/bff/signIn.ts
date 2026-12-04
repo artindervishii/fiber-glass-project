@@ -26,18 +26,28 @@ export async function completeSignIn(
   const response = NextResponse.json(result, { headers: { 'cache-control': 'no-store' } });
   writeSessionCookies(response.cookies, context, tokens, options.persistent);
   if (options.newDeviceId) writeDeviceCookie(response.cookies, context, options.newDeviceId);
-
-  const timeZone = await profileTimeZone(tokens);
-  if (timeZone) {
-    response.cookies.set(TIME_ZONE_COOKIE, timeZone, {
-      path: '/',
-      sameSite: 'strict',
-      secure: context.secure,
-      httpOnly: true,
-      maxAge: TIME_ZONE_MAX_AGE,
-    });
-  }
+  await writeTimeZoneCookie(response.cookies, context, tokens);
   return response;
+}
+
+/**
+ * Remembers the user's time zone for formatting. Sessions that must first choose a password or set up two-step
+ * sign-in have none yet; the refresh that lifts the restriction calls this again.
+ */
+export async function writeTimeZoneCookie(
+  cookies: NextResponse['cookies'],
+  context: CookieContext,
+  tokens: TokenResponse,
+): Promise<void> {
+  const timeZone = await profileTimeZone(tokens);
+  if (!timeZone) return;
+  cookies.set(TIME_ZONE_COOKIE, timeZone, {
+    path: '/',
+    sameSite: 'strict',
+    secure: context.secure,
+    httpOnly: true,
+    maxAge: TIME_ZONE_MAX_AGE,
+  });
 }
 
 /** The user's time zone for formatting; restricted sessions and accounts without an employee record have none. */

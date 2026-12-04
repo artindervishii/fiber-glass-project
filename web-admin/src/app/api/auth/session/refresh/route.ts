@@ -4,7 +4,7 @@ import { clearSessionCookies, cookieContext, writeSessionCookies } from '@/lib/b
 import { isSameOriginRequest } from '@/lib/bff/csrf';
 import { bffProblem, sanitizeProblem } from '@/lib/bff/problem';
 import { resolveSession } from '@/lib/bff/session';
-import { problemResponse } from '@/lib/bff/signIn';
+import { problemResponse, writeTimeZoneCookie } from '@/lib/bff/signIn';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +22,11 @@ export async function POST(request: NextRequest): Promise<Response> {
   switch (state.kind) {
     case 'active': {
       const response = new NextResponse(null, { status: 204, headers: { 'cache-control': 'no-store' } });
-      if (state.refreshed) writeSessionCookies(response.cookies, context, state.refreshed, state.persistent);
+      if (state.refreshed) {
+        writeSessionCookies(response.cookies, context, state.refreshed, state.persistent);
+        // The sign-in skipped the time zone while the session was restricted; it is known now.
+        await writeTimeZoneCookie(response.cookies, context, state.refreshed);
+      }
       return response;
     }
     case 'signed-out':

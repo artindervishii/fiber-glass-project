@@ -175,13 +175,38 @@ describe('POST /api/auth/session/refresh', () => {
   const session = { fg_at: accessToken(600), fg_rt: 'refresh-1', fg_dev: 'dev-1', fg_s: 'p' };
 
   it('exchanges the tokens even while the access token is still fresh', async () => {
-    const calls = stubBackend({ 'POST /api/v1/auth/refresh': () => json(200, tokenResponse()) });
+    const calls = stubBackend({
+      'POST /api/v1/auth/refresh': () => json(200, tokenResponse()),
+      'GET /api/v1/me': () => json(200, { timeZone: 'Europe/Berlin' }),
+    });
     const response = await refreshNow(
       browserRequest('/api/auth/session/refresh', { method: 'POST', cookies: session }),
     );
     expect(response.status).toBe(204);
-    expect(calls).toHaveLength(1);
+    expect(calls.map((call) => call.path)).toEqual(['/api/v1/auth/refresh', '/api/v1/me']);
     expect(setCookies(response).get('fg_rt')?.value).toBe('refresh-2');
+  });
+
+  it('remembers the time zone once two-step setup lifts the restriction', async () => {
+    // The sign-in itself skipped it: a session that must set up two-step sign-in cannot read its profile.
+    stubBackend({
+      'POST /api/v1/auth/login': () => json(200, tokenResponse({ mfaSetupRequired: true })),
+    });
+    const signedIn = await login(browserRequest('/api/auth/login', { body: credentials }));
+    expect(setCookies(signedIn).has('fg_tz')).toBe(false);
+
+    stubBackend({
+      'POST /api/v1/auth/refresh': () => json(200, tokenResponse()),
+      'GET /api/v1/me': () => json(200, { timeZone: 'Europe/Berlin' }),
+    });
+    const refreshed = await refreshNow(
+      browserRequest('/api/auth/session/refresh', { method: 'POST', cookies: session }),
+    );
+    expect(setCookies(refreshed).get('fg_tz')).toMatchObject({
+      value: 'Europe/Berlin',
+      httpOnly: true,
+      sameSite: 'strict',
+    });
   });
 
   it('clears the cookies when the session has ended', async () => {
