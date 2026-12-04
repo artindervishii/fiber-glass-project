@@ -84,9 +84,14 @@ public class AuthTestClient {
             body = read(result);
         }
         if ("AUTH_MFA_REQUIRED".equals(body.get("code"))) {
+            // The code check shares the sign-in throttle per client address: each sign-in is its own client.
+            String ip = randomIp();
             result = mvc.perform(post("/api/v1/auth/mfa/verify").contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(Map.of("challengeToken", body.get("mfaChallengeToken"),
-                            "code", nextCode(login))))).andExpect(status().isOk()).andReturn();
+                            "code", nextCode(login)))).with(request -> {
+                                request.setRemoteAddr(ip);
+                                return request;
+                            })).andExpect(status().isOk()).andReturn();
             body = read(result);
         }
         if (result.getResponse().getStatus() != 200) {
