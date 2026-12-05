@@ -31,6 +31,7 @@ export const recordRoutes = {
   qualification: (employeeId: string, qualificationId: string) =>
     path(`/employees/${id(employeeId)}/qualifications?record=${id(qualificationId)}`),
   qualifications: () => path('/qualifications'),
+  qualificationTypes: () => path('/qualifications/types'),
   briefing: (briefingId: string) => path(`/safety-briefings/${id(briefingId)}`),
   siteReport: (reportId: string) => path(`/site-reports/${id(reportId)}`),
 } as const;

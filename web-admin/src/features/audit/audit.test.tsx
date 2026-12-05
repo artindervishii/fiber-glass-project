@@ -109,6 +109,23 @@ describe('audit entries', () => {
     );
   });
 
+  it('links qualifications, briefings and site reports as the backend records them', () => {
+    // QUALIFICATION_CREATED / _DELETED carry the record and its employee; QUALIFICATIONS_EXPORTED neither.
+    expect(recordHref({ entityType: 'QUALIFICATION', entityId: 'q-1', subjectEmployeeId: 'e-7' })).toBe(
+      '/employees/e-7/qualifications?record=q-1',
+    );
+    expect(recordHref({ entityType: 'QUALIFICATION', entityId: 'q-1' })).toBe('/qualifications');
+    expect(recordHref({ entityType: 'QUALIFICATION' })).toBe('/qualifications');
+    expect(recordHref({ entityType: 'QUALIFICATION_TYPE', entityId: 't-1' })).toBe('/qualifications/types');
+    // BRIEFING_CONFIRMED names the employee who confirmed; the link is still the briefing.
+    expect(recordHref({ entityType: 'BRIEFING', entityId: 'b-1', subjectEmployeeId: 'e-7' })).toBe(
+      '/safety-briefings/b-1',
+    );
+    // The uploaded attachment's id is not a briefing's: no link.
+    expect(recordHref({ entityType: 'BRIEFING_ATTACHMENT', entityId: 'f-1' })).toBeUndefined();
+    expect(recordHref({ entityType: 'SITE_REPORT', entityId: 'r-1' })).toBe('/site-reports/r-1');
+  });
+
   it('turns a calendar day into the instant it starts in a time zone', () => {
     expect(startOfDayInstant('2026-11-27', 'Europe/Berlin')).toBe('2026-11-26T23:00:00.000Z');
     expect(startOfDayInstant('2026-07-01', 'Europe/Berlin')).toBe('2026-06-30T22:00:00.000Z');
