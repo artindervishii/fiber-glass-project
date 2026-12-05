@@ -475,7 +475,8 @@ class BriefingEndpointsTest {
         try (org.apache.pdfbox.pdmodel.PDDocument document = org.apache.pdfbox.Loader.loadPDF(pdf)) {
             String text = new org.apache.pdfbox.text.PDFTextStripper().getText(document);
             assertThat(text).contains("Proof of instruction").contains("Site office").contains("+49 341 5550100")
-                    .contains(today.plusDays(10).toString()).contains(worker.employeeNumber());
+                    .contains(today.plusDays(10).toString()).contains(worker.employeeNumber())
+                    .contains("Confirmed").contains("Pending").doesNotContain("CONFIRMED").doesNotContain("PENDING");
         }
         assertThat(jdbc.queryForObject("""
                 select count(*) from audit_events where action = 'BRIEFING_PROOF_EXPORTED' and entity_id = ?""",
