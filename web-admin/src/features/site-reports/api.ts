@@ -51,7 +51,11 @@ export const siteReportKeys = {
 
 /** Pages of this section; a report page is below the list. */
 export const siteReportRoutes = {
-  list: () => '/site-reports' as Route,
+  list: (filters: { status?: SiteReportStatus } = {}) =>
+    (filters.status ? `/site-reports?status=${filters.status}` : '/site-reports') as Route,
+  /** Coverage of the week starting on `week` (a Monday); this week without it. */
+  coverage: (week?: string) =>
+    `/site-reports?view=coverage${week ? `&week=${encodeURIComponent(week)}` : ''}` as Route,
   report: (reportId: string) => `/site-reports/${encodeURIComponent(reportId)}` as Route,
 };
 

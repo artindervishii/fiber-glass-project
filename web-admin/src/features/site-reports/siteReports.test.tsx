@@ -7,6 +7,7 @@ import type { Access } from '@/lib/auth/access';
 import { AccessProvider } from '@/lib/auth/AccessProvider';
 import { renderWithProviders } from '@/test/render';
 import type { SiteReportCoverageResponse, SiteReportResponse, SiteReportSummaryResponse } from './api';
+import { type DashboardSiteReports, SiteReportsHomeCard } from './HomeCard';
 import { SiteReportPage } from './SiteReportPage';
 import { SiteReportsPage } from './SiteReportsPage';
 import { coveragePeriod, coverageState, mondayOf, weekParam } from './view';
@@ -530,5 +531,60 @@ describe('photo lightbox', () => {
     expect(screen.getByRole('dialog', { name: 'Photo 2 of 2' })).toHaveFocus();
     await user.keyboard('{ArrowLeft}');
     expect(screen.getByRole('dialog', { name: 'Photo 1 of 2' })).toBeInTheDocument();
+  });
+});
+
+describe('home card', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** The card at a given instant; the company calendar is Europe/Berlin. */
+  function renderCardAt(instant: string, siteReports: DashboardSiteReports) {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(instant));
+    renderWithProviders(<SiteReportsHomeCard siteReports={siteReports} />);
+    return screen.getByRole('region', { name: 'Site reports' });
+  }
+
+  it('links missing reports to the coverage week with yesterday, and today’s to the submitted list', () => {
+    const card = renderCardAt('2026-12-05T09:00:00Z', { missingYesterday: 2, submittedToday: 1 });
+    expect(within(card).getByRole('link', { name: /2 site reports missing for yesterday/ })).toHaveAttribute(
+      'href',
+      '/site-reports?view=coverage',
+    );
+    expect(within(card).getByRole('link', { name: /1 site report submitted today/ })).toHaveAttribute(
+      'href',
+      '/site-reports?status=SUBMITTED',
+    );
+  });
+
+  it('opens the week before on a Monday, by the company’s calendar', () => {
+    // 23:30 UTC on Sunday is already Monday 7 Dec in Berlin: yesterday is in the week of 30 Nov.
+    const card = renderCardAt('2026-12-06T23:30:00Z', { missingYesterday: 1, submittedToday: 0 });
+    expect(within(card).getByRole('link', { name: /1 site report missing for yesterday/ })).toHaveAttribute(
+      'href',
+      '/site-reports?view=coverage&week=2026-11-30',
+    );
+    expect(within(card).getByRole('link', { name: /No site reports submitted today/ })).toBeInTheDocument();
+  });
+
+  it('marks missing reports with the card’s one accent, and nothing when none are missing', () => {
+    const warning = '.text-status-warning-text';
+    const card = renderCardAt('2026-12-05T09:00:00Z', { missingYesterday: 3, submittedToday: 4 });
+    expect(
+      within(card)
+        .getByRole('link', { name: /3 site reports missing/ })
+        .querySelector(warning),
+    ).not.toBeNull();
+    expect(card.querySelectorAll(warning)).toHaveLength(1);
+  });
+
+  it('says calmly that nothing is missing', () => {
+    const card = renderCardAt('2026-12-05T09:00:00Z', { missingYesterday: 0, submittedToday: 0 });
+    expect(
+      within(card).getByRole('link', { name: /No site reports missing for yesterday/ }),
+    ).toBeInTheDocument();
+    expect(card.querySelectorAll('.text-status-warning-text')).toHaveLength(0);
   });
 });

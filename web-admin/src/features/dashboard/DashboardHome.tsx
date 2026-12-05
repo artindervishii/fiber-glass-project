@@ -33,6 +33,7 @@ import { progressRatio, useClockTime, useDayFormat, useDurationFormat } from '..
 import { type AttentionItem, type AttentionKey, attentionItems } from './attention';
 import { useOvertimeRule } from '../working-hours/overtimeRule';
 import { ComplianceCard } from '../qualifications/ComplianceCard';
+import { SiteReportsHomeCard } from '../site-reports/HomeCard';
 
 const ICONS: Record<AttentionKey, ReactNode> = {
   missingClockOuts: <AlarmClockOff strokeWidth={1.75} />,
@@ -76,6 +77,7 @@ export function DashboardHome() {
   const data = noOverview ? undefined : overview.data;
   const live = data?.attendance ? data : undefined;
   const compliance = data?.compliance;
+  const siteReports = can('sitereports.read') ? data?.siteReports : undefined;
   return (
     <>
       <div
@@ -96,7 +98,14 @@ export function DashboardHome() {
         />
         {overview.isPending ? <RightNowSkeleton /> : live ? <RightNow overview={live} /> : null}
       </div>
-      {compliance ? <ComplianceCard compliance={compliance} /> : null}
+      {compliance || siteReports ? (
+        // Side by side from desktop width, each as tall as the other; one card alone takes the full width.
+        // Hidden when empty (a compliance card without rows renders nothing), so it adds no gap.
+        <div className="flex flex-col gap-card-gap empty:hidden desktop:flex-row desktop:*:flex-1">
+          {compliance ? <ComplianceCard compliance={compliance} /> : null}
+          {siteReports ? <SiteReportsHomeCard siteReports={siteReports} /> : null}
+        </div>
+      ) : null}
       {hours ? (
         <ThisWeek
           weekStart={thisWeek}
