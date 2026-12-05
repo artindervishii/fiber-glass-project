@@ -18,6 +18,7 @@ export const NAMESPACES = [
   'leave',
   'leaveCalendar',
   'projects',
+  'siteReports',
   'notifications',
   'reports',
   'audit',

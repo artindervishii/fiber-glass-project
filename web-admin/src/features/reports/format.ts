@@ -19,6 +19,18 @@ export function formatDuration(minutes: number): string {
   return `${sign}${hours}:${rest.toString().padStart(2, '0')}`;
 }
 
+/** An en dash between thin spaces, as CLDR separates ranges (and `i18n/albanianDates` writes them). */
+const RANGE_SEPARATOR = '\u2009–\u2009';
+
+/**
+ * A formatted range with one fixed separator. Runtimes disagree on it: Node writes "1–5 Dec 2026" and
+ * "30 Nov – 6 Dec 2026" with thin spaces, Chrome " – " with plain spaces in both. Text the server renders must
+ * match the browser's, or hydration fails.
+ */
+export function steadyRange(text: string): string {
+  return text.replace(/\s*–\s*/u, RANGE_SEPARATOR);
+}
+
 /** A calendar day as a Date at UTC midnight, formatted with timeZone UTC so it never shifts. */
 export function dayDate(iso: string): Date {
   return new Date(`${iso}T00:00:00Z`);
@@ -103,12 +115,14 @@ export function useFormat(): Formatters {
       range: (from, to) =>
         from === to
           ? dayFull(from)
-          : format.dateTimeRange(dayDate(from), dayDate(to), {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-              timeZone: 'UTC',
-            }),
+          : steadyRange(
+              format.dateTimeRange(dayDate(from), dayDate(to), {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+            ),
       moment: (instant) => {
         const at = new Date(instant);
         const local = todayIn(viewerZone, at);

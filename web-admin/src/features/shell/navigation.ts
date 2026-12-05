@@ -10,6 +10,7 @@ import {
   type LucideIcon,
   Map,
   Megaphone,
+  NotebookPen,
   Settings,
   ShieldCheck,
   Table,
@@ -35,6 +36,7 @@ export type NavKey =
   | 'qualifications'
   | 'safetyBriefings'
   | 'projects'
+  | 'siteReports'
   | 'notifications'
   | 'reports'
   | 'audit'
@@ -132,6 +134,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     key: 'operations',
     items: [
       { key: 'projects', href: route('/projects'), icon: Map, visible: (a) => can(a, 'projects.manage') },
+      {
+        key: 'siteReports',
+        href: route('/site-reports'),
+        icon: NotebookPen,
+        visible: (a) => can(a, 'sitereports.read'),
+      },
       {
         key: 'notifications',
         href: route('/notifications'),

@@ -12,6 +12,7 @@ import type corrections from './messages/en/corrections.json';
 import type leave from './messages/en/leave.json';
 import type leaveCalendar from './messages/en/leaveCalendar.json';
 import type projects from './messages/en/projects.json';
+import type siteReports from './messages/en/siteReports.json';
 import type notifications from './messages/en/notifications.json';
 import type reports from './messages/en/reports.json';
 import type audit from './messages/en/audit.json';
@@ -35,6 +36,7 @@ export interface Messages {
   leave: typeof leave;
   leaveCalendar: typeof leaveCalendar;
   projects: typeof projects;
+  siteReports: typeof siteReports;
   notifications: typeof notifications;
   reports: typeof reports;
   audit: typeof audit;

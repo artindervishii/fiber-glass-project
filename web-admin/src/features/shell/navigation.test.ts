@@ -64,9 +64,10 @@ describe('visibleNavigation', () => {
       'teams.manage',
       'qualifications.read',
       'briefings.read',
+      'sitereports.read',
     ];
     const admin = access(codes.map((code) => ({ code, scope: 'ALL' as const })));
-    expect(visibleNavigation(admin).flatMap((g) => g.items)).toHaveLength(15);
+    expect(visibleNavigation(admin).flatMap((g) => g.items)).toHaveLength(16);
   });
 
   it('shows qualifications and safety briefings for team reads or managing, never for self only', () => {
@@ -81,6 +82,17 @@ describe('visibleNavigation', () => {
     const office = access([{ code: 'qualifications.manage' }, { code: 'briefings.manage' }], false);
     expect(keys(office)).toEqual([['workforce', ['qualifications', 'safetyBriefings']]]);
     expect(keys(access([{ code: 'qualifications.read', scope: 'SELF' }], false))).toEqual([]);
+  });
+
+  it('shows site reports in operations to accounts that read them', () => {
+    const writer = access([
+      ...supervisor.permissions,
+      { code: 'sitereports.read' },
+      { code: 'sitereports.write' },
+    ]);
+    expect(keys(writer)).toContainEqual(['operations', ['siteReports']]);
+    const onlyWrites = access([...supervisor.permissions, { code: 'sitereports.write' }]);
+    expect(keys(onlyWrites).map(([group]) => group)).not.toContain('operations');
   });
 
   it('never shows self-only permissions as dashboard sections', () => {
@@ -119,6 +131,11 @@ describe('activeNavItem', () => {
     expect(activeNavItem('/qualifications/matrix', all)?.item.key).toBe('qualifications');
     expect(activeNavItem('/safety-briefings/3f1c/edit', all)?.item.key).toBe('safetyBriefings');
     expect(activeNavItem('/employees/abc/qualifications', all)?.item.key).toBe('employees');
+  });
+
+  it('maps a site report page to its section', () => {
+    const withReports = visibleNavigation(access([...supervisor.permissions, { code: 'sitereports.read' }]));
+    expect(activeNavItem('/site-reports/r-1', withReports)?.item.key).toBe('siteReports');
   });
 
   it('matches nothing outside the sections', () => {
