@@ -362,7 +362,11 @@ export function DataTable<T extends RowData>({
                     className={cn(rowHeight, 'border-b border-admin-border-default last:border-b-0')}
                   >
                     {table.getVisibleLeafColumns().map((column, columnIndex) => (
-                      <td key={column.id} className="px-12 first:pl-16 last:pr-16">
+                      // The column's classes, as on real rows: a column hidden at this width stays hidden.
+                      <td
+                        key={column.id}
+                        className={cn('px-12 first:pl-16 last:pr-16', column.columnDef.meta?.className)}
+                      >
                         {columnIndex === (selectable ? 1 : 0) ? (
                           <span className="flex items-center gap-8">
                             <Skeleton round className="size-24 shrink-0" />

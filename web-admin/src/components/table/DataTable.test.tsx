@@ -202,6 +202,33 @@ describe('DataTable', () => {
     expect(onRetry).toHaveBeenCalled();
   });
 
+  it('gives loading cells the column classes, so a column hidden on phones stays hidden while loading', () => {
+    const responsive = helper.columns([
+      helper.accessor('name', { header: 'Employee' }),
+      helper.accessor('team', { header: 'Team', meta: { className: 'hidden tablet:table-cell' } }),
+      helper.accessor('hours', { header: 'Week 48', meta: { align: 'right' } }),
+    ]);
+    renderWithProviders(
+      <DataTable
+        label="Employees"
+        columns={responsive}
+        data={noRows}
+        getRowId={(p) => p.id}
+        status="pending"
+        empty={null}
+      />,
+    );
+    expect(screen.getByRole('columnheader', { name: 'Team' })).toHaveClass('hidden', 'tablet:table-cell');
+    const [, ...loading] = screen.getAllByRole('row');
+    expect(loading).toHaveLength(5);
+    for (const row of loading) {
+      const [name, team, hours] = within(row).getAllByRole('cell');
+      expect(team).toHaveClass('hidden', 'tablet:table-cell');
+      expect(name).not.toHaveClass('hidden');
+      expect(hours).not.toHaveClass('hidden');
+    }
+  });
+
   it('says what is loading beside the filters, also while another page loads', () => {
     const table = (status: 'pending' | 'success', fetching = false) => (
       <DataTable
