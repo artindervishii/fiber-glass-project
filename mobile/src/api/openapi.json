@@ -34,6 +34,9 @@
     "description" : "Employee ↔ project / job site assignments. Changes require projects.manage.",
     "name" : "Assignments"
   }, {
+    "description" : "sitereports.write; job sites assigned to the caller (today or on the report's day).",
+    "name" : "Daily site reports (app)"
+  }, {
     "description" : "Authenticator-app codes (TOTP, RFC 6238) for dashboard sign-ins.",
     "name" : "Two-step sign-in"
   }, {
@@ -75,6 +78,9 @@
   }, {
     "description" : "Own leave balance and requests.",
     "name" : "Leave"
+  }, {
+    "description" : "sitereports.read; reopening needs sitereports.manage.",
+    "name" : "Daily site reports"
   }, {
     "description" : "Holidays per region. Reading needs authentication; changes require schedules.manage.",
     "name" : "Public holidays"
@@ -7309,6 +7315,553 @@
         "tags" : [ "Sessions" ]
       }
     },
+    "/api/v1/me/site-reports" : {
+      "get" : {
+        "description" : "Reports of the job sites assigned to me today and the reports I wrote, newest day first.",
+        "operationId" : "listMySiteReports",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "jobSiteId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSiteReportSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Reports of my job sites",
+        "tags" : [ "Daily site reports (app)" ]
+      },
+      "post" : {
+        "description" : "201 with a new DRAFT, or 200 with the report that exists for that job site and day (any status). Date: today or up to 7 days back (VALIDATION_FAILED date). FORBIDDEN when the job site isn't assigned to me.",
+        "operationId" : "createMySiteReport",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteReportCreateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportResponse"
+                }
+              }
+            },
+            "description" : "The existing report"
+          },
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Start the report of a job site and day",
+        "tags" : [ "Daily site reports (app)" ]
+      }
+    },
+    "/api/v1/me/site-reports/activity-suggestions" : {
+      "get" : {
+        "description" : "Most used first, at most 20.",
+        "operationId" : "listActivitySuggestions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "jobSiteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActivitySuggestionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Activities used on the job site's project",
+        "tags" : [ "Daily site reports (app)" ]
+      }
+    },
+    "/api/v1/me/site-reports/{reportId}" : {
+      "get" : {
+        "description" : "With the crew and hours from attendance.",
+        "operationId" : "getMySiteReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Read a report",
+        "tags" : [ "Daily site reports (app)" ]
+      },
+      "put" : {
+        "description" : "DRAFT only (CONFLICT once submitted or on a stale version).",
+        "operationId" : "updateMySiteReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteReportUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Save a draft",
+        "tags" : [ "Daily site reports (app)" ]
+      }
+    },
+    "/api/v1/me/site-reports/{reportId}/photos" : {
+      "post" : {
+        "description" : "DRAFT only. Part `file`: JPEG, PNG or HEIC, at most 10 MB; optional form field `caption` (at most 200 characters). At most 12 photos (VALIDATION_FAILED photos TOO_MANY). JPEG and PNG are turned upright, scaled to 2048 px and stored without metadata.",
+        "operationId" : "addMySiteReportPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "caption",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportPhotoResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Add a photo",
+        "tags" : [ "Daily site reports (app)" ]
+      }
+    },
+    "/api/v1/me/site-reports/{reportId}/photos/{photoId}" : {
+      "delete" : {
+        "description" : "DRAFT only.",
+        "operationId" : "deleteMySiteReportPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Remove a photo",
+        "tags" : [ "Daily site reports (app)" ]
+      }
+    },
+    "/api/v1/me/site-reports/{reportId}/photos/{photoId}/content" : {
+      "get" : {
+        "operationId" : "getMySiteReportPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The image"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "A photo's image",
+        "tags" : [ "Daily site reports (app)" ]
+      }
+    },
+    "/api/v1/me/site-reports/{reportId}/submit" : {
+      "post" : {
+        "description" : "Needs workPerformed and weather.condition (VALIDATION_FAILED, code REQUIRED).",
+        "operationId" : "submitMySiteReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteReportVersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Submit a report",
+        "tags" : [ "Daily site reports (app)" ]
+      }
+    },
     "/api/v1/me/time-corrections" : {
       "get" : {
         "description" : "Newest first.",
@@ -10631,6 +11184,368 @@
         "tags" : [ "Search" ]
       }
     },
+    "/api/v1/site-reports" : {
+      "get" : {
+        "description" : "q searches the texts and job site names. Sort: date (default, newest first), status, submittedAt.",
+        "operationId" : "listSiteReports",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "projectId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jobSiteId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "DRAFT", "SUBMITTED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "hasObstructions",
+          "required" : false,
+          "schema" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "hasIncidents",
+          "required" : false,
+          "schema" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSiteReportSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "List site reports",
+        "tags" : [ "Daily site reports" ]
+      }
+    },
+    "/api/v1/site-reports/coverage" : {
+      "get" : {
+        "description" : "Job sites with crew or a report in the range, every day of it (at most 31 days, else VALIDATION_FAILED to).",
+        "operationId" : "getSiteReportCoverage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "projectId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportCoverageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Which job sites have a report per day",
+        "tags" : [ "Daily site reports" ]
+      }
+    },
+    "/api/v1/site-reports/{reportId}" : {
+      "get" : {
+        "operationId" : "getSiteReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Read a site report",
+        "tags" : [ "Daily site reports" ]
+      }
+    },
+    "/api/v1/site-reports/{reportId}/photos/{photoId}/content" : {
+      "get" : {
+        "operationId" : "getSiteReportPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The image"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "A photo's image",
+        "tags" : [ "Daily site reports" ]
+      }
+    },
+    "/api/v1/site-reports/{reportId}/reopen" : {
+      "post" : {
+        "description" : "sitereports.manage. DRAFT again; audited; the author is not notified. CONFLICT when it isn't submitted or on a stale version.",
+        "operationId" : "reopenSiteReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteReportVersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Reopen a submitted report",
+        "tags" : [ "Daily site reports" ]
+      }
+    },
     "/api/v1/teams" : {
       "get" : {
         "description" : "Supervisors see the teams they supervise; teams.manage sees all. Sort: name.",
@@ -12004,6 +12919,18 @@
           }
         },
         "required" : [ "action", "entityType", "id", "occurredAt" ]
+      },
+      "ActivitySuggestionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "items" ]
       },
       "AddRecentSearchRequest" : {
         "type" : "object",
@@ -16772,6 +17699,39 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseSiteReportSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteReportSummaryResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseTeamMemberStatusResponse" : {
         "type" : "object",
         "properties" : {
@@ -18807,6 +19767,369 @@
           }
         },
         "required" : [ "clientType", "current", "id", "lastActiveAt", "signedInAt" ]
+      },
+      "SiteReportCoverageDay" : {
+        "type" : "object",
+        "properties" : {
+          "crewCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reportId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED" ]
+          }
+        },
+        "required" : [ "crewCount", "date" ]
+      },
+      "SiteReportCoverageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteReportCoverageSite"
+            }
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "from", "items", "to" ]
+      },
+      "SiteReportCoverageSite" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteReportCoverageDay"
+            }
+          },
+          "jobSite" : {
+            "$ref" : "#/components/schemas/JobSiteRef"
+          },
+          "project" : {
+            "$ref" : "#/components/schemas/IdName"
+          }
+        },
+        "required" : [ "days", "jobSite" ]
+      },
+      "SiteReportCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Today or up to 7 days back, in the author's time zone."
+          },
+          "jobSiteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "date", "jobSiteId" ]
+      },
+      "SiteReportCrewMember" : {
+        "type" : "object",
+        "properties" : {
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "firstStartAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastEndAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Latest clock-out; absent while working or when no clock-out was recorded."
+          },
+          "workedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Worked minutes at this job site that day (a missing clock-out counts nothing).",
+            "example" : 465
+          },
+          "working" : {
+            "type" : "boolean",
+            "description" : "A session at this job site is still open."
+          }
+        },
+        "required" : [ "employee", "firstStartAt", "workedMinutes", "working" ]
+      },
+      "SiteReportPhotoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "caption" : {
+            "type" : "string"
+          },
+          "contentType" : {
+            "type" : "string",
+            "example" : "image/jpeg"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "uploadedBy" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          }
+        },
+        "required" : [ "contentType", "id", "sizeBytes", "uploadedAt", "uploadedBy" ]
+      },
+      "SiteReportQuantity" : {
+        "type" : "object",
+        "properties" : {
+          "activity" : {
+            "type" : "string",
+            "example" : "Trench dug",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "quantity" : {
+            "type" : "number",
+            "description" : "Greater than 0, at most 1,000,000, at most 2 decimals.",
+            "example" : 120.5,
+            "exclusiveMinimum" : 0,
+            "maximum" : 1000000
+          },
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "METER", "PIECE", "SQUARE_METER", "CUBIC_METER", "HOUR" ]
+          }
+        },
+        "required" : [ "activity", "quantity", "unit" ]
+      },
+      "SiteReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/EmployeeRef",
+            "description" : "Who created the report."
+          },
+          "crew" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteReportCrewMember"
+            }
+          },
+          "crewWorkedMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 1860
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "incidents" : {
+            "type" : "string"
+          },
+          "jobSite" : {
+            "$ref" : "#/components/schemas/JobSiteRef"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "obstructions" : {
+            "type" : "string"
+          },
+          "photos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteReportPhotoResponse"
+            }
+          },
+          "project" : {
+            "$ref" : "#/components/schemas/IdName"
+          },
+          "quantities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteReportQuantity"
+            }
+          },
+          "reopenedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reopenedBy" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "submittedBy" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "weather" : {
+            "$ref" : "#/components/schemas/SiteReportWeather"
+          },
+          "workPerformed" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "author", "crew", "crewWorkedMinutes", "date", "id", "jobSite", "photos", "quantities", "status", "updatedAt", "version" ]
+      },
+      "SiteReportSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "crewCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "crewWorkedMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "hasIncidents" : {
+            "type" : "boolean"
+          },
+          "hasObstructions" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jobSite" : {
+            "$ref" : "#/components/schemas/JobSiteRef"
+          },
+          "photoCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "project" : {
+            "$ref" : "#/components/schemas/IdName"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "weather" : {
+            "$ref" : "#/components/schemas/SiteReportWeather"
+          }
+        },
+        "required" : [ "author", "crewCount", "crewWorkedMinutes", "date", "hasIncidents", "hasObstructions", "id", "jobSite", "photoCount", "status" ]
+      },
+      "SiteReportUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "incidents" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "obstructions" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "quantities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteReportQuantity"
+            },
+            "maxItems" : 30,
+            "minItems" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "weather" : {
+            "$ref" : "#/components/schemas/SiteReportWeather"
+          },
+          "workPerformed" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "quantities", "version" ]
+      },
+      "SiteReportVersionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "SiteReportWeather" : {
+        "type" : "object",
+        "properties" : {
+          "condition" : {
+            "type" : "string",
+            "enum" : [ "SUNNY", "CLOUDY", "RAIN", "HEAVY_RAIN", "SNOW", "FROST", "STORM", "FOG" ]
+          },
+          "temperatureC" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Degrees Celsius, -40 to 50.",
+            "example" : 8,
+            "maximum" : 50,
+            "minimum" : -40
+          }
+        },
+        "required" : [ "condition" ]
       },
       "SupervisorRef" : {
         "type" : "object",

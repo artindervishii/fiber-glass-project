@@ -139,8 +139,8 @@ public class BriefingService {
         if (statuses.isEmpty()) {
             return PageResponse.of(new PageImpl<>(List.of(), page, 0));
         }
-        Page<Briefing> found = briefings.search(statuses, Search.containsPattern(q), scope.allRecipients(),
-                scope.idsForQuery(), overdueOnly, companyToday(), page);
+        Page<Briefing> found = briefings.search(statuses, !scope.manager(), Search.containsPattern(q),
+                scope.allRecipients(), scope.idsForQuery(), overdueOnly, companyToday(), page);
         List<Briefing> shown = found.getContent();
         Map<UUID, Counts> counts = counts(shown, scope);
         Map<UUID, EmployeeRef> authors = authors(shown);
@@ -360,13 +360,16 @@ public class BriefingService {
         return new ReaderScope(true, true, Set.of());
     }
 
-    /** A briefing the caller may see: managers any; readers published or archived ones reaching their scope. */
+    /**
+     * A briefing the caller may see: managers any; readers those that were published (also once archived) and reach
+     * their scope. A draft archived without being published stays with the managers.
+     */
     private Briefing visible(UUID briefingId, ReaderScope scope) {
         Briefing briefing = find(briefingId);
         if (scope.manager()) {
             return briefing;
         }
-        boolean shown = briefing.getStatus() != BriefingStatus.DRAFT && (scope.allRecipients()
+        boolean shown = briefing.getPublishedAt() != null && (scope.allRecipients()
                 || recipients.existsByBriefingIdAndEmployeeIdIn(briefingId, scope.idsForQuery()));
         if (!shown) {
             throw notFound();

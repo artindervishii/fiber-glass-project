@@ -54,4 +54,15 @@ interface WorkSessionRepository extends JpaRepository<WorkSession, UUID> {
                                 @Param("jobSiteId") UUID jobSiteId, @Param("date") LocalDate date);
 
     Optional<WorkSession> findFirstByEmployeeIdAndJobSiteIdIsNotNullOrderByStartedAtDesc(UUID employeeId);
+
+    /** Sessions at a job site on a work day, with their breaks (the crew of a daily site report). */
+    @EntityGraph(attributePaths = "breaks")
+    List<WorkSession> findByJobSiteIdAndWorkDateOrderByStartedAt(UUID jobSiteId, LocalDate workDate);
+
+    /** Rows of [job site ID, work date, number of employees] for days with sessions at a job site. */
+    @Query("""
+            select s.jobSiteId, s.workDate, count(distinct s.employeeId) from WorkSession s
+            where s.jobSiteId is not null and s.workDate between :from and :to
+            group by s.jobSiteId, s.workDate""")
+    List<Object[]> countCrews(@Param("from") LocalDate from, @Param("to") LocalDate to);
 }

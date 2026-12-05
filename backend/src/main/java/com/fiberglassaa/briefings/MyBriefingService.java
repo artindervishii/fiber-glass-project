@@ -167,9 +167,12 @@ public class MyBriefingService {
         return new MyBriefingContact(Objects.requireNonNullElse(name, ""), briefing.getContactPhone());
     }
 
-    /** A briefing recipients may open: published or archived (recipients exist only once it was published). */
+    /**
+     * A briefing recipients may open: one that was published, also once archived (a draft archived unpublished has
+     * no recipients and stays hidden).
+     */
     private Briefing published(UUID briefingId) {
-        return briefings.findById(briefingId).filter(found -> found.getStatus() != BriefingStatus.DRAFT)
+        return briefings.findById(briefingId).filter(found -> found.getPublishedAt() != null)
                 .orElseThrow(MyBriefingService::notFound);
     }
 

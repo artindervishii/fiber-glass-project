@@ -12,7 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * Development data for qualifications and safety briefings (phase 4): the example qualification types, records for
  * the test crew (one expiring soon and one expired for FG-2041) and one published yearly briefing with two questions,
- * which FG-2041 has confirmed. Dates are relative to the first run; fixed IDs keep it idempotent.
+ * published three days before the first run, which FG-2041 confirmed a day later. Dates are relative to the first
+ * run; fixed IDs keep it idempotent.
  */
 final class ComplianceSeed {
 
@@ -112,6 +113,7 @@ final class ComplianceSeed {
     }
 
     private void seedBriefing(People people, LocalDate today, Instant now) {
+        Instant published = now.minus(3, ChronoUnit.DAYS);
         String questions = """
                 [{"id":"%s","text":"A cable duct is damaged during excavation. What do you do first?",
                   "options":[{"id":"%s","text":"Stop work, secure the area and tell the site supervisor"},
@@ -150,8 +152,8 @@ final class ComplianceSeed {
                 values (?, 'PUBLISHED', 'Annual safety instruction 2026', ?, ?, ?, '+49 151 5550104', 'ALL', ?, 12,
                         cast(? as jsonb), ?, ?, ?, ?, ?)
                 on conflict do nothing""",
-                ANNUAL_BRIEFING, content, ts(now), people.supervisor(), today.plusDays(10), questions, ts(now),
-                people.hrUser(), people.hrEmployee(), ts(now), ts(now));
+                ANNUAL_BRIEFING, content, ts(published), people.supervisor(), today.plusDays(10), questions,
+                ts(published), people.hrUser(), people.hrEmployee(), ts(published), ts(published));
         // Every active employee except the account reserved for the user.
         jdbc.update("""
                 insert into briefing_recipients (briefing_id, employee_id, added_at)
@@ -160,7 +162,13 @@ final class ComplianceSeed {
         jdbc.update("""
                 update briefing_recipients set confirmed_at = ?, attempts = 1
                 where briefing_id = ? and employee_id = ? and confirmed_at is null""",
-                ts(now.minus(1, ChronoUnit.HOURS)), ANNUAL_BRIEFING, people.arben());
+                ts(published.plus(1, ChronoUnit.DAYS)), ANNUAL_BRIEFING, people.arben());
+        // Databases seeded before this fix had the confirmation before the publication.
+        jdbc.update("""
+                update briefing_recipients r set confirmed_at = least(b.published_at + interval '1 hour', ?)
+                from briefings b
+                where b.id = r.briefing_id and r.briefing_id = ? and r.employee_id = ?
+                  and r.confirmed_at < b.published_at""", ts(now), ANNUAL_BRIEFING, people.arben());
     }
 
     private static Timestamp ts(Instant instant) {

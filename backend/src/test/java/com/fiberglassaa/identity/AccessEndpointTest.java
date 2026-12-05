@@ -50,6 +50,7 @@ class AccessEndpointTest {
                 .andExpect(jsonPath("$.permissions[?(@.code == 'attendance.record')]", Matchers.hasSize(1)))
                 .andExpect(jsonPath("$.permissions[?(@.code == 'attendance.record')].scope").isEmpty())
                 .andExpect(jsonPath("$.permissions[?(@.code == 'leave.approve')]").isEmpty())
+                .andExpect(jsonPath("$.permissions[?(@.code == 'sitereports.write')]").isEmpty())
                 .andExpect(jsonPath("$.canUseDashboard").value(false))
                 .andExpect(jsonPath("$.policies").doesNotExist());
     }
@@ -63,6 +64,10 @@ class AccessEndpointTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.permissions[?(@.code == 'leave.approve')].scope").value(Matchers.contains("TEAM")))
                 .andExpect(jsonPath("$.permissions[?(@.code == 'leave.read')].scope").value(Matchers.contains("TEAM")))
+                // Supervisors write daily site reports in the app, which shows its entries from this list.
+                .andExpect(jsonPath("$.permissions[?(@.code == 'sitereports.write')]", Matchers.hasSize(1)))
+                .andExpect(jsonPath("$.permissions[?(@.code == 'sitereports.write')].scope").isEmpty())
+                .andExpect(jsonPath("$.permissions[?(@.code == 'sitereports.read')]", Matchers.hasSize(1)))
                 .andExpect(jsonPath("$.canUseDashboard").value(true))
                 // Read-only for labels, without settings.manage.
                 .andExpect(jsonPath("$.permissions[?(@.code == 'settings.manage')]").isEmpty())
