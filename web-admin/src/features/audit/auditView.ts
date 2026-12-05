@@ -29,6 +29,11 @@ export const ENTITY_TYPES = [
   'REPORT',
   'REPORT_EXPORT',
   'REPORT_SCHEDULE',
+  'QUALIFICATION',
+  'QUALIFICATION_TYPE',
+  'BRIEFING',
+  'BRIEFING_ATTACHMENT',
+  'SITE_REPORT',
 ] as const;
 
 /** Looks at sensitive data, and changes to who may do what: shown in red like removals and refusals. */
@@ -46,14 +51,19 @@ const SENSITIVE = new Set([
   'PASSWORD_RESET',
 ]);
 
+/* Endings of action codes by kind of change. */
+const REMOVALS = /_(DELETED|DEACTIVATED|REJECTED|REVOKED|REMOVED)$/;
+const APPROVALS = /_(APPROVED|ACTIVATED|ACCEPTED|COMPLETED|RESOLVED|ENABLED|CONFIRMED)$/;
+const CORRECTIONS = /_(CORRECTED|ADJUSTED|REOPENED|CANCELLED|CLARIFICATION_REQUESTED)$/;
+const ADDITIONS =
+  /_(CREATED|SENT|PUBLISHED|REQUESTED|SUBMITTED|UPLOADED|ATTACHED|ASSIGNED|ADDED|REMINDED|DUPLICATED)$/;
+
 /** Colour of an action's badge, from what kind of change it is (as drawn: approvals green, corrections amber…). */
 export function actionTone(action: string): StatusTone {
-  if (SENSITIVE.has(action)) return 'danger';
-  if (/_(DELETED|DEACTIVATED|REJECTED|REVOKED|REMOVED)$/.test(action)) return 'danger';
-  if (/_(APPROVED|ACTIVATED|ACCEPTED|COMPLETED|RESOLVED|ENABLED)$/.test(action)) return 'success';
-  if (/_(CORRECTED|ADJUSTED|REOPENED|CANCELLED|CLARIFICATION_REQUESTED)$/.test(action)) return 'warning';
-  if (action === 'LEAVE_BALANCE_UPDATED') return 'warning';
-  if (/_(CREATED|SENT|PUBLISHED|REQUESTED|UPLOADED|ATTACHED|ASSIGNED|ADDED)$/.test(action)) return 'info';
+  if (SENSITIVE.has(action) || REMOVALS.test(action)) return 'danger';
+  if (APPROVALS.test(action)) return 'success';
+  if (CORRECTIONS.test(action) || action === 'LEAVE_BALANCE_UPDATED') return 'warning';
+  if (ADDITIONS.test(action)) return 'info';
   return 'neutral';
 }
 
