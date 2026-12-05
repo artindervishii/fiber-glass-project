@@ -8,6 +8,7 @@ export const PROFILE_TABS = [
   'leave',
   'corrections',
   'documents',
+  'qualifications',
   'activity',
 ] as const;
 
@@ -24,6 +25,7 @@ export const TAB_PERMISSIONS: Record<ProfileTab, readonly string[]> = {
   leave: ['leave.read'],
   corrections: ['corrections.read'],
   documents: ['employees.read', 'documents.medical.read'],
+  qualifications: ['qualifications.read'],
   activity: ['employees.read'],
 };
 

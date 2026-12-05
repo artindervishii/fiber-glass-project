@@ -9,7 +9,11 @@
     "MISSED_CLOCK_OUT": "Fehlendes Ausstempeln: {name}",
     "WEEK_REOPENED": "Woche wieder geöffnet: {name}",
     "REPORT_EXPORT_READY": "Export fertig",
-    "REPORT_EXPORT_FAILED": "Export fehlgeschlagen"
+    "REPORT_EXPORT_FAILED": "Export fehlgeschlagen",
+    "QUALIFICATION_EXPIRING": "Qualifikation läuft ab: {name}",
+    "QUALIFICATION_EXPIRED": "Qualifikation abgelaufen: {name}",
+    "BRIEFING_OVERDUE": "Sicherheitsunterweisung überfällig",
+    "SITE_REPORT_ISSUES": "Probleme im Bautagesbericht"
   },
   "detail": {
     "leave": "{type} · {range} · {days, plural, one {# Arbeitstag} other {# Arbeitstage}}",
@@ -19,7 +23,11 @@
     "missedClockOut": "{date} · kein Ausstempeln erfasst",
     "weekReopened": "Woche ab {date} · {reason}",
     "exportReady": "{report} · im Exportverlauf bereit",
-    "exportFailed": "{report} · unter Berichte erneut starten"
+    "exportFailed": "{report} · unter Berichte erneut starten",
+    "qualificationExpiring": "{type} · läuft am {date} ab",
+    "qualificationExpired": "{type} · abgelaufen am {date}",
+    "briefingOverdue": "{title} · fällig am {date} · {count, plural, one {# Person hat nicht bestätigt} other {# Personen haben nicht bestätigt}}",
+    "siteReportIssues": "{site} · {date} · {problems}"
   },
   "leaveType": {
     "ANNUAL": "Jahresurlaub",
@@ -55,6 +63,12 @@
     "PAYROLL_PREPARATION": "Lohnvorbereitung",
     "OTHER": "Bericht"
   },
+  "siteReportProblem": {
+    "BOTH": "Behinderung und Vorfall",
+    "OBSTRUCTION": "Behinderung",
+    "INCIDENT": "Vorfall",
+    "NONE": "siehe Bericht"
+  },
   "today": "Heute, {time}",
   "yesterday": "Gestern, {time}",
   "dealtWith": "Erledigt",
@@ -68,10 +82,11 @@
       "ALL": "Alle",
       "REQUESTS": "Anträge",
       "ATTENDANCE": "Anwesenheit",
+      "COMPLIANCE": "Compliance",
       "SYSTEM": "System"
     },
     "emptyTitle": "Alles erledigt",
-    "emptyBody": "Anträge, die auf Sie warten, Anwesenheitsprobleme und fertige Exporte erscheinen hier.",
+    "emptyBody": "Anträge, die auf Sie warten, Anwesenheitsprobleme, Compliance-Hinweise und fertige Exporte erscheinen hier.",
     "emptyCategoryTitle": "Nichts vorhanden",
     "emptyCategoryBody": "Keine Benachrichtigungen in dieser Kategorie.",
     "loadFailed": "Benachrichtigungen konnten nicht geladen werden",
@@ -81,7 +96,7 @@
     "title": "Benachrichtigungen & Mitteilungen",
     "titleAlertsOnly": "Benachrichtigungen",
     "description": "Mitteilungen an Mitarbeitende in der mobilen App und Hinweise für das Büro",
-    "descriptionAlertsOnly": "Anträge, die auf Sie warten, Probleme bei der Zeiterfassung und fertige Exporte",
+    "descriptionAlertsOnly": "Anträge, die auf Sie warten, Probleme bei der Zeiterfassung, Compliance-Hinweise und fertige Exporte",
     "newAnnouncement": "Neue Mitteilung",
     "tabsLabel": "Bereiche der Benachrichtigungen",
     "tabs": {

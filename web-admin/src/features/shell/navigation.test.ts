@@ -62,9 +62,25 @@ describe('visibleNavigation', () => {
       'audit.read',
       'settings.manage',
       'teams.manage',
+      'qualifications.read',
+      'briefings.read',
     ];
     const admin = access(codes.map((code) => ({ code, scope: 'ALL' as const })));
-    expect(visibleNavigation(admin).flatMap((g) => g.items)).toHaveLength(13);
+    expect(visibleNavigation(admin).flatMap((g) => g.items)).toHaveLength(15);
+  });
+
+  it('shows qualifications and safety briefings for team reads or managing, never for self only', () => {
+    const lead = access(
+      [
+        { code: 'qualifications.read', scope: 'TEAM' },
+        { code: 'briefings.read', scope: 'TEAM' },
+      ],
+      false,
+    );
+    expect(keys(lead)).toEqual([['workforce', ['qualifications', 'safetyBriefings']]]);
+    const office = access([{ code: 'qualifications.manage' }, { code: 'briefings.manage' }], false);
+    expect(keys(office)).toEqual([['workforce', ['qualifications', 'safetyBriefings']]]);
+    expect(keys(access([{ code: 'qualifications.read', scope: 'SELF' }], false))).toEqual([]);
   });
 
   it('never shows self-only permissions as dashboard sections', () => {
@@ -90,6 +106,19 @@ describe('activeNavItem', () => {
     ['/employees/abc/hours', 'employees'],
   ])('maps %s to %s', (path, key) => {
     expect(activeNavItem(path, groups)?.item.key).toBe(key);
+  });
+
+  it('maps the compliance pages to their sections', () => {
+    const all = visibleNavigation(
+      access([
+        { code: 'qualifications.manage' },
+        { code: 'briefings.manage' },
+        { code: 'employees.read', scope: 'ALL' },
+      ]),
+    );
+    expect(activeNavItem('/qualifications/matrix', all)?.item.key).toBe('qualifications');
+    expect(activeNavItem('/safety-briefings/3f1c/edit', all)?.item.key).toBe('safetyBriefings');
+    expect(activeNavItem('/employees/abc/qualifications', all)?.item.key).toBe('employees');
   });
 
   it('matches nothing outside the sections', () => {

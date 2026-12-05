@@ -1,7 +1,10 @@
 import {
+  Award,
   CalendarDays,
   CircleCheck,
   CircleX,
+  ClipboardCheck,
+  FileWarning,
   History,
   type LucideIcon,
   RefreshCw,
@@ -15,7 +18,10 @@ import type { Alert } from './api';
 
 export type AlertTone = 'warning' | 'danger' | 'success' | 'accent' | 'neutral';
 
-/** Icon tiles of the notification center: requests amber, missing records red, sync grey, exports green. */
+/**
+ * Icons of the notification center: requests and things due soon amber, missing or expired records red, sync grey,
+ * exports green.
+ */
 const LOOKS: Record<Alert['type'], { icon: LucideIcon; tone: AlertTone }> = {
   LEAVE_REQUEST_SUBMITTED: { icon: CalendarDays, tone: 'warning' },
   CORRECTION_SUBMITTED: { icon: History, tone: 'warning' },
@@ -25,6 +31,10 @@ const LOOKS: Record<Alert['type'], { icon: LucideIcon; tone: AlertTone }> = {
   WEEK_REOPENED: { icon: RotateCcw, tone: 'accent' },
   REPORT_EXPORT_READY: { icon: CircleCheck, tone: 'success' },
   REPORT_EXPORT_FAILED: { icon: CircleX, tone: 'danger' },
+  QUALIFICATION_EXPIRING: { icon: Award, tone: 'warning' },
+  QUALIFICATION_EXPIRED: { icon: Award, tone: 'danger' },
+  BRIEFING_OVERDUE: { icon: ClipboardCheck, tone: 'warning' },
+  SITE_REPORT_ISSUES: { icon: FileWarning, tone: 'warning' },
 };
 
 /** The icon's colour per tone: a 16 px icon at text size, without a tile. */
@@ -55,5 +65,12 @@ export function alertHref(alert: Pick<Alert, 'target' | 'employee'>): Route | un
       return employee && target.date ? recordRoutes.employeeHours(employee.id, target.date) : undefined;
     case 'REPORT_EXPORT':
       return recordRoutes.exportHistory();
+    case 'QUALIFICATION':
+      if (employee && target.id) return recordRoutes.qualification(employee.id, target.id);
+      return recordRoutes.qualifications();
+    case 'BRIEFING':
+      return target.id ? recordRoutes.briefing(target.id) : undefined;
+    case 'SITE_REPORT':
+      return target.id ? recordRoutes.siteReport(target.id) : undefined;
   }
 }

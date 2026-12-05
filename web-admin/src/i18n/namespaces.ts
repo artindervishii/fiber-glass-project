@@ -22,6 +22,8 @@ export const NAMESPACES = [
   'reports',
   'audit',
   'settings',
+  'qualifications',
+  'briefings',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

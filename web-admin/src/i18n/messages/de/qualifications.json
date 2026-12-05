@@ -1,0 +1,218 @@
+{
+  "title": "Qualifikationen",
+  "description": "Nachweise und Berechtigungen mit Ablaufdatum, je Mitarbeitendem.",
+  "denied": "Ihre Rolle umfasst keine Qualifikationen. Wenden Sie sich an eine Administratorin oder einen Administrator, wenn Sie Zugriff brauchen.",
+  "tabsLabel": "Ansichten der Qualifikationen",
+  "tabs": {
+    "overview": "Übersicht",
+    "matrix": "Matrix",
+    "types": "Arten"
+  },
+  "loading": "Qualifikationen werden geladen…",
+  "items": "{count, plural, one {Qualifikation} other {Qualifikationen}}",
+  "inactive": "Inaktiv",
+  "noExpiry": "Unbefristet",
+  "certificateAttached": "Nachweis angehängt",
+  "status": {
+    "VALID": "Gültig",
+    "EXPIRING_SOON": "Läuft bald ab",
+    "EXPIRED": "Abgelaufen"
+  },
+  "days": {
+    "today": "Läuft heute ab",
+    "left": "{count, plural, one {noch # Tag} other {noch # Tage}}",
+    "ago": "{count, plural, one {seit # Tag abgelaufen} other {seit # Tagen abgelaufen}}"
+  },
+  "summary": {
+    "valid": "Gültig",
+    "expiringSoon": "Läuft bald ab",
+    "expiringSoonCaption": "In der Erinnerungsfrist",
+    "expired": "Abgelaufen",
+    "employeesWithIssues": "Betroffene Personen",
+    "employeesWithIssuesCaption": "Abgelaufen oder läuft bald ab"
+  },
+  "columns": {
+    "employee": "Mitarbeiter/in",
+    "qualification": "Qualifikation",
+    "issued": "Ausgestellt",
+    "expires": "Gültig bis",
+    "status": "Status"
+  },
+  "filters": {
+    "search": "Name oder Nachweis-Nr. suchen",
+    "searchEmployee": "Name oder Nummer suchen",
+    "type": "Art",
+    "status": "Status"
+  },
+  "empty": {
+    "title": "Noch keine Qualifikationen",
+    "body": "Von der Personalabteilung erfasste Qualifikationen erscheinen hier.",
+    "bodyManage": "Erfassen Sie den ersten Nachweis, um sein Ablaufdatum im Blick zu behalten."
+  },
+  "emptyFiltered": "Keine Qualifikationen passen zu diesen Filtern.",
+  "actions": {
+    "add": "Hinzufügen",
+    "addQualification": "Qualifikation hinzufügen",
+    "edit": "Bearbeiten",
+    "view": "Ansehen",
+    "delete": "Löschen",
+    "save": "Änderungen speichern",
+    "cancel": "Abbrechen"
+  },
+  "fields": {
+    "employee": "Mitarbeiter/in",
+    "type": "Qualifikation",
+    "issuedOn": "Ausgestellt am",
+    "expiresOn": "Gültig bis",
+    "certificateNumber": "Nachweisnummer",
+    "issuer": "Ausgestellt von",
+    "notes": "Notizen",
+    "certificate": "Nachweis",
+    "status": "Status"
+  },
+  "form": {
+    "chooseEmployee": "Mitarbeiter/in wählen",
+    "chooseType": "Qualifikation wählen",
+    "loadingTypes": "Qualifikationen werden geladen…",
+    "inactiveType": "{name} (inaktiv)",
+    "employeeRequired": "Wählen Sie die Person.",
+    "typeRequired": "Wählen Sie die Qualifikation.",
+    "issuedRequired": "Geben Sie das Ausstellungsdatum ein.",
+    "expiryBeforeIssue": "Das Ablaufdatum muss nach dem Ausstellungsdatum liegen.",
+    "expiryHint": "Leer lassen, wenn sie nicht abläuft.",
+    "expirySuggested": "{count, plural, one {Aus der Gültigkeit der Art von # Monat übernommen.} other {Aus der Gültigkeit der Art von # Monaten übernommen.}}",
+    "typeValidity": "{count, plural, one {Diese Art gilt üblicherweise # Monat.} other {Diese Art gilt üblicherweise # Monate.}}",
+    "noDefaultValidity": "Diese Art hat keine Standardgültigkeit: Übernehmen Sie das Datum vom Nachweis.",
+    "noExpiry": "Unbefristet",
+    "tooLong": "Höchstens {max} Zeichen."
+  },
+  "dialog": {
+    "addTitle": "Qualifikation hinzufügen",
+    "editTitle": "Qualifikation bearbeiten",
+    "close": "Schließen",
+    "failed": "Die Qualifikation konnte nicht gespeichert werden",
+    "fileHint": "PDF, JPG oder PNG · bis 10 MB",
+    "tooLarge": "Die Datei ist größer als 10 MB.",
+    "typeNotAllowed": "Verwenden Sie eine PDF-, JPG- oder PNG-Datei.",
+    "employeeFirst": "Wählen Sie zuerst die Person: Der Nachweis wird bei ihren Dokumenten abgelegt.",
+    "noUpload": "Zum Hochladen von Nachweisen brauchen Sie die Berechtigung, Dokumente von Mitarbeitenden zu verwalten.",
+    "certificateAttached": "Nachweis angehängt",
+    "openCertificate": "Nachweis öffnen",
+    "removeCertificate": "Nachweis entfernen"
+  },
+  "employeePicker": {
+    "label": "Mitarbeitende",
+    "search": "Name oder Nummer suchen",
+    "searching": "Suche läuft…",
+    "failed": "Mitarbeitende konnten nicht geladen werden: {reason}",
+    "noMatches": "Keine aktive Person gefunden.",
+    "refine": "Tippen Sie mehr vom Namen, um weitere Personen zu sehen."
+  },
+  "delete": {
+    "title": "Diese Qualifikation löschen?",
+    "body": "{type} für {name} wird aus Liste und Matrix entfernt. Ein angehängter Nachweis bleibt bei den Dokumenten der Person.",
+    "confirm": "Qualifikation löschen",
+    "failed": "Die Qualifikation konnte nicht gelöscht werden"
+  },
+  "conflict": {
+    "title": "Jemand anderes hat diese Qualifikation geändert",
+    "body": "Laden Sie neu, um den aktuellen Stand zu sehen, und nehmen Sie Ihre Änderung dann erneut vor."
+  },
+  "toast": {
+    "added": "Qualifikation für {name} hinzugefügt.",
+    "saved": "Änderungen gespeichert.",
+    "deleted": "Qualifikation gelöscht."
+  },
+  "export": {
+    "label": "Exportieren",
+    "csv": "CSV",
+    "xlsx": "Excel (XLSX)",
+    "failed": "Der Export konnte nicht heruntergeladen werden: {reason}"
+  },
+  "matrix": {
+    "label": "Qualifikationen je Person",
+    "employees": "{count, plural, one {Person} other {Personen}}",
+    "allTypes": "Alle Arten zeigen",
+    "legend": "Legende",
+    "noRecord": "Kein Eintrag",
+    "noExpiryShort": "∞",
+    "cellLabel": "{name}, {type}: {status}, {expiry}",
+    "addLabel": "{type} für {name} hinzufügen",
+    "noRecordFor": "Kein Eintrag für {type}",
+    "failed": "Die Matrix konnte nicht geladen werden",
+    "emptyTitle": "Noch nichts zu zeigen",
+    "emptyBody": "Keine Mitarbeitenden passen zu diesen Filtern.",
+    "emptyNoRecords": "Es sind noch keine Qualifikationen erfasst. Schalten Sie „Alle Arten zeigen“ ein, um hier welche hinzuzufügen.",
+    "openFailed": "Die Qualifikation konnte nicht geöffnet werden",
+    "recordGone": "Diese Qualifikation gibt es nicht mehr. Sie wurde vielleicht gelöscht."
+  },
+  "types": {
+    "description": "Was erfasst werden kann, wie lange es meist gilt und wann Erinnerungen beginnen.",
+    "denied": "Nur die Personalabteilung und Administratoren verwalten Qualifikationsarten.",
+    "add": "Art hinzufügen",
+    "addTitle": "Qualifikationsart hinzufügen",
+    "editTitle": "Qualifikationsart bearbeiten",
+    "months": "{count, plural, one {# Monat} other {# Monate}}",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "noValidity": "Keine Standardgültigkeit",
+    "inUse": "In Verwendung",
+    "notInUse": "Nicht verwendet",
+    "activate": "Aktivieren",
+    "deactivate": "Deaktivieren",
+    "emptyTitle": "Noch keine Qualifikationsarten",
+    "emptyBody": "Legen Sie die Nachweise an, die Ihre Kolonnen brauchen, etwa Ersthelfer oder Baustellensicherung.",
+    "columns": {
+      "name": "Art",
+      "validity": "Gültigkeit",
+      "reminder": "Erinnerung",
+      "inUse": "Einträge",
+      "status": "Status"
+    },
+    "form": {
+      "name": "Name",
+      "description": "Beschreibung",
+      "validity": "Standardgültigkeit",
+      "validityHint": "Füllt das Ablaufdatum vor. Leer lassen, wenn sie nicht abläuft.",
+      "monthsUnit": "Monate",
+      "reminder": "Erinnerungsvorlauf",
+      "reminderHint": "Person und Personalabteilung werden so viele Tage vor Ablauf erinnert.",
+      "daysUnit": "Tage",
+      "active": "Aktiv: kann für neue Einträge gewählt werden",
+      "nameRequired": "Geben Sie einen Namen ein.",
+      "nameTaken": "Eine Art mit diesem Namen gibt es schon.",
+      "tooLong": "Höchstens {max} Zeichen.",
+      "between": "Geben Sie eine ganze Zahl von {min} bis {max} ein."
+    },
+    "saveFailed": "Die Art konnte nicht gespeichert werden",
+    "conflictTitle": "Jemand anderes hat diese Art geändert",
+    "conflictBody": "Laden Sie neu, um den aktuellen Stand zu sehen, und nehmen Sie Ihre Änderung dann erneut vor.",
+    "deleteTitle": "{name} löschen?",
+    "deleteBody": "Kein Eintrag verwendet diese Art, sie kann also entfernt werden.",
+    "deleteConfirm": "Art löschen",
+    "deleteFailed": "Die Art konnte nicht gelöscht werden",
+    "deleteInUse": "Einträge verwenden diese Art, deshalb kann sie nicht gelöscht werden. Deaktivieren Sie sie stattdessen.",
+    "toast": {
+      "added": "{name} hinzugefügt.",
+      "saved": "{name} gespeichert.",
+      "deleted": "{name} gelöscht.",
+      "activated": "{name} ist wieder aktiv.",
+      "deactivated": "{name} ist deaktiviert. Bestehende Einträge behalten sie.",
+      "changeFailed": "{name} konnte nicht geändert werden."
+    }
+  },
+  "profile": {
+    "title": "Qualifikationen",
+    "description": "Nachweise und Berechtigungen mit Ablaufdatum.",
+    "emptyTitle": "Keine Qualifikationen erfasst",
+    "emptyBody": "Für {name} sind keine Nachweise erfasst."
+  },
+  "home": {
+    "title": "Nachweise und Unterweisungen",
+    "expired": "{count, plural, =0 {Keine abgelaufenen Qualifikationen} one {# Qualifikation abgelaufen} other {# Qualifikationen abgelaufen}}",
+    "expiredHint": "Erneuern oder neuen Nachweis erfassen",
+    "expiring": "{count, plural, =0 {Keine läuft bald ab} one {# Qualifikation läuft bald ab} other {# Qualifikationen laufen bald ab}}",
+    "expiringHint": "Innerhalb der Erinnerungsfrist der Art",
+    "overdue": "{count, plural, =0 {Keine überfälligen Bestätigungen} one {# Unterweisungsbestätigung überfällig} other {# Unterweisungsbestätigungen überfällig}}",
+    "openBriefings": "{count, plural, =0 {Keine veröffentlichte Unterweisung offen} one {# veröffentlichte Unterweisung offen} other {# veröffentlichte Unterweisungen offen}}"
+  }
+}

@@ -16,6 +16,8 @@ import type notifications from './messages/en/notifications.json';
 import type reports from './messages/en/reports.json';
 import type audit from './messages/en/audit.json';
 import type settings from './messages/en/settings.json';
+import type qualifications from './messages/en/qualifications.json';
+import type briefings from './messages/en/briefings.json';
 
 /** Message shape, taken from the English files (the reference language). */
 export interface Messages {
@@ -37,4 +39,6 @@ export interface Messages {
   reports: typeof reports;
   audit: typeof audit;
   settings: typeof settings;
+  qualifications: typeof qualifications;
+  briefings: typeof briefings;
 }

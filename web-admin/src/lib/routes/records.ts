@@ -27,4 +27,10 @@ export const recordRoutes = {
   settings: (section: 'company' | 'working-time' | 'leave' | 'location' | 'roles' | 'security') =>
     path(`/settings/${section}`),
   auditEntry: (entryId: string) => path(`/audit-log?entry=${id(entryId)}`),
+  /** One qualification record, opened on the employee's Qualifications tab. */
+  qualification: (employeeId: string, qualificationId: string) =>
+    path(`/employees/${id(employeeId)}/qualifications?record=${id(qualificationId)}`),
+  qualifications: () => path('/qualifications'),
+  briefing: (briefingId: string) => path(`/safety-briefings/${id(briefingId)}`),
+  siteReport: (reportId: string) => path(`/site-reports/${id(reportId)}`),
 } as const;

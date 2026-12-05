@@ -610,7 +610,7 @@ function Chip({
   );
 }
 
-function TeamChooser({
+export function TeamChooser({
   value,
   onChange,
   error,
@@ -684,7 +684,7 @@ function TeamChooser({
   );
 }
 
-function EmployeeChooser({
+export function EmployeeChooser({
   value,
   onChange,
   error,

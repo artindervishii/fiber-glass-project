@@ -9,7 +9,11 @@
     "MISSED_CLOCK_OUT": "Missing clock-out: {name}",
     "WEEK_REOPENED": "Week reopened: {name}",
     "REPORT_EXPORT_READY": "Export finished",
-    "REPORT_EXPORT_FAILED": "Export failed"
+    "REPORT_EXPORT_FAILED": "Export failed",
+    "QUALIFICATION_EXPIRING": "Qualification expiring: {name}",
+    "QUALIFICATION_EXPIRED": "Qualification expired: {name}",
+    "BRIEFING_OVERDUE": "Safety briefing overdue",
+    "SITE_REPORT_ISSUES": "Problems in a site report"
   },
   "detail": {
     "leave": "{type} · {range} · {days, plural, one {# working day} other {# working days}}",
@@ -19,7 +23,11 @@
     "missedClockOut": "{date} · no clock-out recorded",
     "weekReopened": "Week of {date} · {reason}",
     "exportReady": "{report} · ready in the export history",
-    "exportFailed": "{report} · start it again from Reports"
+    "exportFailed": "{report} · start it again from Reports",
+    "qualificationExpiring": "{type} · expires {date}",
+    "qualificationExpired": "{type} · expired {date}",
+    "briefingOverdue": "{title} · due {date} · {count, plural, one {# person hasn't confirmed} other {# people haven't confirmed}}",
+    "siteReportIssues": "{site} · {date} · {problems}"
   },
   "leaveType": {
     "ANNUAL": "Annual leave",
@@ -55,6 +63,12 @@
     "PAYROLL_PREPARATION": "Payroll preparation",
     "OTHER": "Report"
   },
+  "siteReportProblem": {
+    "BOTH": "obstruction and incident",
+    "OBSTRUCTION": "obstruction",
+    "INCIDENT": "incident",
+    "NONE": "see the report"
+  },
   "today": "Today, {time}",
   "yesterday": "Yesterday, {time}",
   "dealtWith": "Dealt with",
@@ -68,10 +82,11 @@
       "ALL": "All",
       "REQUESTS": "Requests",
       "ATTENDANCE": "Attendance",
+      "COMPLIANCE": "Compliance",
       "SYSTEM": "System"
     },
     "emptyTitle": "You're all caught up",
-    "emptyBody": "Requests that wait for you, attendance problems and finished exports show up here.",
+    "emptyBody": "Requests that wait for you, attendance problems, compliance reminders and finished exports show up here.",
     "emptyCategoryTitle": "Nothing here",
     "emptyCategoryBody": "No notifications in this category.",
     "loadFailed": "Notifications could not be loaded",
@@ -81,7 +96,7 @@
     "title": "Notifications & Announcements",
     "titleAlertsOnly": "Notifications",
     "description": "Messages to employees in the mobile app, and alerts for the office",
-    "descriptionAlertsOnly": "Requests waiting for you, attendance problems and finished exports",
+    "descriptionAlertsOnly": "Requests waiting for you, attendance problems, compliance reminders and finished exports",
     "newAnnouncement": "New announcement",
     "tabsLabel": "Notification sections",
     "tabs": {

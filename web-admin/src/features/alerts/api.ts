@@ -7,7 +7,7 @@ import { api, unwrap } from '@/lib/api/client';
 export type Alert = components['schemas']['AlertResponse'];
 export type AlertCategory = Alert['category'];
 
-export const ALERT_CATEGORIES: readonly AlertCategory[] = ['REQUESTS', 'ATTENDANCE', 'SYSTEM'];
+export const ALERT_CATEGORIES: readonly AlertCategory[] = ['REQUESTS', 'ATTENDANCE', 'COMPLIANCE', 'SYSTEM'];
 
 /** How often the bell asks for new alerts while the dashboard is open. */
 const REFRESH_MS = 60_000;

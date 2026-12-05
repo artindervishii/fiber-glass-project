@@ -9,7 +9,11 @@
     "MISSED_CLOCK_OUT": "Mungon dalja: {name}",
     "WEEK_REOPENED": "Java u rihap: {name}",
     "REPORT_EXPORT_READY": "Eksporti përfundoi",
-    "REPORT_EXPORT_FAILED": "Eksporti dështoi"
+    "REPORT_EXPORT_FAILED": "Eksporti dështoi",
+    "QUALIFICATION_EXPIRING": "Kualifikimi skadon: {name}",
+    "QUALIFICATION_EXPIRED": "Kualifikimi ka skaduar: {name}",
+    "BRIEFING_OVERDUE": "Udhëzim sigurie me vonesë",
+    "SITE_REPORT_ISSUES": "Probleme në raportin e kantierit"
   },
   "detail": {
     "leave": "{type} · {range} · {days, plural, one {# ditë pune} other {# ditë pune}}",
@@ -19,7 +23,11 @@
     "missedClockOut": "{date} · nuk u regjistrua dalja",
     "weekReopened": "Java nga {date} · {reason}",
     "exportReady": "{report} · gati në historikun e eksporteve",
-    "exportFailed": "{report} · nisni përsëri nga Raportet"
+    "exportFailed": "{report} · nisni përsëri nga Raportet",
+    "qualificationExpiring": "{type} · skadon më {date}",
+    "qualificationExpired": "{type} · skadoi më {date}",
+    "briefingOverdue": "{title} · afati {date} · {count, plural, one {# person nuk ka konfirmuar} other {# persona nuk kanë konfirmuar}}",
+    "siteReportIssues": "{site} · {date} · {problems}"
   },
   "leaveType": {
     "ANNUAL": "Pushim vjetor",
@@ -55,6 +63,12 @@
     "PAYROLL_PREPARATION": "Përgatitja e pagave",
     "OTHER": "Raport"
   },
+  "siteReportProblem": {
+    "BOTH": "pengesë dhe incident",
+    "OBSTRUCTION": "pengesë",
+    "INCIDENT": "incident",
+    "NONE": "shihni raportin"
+  },
   "today": "Sot, {time}",
   "yesterday": "Dje, {time}",
   "dealtWith": "Trajtuar",
@@ -68,10 +82,11 @@
       "ALL": "Të gjitha",
       "REQUESTS": "Kërkesat",
       "ATTENDANCE": "Prania",
+      "COMPLIANCE": "Përputhshmëria",
       "SYSTEM": "Sistemi"
     },
     "emptyTitle": "Nuk ka asgjë të re",
-    "emptyBody": "Këtu shfaqen kërkesat që ju presin, problemet me praninë dhe eksportet e përfunduara.",
+    "emptyBody": "Këtu shfaqen kërkesat që ju presin, problemet me praninë, njoftimet e përputhshmërisë dhe eksportet e përfunduara.",
     "emptyCategoryTitle": "Asgjë këtu",
     "emptyCategoryBody": "Nuk ka njoftime në këtë kategori.",
     "loadFailed": "Njoftimet nuk mund të ngarkoheshin",
@@ -81,7 +96,7 @@
     "title": "Njoftime dhe sinjalizime",
     "titleAlertsOnly": "Njoftimet",
     "description": "Mesazhe për punonjësit në aplikacionin celular dhe sinjalizime për zyrën",
-    "descriptionAlertsOnly": "Kërkesa që ju presin, probleme me praninë dhe eksporte të përfunduara",
+    "descriptionAlertsOnly": "Kërkesa që ju presin, probleme me praninë, njoftime të përputhshmërisë dhe eksporte të përfunduara",
     "newAnnouncement": "Njoftim i ri",
     "tabsLabel": "Seksionet e njoftimeve",
     "tabs": {
