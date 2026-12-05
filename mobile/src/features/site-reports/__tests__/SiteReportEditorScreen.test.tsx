@@ -217,6 +217,40 @@ describe('site report editor', () => {
     expect(readUnsaved('user-2', ID)).toBeNull();
   });
 
+  it('text typed offline does not silently replace a change made on another phone meanwhile', async () => {
+    let version = 1;
+    const server = installFetch({
+      [`GET ${PATH}`]: () =>
+        jsonResponse(200, version === 1 ? report() : report({ notes: 'Other phone', version })),
+      [SUGGESTIONS]: () => jsonResponse(200, { items: [] }),
+      [`PUT ${PATH}`]: async (request) => {
+        const sent = await body(request);
+        if (sent.version !== version) return problemResponse(409, 'CONFLICT');
+        version += 1;
+        return jsonResponse(200, report({ ...sent, version } as Partial<SiteReportResponse>));
+      },
+    });
+    const first = await renderScreen(<SiteReportEditorScreen id={ID} />);
+    await screen.findByTestId('site-report-workPerformed');
+    await act(async () => setOnline(false));
+    await fireEvent.changeText(screen.getByTestId('site-report-workPerformed'), 'Typed offline');
+    await waitFor(() => expect(readUnsaved('user-1', ID)?.baseVersion).toBe(1));
+    await first.unmount();
+
+    // Meanwhile the report was saved on another phone; this one opens it again online.
+    version = 2;
+    clearTestClients();
+    await act(async () => setOnline(true));
+    await renderScreen(<SiteReportEditorScreen id={ID} />);
+    expect(await screen.findByTestId('site-report-restored')).toBeTruthy();
+
+    expect(await screen.findByTestId('site-report-conflict', {}, { timeout: 5000 })).toBeTruthy();
+    const put = server.calls.filter((call) => call.method === 'PUT')[0];
+    expect(await body(put as Request)).toMatchObject({ version: 1, workPerformed: 'Typed offline' });
+    expect(version).toBe(2);
+    expect(readUnsaved('user-1', ID)?.form.workPerformed).toBe('Typed offline');
+  }, 15_000);
+
   it('after a change on another phone, "Keep my version" saves the typed text over the newer one', async () => {
     let puts = 0;
     let gets = 0;
@@ -244,6 +278,13 @@ describe('site report editor', () => {
 
     expect(await screen.findByTestId('site-report-conflict')).toBeTruthy();
     expect(readUnsaved('user-1', ID)?.form.workPerformed).toBe('My text');
+    // A toast says so once, wherever the user is on the form; typing on doesn't repeat it.
+    const toast = useToastStore.getState().current;
+    expect(toast).toMatchObject({ tone: 'error', message: 'This report was changed on another phone.' });
+    expect(toast?.action?.label).toBe('Keep my version');
+    await fireEvent.changeText(screen.getByTestId('site-report-workPerformed'), 'My text, longer');
+    expect(useToastStore.getState().queue).toEqual([]);
+    await fireEvent.changeText(screen.getByTestId('site-report-workPerformed'), 'My text');
     await fireEvent.press(screen.getByText('Keep my version'));
 
     await waitFor(() => expect(server.count(`PUT ${PATH}`)).toBe(2));

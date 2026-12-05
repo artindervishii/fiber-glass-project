@@ -38,6 +38,9 @@ import type { SiteReportResponse } from './types';
 import { useFieldAnchors } from './useFieldAnchors';
 import { useSiteReportEditor, type SaveState } from './useSiteReportEditor';
 
+/** The conflict toast stays longer than a plain one: it carries the "Keep my version" action. */
+const CONFLICT_TOAST_MS = 6000;
+
 /** One daily site report: the editor while it is a draft, read-only once submitted. */
 export function SiteReportEditorScreen({ id }: { id: string }) {
   const theme = useTheme();
@@ -210,13 +213,37 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
     }
   };
 
+  // Autosave can hit a conflict while the user types far below the footer banner: say so once, where they are.
+  const conflict = editor.saveState.kind === 'conflict';
+  const conflictShown = useRef(false);
+  useEffect(() => {
+    if (conflict && !conflictShown.current) {
+      showToast({
+        tone: 'error',
+        message: t('conflict.title'),
+        action: { label: t('conflict.action'), onPress: () => void keepMine() },
+        durationMs: CONFLICT_TOAST_MS,
+      });
+    }
+    conflictShown.current = conflict;
+  });
+
   return (
     <Screen
       header={<ScreenHeader title={t('editorTitle')} onBack={() => router.back()} />}
       scrollRef={scrollRef}
       footer={
         <>
-          {submitTried && hasErrors ? (
+          {/* In the footer, so it is in view wherever the user is typing and explains the disabled Submit. */}
+          {editor.saveState.kind === 'conflict' ? (
+            <InlineBanner
+              tone="warning"
+              icon={TriangleAlert}
+              title={t('conflict.title')}
+              action={keeping ? undefined : { label: t('conflict.action'), onPress: () => void keepMine() }}
+              testID="site-report-conflict"
+            />
+          ) : submitTried && hasErrors ? (
             <InlineBanner
               tone="danger"
               icon={TriangleAlert}
@@ -265,15 +292,6 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
           title={t('offline.title')}
           body={t('offline.body')}
           testID="site-report-offline"
-        />
-      ) : null}
-      {editor.saveState.kind === 'conflict' ? (
-        <InlineBanner
-          tone="warning"
-          icon={TriangleAlert}
-          title={t('conflict.title')}
-          action={keeping ? undefined : { label: t('conflict.action'), onPress: () => void keepMine() }}
-          testID="site-report-conflict"
         />
       ) : null}
       {editor.restored ? (

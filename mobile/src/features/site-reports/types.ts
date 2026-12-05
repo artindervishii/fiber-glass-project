@@ -1,14 +1,20 @@
 import type { components } from '@/api';
 
-/**
- * Hand-written from the phase-4 contract (§ 3) until `schema.d.ts` is regenerated from the merged backend;
- * then these become `components['schemas'][...]`.
- */
-type EmployeeRef = components['schemas']['EmployeeRef'];
-type JobSiteRef = components['schemas']['JobSiteRef'];
+type Schemas = components['schemas'];
 
-export type SiteReportStatus = 'DRAFT' | 'SUBMITTED';
+export type SiteReportResponse = Schemas['SiteReportResponse'];
+export type SiteReportSummaryResponse = Schemas['SiteReportSummaryResponse'];
+export type SiteReportStatus = SiteReportResponse['status'];
+export type SiteReportWeather = Schemas['SiteReportWeather'];
+export type WeatherCondition = SiteReportWeather['condition'];
+export type SiteReportQuantity = Schemas['SiteReportQuantity'];
+export type QuantityUnit = SiteReportQuantity['unit'];
+export type SiteReportCrewMember = Schemas['SiteReportCrewMember'];
+export type SiteReportPhotoResponse = Schemas['SiteReportPhotoResponse'];
+export type SiteReportCreateRequest = Schemas['SiteReportCreateRequest'];
+export type SiteReportUpdateRequest = Schemas['SiteReportUpdateRequest'];
 
+/** The weather chips, in the order they are shown. */
 export const WEATHER_CONDITIONS = [
   'SUNNY',
   'CLOUDY',
@@ -18,103 +24,13 @@ export const WEATHER_CONDITIONS = [
   'FROST',
   'STORM',
   'FOG',
-] as const;
-export type WeatherCondition = (typeof WEATHER_CONDITIONS)[number];
+] as const satisfies readonly WeatherCondition[];
 
-export const QUANTITY_UNITS = ['METER', 'PIECE', 'SQUARE_METER', 'CUBIC_METER', 'HOUR'] as const;
-export type QuantityUnit = (typeof QUANTITY_UNITS)[number];
-
-export interface SiteReportWeather {
-  condition: WeatherCondition;
-  /** −40..50. */
-  temperatureC?: number;
-}
-
-export interface SiteReportQuantity {
-  activity: string;
-  /** > 0, at most 2 decimals, ≤ 1 000 000. */
-  quantity: number;
-  unit: QuantityUnit;
-}
-
-export interface SiteReportCrewMember {
-  employee: EmployeeRef;
-  firstStartAt: string;
-  lastEndAt?: string;
-  workedMinutes: number;
-  /** A session is still open. */
-  working: boolean;
-}
-
-export interface SiteReportPhotoResponse {
-  id: string;
-  caption?: string;
-  contentType: string;
-  sizeBytes: number;
-  uploadedAt: string;
-  uploadedBy: EmployeeRef;
-}
-
-export interface SiteReportResponse {
-  id: string;
-  jobSite: JobSiteRef;
-  project?: { id: string; name: string };
-  /** YYYY-MM-DD. */
-  date: string;
-  status: SiteReportStatus;
-  author: EmployeeRef;
-  submittedBy?: EmployeeRef;
-  submittedAt?: string;
-  weather?: SiteReportWeather;
-  workPerformed?: string;
-  quantities: SiteReportQuantity[];
-  obstructions?: string;
-  incidents?: string;
-  notes?: string;
-  crew: SiteReportCrewMember[];
-  crewWorkedMinutes: number;
-  photos: SiteReportPhotoResponse[];
-  reopenedAt?: string;
-  reopenedBy?: EmployeeRef;
-  updatedAt: string;
-  version: number;
-}
-
-export interface SiteReportSummaryResponse {
-  id: string;
-  jobSite: JobSiteRef;
-  project?: { id: string; name: string };
-  date: string;
-  status: SiteReportStatus;
-  author: EmployeeRef;
-  submittedAt?: string;
-  crewCount: number;
-  crewWorkedMinutes: number;
-  photoCount: number;
-  hasObstructions: boolean;
-  hasIncidents: boolean;
-  weather?: SiteReportWeather;
-}
-
-export interface SiteReportPage {
-  items: SiteReportSummaryResponse[];
-  page: number;
-  size: number;
-  totalItems: number;
-  totalPages: number;
-}
-
-export interface SiteReportCreateRequest {
-  jobSiteId: string;
-  date: string;
-}
-
-export interface SiteReportUpdateRequest {
-  weather?: SiteReportWeather;
-  workPerformed?: string;
-  quantities: SiteReportQuantity[];
-  obstructions?: string;
-  incidents?: string;
-  notes?: string;
-  version: number;
-}
+/** The unit picker, in the order it is shown. */
+export const QUANTITY_UNITS = [
+  'METER',
+  'PIECE',
+  'SQUARE_METER',
+  'CUBIC_METER',
+  'HOUR',
+] as const satisfies readonly QuantityUnit[];

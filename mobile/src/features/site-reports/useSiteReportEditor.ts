@@ -74,9 +74,17 @@ export function useSiteReportEditor(
 
   const [initial] = useState(() => {
     const local = userId ? readUnsaved(userId, reportId) : null;
-    if (local && draft) return { form: local.form, restored: true, discarded: false };
+    // Restored text is saved against the version it was typed on: if the report changed elsewhere since,
+    // the save gets a conflict and the user chooses, instead of the text silently replacing that change.
+    if (local && draft)
+      return { form: local.form, version: local.baseVersion, restored: true, discarded: false };
     if (local && userId) clearUnsaved(userId, reportId);
-    return { form: formFromReport(report, language), restored: false, discarded: Boolean(local) };
+    return {
+      form: formFromReport(report, language),
+      version: report.version,
+      restored: false,
+      discarded: Boolean(local),
+    };
   });
   const [form, setForm] = useState<SiteReportForm>(initial.form);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -94,7 +102,7 @@ export function useSiteReportEditor(
 
   /** The newest form, also between a change and the next render. */
   const formRef = useRef(initial.form);
-  const versionRef = useRef(report.version);
+  const versionRef = useRef(initial.version);
   const savingRef = useRef<Promise<boolean> | null>(null);
   const mountedRef = useRef(true);
   const conflictRef = useRef(false);
