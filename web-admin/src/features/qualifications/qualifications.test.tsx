@@ -185,11 +185,16 @@ describe('qualifications overview', () => {
     await screen.findByText('Arben Krasniqi');
     const table = screen.getByRole('table', { name: 'Qualifications' });
     const rows = within(table).getAllByRole('row');
-    expect(within(rows[1]!).getByText('Arben Krasniqi')).toBeInTheDocument();
-    expect(within(rows[1]!).getByText('Expired')).toBeInTheDocument();
-    expect(within(rows[1]!).getByText('expired 15 days ago')).toBeInTheDocument();
-    expect(within(rows[2]!).getByText('Expiring soon')).toBeInTheDocument();
-    expect(within(rows[2]!).getByText('12 days left')).toBeInTheDocument();
+    const [person, , , expiry, status] = within(rows[1]!).getAllByRole('cell');
+    expect(within(person!).getByText('Arben Krasniqi')).toBeInTheDocument();
+    // On phones the Qualification and Status columns are hidden, so the employee cell names both.
+    expect(within(person!).getByText('First aider')).toBeInTheDocument();
+    expect(within(person!).getByText('Expired')).toBeInTheDocument();
+    expect(within(status!).getByText('Expired')).toBeInTheDocument();
+    expect(within(expiry!).getByText('expired 15 days ago')).toBeInTheDocument();
+    const second = within(rows[2]!).getAllByRole('cell');
+    expect(within(second[4]!).getByText('Expiring soon')).toBeInTheDocument();
+    expect(within(second[3]!).getByText('12 days left')).toBeInTheDocument();
     expect(screen.getByText('41')).toBeInTheDocument();
     expect(screen.getByText('Employees with issues')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();

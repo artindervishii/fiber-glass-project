@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown, CircleX, Clock } from 'lucide-react';
+import { Check, ChevronDown, CircleX, Clock, Paperclip } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useId, useState } from 'react';
 import { Spinner } from '@/components/button/Spinner';
@@ -9,7 +9,7 @@ import { StatusMark } from '@/components/feedback/StatusBadge';
 import { controlClasses, useFieldControl } from '@/components/form/Field';
 import { SearchInput } from '@/components/form/Input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/overlay/Popover';
-import { EmptyValue, TwoLineCell } from '@/components/table/cells';
+import { EmptyValue } from '@/components/table/cells';
 import { useEmployees } from '@/features/employees/api';
 import { useFormat } from '@/features/reports/format';
 import { useDebounced } from '@/features/search/api';
@@ -53,17 +53,61 @@ export function useDaysText() {
   );
 }
 
-/** The expiry date over the days left or since (tabular digits), or "No expiry". */
+/**
+ * The expiry date over the days left or since (tabular digits), or "No expiry". Below the tablet width the days
+ * wrap instead of keeping the column wide, so the record's own cell keeps its room.
+ */
 export function ExpiryCell({ record }: { record: Pick<Qualification, 'expiresOn' | 'daysUntilExpiry'> }) {
   const t = useTranslations('qualifications');
   const format = useFormat();
   const days = useDaysText();
   if (!record.expiresOn) return <EmptyValue label={t('noExpiry')} />;
+  const left = days(record.daysUntilExpiry);
   return (
-    <TwoLineCell
-      primary={<span className="tabular-nums">{format.date(record.expiresOn)}</span>}
-      secondary={<span className="tabular-nums">{days(record.daysUntilExpiry)}</span>}
-    />
+    <div className="min-w-0">
+      <p className="fga-body-default whitespace-nowrap text-text-primary tabular-nums">
+        {format.date(record.expiresOn)}
+      </p>
+      {left ? (
+        <p className="fga-caption text-admin-text-tertiary tabular-nums tablet:truncate">{left}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The qualification's name, with a paperclip when a certificate is attached. */
+export function QualificationName({ record }: { record: Pick<Qualification, 'type' | 'documentId'> }) {
+  const t = useTranslations('qualifications');
+  return (
+    <>
+      {record.type.name}
+      {record.documentId ? (
+        <Paperclip
+          aria-label={t('certificateAttached')}
+          className="ml-4 inline-block size-12 align-middle text-admin-text-tertiary"
+          strokeWidth={1.75}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Below the tablet width the overview hides its Qualification and Status columns; these lines go under the
+ * employee instead, so a phone still shows which certificate a row is about and where it stands.
+ */
+export function NarrowRecordLines({
+  record,
+}: {
+  record: Pick<Qualification, 'type' | 'documentId' | 'status'>;
+}) {
+  return (
+    <div className="mt-2 flex flex-col items-start gap-2 tablet:hidden">
+      <p className="fga-body-default text-text-primary">
+        <QualificationName record={record} />
+      </p>
+      <QualificationStatusMark status={record.status} />
+    </div>
   );
 }
 

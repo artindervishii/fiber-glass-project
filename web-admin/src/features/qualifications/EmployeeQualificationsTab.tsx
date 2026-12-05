@@ -7,7 +7,6 @@ import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { EmptyState } from '@/components/feedback/States';
 import { MenuItem } from '@/components/overlay/Menu';
-import { TwoLineCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
 import { documentContentUrl } from '@/features/employees/api';
 import { useProfileEmployee } from '@/features/employees/profile/ProfileContext';
@@ -50,13 +49,22 @@ export function EmployeeQualificationsTab() {
       helper.display({
         id: 'type',
         header: t('columns.qualification'),
-        cell: ({ row }) => (
-          <TwoLineCell
-            primary={<span className="fga-body-strong">{row.original.type.name}</span>}
-            secondary={[row.original.certificateNumber, row.original.issuer].filter(Boolean).join(' · ')}
-          />
-        ),
-        meta: { className: 'max-w-0 w-[36%]' },
+        // On phones the name and details wrap, and the status sits under them (its column is hidden there).
+        cell: ({ row }) => {
+          const details = [row.original.certificateNumber, row.original.issuer].filter(Boolean).join(' · ');
+          return (
+            <div className="min-w-0">
+              <p className="fga-body-strong text-text-primary tablet:truncate">{row.original.type.name}</p>
+              {details ? (
+                <p className="fga-caption text-admin-text-tertiary tablet:truncate">{details}</p>
+              ) : null}
+              <div className="mt-2 tablet:hidden">
+                <StatusCell record={row.original} />
+              </div>
+            </div>
+          );
+        },
+        meta: { className: 'tablet:max-w-0 tablet:w-[36%]' },
       }),
       helper.display({
         id: 'issuedOn',
@@ -75,6 +83,7 @@ export function EmployeeQualificationsTab() {
         id: 'status',
         header: t('columns.status'),
         cell: ({ row }) => <StatusCell record={row.original} />,
+        meta: { className: 'hidden tablet:table-cell' },
       }),
     ]);
   }, [format, t]);

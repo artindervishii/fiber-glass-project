@@ -18,7 +18,7 @@ import { Input } from '@/components/form/Input';
 import { Textarea } from '@/components/form/Textarea';
 import { ConfirmDialog, Dialog } from '@/components/overlay/Dialog';
 import { MenuItem } from '@/components/overlay/Menu';
-import { EmptyValue, NumberCell, TwoLineCell } from '@/components/table/cells';
+import { EmptyValue, NumberCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
 import { FailureBanner } from '@/features/notifications/parts';
 import { PermissionDenied } from '@/features/shell';
@@ -75,13 +75,18 @@ export function QualificationTypes() {
       helper.display({
         id: 'name',
         header: t('types.columns.name'),
+        // On phones the name wraps in full and the description keeps to two lines; wider, each is one truncated line.
         cell: ({ row }) => (
-          <TwoLineCell
-            primary={<span className="fga-body-strong">{row.original.name}</span>}
-            secondary={row.original.description}
-          />
+          <div className="min-w-0">
+            <p className="fga-body-strong text-text-primary tablet:truncate">{row.original.name}</p>
+            {row.original.description ? (
+              <p className="fga-caption text-admin-text-tertiary max-tablet:line-clamp-2 tablet:truncate">
+                {row.original.description}
+              </p>
+            ) : null}
+          </div>
         ),
-        meta: { className: 'max-w-0 w-[40%]' },
+        meta: { className: 'tablet:max-w-0 tablet:w-[40%]' },
       }),
       helper.display({
         id: 'validity',
