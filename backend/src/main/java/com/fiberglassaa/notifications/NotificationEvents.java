@@ -2,6 +2,8 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.events.AnnouncementPublished;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
+import com.fiberglassaa.common.events.BriefingAssigned;
+import com.fiberglassaa.common.events.BriefingReminderDue;
 import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
@@ -26,6 +28,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -169,6 +172,33 @@ class NotificationEvents {
                         priority, pinnedUntil))
                 .toList();
         center.deliver(drafts);
+    }
+
+    /** Each new recipient of a safety briefing is told once; the push says only that there is one to confirm. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void briefingAssigned(BriefingAssigned event) {
+        center.deliver(briefingDrafts(event.briefingId(), event.title(), event.dueOn(), event.employeeIds(),
+                NotificationType.BRIEFING_ASSIGNED, "BRIEFING:" + event.briefingId()));
+    }
+
+    /** A reminder to confirm a safety briefing, once per employee and occasion. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void briefingReminder(BriefingReminderDue event) {
+        center.deliver(briefingDrafts(event.briefingId(), event.title(), event.dueOn(), event.employeeIds(),
+                NotificationType.BRIEFING_REMINDER, "BRIEFING_REMINDER:" + event.briefingId() + ":" + event.occasion()));
+    }
+
+    private static List<Draft> briefingDrafts(UUID briefingId, String title, LocalDate dueOn, List<UUID> employeeIds,
+                                              NotificationType type, String sourceKey) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("briefingId", briefingId.toString());
+        params.put("title", title);
+        params.put("dueOn", dueOn.toString());
+        NotificationTarget target = new NotificationTarget(TargetScreen.BRIEFING, briefingId, null);
+        return employeeIds.stream()
+                .map(employeeId -> new Draft(employeeId, type, params, null, null, target, sourceKey,
+                        PushKind.SAFETY_BRIEFING))
+                .toList();
     }
 
     /**

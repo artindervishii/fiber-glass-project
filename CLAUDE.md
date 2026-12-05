@@ -194,7 +194,7 @@ The user asked for the features this kind of company needs, with the recommended
 - **Qualifications and certificates** with expiry: types with their own reminder lead time, a matrix of employees × types, reminders to the employee and an alert to HR. Read-only in the app.
 - **Safety briefings** (yearly instruction, § 12 ArbSchG / DGUV Vorschrift 1): content, a named contact person, up to 5 comprehension questions, a confirmation per employee in the app, reminders, optional automatic yearly repeat, and a proof export (PDF/CSV).
 - **Daily site reports** (Bautagesbericht), one per job site and day, written by supervisors in the app: weather, work done, quantities, obstructions, incidents, photos. The crew and hours come from attendance, read-only. Readable, reopenable and exportable as PDF in the dashboard.
-- Defaults: permissions as in the contract (editable in Settings › Roles); no production qualification catalogue (the dev seed has examples); photos are scaled and stripped of location metadata in the app before upload.
+- Defaults: permissions as in the contract (editable in Settings › Roles); no production qualification catalogue (the dev seed has examples); the app strips photo location metadata before upload; the server scales JPEG/PNG photos to ≤ 2048 px and re-encodes them without metadata.
 - Not built: crew clock-in by a foreman, geofencing, payroll/DATEV export, expenses and per-diem, equipment tracking, shift planning. These need the user's rules or conflict with "no continuous tracking".
 - Migrations: phase-4 backend uses `V525`–`V599`.
 

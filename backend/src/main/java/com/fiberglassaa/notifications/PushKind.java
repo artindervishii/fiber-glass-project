@@ -37,7 +37,15 @@ enum PushKind {
     WEEK_REVIEW(NotificationCategory.CORRECTION_UPDATES,
             text("Question about your hours", "You have a question about your working hours. Open the app to read it."),
             text("Frage zu deinen Stunden", "Es gibt eine Frage zu deinen Arbeitszeiten. Öffne die App, um sie zu lesen."),
-            text("Pyetje për orët e tua", "Ke një pyetje për orët e tua të punës. Hap aplikacionin për ta lexuar."));
+            text("Pyetje për orët e tua", "Ke një pyetje për orët e tua të punës. Hap aplikacionin për ta lexuar.")),
+    SAFETY_BRIEFING(NotificationCategory.COMPANY_NEWS,
+            text("Safety briefing", "You have a safety briefing to confirm."),
+            text("Sicherheitsunterweisung", "Du hast eine Sicherheitsunterweisung zu bestätigen."),
+            text("Udhëzim sigurie", "Ke një udhëzim sigurie për të konfirmuar.")),
+    QUALIFICATION(NotificationCategory.COMPANY_NEWS,
+            text("Qualifications", "A qualification of yours needs attention."),
+            text("Qualifikationen", "Eine deiner Qualifikationen braucht Aufmerksamkeit."),
+            text("Kualifikimet", "Një nga kualifikimet e tua kërkon vëmendje."));
 
     /** Title and body of a push in one language. */
     record Text(String title, String body) {

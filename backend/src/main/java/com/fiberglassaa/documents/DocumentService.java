@@ -163,6 +163,14 @@ public class DocumentService {
         }
     }
 
+    /** Whether the document exists, belongs to the employee and is of the category. No access checks. */
+    @Transactional(readOnly = true)
+    public boolean isOwnedWithCategory(UUID employeeId, UUID documentId, DocumentCategory category) {
+        return documents.findById(documentId)
+                .filter(doc -> doc.getOwnerEmployeeId().equals(employeeId) && doc.getCategory() == category)
+                .isPresent();
+    }
+
     /** Whether the caller may open documents owned by the employee (owner, or medical read in scope). */
     public boolean callerMayOpenDocumentsOf(UUID ownerEmployeeId) {
         return isCaller(ownerEmployeeId) || accessScope.can(ScopedPermission.DOCUMENTS_MEDICAL_READ, ownerEmployeeId);

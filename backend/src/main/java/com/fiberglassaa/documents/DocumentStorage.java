@@ -15,6 +15,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +31,9 @@ import org.springframework.stereotype.Component;
 class DocumentStorage {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentStorage.class);
-    private static final Pattern KEY = Pattern.compile("^[0-9a-f]{2}/[0-9a-f-]{36}$");
+    /** Documents live in two-character folders; other modules' files in their area's folder ({@code area/xx/id}). */
+    private static final Pattern KEY = Pattern.compile("^(?:[a-z][a-z-]{1,30}/)?[0-9a-f]{2}/[0-9a-f-]{36}$");
+    private static final Pattern AREA = Pattern.compile("^[a-z][a-z-]{1,30}$");
 
     private final Path root;
 
@@ -47,9 +50,17 @@ class DocumentStorage {
      * more than {@code maxBytes} arrive (whatever the declared size was); the partial file is removed.
      */
     StoredFile store(byte[] header, InputStream content, long maxBytes) {
+        return store(null, header, content, maxBytes);
+    }
+
+    /** Like {@link #store(byte[], InputStream, long)}, in the folder of an area (null: documents). */
+    StoredFile store(@Nullable String area, byte[] header, InputStream content, long maxBytes) {
+        if (area != null && !AREA.matcher(area).matches()) {
+            throw new IllegalArgumentException("Malformed storage area");
+        }
         UUID id = UUID.randomUUID();
         String name = id.toString();
-        String key = name.substring(0, 2) + "/" + name;
+        String key = (area == null ? "" : area + "/") + name.substring(0, 2) + "/" + name;
         Path target = resolve(key);
         Path partial = target.resolveSibling(name + ".part");
         try {

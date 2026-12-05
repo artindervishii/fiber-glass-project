@@ -627,6 +627,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/briefings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List safety briefings
+         * @description Managers see every status; readers published and archived briefings that reach someone in their scope, with counts for that scope. Filters: status, q (title), overdueOnly (published, past due, someone pending). Sort: updatedAt (default, newest first), dueOn, publishedAt, title, createdAt.
+         */
+        get: operations["listBriefings"];
+        put?: never;
+        /**
+         * Create a briefing (draft)
+         * @description briefings.manage. The contact needs an employeeId or a name (VALIDATION_FAILED contactPerson). Each question marks its correct option by correctOptionId or correctOptionIndex; the server assigns IDs.
+         */
+        post: operations["createBriefing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a PDF for a briefing
+         * @description briefings.manage. Part `file`: PDF only, at most 10 MB (DOCUMENT_TYPE_NOT_ALLOWED, DOCUMENT_TOO_LARGE). Pass the documentId as attachmentDocumentId.
+         */
+        post: operations["uploadBriefingAttachment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a briefing
+         * @description Questions carry correctOptionId only for briefings.manage. NOT_FOUND for readers when it is a draft or reaches nobody in their scope.
+         */
+        get: operations["getBriefing"];
+        /**
+         * Edit a draft
+         * @description briefings.manage; version required. CONFLICT once published or when the version is outdated.
+         */
+        put: operations["updateBriefing"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a briefing
+         * @description briefings.manage. Closes a draft or published briefing; nobody can confirm it any more.
+         */
+        post: operations["archiveBriefing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}/attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the briefing's PDF
+         * @description Managers and readers who see the briefing. NOT_FOUND without an attachment. Audited.
+         */
+        get: operations["getBriefingAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}/due-date": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Move the due date of a published briefing
+         * @description briefings.manage. Not in the past (VALIDATION_FAILED dueOn). CONFLICT unless published or when the version is outdated. The date-based reminders come again for the new date.
+         */
+        put: operations["changeBriefingDueDate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy a briefing as a new draft
+         * @description briefings.manage. Same content, contact, audience, questions and attachment, for a manual new round.
+         */
+        post: operations["duplicateBriefing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a draft
+         * @description briefings.manage. The audience's active employees become recipients and are notified (generic push). VALIDATION_FAILED audience when that is nobody, dueOn when it has passed; CONFLICT unless it is a draft.
+         */
+        post: operations["publishBriefing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recipients and their confirmations
+         * @description In the caller's scope. Filters: status, teamId (current members), overdueOnly, q (name or number). Sort: employee (default), status, confirmedAt.
+         */
+        get: operations["listBriefingRecipients"];
+        put?: never;
+        /**
+         * Add recipients to a published briefing
+         * @description briefings.manage. Active employees only (VALIDATION_FAILED employeeIds); people already listed are skipped; new ones are notified. CONFLICT unless published.
+         */
+        post: operations["addBriefingRecipients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefings/{briefingId}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remind pending recipients now
+         * @description briefings.manage. At most once an hour per briefing (CONFLICT otherwise); CONFLICT unless published.
+         */
+        post: operations["remindBriefingRecipients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/company-settings": {
         parameters: {
             query?: never;
@@ -958,6 +1170,30 @@ export interface paths {
          * @description Removes the authenticator and recovery codes and ends the account's dashboard sessions; the next dashboard sign-in sets it up again when the policy requires it. Only SUPER_ADMIN may reset an administrator. CONFLICT when it is not set up. Requires employees.manage.
          */
         post: operations["resetEmployeeMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/{employeeId}/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One employee's qualifications
+         * @description Expired first, then expiring soon, then valid. NOT_FOUND for an unknown employee, FORBIDDEN outside the caller's scope.
+         */
+        get: operations["listEmployeeQualifications"];
+        put?: never;
+        /**
+         * Add a qualification to an employee
+         * @description qualifications.manage and employees.read for the employee. documentId: a QUALIFICATION document of this employee (VALIDATION_FAILED documentId INVALID otherwise). The server never fills in an expiry date.
+         */
+        post: operations["createQualification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1408,6 +1644,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/briefings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My safety briefings
+         * @description Published briefings the caller has to confirm or has confirmed (and archived ones they confirmed). Pending first by due date.
+         */
+        get: operations["listMyBriefings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/briefings/{briefingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a briefing
+         * @description Recipients only (NOT_FOUND otherwise). No correct answers.
+         */
+        get: operations["getMyBriefing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/briefings/{briefingId}/attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a briefing's PDF
+         * @description Recipients only; NOT_FOUND without an attachment. Audited.
+         */
+        get: operations["getMyBriefingAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/briefings/{briefingId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a briefing
+         * @description One answer per question (empty without questions). Wrong or missing answers: VALIDATION_FAILED with one fieldError {field: "answers.<questionId>", code: INCORRECT} per question; every try counts in attempts. Confirming again returns 200 unchanged. CONFLICT when archived. Audited (BRIEFING_CONFIRMED).
+         */
+        post: operations["confirmMyBriefing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/devices/{deviceId}": {
         parameters: {
             query?: never;
@@ -1703,6 +2019,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My qualifications
+         * @description Read-only. Expired first, then expiring soon, then valid; each by expiry date. The certificate opens with GET /documents/{documentId}/content.
+         */
+        get: operations["listMyQualifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/sessions": {
         parameters: {
             query?: never;
@@ -1758,6 +2094,151 @@ export interface paths {
          * @description It can no longer refresh; its access token runs out within minutes. Signing out the current session works like logout. NOT_FOUND for a session that is not mine.
          */
         delete: operations["signOutMySession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reports of my job sites
+         * @description Reports of the job sites assigned to me today and the reports I wrote, newest day first.
+         */
+        get: operations["listMySiteReports"];
+        put?: never;
+        /**
+         * Start the report of a job site and day
+         * @description 201 with a new DRAFT, or 200 with the report that exists for that job site and day (any status). Date: today or up to 7 days back (VALIDATION_FAILED date). FORBIDDEN when the job site isn't assigned to me.
+         */
+        post: operations["createMySiteReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/activity-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Activities used on the job site's project
+         * @description Most used first, at most 20.
+         */
+        get: operations["listActivitySuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a report
+         * @description With the crew and hours from attendance.
+         */
+        get: operations["getMySiteReport"];
+        /**
+         * Save a draft
+         * @description DRAFT only (CONFLICT once submitted or on a stale version).
+         */
+        put: operations["updateMySiteReport"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a photo
+         * @description DRAFT only. Part `file`: JPEG, PNG or HEIC, at most 10 MB; optional form field `caption` (at most 200 characters). At most 12 photos (VALIDATION_FAILED photos TOO_MANY). JPEG and PNG are turned upright, scaled to 2048 px and stored without metadata.
+         */
+        post: operations["addMySiteReportPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a photo
+         * @description DRAFT only.
+         */
+        delete: operations["deleteMySiteReportPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/photos/{photoId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo's image */
+        get: operations["getMySiteReportPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a report
+         * @description Needs workPerformed and weather.condition (VALIDATION_FAILED, code REQUIRED).
+         */
+        post: operations["submitMySiteReport"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2029,6 +2510,138 @@ export interface paths {
         post?: never;
         /** Delete a public holiday */
         delete: operations["deletePublicHoliday"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qualification-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List qualification types
+         * @description By name. Needs qualifications.read (team or all) or qualifications.manage.
+         */
+        get: operations["listQualificationTypes"];
+        put?: never;
+        /**
+         * Create a qualification type
+         * @description qualifications.manage. CONFLICT when another type has the same name (ignoring case).
+         */
+        post: operations["createQualificationType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qualification-types/{typeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update a qualification type
+         * @description qualifications.manage; version required. CONFLICT on an outdated version or a taken name.
+         */
+        put: operations["updateQualificationType"];
+        post?: never;
+        /**
+         * Delete an unused qualification type
+         * @description qualifications.manage. CONFLICT while records of the type exist (inUse): deactivate it instead.
+         */
+        delete: operations["deleteQualificationType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List qualification records
+         * @description Records of employees in the caller's scope (qualifications.read team or all; managers also everyone they read with employees.read). Filters: employeeId, teamId, typeId, status, q (name, employee number, type, certificate number, issuer). Sort: expiresOn (default, ascending, no expiry last), employee, type.
+         */
+        get: operations["listQualifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qualifications/matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Employees × qualification types
+         * @description A page of active employees in scope, by name (q searches name, number and email), with one cell per type they have a record of. types lists the active types with records in scope, or every active type with allTypes=true.
+         */
+        get: operations["getQualificationMatrix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qualifications/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Counts by status
+         * @description For each active employee in scope and each active type, the current record (latest expiry) counts once. Optional teamId.
+         */
+        get: operations["getQualificationSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qualifications/{qualificationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update a qualification
+         * @description qualifications.manage; version required. A changed expiry date resets its reminders.
+         */
+        put: operations["updateQualification"];
+        post?: never;
+        /**
+         * Delete a qualification
+         * @description qualifications.manage. The certificate stays in the employee's documents.
+         */
+        delete: operations["deleteQualification"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2426,6 +3039,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List site reports
+         * @description q searches the texts and job site names. Sort: date (default, newest first), status, submittedAt.
+         */
+        get: operations["listSiteReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which job sites have a report per day
+         * @description Job sites with crew or a report in the range, every day of it (at most 31 days, else VALIDATION_FAILED to).
+         */
+        get: operations["getSiteReportCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a site report */
+        get: operations["getSiteReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/{reportId}/photos/{photoId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo's image */
+        get: operations["getSiteReportPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/{reportId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen a submitted report
+         * @description sitereports.manage. DRAFT again; audited; the author is not notified. CONFLICT when it isn't submitted or on a stale version.
+         */
+        post: operations["reopenSiteReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teams": {
         parameters: {
             query?: never;
@@ -2766,6 +3473,9 @@ export interface components {
             id: string;
             /** Format: date-time */
             occurredAt: string;
+        };
+        ActivitySuggestionsResponse: {
+            items: string[];
         };
         /** @description Either a search text (query) or an opened result (resultType + resultId). Repeating an entry moves it to the top. */
         AddRecentSearchRequest: {
@@ -3362,6 +4072,248 @@ export interface components {
             /** Format: date-time */
             startedAt: string;
         };
+        BriefingAnswer: {
+            /** Format: uuid */
+            optionId: string;
+            /** Format: uuid */
+            questionId: string;
+        };
+        /** @description A PDF attached to a briefing. */
+        BriefingAttachmentResponse: {
+            /**
+             * Format: uuid
+             * @description Pass it as attachmentDocumentId.
+             */
+            documentId: string;
+            /** @example Unterweisung-2026.pdf */
+            fileName: string;
+            /**
+             * Format: int64
+             * @example 482113
+             */
+            sizeBytes: number;
+        };
+        /** @description Who gets the briefing when it is published: active employees of the audience at that moment. */
+        BriefingAudienceRequest: {
+            /** @description EMPLOYEES only. */
+            employeeIds?: string[];
+            /** @description TEAMS only. */
+            teamIds?: string[];
+            /** @enum {string} */
+            type: "ALL" | "TEAMS" | "EMPLOYEES";
+        };
+        /** @description The audience as defined (teams and employees as they are now). */
+        BriefingAudienceResponse: {
+            /** @description EMPLOYEES only. */
+            employees?: components["schemas"]["EmployeeRef"][];
+            /** @description TEAMS only. */
+            teams?: components["schemas"]["IdName"][];
+            /** @enum {string} */
+            type: "ALL" | "TEAMS" | "EMPLOYEES";
+        };
+        /** @description One answer per question; empty or absent when the briefing has no questions. */
+        BriefingConfirmRequest: {
+            answers?: components["schemas"]["BriefingAnswer"][];
+        };
+        /** @description Who answers questions about the briefing: an employee, a name, or both (at least one). */
+        BriefingContactRequest: {
+            /** Format: uuid */
+            employeeId?: string;
+            /** @example Markus Vogel */
+            name?: string;
+            /** @example +49 151 5550104 */
+            phone?: string;
+        };
+        BriefingContactResponse: {
+            employee?: components["schemas"]["EmployeeRef"];
+            name?: string;
+            phone?: string;
+        };
+        /** @description A briefing with its content: the summary fields plus content, contact, audience, questions and attachment. */
+        BriefingDetailResponse: {
+            attachment?: components["schemas"]["BriefingAttachmentResponse"];
+            audience: components["schemas"]["BriefingAudienceResponse"];
+            /** @enum {string} */
+            audienceType: "ALL" | "TEAMS" | "EMPLOYEES";
+            /** Format: int32 */
+            confirmed: number;
+            contactPerson: components["schemas"]["BriefingContactResponse"];
+            content: string;
+            createdBy?: components["schemas"]["EmployeeRef"];
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            nextRoundOn?: string;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: uuid */
+            previousBriefingId?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            questions: components["schemas"]["BriefingQuestion"][];
+            /** Format: int32 */
+            recipients: number;
+            /** Format: int32 */
+            repeatEveryMonths?: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        BriefingDueDateRequest: {
+            /** Format: date */
+            dueOn: string;
+            /** Format: int64 */
+            version: number;
+        };
+        /** @description One answer option of a comprehension question. */
+        BriefingOption: {
+            /** Format: uuid */
+            id: string;
+            /** @example Stop work and secure the trench */
+            text: string;
+        };
+        /** @description An answer option. The server assigns new IDs; an id sent here only marks the correct option. */
+        BriefingOptionRequest: {
+            /** Format: uuid */
+            id?: string;
+            text: string;
+        };
+        /** @description A comprehension question with 2 to 4 options. */
+        BriefingQuestion: {
+            /**
+             * Format: uuid
+             * @description Only for callers with briefings.manage; never in /me responses.
+             */
+            correctOptionId?: string;
+            /** Format: uuid */
+            id: string;
+            options: components["schemas"]["BriefingOption"][];
+            /** @example What do you do when a cable is damaged? */
+            text: string;
+        };
+        /** @description A comprehension question as written (a BriefingQuestion without server IDs). Mark the correct option with correctOptionId (the id of one of these options) or correctOptionIndex (0-based). The server assigns new IDs to the question and its options. */
+        BriefingQuestionRequest: {
+            /** Format: uuid */
+            correctOptionId?: string;
+            /** Format: int32 */
+            correctOptionIndex?: number;
+            /**
+             * Format: uuid
+             * @description Ignored; the server assigns IDs.
+             */
+            id?: string;
+            options: components["schemas"]["BriefingOptionRequest"][];
+            text: string;
+        };
+        BriefingRecipientResponse: {
+            /**
+             * Format: int32
+             * @description Confirmation tries, wrong answers included.
+             * @example 1
+             */
+            attempts: number;
+            /** Format: date-time */
+            confirmedAt?: string;
+            employee: components["schemas"]["EmployeeRef"];
+            overdue: boolean;
+            /** @enum {string} */
+            status: "PENDING" | "CONFIRMED";
+            /** @description The employee's current team. */
+            team?: components["schemas"]["IdName"];
+        };
+        /** @description Active employees to add to a published briefing (e.g. people who joined later). */
+        BriefingRecipientsRequest: {
+            employeeIds: string[];
+        };
+        BriefingRemindResponse: {
+            /**
+             * Format: int32
+             * @description Pending recipients reminded.
+             * @example 5
+             */
+            notified: number;
+        };
+        /** @description A safety briefing as written. Saved as a draft; publishing sends it. */
+        BriefingRequest: {
+            /**
+             * Format: uuid
+             * @description A PDF uploaded with POST /briefings/attachments.
+             */
+            attachmentDocumentId?: string;
+            audience: components["schemas"]["BriefingAudienceRequest"];
+            contactPerson: components["schemas"]["BriefingContactRequest"];
+            /** @description Plain text: paragraphs separated by a blank line, list lines starting with "- ". No HTML; clients show it as text. */
+            content: string;
+            /**
+             * Format: date
+             * @description Recipients confirm by this day (company time zone).
+             */
+            dueOn: string;
+            questions?: components["schemas"]["BriefingQuestionRequest"][];
+            /**
+             * Format: int32
+             * @description Repeat automatically: a new round is published this many months after publishing.
+             * @example 12
+             */
+            repeatEveryMonths?: number;
+            /** @example Annual safety instruction 2026 */
+            title: string;
+            /**
+             * Format: int64
+             * @description Required when updating: the version this edit is based on.
+             */
+            version?: number;
+        };
+        /** @description A briefing in lists. Counts cover the recipients in the caller's scope (team readers see their teams' members only); zero for drafts. */
+        BriefingSummaryResponse: {
+            /** @enum {string} */
+            audienceType: "ALL" | "TEAMS" | "EMPLOYEES";
+            /**
+             * Format: int32
+             * @example 19
+             */
+            confirmed: number;
+            createdBy?: components["schemas"]["EmployeeRef"];
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date
+             * @description When the next round is published automatically (published, repeating, no successor yet).
+             */
+            nextRoundOn?: string;
+            /**
+             * Format: int32
+             * @description Pending after the due date (published briefings only).
+             * @example 2
+             */
+            overdue: number;
+            /** Format: uuid */
+            previousBriefingId?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+            /**
+             * Format: int32
+             * @example 24
+             */
+            recipients: number;
+            /** Format: int32 */
+            repeatEveryMonths?: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
         CalendarHoliday: {
             /** Format: date */
             date: string;
@@ -3933,7 +4885,7 @@ export interface components {
              * @example REQUIRED
              * @enum {string}
              */
-            code: "REQUIRED" | "INVALID_FORMAT" | "TOO_SHORT" | "TOO_LONG" | "TOO_SMALL" | "TOO_LARGE" | "NOT_ALLOWED" | "INVALID";
+            code: "REQUIRED" | "INVALID_FORMAT" | "TOO_SHORT" | "TOO_LONG" | "TOO_SMALL" | "TOO_LARGE" | "NOT_ALLOWED" | "INVALID" | "INCORRECT" | "TOO_MANY";
             /**
              * @description Path of the field in the request, dotted for nested fields.
              * @example events[0].occurredAt
@@ -4658,6 +5610,68 @@ export interface components {
              */
             recoveryCode?: string;
         };
+        /** @description The briefing's PDF; download it with GET /me/briefings/{id}/attachment. */
+        MyBriefingAttachment: {
+            fileName: string;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
+        /** @description Whom to ask about the briefing. */
+        MyBriefingContact: {
+            /** @example Markus Vogel */
+            name: string;
+            /** @example +49 151 5550104 */
+            phone?: string;
+        };
+        /** @description A briefing to read and confirm: MyBriefingResponse plus content, contact, questions (without answers) and attachment. */
+        MyBriefingDetailResponse: {
+            attachment?: components["schemas"]["MyBriefingAttachment"];
+            /** Format: date-time */
+            confirmedAt?: string;
+            contactPerson: components["schemas"]["MyBriefingContact"];
+            content: string;
+            /** Format: date */
+            dueOn: string;
+            hasAttachment: boolean;
+            hasQuestions: boolean;
+            /** Format: uuid */
+            id: string;
+            overdue: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+            questions: components["schemas"]["MyBriefingQuestion"][];
+            /** @enum {string} */
+            status: "PENDING" | "CONFIRMED";
+            title: string;
+        };
+        /** @description Pending briefings first by due date, then confirmed ones, newest confirmation first. */
+        MyBriefingListResponse: {
+            items: components["schemas"]["MyBriefingResponse"][];
+        };
+        MyBriefingQuestion: {
+            /** Format: uuid */
+            id: string;
+            options: components["schemas"]["BriefingOption"][];
+            text: string;
+        };
+        /** @description A briefing the caller has to confirm or has confirmed. */
+        MyBriefingResponse: {
+            /** Format: date-time */
+            confirmedAt?: string;
+            /** Format: date */
+            dueOn: string;
+            hasAttachment: boolean;
+            hasQuestions: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @description PENDING after the due date. */
+            overdue: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+            /** @enum {string} */
+            status: "PENDING" | "CONFIRMED";
+            title: string;
+        };
         /** @description Which notifications the employee wants (Profile · Notification preferences). */
         NotificationPreferences: {
             /** @description Clock-out reminder when the timer still runs after the daily limit. */
@@ -4700,7 +5714,7 @@ export interface components {
             /** @description Announcements and team updates only. */
             title?: string;
             /** @enum {string} */
-            type: "LEAVE_APPROVED" | "LEAVE_REJECTED" | "CORRECTION_APPROVED" | "CORRECTION_REJECTED" | "MISSED_CLOCK_OUT" | "ANNOUNCEMENT" | "TEAM_UPDATE" | "SYNC_PROBLEM" | "WEEK_CLARIFICATION_REQUESTED";
+            type: "LEAVE_APPROVED" | "LEAVE_REJECTED" | "CORRECTION_APPROVED" | "CORRECTION_REJECTED" | "MISSED_CLOCK_OUT" | "ANNOUNCEMENT" | "TEAM_UPDATE" | "SYNC_PROBLEM" | "WEEK_CLARIFICATION_REQUESTED" | "QUALIFICATION_EXPIRING" | "QUALIFICATION_EXPIRED" | "BRIEFING_ASSIGNED" | "BRIEFING_REMINDER";
         };
         /** @description Where tapping the notification leads. */
         NotificationTarget: {
@@ -4715,7 +5729,7 @@ export interface components {
              */
             id?: string;
             /** @enum {string} */
-            screen: "LEAVE_REQUEST" | "TIME_CORRECTION" | "DAY" | "HOME" | "ANNOUNCEMENT";
+            screen: "LEAVE_REQUEST" | "TIME_CORRECTION" | "DAY" | "HOME" | "ANNOUNCEMENT" | "BRIEFING" | "QUALIFICATIONS";
         };
         /** @description Something the employee should fix, e.g. a missed clock-out ("Thursday, 26 Nov · started 07:05"). */
         OpenIssue: {
@@ -4885,6 +5899,54 @@ export interface components {
         };
         PageResponseAuditEventResponse: {
             items: components["schemas"]["AuditEventResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
+        PageResponseBriefingRecipientResponse: {
+            items: components["schemas"]["BriefingRecipientResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
+        PageResponseBriefingSummaryResponse: {
+            items: components["schemas"]["BriefingSummaryResponse"][];
             /**
              * Format: int32
              * @description Zero-based page index.
@@ -5099,6 +6161,30 @@ export interface components {
              */
             totalPages: number;
         };
+        PageResponseQualificationResponse: {
+            items: components["schemas"]["QualificationResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
         PageResponseReportExportResponse: {
             items: components["schemas"]["ReportExportResponse"][];
             /**
@@ -5149,6 +6235,30 @@ export interface components {
         };
         PageResponseReportTemplateResponse: {
             items: components["schemas"]["ReportTemplateResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
+        PageResponseSiteReportSummaryResponse: {
+            items: components["schemas"]["SiteReportSummaryResponse"][];
             /**
              * Format: int32
              * @description Zero-based page index.
@@ -5531,6 +6641,193 @@ export interface components {
              * Format: int64
              * @description Send it back with an edit (PUT).
              */
+            version: number;
+        };
+        /** @description One employee's qualifications: expired first, then expiring soon, then valid; each by expiry date (no expiry last), then type name. */
+        QualificationListResponse: {
+            items: components["schemas"]["QualificationResponse"][];
+        };
+        QualificationMatrixCell: {
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: uuid */
+            qualificationId: string;
+            /**
+             * @description VALID; EXPIRING_SOON from expiresOn minus the type's reminderDays; EXPIRED after expiresOn.
+             * @enum {string}
+             */
+            status: "VALID" | "EXPIRING_SOON" | "EXPIRED";
+            /** Format: uuid */
+            typeId: string;
+        };
+        /** @description Active employees in the caller's scope (a page, by name) against qualification types. */
+        QualificationMatrixResponse: {
+            items: components["schemas"]["QualificationMatrixRow"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+            /** @description Active types with at least one record in scope, or every active type with allTypes=true; by name. */
+            types: components["schemas"]["IdName"][];
+        };
+        QualificationMatrixRow: {
+            /** @description One cell per listed type the employee has a record of; a missing cell means none. */
+            cells: components["schemas"]["QualificationMatrixCell"][];
+            employee: components["schemas"]["EmployeeRef"];
+            team?: components["schemas"]["IdName"];
+        };
+        /** @description A qualification record of an employee. */
+        QualificationRequest: {
+            /** @example EH-2026-0412 */
+            certificateNumber?: string;
+            /**
+             * Format: uuid
+             * @description The certificate: a document of this employee with category QUALIFICATION, uploaded first through POST /employees/{employeeId}/documents.
+             */
+            documentId?: string;
+            /**
+             * Format: date
+             * @description On or after issuedOn. Absent: the qualification does not expire.
+             */
+            expiresOn?: string;
+            /** Format: date */
+            issuedOn: string;
+            /** @example DRK Kreisverband Leipzig */
+            issuer?: string;
+            notes?: string;
+            /**
+             * Format: uuid
+             * @description An active type for new records; an update may keep a type that was deactivated since.
+             */
+            typeId: string;
+            /**
+             * Format: int64
+             * @description Required when updating: the version this edit is based on.
+             */
+            version?: number;
+        };
+        QualificationResponse: {
+            certificateNumber?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description Days from the employee's today to expiresOn; negative when expired, absent without expiresOn.
+             * @example 42
+             */
+            daysUntilExpiry?: number;
+            /**
+             * Format: uuid
+             * @description The certificate; open it with GET /documents/{documentId}/content.
+             */
+            documentId?: string;
+            employee: components["schemas"]["EmployeeRef"];
+            /** Format: date */
+            expiresOn?: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            issuedOn: string;
+            issuer?: string;
+            notes?: string;
+            /**
+             * @description VALID; EXPIRING_SOON from expiresOn minus the type's reminderDays; EXPIRED after expiresOn.
+             * @enum {string}
+             */
+            status: "VALID" | "EXPIRING_SOON" | "EXPIRED";
+            /** @description The qualification type. */
+            type: components["schemas"]["IdName"];
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        /** @description Counts in the caller's scope: for each active employee and active type the current record (the one with the latest expiry), so a renewed certificate no longer counts as expired. */
+        QualificationSummaryResponse: {
+            /**
+             * Format: int64
+             * @description Employees with at least one qualification expiring soon or expired.
+             * @example 4
+             */
+            employeesWithIssues: number;
+            /**
+             * Format: int64
+             * @example 1
+             */
+            expired: number;
+            /**
+             * Format: int64
+             * @example 3
+             */
+            expiringSoon: number;
+            /**
+             * Format: int64
+             * @example 48
+             */
+            valid: number;
+        };
+        /** @description A qualification type. The name is unique (ignoring case) among all types. */
+        QualificationTypeRequest: {
+            /** @description Absent means true. Inactive types keep their records but get no new ones. */
+            active?: boolean;
+            /**
+             * Format: int32
+             * @description Usual validity; the dashboard pre-fills the expiry date with it. The server never invents an expiry date.
+             * @example 24
+             */
+            defaultValidityMonths?: number;
+            description?: string;
+            /** @example First aider */
+            name: string;
+            /**
+             * Format: int32
+             * @description How many days before the expiry date a qualification counts as EXPIRING_SOON. Absent means 30.
+             * @example 30
+             */
+            reminderDays?: number;
+            /**
+             * Format: int64
+             * @description Required when updating: the version this edit is based on.
+             */
+            version?: number;
+        };
+        QualificationTypeResponse: {
+            active: boolean;
+            /**
+             * Format: int32
+             * @example 24
+             */
+            defaultValidityMonths?: number;
+            description?: string;
+            /** Format: uuid */
+            id: string;
+            /** @description True when qualification records of this type exist; then it can't be deleted, only deactivated. */
+            inUse: boolean;
+            /** @example First aider */
+            name: string;
+            /**
+             * Format: int32
+             * @example 30
+             */
+            reminderDays: number;
+            /** Format: int64 */
             version: number;
         };
         /** @description Mutes pushes in this local-time window. Timer reminders still come through. */
@@ -6208,6 +7505,159 @@ export interface components {
              * @example 2026-12-01T07:12:00Z
              */
             signedInAt: string;
+        };
+        SiteReportCoverageDay: {
+            /** Format: int32 */
+            crewCount: number;
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            reportId?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "SUBMITTED";
+        };
+        SiteReportCoverageResponse: {
+            /** Format: date */
+            from: string;
+            items: components["schemas"]["SiteReportCoverageSite"][];
+            /** Format: date */
+            to: string;
+        };
+        SiteReportCoverageSite: {
+            days: components["schemas"]["SiteReportCoverageDay"][];
+            jobSite: components["schemas"]["JobSiteRef"];
+            project?: components["schemas"]["IdName"];
+        };
+        SiteReportCreateRequest: {
+            /**
+             * Format: date
+             * @description Today or up to 7 days back, in the author's time zone.
+             */
+            date: string;
+            /** Format: uuid */
+            jobSiteId: string;
+        };
+        SiteReportCrewMember: {
+            employee: components["schemas"]["EmployeeRef"];
+            /** Format: date-time */
+            firstStartAt: string;
+            /**
+             * Format: date-time
+             * @description Latest clock-out; absent while working or when no clock-out was recorded.
+             */
+            lastEndAt?: string;
+            /**
+             * Format: int32
+             * @description Worked minutes at this job site that day (a missing clock-out counts nothing).
+             * @example 465
+             */
+            workedMinutes: number;
+            /** @description A session at this job site is still open. */
+            working: boolean;
+        };
+        SiteReportPhotoResponse: {
+            caption?: string;
+            /** @example image/jpeg */
+            contentType: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+            uploadedBy: components["schemas"]["EmployeeRef"];
+        };
+        SiteReportQuantity: {
+            /** @example Trench dug */
+            activity: string;
+            /**
+             * @description Greater than 0, at most 1,000,000, at most 2 decimals.
+             * @example 120.5
+             */
+            quantity: number;
+            /** @enum {string} */
+            unit: "METER" | "PIECE" | "SQUARE_METER" | "CUBIC_METER" | "HOUR";
+        };
+        SiteReportResponse: {
+            /** @description Who created the report. */
+            author: components["schemas"]["EmployeeRef"];
+            crew: components["schemas"]["SiteReportCrewMember"][];
+            /**
+             * Format: int32
+             * @example 1860
+             */
+            crewWorkedMinutes: number;
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            id: string;
+            incidents?: string;
+            jobSite: components["schemas"]["JobSiteRef"];
+            notes?: string;
+            obstructions?: string;
+            photos: components["schemas"]["SiteReportPhotoResponse"][];
+            project?: components["schemas"]["IdName"];
+            quantities: components["schemas"]["SiteReportQuantity"][];
+            /** Format: date-time */
+            reopenedAt?: string;
+            reopenedBy?: components["schemas"]["EmployeeRef"];
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            submittedBy?: components["schemas"]["EmployeeRef"];
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+            weather?: components["schemas"]["SiteReportWeather"];
+            workPerformed?: string;
+        };
+        SiteReportSummaryResponse: {
+            author: components["schemas"]["EmployeeRef"];
+            /** Format: int32 */
+            crewCount: number;
+            /** Format: int32 */
+            crewWorkedMinutes: number;
+            /** Format: date */
+            date: string;
+            hasIncidents: boolean;
+            hasObstructions: boolean;
+            /** Format: uuid */
+            id: string;
+            jobSite: components["schemas"]["JobSiteRef"];
+            /** Format: int32 */
+            photoCount: number;
+            project?: components["schemas"]["IdName"];
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            weather?: components["schemas"]["SiteReportWeather"];
+        };
+        SiteReportUpdateRequest: {
+            incidents?: string;
+            notes?: string;
+            obstructions?: string;
+            quantities: components["schemas"]["SiteReportQuantity"][];
+            /** Format: int64 */
+            version: number;
+            weather?: components["schemas"]["SiteReportWeather"];
+            workPerformed?: string;
+        };
+        SiteReportVersionRequest: {
+            /** Format: int64 */
+            version: number;
+        };
+        SiteReportWeather: {
+            /** @enum {string} */
+            condition: "SUNNY" | "CLOUDY" | "RAIN" | "HEAVY_RAIN" | "SNOW" | "FROST" | "STORM" | "FOG";
+            /**
+             * Format: int32
+             * @description Degrees Celsius, -40 to 50.
+             * @example 8
+             */
+            temperatureC?: number;
         };
         /** @description The employee's supervisor (first supervisor of their team). */
         SupervisorRef: {
@@ -8617,6 +10067,564 @@ export interface operations {
             };
         };
     };
+    listBriefings: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | null;
+                q?: string | null;
+                overdueOnly?: boolean;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseBriefingSummaryResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    uploadBriefingAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingAttachmentResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    archiveBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getBriefingAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    changeBriefingDueDate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefingDueDateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    duplicateBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publishBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listBriefingRecipients: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "CONFIRMED" | null;
+                teamId?: string | null;
+                overdueOnly?: boolean;
+                q?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseBriefingRecipientResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    addBriefingRecipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefingRecipientsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remindBriefingRecipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefingRemindResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     getCompanySettings: {
         parameters: {
             query?: never;
@@ -9763,6 +11771,90 @@ export interface operations {
             };
         };
     };
+    listEmployeeQualifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationListResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     resetEmployeePassword: {
         parameters: {
             query?: never;
@@ -10837,6 +12929,170 @@ export interface operations {
             };
         };
     };
+    listMyBriefings: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "CONFIRMED" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBriefingListResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyBriefingAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    confirmMyBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefingConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     registerMyDevice: {
         parameters: {
             query?: never;
@@ -11581,6 +13837,44 @@ export interface operations {
             };
         };
     };
+    listMyQualifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationListResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listMySessions: {
         parameters: {
             query?: never;
@@ -11672,6 +13966,402 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMySiteReports: {
+        parameters: {
+            query?: {
+                jobSiteId?: string | null;
+                from?: string | null;
+                to?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseSiteReportSummaryResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description The existing report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listActivitySuggestions: {
+        parameters: {
+            query: {
+                jobSiteId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivitySuggestionsResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    addMySiteReportPhoto: {
+        parameters: {
+            query?: {
+                caption?: string | null;
+            };
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportPhotoResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteMySiteReportPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMySiteReportPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submitMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
             };
             /** @description Client error (see `code`). */
             "4XX": {
@@ -12501,6 +15191,390 @@ export interface operations {
             header?: never;
             path: {
                 holidayId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listQualificationTypes: {
+        parameters: {
+            query?: {
+                includeInactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationTypeResponse"][];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createQualificationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualificationTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationTypeResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateQualificationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualificationTypeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationTypeResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteQualificationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listQualifications: {
+        parameters: {
+            query?: {
+                employeeId?: string | null;
+                teamId?: string | null;
+                typeId?: string | null;
+                status?: "VALID" | "EXPIRING_SOON" | "EXPIRED" | null;
+                q?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseQualificationResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getQualificationMatrix: {
+        parameters: {
+            query?: {
+                teamId?: string | null;
+                q?: string | null;
+                allTypes?: boolean;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationMatrixResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getQualificationSummary: {
+        parameters: {
+            query?: {
+                teamId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationSummaryResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualificationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteQualification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualificationId: string;
             };
             cookie?: never;
         };
@@ -13806,6 +16880,226 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listSiteReports: {
+        parameters: {
+            query?: {
+                projectId?: string | null;
+                jobSiteId?: string | null;
+                from?: string | null;
+                to?: string | null;
+                status?: "DRAFT" | "SUBMITTED" | null;
+                hasObstructions?: boolean | null;
+                hasIncidents?: boolean | null;
+                q?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseSiteReportSummaryResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReportCoverage: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                projectId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportCoverageResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReportPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reopenSiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
             };
             /** @description Client error (see `code`). */
             "4XX": {

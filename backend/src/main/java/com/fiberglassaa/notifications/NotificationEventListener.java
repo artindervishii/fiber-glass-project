@@ -2,6 +2,8 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.events.AnnouncementPublished;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
+import com.fiberglassaa.common.events.BriefingAssigned;
+import com.fiberglassaa.common.events.BriefingReminderDue;
 import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
@@ -57,6 +59,16 @@ class NotificationEventListener {
     @TransactionalEventListener
     void on(WeekClarificationRequested event) {
         safely("WeekClarificationRequested", () -> events.weekClarificationRequested(event));
+    }
+
+    @TransactionalEventListener
+    void on(BriefingAssigned event) {
+        safely("BriefingAssigned", () -> events.briefingAssigned(event));
+    }
+
+    @TransactionalEventListener
+    void on(BriefingReminderDue event) {
+        safely("BriefingReminderDue", () -> events.briefingReminder(event));
     }
 
     @TransactionalEventListener
