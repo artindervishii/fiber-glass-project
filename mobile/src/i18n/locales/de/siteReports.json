@@ -1,0 +1,165 @@
+{
+  "title": "Bautagesberichte",
+  "editorTitle": "Bautagesbericht",
+  "status": {
+    "NOT_STARTED": "Nicht begonnen",
+    "DRAFT": "Entwurf",
+    "SUBMITTED": "Abgegeben"
+  },
+  "home": {
+    "title": "Bautagesbericht für heute"
+  },
+  "list": {
+    "new": "Neuer Bericht",
+    "empty": "Noch keine Bautagesberichte.",
+    "more": "Mehr anzeigen",
+    "crew_one": "{{count}} Person",
+    "crew_other": "{{count}} Personen",
+    "photos_one": "{{count}} Foto",
+    "photos_other": "{{count}} Fotos"
+  },
+  "new": {
+    "title": "Neuer Bautagesbericht",
+    "jobSite": "Baustelle",
+    "date": "Tag",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "open": "Bericht öffnen",
+    "noSites": "Dir sind keine Baustellen zugewiesen.",
+    "offline": "Du bist offline. Verbinde dich mit dem Internet, um einen Bericht anzulegen."
+  },
+  "weather": {
+    "title": "Wetter",
+    "condition": {
+      "SUNNY": "Sonnig",
+      "CLOUDY": "Bewölkt",
+      "RAIN": "Regen",
+      "HEAVY_RAIN": "Starkregen",
+      "SNOW": "Schnee",
+      "FROST": "Frost",
+      "STORM": "Sturm",
+      "FOG": "Nebel"
+    },
+    "temperature": "Temperatur",
+    "unit": "°C",
+    "warmer": "Ein Grad wärmer",
+    "colder": "Ein Grad kälter"
+  },
+  "crew": {
+    "title": "Personal",
+    "caption": "Aus den Zeiterfassungen an dieser Baustelle. Nicht änderbar.",
+    "empty": "An diesem Tag hat sich niemand an dieser Baustelle eingestempelt.",
+    "working": "arbeitet noch",
+    "total": "Gesamt",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "hours": "{{duration}} Std.",
+    "span": "{{start}} – {{end}}"
+  },
+  "work": {
+    "title": "Ausgeführte Arbeiten",
+    "helper": "Pflichtangabe zum Abgeben"
+  },
+  "quantities": {
+    "title": "Mengen",
+    "activity": "Tätigkeit",
+    "quantity": "Menge",
+    "unit": "Einheit",
+    "chooseUnit": "Einheit wählen",
+    "add": "Menge hinzufügen",
+    "remove": "Menge entfernen",
+    "limit": "Bis zu {{count}} Mengen",
+    "suggestions": "In diesem Projekt verwendet"
+  },
+  "units": {
+    "METER": "m",
+    "PIECE": "Stk.",
+    "SQUARE_METER": "m²",
+    "CUBIC_METER": "m³",
+    "HOUR": "Std."
+  },
+  "unitNames": {
+    "METER": "Meter",
+    "PIECE": "Stück",
+    "SQUARE_METER": "Quadratmeter",
+    "CUBIC_METER": "Kubikmeter",
+    "HOUR": "Stunden"
+  },
+  "obstructions": {
+    "title": "Behinderungen",
+    "helper": "Verzögerungen, fehlendes Material, gesperrte Zufahrt, Warten auf andere Gewerke"
+  },
+  "incidents": {
+    "title": "Vorkommnisse",
+    "helper": "Unfälle, Beinahe-Unfälle, Schäden an Leitungen oder Eigentum"
+  },
+  "notes": {
+    "title": "Bemerkungen",
+    "helper": "Alles, was das Büro sonst noch wissen sollte"
+  },
+  "photos": {
+    "title": "Fotos",
+    "count": "{{count}} von {{max}}",
+    "take": "Foto aufnehmen",
+    "choose": "Foto auswählen",
+    "addTitle": "Foto hinzufügen",
+    "caption": "Bildunterschrift (optional)",
+    "upload": "Foto hochladen",
+    "uploading": "Wird hochgeladen: {{percent}} %",
+    "preparing": "Wird vorbereitet …",
+    "failed": "Hochladen fehlgeschlagen",
+    "retry": "Erneut versuchen",
+    "remove": "Entfernen",
+    "delete": "Foto löschen",
+    "deleteTitle": "Dieses Foto löschen?",
+    "deleteBody": "Es wird aus dem Bericht entfernt.",
+    "position": "Foto {{number}} von {{total}}",
+    "open": "Foto {{number}} öffnen",
+    "close": "Foto schließen",
+    "limit": "Dieser Bericht hat schon die Höchstzahl an Fotos ({{max}}).",
+    "privacy": "Standortdaten werden vor dem Hochladen aus den Fotos entfernt.",
+    "loadFailed": "Foto konnte nicht geladen werden",
+    "permissionCamera": "Erlaube den Kamerazugriff in den Einstellungen deines Telefons, um Fotos aufzunehmen.",
+    "permissionLibrary": "Erlaube den Zugriff auf Fotos in den Einstellungen deines Telefons, um eines auszuwählen.",
+    "openSettings": "Einstellungen",
+    "keep": "Foto behalten"
+  },
+  "save": {
+    "saving": "Wird gespeichert …",
+    "savedAt": "Gespeichert um {{time}}",
+    "local": "Auf diesem Telefon gespeichert",
+    "draft": "Entwurf speichern",
+    "saved": "Entwurf gespeichert",
+    "restored": "Der Text, den du vorher auf diesem Telefon eingegeben hast, ist wieder da.",
+    "discarded": "Auf diesem Telefon eingegebener Text wurde nicht übernommen: Der Bericht war schon abgegeben."
+  },
+  "offline": {
+    "title": "Du bist offline",
+    "body": "Schreib einfach weiter: Dein Text bleibt auf diesem Telefon und wird gespeichert, sobald du wieder online bist. Fotos und Abgeben brauchen eine Verbindung."
+  },
+  "conflict": {
+    "title": "Dieser Bericht wurde auf einem anderen Telefon geändert.",
+    "action": "Meine Fassung behalten"
+  },
+  "submit": {
+    "action": "Bericht abgeben",
+    "confirmTitle": "Diesen Bericht abgeben?",
+    "confirmBody": "Danach kannst du ihn nicht mehr ändern. Das Büro kann ihn bei Bedarf wieder öffnen.",
+    "confirm": "Abgeben",
+    "cancel": "Weiter bearbeiten",
+    "invalid": "Prüfe die markierten Felder.",
+    "done": "Bericht abgegeben"
+  },
+  "submitted": {
+    "at": "Am {{date}} um {{time}} von {{name}} abgegeben",
+    "reopened": "Von {{name}} am {{date}} wieder geöffnet. Bearbeite ihn und gib ihn erneut ab."
+  },
+  "readOnly": {
+    "none": "Keine Angabe"
+  },
+  "header": {
+    "startedBy": "Angelegt von {{name}}"
+  },
+  "logoutWarning_one": "{{count}} Bautagesbericht enthält Text, der nur auf diesem Telefon ist. Er wird beim Abmelden gelöscht.",
+  "logoutWarning_other": "{{count}} Bautagesberichte enthalten Text, der nur auf diesem Telefon ist. Er wird beim Abmelden gelöscht."
+}

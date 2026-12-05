@@ -9,7 +9,10 @@ export type TargetRoute =
   | { pathname: '/leave/[id]'; params: { id: string } }
   | { pathname: '/hours/day/[date]'; params: { date: string } }
   | { pathname: '/hours/corrections/[id]'; params: { id: string } }
-  | { pathname: '/notifications/announcement/[id]'; params: { id: string } };
+  | { pathname: '/notifications/announcement/[id]'; params: { id: string } }
+  | { pathname: '/profile/qualifications' }
+  | { pathname: '/briefings/[id]'; params: { id: string } }
+  | { pathname: '/briefings' };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,6 +38,10 @@ export function routeForTarget(target: NotificationTarget): TargetRoute {
       return id
         ? { pathname: '/notifications/announcement/[id]', params: { id } }
         : { pathname: '/notifications' };
+    case 'QUALIFICATIONS':
+      return { pathname: '/profile/qualifications' };
+    case 'BRIEFING':
+      return id ? { pathname: '/briefings/[id]', params: { id } } : { pathname: '/briefings' };
     default:
       return { pathname: '/notifications' };
   }
@@ -52,6 +59,10 @@ export function queriesForTarget(
       return [['leave'], ['timesheets']];
     case 'TIME_CORRECTION':
       return [['corrections'], ['timesheets']];
+    case 'QUALIFICATIONS':
+      return [['qualifications']];
+    case 'BRIEFING':
+      return [['briefings']];
     default:
       return [];
   }

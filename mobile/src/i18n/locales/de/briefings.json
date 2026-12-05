@@ -1,0 +1,59 @@
+{
+  "title": "Sicherheitsunterweisungen",
+  "detailTitle": "Sicherheitsunterweisung",
+  "status": {
+    "PENDING": "Zu bestätigen",
+    "OVERDUE": "Überfällig",
+    "CONFIRMED": "Bestätigt"
+  },
+  "date": {
+    "due": "Fällig am {{date}}",
+    "wasDue": "War fällig am {{date}}",
+    "confirmedToday": "Heute um {{time}} bestätigt",
+    "confirmedOn": "Am {{date}} um {{time}} bestätigt"
+  },
+  "list": {
+    "pending": "Zu bestätigen",
+    "confirmed": "Bestätigt",
+    "empty": "Für dich gibt es keine Sicherheitsunterweisungen."
+  },
+  "summary": {
+    "pending_one": "{{count}} zu bestätigen",
+    "pending_other": "{{count}} zu bestätigen"
+  },
+  "home": {
+    "title": "Sicherheitsunterweisung bestätigen",
+    "more_one": "+{{count}} weitere",
+    "more_other": "+{{count}} weitere"
+  },
+  "contact": {
+    "title": "Fragen zu dieser Unterweisung?",
+    "body": "Wende dich an {{name}}.",
+    "call": "{{name}} anrufen"
+  },
+  "attachment": {
+    "title": "Anhang",
+    "open": "{{name}} öffnen",
+    "meta": "PDF · {{size}}"
+  },
+  "confirm": {
+    "title": "Deine Bestätigung",
+    "questionsIntro": "Beantworte die Fragen, um zu zeigen, dass du die Unterweisung verstanden hast.",
+    "question": "Frage {{number}} von {{total}}",
+    "checkbox": "Ich habe diese Unterweisung gelesen und verstanden",
+    "submit": "Unterweisung bestätigen",
+    "required": "Wähle eine Antwort.",
+    "incorrect": "Das stimmt nicht. Lies die Unterweisung noch einmal und wähle eine andere Antwort.",
+    "incorrectSummary_one": "{{count}} Antwort stimmt noch nicht. Prüfe die markierte Frage und versuche es noch einmal.",
+    "incorrectSummary_other": "{{count}} Antworten stimmen noch nicht. Prüfe die markierten Fragen und versuche es noch einmal.",
+    "checkboxRequired": "Setze das Häkchen, um zu bestätigen.",
+    "offline": "Du bist offline. Verbinde dich mit dem Internet, um die Unterweisung zu bestätigen.",
+    "success": "Unterweisung bestätigt",
+    "done": "Du hast diese Unterweisung bestätigt."
+  },
+  "notification": {
+    "ASSIGNED": "Neue Sicherheitsunterweisung zu bestätigen",
+    "REMINDER": "Erinnerung: Sicherheitsunterweisung bestätigen",
+    "body": "{{title}} · fällig am {{date}}"
+  }
+}

@@ -21,6 +21,8 @@ jest.mock('../api', () => ({
     isRefetching: false,
   }),
 }));
+// Work and safety has its own data and test (features/qualifications).
+jest.mock('@/features/qualifications/ProfileWorkSection', () => ({ ProfileWorkSection: () => null }));
 jest.mock('../useBiometricSetting', () => ({
   useBiometricSetting: () => ({
     available: true,

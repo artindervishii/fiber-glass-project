@@ -14,4 +14,6 @@ export const TARGET_SCREENS: readonly NotificationTarget['screen'][] = [
   'DAY',
   'HOME',
   'ANNOUNCEMENT',
+  'BRIEFING',
+  'QUALIFICATIONS',
 ];

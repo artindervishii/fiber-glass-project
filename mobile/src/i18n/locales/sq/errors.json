@@ -38,6 +38,8 @@
     "TOO_SMALL": "Kjo vlerë është shumë e vogël.",
     "TOO_LARGE": "Kjo vlerë është shumë e madhe.",
     "NOT_ALLOWED": "Kjo vlerë nuk lejohet.",
+    "INCORRECT": "Kjo përgjigje nuk është e saktë.",
+    "TOO_MANY": "Këtu ka tepër elemente.",
     "default": "Të lutem kontrollo këtë fushë."
   }
 }

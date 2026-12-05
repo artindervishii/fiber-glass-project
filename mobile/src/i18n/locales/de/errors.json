@@ -38,6 +38,8 @@
     "TOO_SMALL": "Dieser Wert ist zu klein.",
     "TOO_LARGE": "Dieser Wert ist zu groß.",
     "NOT_ALLOWED": "Dieser Wert ist nicht erlaubt.",
+    "INCORRECT": "Diese Antwort ist nicht richtig.",
+    "TOO_MANY": "Hier sind zu viele Einträge.",
     "default": "Bitte prüfe dieses Feld."
   }
 }

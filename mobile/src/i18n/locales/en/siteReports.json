@@ -1,0 +1,165 @@
+{
+  "title": "Site reports",
+  "editorTitle": "Site report",
+  "status": {
+    "NOT_STARTED": "Not started",
+    "DRAFT": "Draft",
+    "SUBMITTED": "Submitted"
+  },
+  "home": {
+    "title": "Today's site report"
+  },
+  "list": {
+    "new": "New report",
+    "empty": "No site reports yet.",
+    "more": "Show more",
+    "crew_one": "{{count}} person",
+    "crew_other": "{{count}} people",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos"
+  },
+  "new": {
+    "title": "New site report",
+    "jobSite": "Job site",
+    "date": "Day",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "open": "Open report",
+    "noSites": "You have no assigned job sites.",
+    "offline": "You're offline. Connect to the internet to start a report."
+  },
+  "weather": {
+    "title": "Weather",
+    "condition": {
+      "SUNNY": "Sunny",
+      "CLOUDY": "Cloudy",
+      "RAIN": "Rain",
+      "HEAVY_RAIN": "Heavy rain",
+      "SNOW": "Snow",
+      "FROST": "Frost",
+      "STORM": "Storm",
+      "FOG": "Fog"
+    },
+    "temperature": "Temperature",
+    "unit": "°C",
+    "warmer": "One degree warmer",
+    "colder": "One degree colder"
+  },
+  "crew": {
+    "title": "Crew",
+    "caption": "From the crew's clock-ins at this job site. Read-only.",
+    "empty": "Nobody clocked in at this job site on this day.",
+    "working": "still working",
+    "total": "Total",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "hours": "{{duration}} h",
+    "span": "{{start}} – {{end}}"
+  },
+  "work": {
+    "title": "Work performed",
+    "helper": "Needed to submit"
+  },
+  "quantities": {
+    "title": "Quantities",
+    "activity": "Activity",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "chooseUnit": "Choose a unit",
+    "add": "Add quantity",
+    "remove": "Remove quantity",
+    "limit": "Up to {{count}} quantities",
+    "suggestions": "Used on this project"
+  },
+  "units": {
+    "METER": "m",
+    "PIECE": "pcs",
+    "SQUARE_METER": "m²",
+    "CUBIC_METER": "m³",
+    "HOUR": "h"
+  },
+  "unitNames": {
+    "METER": "Metres",
+    "PIECE": "Pieces",
+    "SQUARE_METER": "Square metres",
+    "CUBIC_METER": "Cubic metres",
+    "HOUR": "Hours"
+  },
+  "obstructions": {
+    "title": "Obstructions",
+    "helper": "Delays, missing material, blocked access, waiting for others"
+  },
+  "incidents": {
+    "title": "Incidents",
+    "helper": "Accidents, near misses, damage to lines or property"
+  },
+  "notes": {
+    "title": "Notes",
+    "helper": "Anything else the office should know"
+  },
+  "photos": {
+    "title": "Photos",
+    "count": "{{count}} of {{max}}",
+    "take": "Take photo",
+    "choose": "Choose photo",
+    "addTitle": "Add photo",
+    "caption": "Caption (optional)",
+    "upload": "Upload photo",
+    "uploading": "Uploading {{percent}} %",
+    "preparing": "Preparing…",
+    "failed": "Upload failed",
+    "retry": "Try again",
+    "remove": "Remove",
+    "delete": "Delete photo",
+    "deleteTitle": "Delete this photo?",
+    "deleteBody": "It is removed from the report.",
+    "position": "Photo {{number}} of {{total}}",
+    "open": "Open photo {{number}}",
+    "close": "Close photo",
+    "limit": "This report has the most photos it can take ({{max}}).",
+    "privacy": "Location data is removed from photos before they are uploaded.",
+    "loadFailed": "Photo could not be loaded",
+    "permissionCamera": "Allow camera access in your phone's settings to take photos.",
+    "permissionLibrary": "Allow access to photos in your phone's settings to choose one.",
+    "openSettings": "Settings",
+    "keep": "Keep photo"
+  },
+  "save": {
+    "saving": "Saving…",
+    "savedAt": "Saved at {{time}}",
+    "local": "Saved on this phone",
+    "draft": "Save draft",
+    "saved": "Draft saved",
+    "restored": "Text you typed earlier on this phone is back.",
+    "discarded": "Text typed on this phone was not added: the report had already been submitted."
+  },
+  "offline": {
+    "title": "You're offline",
+    "body": "Keep typing: your text stays on this phone and is saved when you're back online. Photos and submitting need a connection."
+  },
+  "conflict": {
+    "title": "This report was changed on another phone.",
+    "action": "Keep my version"
+  },
+  "submit": {
+    "action": "Submit report",
+    "confirmTitle": "Submit this report?",
+    "confirmBody": "After submitting you can't change it. The office can reopen it if needed.",
+    "confirm": "Submit",
+    "cancel": "Keep editing",
+    "invalid": "Check the marked fields.",
+    "done": "Report submitted"
+  },
+  "submitted": {
+    "at": "Submitted on {{date}} at {{time}} by {{name}}",
+    "reopened": "Reopened by {{name}} on {{date}}. Edit it and submit it again."
+  },
+  "readOnly": {
+    "none": "Not filled in"
+  },
+  "header": {
+    "startedBy": "Started by {{name}}"
+  },
+  "logoutWarning_one": "{{count}} site report has text that is only on this phone. It is deleted when you log out.",
+  "logoutWarning_other": "{{count}} site reports have text that is only on this phone. It is deleted when you log out."
+}

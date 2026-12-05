@@ -148,6 +148,8 @@ export const FIELD_ERROR_CODES = [
   'TOO_SMALL',
   'TOO_LARGE',
   'NOT_ALLOWED',
+  'INCORRECT',
+  'TOO_MANY',
 ] as const;
 export type FieldErrorCode = (typeof FIELD_ERROR_CODES)[number];
 

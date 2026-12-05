@@ -1,0 +1,165 @@
+{
+  "title": "Raportet e kantierit",
+  "editorTitle": "Raporti ditor i kantierit",
+  "status": {
+    "NOT_STARTED": "Pa filluar",
+    "DRAFT": "Skicë",
+    "SUBMITTED": "Dorëzuar"
+  },
+  "home": {
+    "title": "Raporti i kantierit për sot"
+  },
+  "list": {
+    "new": "Raport i ri",
+    "empty": "Ende nuk ka raporte kantieri.",
+    "more": "Shfaq më shumë",
+    "crew_one": "{{count}} person",
+    "crew_other": "{{count}} persona",
+    "photos_one": "{{count}} foto",
+    "photos_other": "{{count}} foto"
+  },
+  "new": {
+    "title": "Raport i ri kantieri",
+    "jobSite": "Kantieri",
+    "date": "Dita",
+    "today": "Sot",
+    "yesterday": "Dje",
+    "open": "Hap raportin",
+    "noSites": "Nuk ke kantiere të caktuara.",
+    "offline": "Je jashtë linje. Lidhu me internetin për të nisur një raport."
+  },
+  "weather": {
+    "title": "Moti",
+    "condition": {
+      "SUNNY": "Me diell",
+      "CLOUDY": "Me re",
+      "RAIN": "Shi",
+      "HEAVY_RAIN": "Shi i dendur",
+      "SNOW": "Borë",
+      "FROST": "Ngricë",
+      "STORM": "Stuhi",
+      "FOG": "Mjegull"
+    },
+    "temperature": "Temperatura",
+    "unit": "°C",
+    "warmer": "Një gradë më ngrohtë",
+    "colder": "Një gradë më ftohtë"
+  },
+  "crew": {
+    "title": "Ekipi",
+    "caption": "Nga regjistrimet e hyrjes së ekipit në këtë kantier. Vetëm për lexim.",
+    "empty": "Askush nuk regjistroi hyrje në këtë kantier në këtë ditë.",
+    "working": "ende në punë",
+    "total": "Gjithsej",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} persona",
+    "hours": "{{duration}} orë",
+    "span": "{{start}} – {{end}}"
+  },
+  "work": {
+    "title": "Punët e kryera",
+    "helper": "E nevojshme për dorëzim"
+  },
+  "quantities": {
+    "title": "Sasitë",
+    "activity": "Aktiviteti",
+    "quantity": "Sasia",
+    "unit": "Njësia",
+    "chooseUnit": "Zgjidh njësinë",
+    "add": "Shto sasi",
+    "remove": "Hiq sasinë",
+    "limit": "Deri në {{count}} sasi",
+    "suggestions": "Përdorur në këtë projekt"
+  },
+  "units": {
+    "METER": "m",
+    "PIECE": "copë",
+    "SQUARE_METER": "m²",
+    "CUBIC_METER": "m³",
+    "HOUR": "orë"
+  },
+  "unitNames": {
+    "METER": "Metra",
+    "PIECE": "Copë",
+    "SQUARE_METER": "Metra katrorë",
+    "CUBIC_METER": "Metra kub",
+    "HOUR": "Orë"
+  },
+  "obstructions": {
+    "title": "Pengesat",
+    "helper": "Vonesa, mungesë materiali, hyrje e bllokuar, pritje për të tjerët"
+  },
+  "incidents": {
+    "title": "Incidentet",
+    "helper": "Aksidente, gati-aksidente, dëme në linja ose prona"
+  },
+  "notes": {
+    "title": "Shënime",
+    "helper": "Çdo gjë tjetër që zyra duhet ta dijë"
+  },
+  "photos": {
+    "title": "Fotot",
+    "count": "{{count}} nga {{max}}",
+    "take": "Bëj foto",
+    "choose": "Zgjidh foto",
+    "addTitle": "Shto foto",
+    "caption": "Përshkrimi (opsional)",
+    "upload": "Ngarko foton",
+    "uploading": "Po ngarkohet: {{percent}} %",
+    "preparing": "Po përgatitet…",
+    "failed": "Ngarkimi dështoi",
+    "retry": "Provo sërish",
+    "remove": "Hiq",
+    "delete": "Fshi foton",
+    "deleteTitle": "Ta fshish këtë foto?",
+    "deleteBody": "Ajo hiqet nga raporti.",
+    "position": "Foto {{number}} nga {{total}}",
+    "open": "Hap foton {{number}}",
+    "close": "Mbyll foton",
+    "limit": "Ky raport ka numrin maksimal të fotove ({{max}}).",
+    "privacy": "Të dhënat e vendndodhjes hiqen nga fotot para se të ngarkohen.",
+    "loadFailed": "Fotoja nuk u ngarkua",
+    "permissionCamera": "Lejo kamerën te cilësimet e telefonit për të bërë foto.",
+    "permissionLibrary": "Lejo qasjen te fotot te cilësimet e telefonit për të zgjedhur një.",
+    "openSettings": "Cilësimet",
+    "keep": "Mbaje foton"
+  },
+  "save": {
+    "saving": "Po ruhet…",
+    "savedAt": "Ruajtur në {{time}}",
+    "local": "Ruajtur në këtë telefon",
+    "draft": "Ruaj skicën",
+    "saved": "Skica u ruajt",
+    "restored": "Teksti që shkrove më parë në këtë telefon u rikthye.",
+    "discarded": "Teksti i shkruar në këtë telefon nuk u shtua: raporti ishte dorëzuar tashmë."
+  },
+  "offline": {
+    "title": "Je jashtë linje",
+    "body": "Vazhdo të shkruash: teksti mbetet në këtë telefon dhe ruhet kur të jesh sërish në linjë. Fotot dhe dorëzimi kërkojnë lidhje."
+  },
+  "conflict": {
+    "title": "Ky raport u ndryshua në një telefon tjetër.",
+    "action": "Mbaj versionin tim"
+  },
+  "submit": {
+    "action": "Dorëzo raportin",
+    "confirmTitle": "Ta dorëzosh këtë raport?",
+    "confirmBody": "Pas dorëzimit nuk mund ta ndryshosh. Zyra mund ta rihapë nëse duhet.",
+    "confirm": "Dorëzo",
+    "cancel": "Vazhdo redaktimin",
+    "invalid": "Kontrollo fushat e shënuara.",
+    "done": "Raporti u dorëzua"
+  },
+  "submitted": {
+    "at": "Dorëzuar më {{date}} në {{time}} nga {{name}}",
+    "reopened": "Rihapur nga {{name}} më {{date}}. Ndryshoje dhe dorëzoje sërish."
+  },
+  "readOnly": {
+    "none": "Pa të dhëna"
+  },
+  "header": {
+    "startedBy": "Nisur nga {{name}}"
+  },
+  "logoutWarning_one": "{{count}} raport kantieri ka tekst që është vetëm në këtë telefon. Ai fshihet kur del nga llogaria.",
+  "logoutWarning_other": "{{count}} raporte kantieri kanë tekst që është vetëm në këtë telefon. Ai fshihet kur del nga llogaria."
+}

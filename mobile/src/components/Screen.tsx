@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useState, type ComponentRef, type ReactElement, type ReactNode, type Ref } from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
@@ -38,6 +38,8 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
   /** Draws a 1 px line under the header once the content scrolls under it (profile screens). */
   headerDividerOnScroll?: boolean;
+  /** The scroll view (with `scroll`), e.g. to bring a marked field into view after a failed submit. */
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
   testID?: string;
 }
 
@@ -55,6 +57,7 @@ export function Screen({
   gap,
   contentStyle,
   headerDividerOnScroll = false,
+  scrollRef,
   testID,
 }: ScreenProps) {
   const theme = useTheme();
@@ -78,6 +81,7 @@ export function Screen({
 
   const body = scroll ? (
     <ScrollView
+      ref={scrollRef}
       style={styles.flex}
       contentContainerStyle={[
         styles.scrollContent,
