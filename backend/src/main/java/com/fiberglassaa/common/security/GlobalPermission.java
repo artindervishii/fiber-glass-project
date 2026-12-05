@@ -15,7 +15,18 @@ public enum GlobalPermission {
     SCHEDULES_MANAGE("schedules.manage"),
     SETTINGS_MANAGE("settings.manage"),
     ANNOUNCEMENTS_PUBLISH("announcements.publish"),
-    AUDIT_READ("audit.read");
+    AUDIT_READ("audit.read"),
+    // Phase 4: compliance and site reports
+    /** Qualification types and employees' qualification records (create, edit, delete, export). */
+    QUALIFICATIONS_MANAGE("qualifications.manage"),
+    /** Write, publish, remind, archive and export safety briefings. */
+    BRIEFINGS_MANAGE("briefings.manage"),
+    /** Write daily site reports in the app, for job sites the employee is assigned to. */
+    SITEREPORTS_WRITE("sitereports.write"),
+    /** Read daily site reports in the dashboard. */
+    SITEREPORTS_READ("sitereports.read"),
+    /** Reopen a submitted daily site report. */
+    SITEREPORTS_MANAGE("sitereports.manage");
 
     private final String code;
 

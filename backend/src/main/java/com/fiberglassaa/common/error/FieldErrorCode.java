@@ -9,5 +9,9 @@ public enum FieldErrorCode {
     TOO_SMALL,
     TOO_LARGE,
     NOT_ALLOWED,
-    INVALID
+    INVALID,
+    /** A wrong answer, e.g. to a safety briefing's comprehension question. */
+    INCORRECT,
+    /** More items than allowed, e.g. photos on a site report. */
+    TOO_MANY
 }

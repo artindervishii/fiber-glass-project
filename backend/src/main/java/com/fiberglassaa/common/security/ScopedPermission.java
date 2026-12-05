@@ -17,7 +17,11 @@ public enum ScopedPermission {
     LEAVE_APPROVE("leave.approve", false),
     LEAVE_BALANCES_MANAGE("leave.balances.manage", false),
     /** Owners always see their own documents; this grants access to other employees' medical documents. */
-    DOCUMENTS_MEDICAL_READ("documents.medical.read", false);
+    DOCUMENTS_MEDICAL_READ("documents.medical.read", false),
+    /** Employees' qualifications and certificates (self in the app; team and all in the dashboard). */
+    QUALIFICATIONS_READ("qualifications.read", true),
+    /** Who confirmed which safety briefing (team and all). */
+    BRIEFINGS_READ("briefings.read", true);
 
     private final String base;
     private final boolean appliesToSelf;
