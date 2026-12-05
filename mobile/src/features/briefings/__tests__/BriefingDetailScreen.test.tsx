@@ -124,9 +124,10 @@ describe('safety briefing', () => {
       ],
     });
 
-    // Choosing another answer clears the mark; the second try confirms.
+    // Choosing another answer clears the mark and the summary; the second try confirms.
     await fireEvent.press(screen.getByTestId('briefing-option-q2a'));
     expect(screen.queryByTestId('briefing-question-q2-incorrect')).toBeNull();
+    expect(screen.queryByTestId('briefing-incorrect-summary')).toBeNull();
     await fireEvent.press(screen.getByTestId('briefing-submit'));
     const confirmed = await screen.findByTestId('briefing-confirmed');
     expect(within(confirmed).getByText('Confirmed today at 09:30')).toBeTruthy();

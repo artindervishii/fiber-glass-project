@@ -8,7 +8,10 @@ import { parseBriefingContent } from '../content';
 
 const BULLET = 6;
 
-/** The briefing text, large and readable: paragraphs and "- " lists as native rows (no HTML, no web view). */
+/**
+ * The briefing text, large and readable: paragraphs and "- " lists as native rows (no HTML, no web view). A
+ * list's lead-in line is its heading and sits close to its items.
+ */
 export function BriefingContent({ content }: { content: string }) {
   const theme = useTheme();
   const blocks = useMemo(() => parseBriefingContent(content), [content]);
@@ -22,24 +25,31 @@ export function BriefingContent({ content }: { content: string }) {
             {block.text}
           </Text>
         ) : (
-          <View key={index} style={{ gap: theme.space[8] }} accessibilityRole="list">
-            {block.items.map((item, itemIndex) => (
-              <View key={itemIndex} style={[styles.item, { gap: theme.space[12] }]}>
-                <View
-                  style={[
-                    styles.bullet,
-                    {
-                      marginTop: bulletTop,
-                      marginLeft: theme.space[4],
-                      backgroundColor: theme.colors.textPrimary,
-                    },
-                  ]}
-                />
-                <Text variant="bodyLarge" style={styles.itemText} selectable>
-                  {item}
-                </Text>
-              </View>
-            ))}
+          <View key={index} style={{ gap: theme.space[8] }}>
+            {block.lead ? (
+              <Text variant="headingTitle" accessibilityRole="header" selectable>
+                {block.lead}
+              </Text>
+            ) : null}
+            <View style={{ gap: theme.space[8] }} accessibilityRole="list">
+              {block.items.map((item, itemIndex) => (
+                <View key={itemIndex} style={[styles.item, { gap: theme.space[12] }]}>
+                  <View
+                    style={[
+                      styles.bullet,
+                      {
+                        marginTop: bulletTop,
+                        marginLeft: theme.space[4],
+                        backgroundColor: theme.colors.textPrimary,
+                      },
+                    ]}
+                  />
+                  <Text variant="bodyLarge" style={styles.itemText} selectable>
+                    {item}
+                  </Text>
+                </View>
+              ))}
+            </View>
           </View>
         ),
       )}

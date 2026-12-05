@@ -1,40 +1,11 @@
-/**
- * Hand-written from the phase-4 contract (§ 2) until `schema.d.ts` is regenerated from the merged backend;
- * then these become `components['schemas'][...]`.
- */
-export type MyBriefingStatus = 'PENDING' | 'CONFIRMED';
+import type { components } from '@/api';
 
-export interface MyBriefingResponse {
-  id: string;
-  title: string;
-  /** YYYY-MM-DD. */
-  dueOn: string;
-  status: MyBriefingStatus;
-  overdue: boolean;
-  confirmedAt?: string;
-  publishedAt: string;
-  hasQuestions: boolean;
-  hasAttachment: boolean;
-}
+type Schemas = components['schemas'];
 
-export interface MyBriefingQuestion {
-  id: string;
-  text: string;
-  options: { id: string; text: string }[];
-}
-
-export interface MyBriefingDetailResponse extends MyBriefingResponse {
-  /** Plain text: blank-line paragraphs and "- " list lines. */
-  content: string;
-  contactPerson: { name: string; phone?: string };
-  questions: MyBriefingQuestion[];
-  attachment?: { fileName: string; sizeBytes: number };
-}
-
-export interface MyBriefingsResponse {
-  items: MyBriefingResponse[];
-}
-
-export interface BriefingConfirmRequest {
-  answers: { questionId: string; optionId: string }[];
-}
+export type MyBriefingResponse = Schemas['MyBriefingResponse'];
+export type MyBriefingStatus = MyBriefingResponse['status'];
+/** `content` is plain text: blank-line paragraphs and "- " / "1. " list lines. */
+export type MyBriefingDetailResponse = Schemas['MyBriefingDetailResponse'];
+export type MyBriefingQuestion = Schemas['MyBriefingQuestion'];
+export type MyBriefingsResponse = Schemas['MyBriefingListResponse'];
+export type BriefingConfirmRequest = Schemas['BriefingConfirmRequest'];

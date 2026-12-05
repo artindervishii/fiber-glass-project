@@ -1,10 +1,9 @@
 import { api, unwrap } from '@/api';
 
 /**
- * Phase-4 endpoints (qualifications, briefings, site reports) are not in the generated `schema.d.ts` yet, so
- * the typed client cannot name them. Same client, same auth handling, untyped paths; the result types come
- * from each feature's `types.ts`, which follow the phase-4 contract names. Removed once the schema is
- * regenerated from the merged backend.
+ * The site report endpoints are not in the generated `schema.d.ts` yet (backend M2), so the typed client cannot
+ * name them. Same client, same auth handling, untyped paths; the result types come from `types.ts`, which
+ * follows the phase-4 contract. Removed once the schema has the site report endpoints.
  */
 type Query = Record<string, string | number | boolean | undefined>;
 

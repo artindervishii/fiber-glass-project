@@ -37,9 +37,10 @@ export function ConfirmSection({ briefing }: { briefing: MyBriefingDetailRespons
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [checked, setChecked] = useState(false);
   const [checkboxMissing, setCheckboxMissing] = useState(false);
-  const [wrongCount, setWrongCount] = useState(0);
   const questions = briefing.questions;
   const total = questions.length;
+  // Questions still marked wrong: changing an answer clears its mark, and the summary counts down with it.
+  const wrongCount = Object.values(marks).filter((mark) => mark === 'incorrect').length;
 
   const choose = (questionId: string, optionId: string) => {
     setAnswers((current) => withAnswer(current, questionId, optionId));
@@ -59,13 +60,11 @@ export function ConfirmSection({ briefing }: { briefing: MyBriefingDetailRespons
     }
     try {
       await confirm.mutateAsync(confirmRequest(questions, answers));
-      setWrongCount(0);
       showToast({ tone: 'success', message: t('confirm.success') });
     } catch (error) {
       const wrong = incorrectQuestions(error);
       if (wrong) {
         setMarks(Object.fromEntries(wrong.map((id) => [id, 'incorrect' as const])));
-        setWrongCount(wrong.length);
       } else {
         showToast({ tone: 'error', message: describeError(error) });
       }

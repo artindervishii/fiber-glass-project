@@ -1,15 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { api, unwrap } from '@/api';
 import { useCurrentUser } from '@/features/auth';
-import { http } from '@/features/qualifications/http';
 
 import { openProtectedFile } from './protectedFile';
-import type {
-  BriefingConfirmRequest,
-  MyBriefingDetailResponse,
-  MyBriefingResponse,
-  MyBriefingsResponse,
-} from './types';
+import type { BriefingConfirmRequest, MyBriefingResponse } from './types';
 
 export const briefingKeys = {
   all: ['briefings'] as const,
@@ -24,7 +19,7 @@ export function useMyBriefings() {
     queryKey: briefingKeys.list(userId),
     enabled: Boolean(userId),
     staleTime: 60_000,
-    queryFn: async () => (await http.get<MyBriefingsResponse>('/api/v1/me/briefings')).items,
+    queryFn: async () => (await unwrap(api.GET('/api/v1/me/briefings'))).items,
   });
 }
 
@@ -35,7 +30,8 @@ export function useBriefing(id: string) {
     queryKey: briefingKeys.detail(userId, id),
     enabled: Boolean(userId && id),
     staleTime: 60_000,
-    queryFn: () => http.get<MyBriefingDetailResponse>(`/api/v1/me/briefings/${encodeURIComponent(id)}`),
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/me/briefings/{briefingId}', { params: { path: { briefingId: id } } })),
   });
 }
 
@@ -47,8 +43,10 @@ export function useConfirmBriefing(id: string) {
   const userId = useCurrentUser()?.id;
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (request: BriefingConfirmRequest) =>
-      http.post<MyBriefingDetailResponse>(`/api/v1/me/briefings/${encodeURIComponent(id)}/confirm`, request),
+    mutationFn: (body: BriefingConfirmRequest) =>
+      unwrap(
+        api.POST('/api/v1/me/briefings/{briefingId}/confirm', { params: { path: { briefingId: id } }, body }),
+      ),
     onSuccess: (confirmed) => {
       client.setQueryData(briefingKeys.detail(userId, id), confirmed);
       client.setQueryData<MyBriefingResponse[]>(briefingKeys.list(userId), (list) =>

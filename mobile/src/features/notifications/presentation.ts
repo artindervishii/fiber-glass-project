@@ -50,12 +50,9 @@ function joined(parts: (string | undefined)[]): string | undefined {
   return text || undefined;
 }
 
-/**
- * Qualification reminders and safety briefings (phase 4). Their types join the generated `NotificationType`
- * once the schema is regenerated from the merged backend; until then they are matched as strings.
- */
+/** Qualification reminders and safety briefings (phase 4). */
 function phase4Content(notification: AppNotification, language?: Language): NotificationContent | null {
-  const type: string = notification.type;
+  const type = notification.type;
   if (type === 'QUALIFICATION_EXPIRING' || type === 'QUALIFICATION_EXPIRED') {
     const t = getFixedT(language ?? null, 'qualifications');
     const expiring = type === 'QUALIFICATION_EXPIRING';

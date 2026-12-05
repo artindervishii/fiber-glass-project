@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { useCurrentUser } from '@/features/auth';
-import { http } from '@/features/qualifications/http';
 
+import { http } from './http';
 import type {
   SiteReportCreateRequest,
   SiteReportPage,

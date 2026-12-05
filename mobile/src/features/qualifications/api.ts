@@ -1,9 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { api, unwrap } from '@/api';
 import { useCurrentUser } from '@/features/auth';
-
-import { http } from './http';
-import type { MyQualificationsResponse } from './types';
 
 export const qualificationKeys = {
   all: ['qualifications'] as const,
@@ -17,6 +15,6 @@ export function useMyQualifications() {
     queryKey: qualificationKeys.mine(userId),
     enabled: Boolean(userId),
     staleTime: 5 * 60_000,
-    queryFn: async () => (await http.get<MyQualificationsResponse>('/api/v1/me/qualifications')).items,
+    queryFn: async () => (await unwrap(api.GET('/api/v1/me/qualifications'))).items,
   });
 }

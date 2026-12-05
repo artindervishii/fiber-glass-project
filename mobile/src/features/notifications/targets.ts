@@ -14,12 +14,6 @@ export type TargetRoute =
   | { pathname: '/briefings/[id]'; params: { id: string } }
   | { pathname: '/briefings' };
 
-/**
- * Phase-4 screens (contract: `QUALIFICATIONS` without an id, `BRIEFING` with the briefing id). They are not in
- * the generated `NotificationTarget` type until the schema is regenerated from the merged backend.
- */
-const PHASE4_SCREENS = ['QUALIFICATIONS', 'BRIEFING'] as const;
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -29,8 +23,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function routeForTarget(target: NotificationTarget): TargetRoute {
   const id = target.id && UUID.test(target.id) ? target.id : undefined;
   const date = isIsoDate(target.date) ? target.date : undefined;
-  const screen: string = target.screen;
-  switch (screen) {
+  switch (target.screen) {
     case 'HOME':
       return { pathname: '/' };
     case 'LEAVE_REQUEST':
@@ -61,8 +54,7 @@ export function routeForTarget(target: NotificationTarget): TargetRoute {
 export function queriesForTarget(
   screen: NotificationTarget['screen'] | undefined,
 ): readonly (readonly string[])[] {
-  const key: string | undefined = screen;
-  switch (key) {
+  switch (screen) {
     case 'LEAVE_REQUEST':
       return [['leave'], ['timesheets']];
     case 'TIME_CORRECTION':
@@ -88,8 +80,7 @@ export function parsePushData(data: unknown): { notificationId?: string; target:
   if (!data || typeof data !== 'object') return null;
   const record = data as Record<string, unknown>;
   const screen = record.screen;
-  const known: readonly string[] = [...TARGET_SCREENS, ...PHASE4_SCREENS];
-  if (typeof screen !== 'string' || !known.includes(screen)) return null;
+  if (typeof screen !== 'string' || !(TARGET_SCREENS as readonly string[]).includes(screen)) return null;
   const target: NotificationTarget = { screen: screen as NotificationTarget['screen'] };
   if (typeof record.id === 'string') target.id = record.id;
   if (typeof record.date === 'string') target.date = record.date;

@@ -47,9 +47,33 @@ describe('parseBriefingContent', () => {
       'Wear your helmet on site.\nAlways.\r\n\r\nBefore digging:\n- check the plans\n-  call the utility\nThen start.\n\n\n';
     expect(parseBriefingContent(content)).toEqual([
       { kind: 'paragraph', text: 'Wear your helmet on site.\nAlways.' },
-      { kind: 'paragraph', text: 'Before digging:' },
-      { kind: 'list', items: ['check the plans', 'call the utility'] },
+      { kind: 'list', lead: 'Before digging:', items: ['check the plans', 'call the utility'] },
       { kind: 'paragraph', text: 'Then start.' },
+    ]);
+  });
+
+  it('takes only a single line directly above a list as its lead-in', () => {
+    const content = [
+      'Read this first.',
+      'Then sign.',
+      '- one',
+      '',
+      'Splicing',
+      '',
+      '- two',
+      '',
+      'Incidents',
+      '- three',
+      'After.',
+      '- four',
+    ].join('\n');
+    expect(parseBriefingContent(content)).toEqual([
+      { kind: 'paragraph', text: 'Read this first.\nThen sign.' },
+      { kind: 'list', items: ['one'] },
+      { kind: 'paragraph', text: 'Splicing' },
+      { kind: 'list', items: ['two'] },
+      { kind: 'list', lead: 'Incidents', items: ['three'] },
+      { kind: 'list', lead: 'After.', items: ['four'] },
     ]);
   });
 
