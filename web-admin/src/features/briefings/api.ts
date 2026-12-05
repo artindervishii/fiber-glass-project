@@ -1,26 +1,19 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { unwrap } from '@/lib/api/client';
-import {
-  type BriefingDetailResponse,
-  type BriefingRecipientStatus,
-  type BriefingRequest,
-  briefingsApi as api,
-  type BriefingStatus,
-} from './contract';
+import type { components } from '@/api/schema';
+import { api, unwrap } from '@/lib/api/client';
 
-export type {
-  BriefingAudienceType,
-  BriefingDetailResponse as Briefing,
-  BriefingQuestion,
-  BriefingQuestionRequest,
-  BriefingRecipientResponse as Recipient,
-  BriefingRecipientStatus,
-  BriefingRequest,
-  BriefingStatus,
-  BriefingSummaryResponse as BriefingSummary,
-} from './contract';
+type Schemas = components['schemas'];
+export type Briefing = Schemas['BriefingDetailResponse'];
+export type BriefingSummary = Schemas['BriefingSummaryResponse'];
+export type BriefingRequest = Schemas['BriefingRequest'];
+export type BriefingQuestion = Schemas['BriefingQuestion'];
+export type BriefingQuestionRequest = Schemas['BriefingQuestionRequest'];
+export type Recipient = Schemas['BriefingRecipientResponse'];
+export type BriefingStatus = Briefing['status'];
+export type BriefingAudienceType = Briefing['audienceType'];
+export type BriefingRecipientStatus = Recipient['status'];
 
 export const BRIEFING_STATUSES: readonly BriefingStatus[] = ['DRAFT', 'PUBLISHED', 'ARCHIVED'];
 export const RECIPIENT_STATUSES: readonly BriefingRecipientStatus[] = ['PENDING', 'CONFIRMED'];
@@ -115,7 +108,7 @@ export function useRecipients(id: string, query: RecipientQuery, enabled = true)
 /** Stores a changed briefing in the cache and marks every list and count as stale. */
 function useSettle() {
   const queryClient = useQueryClient();
-  return (saved: BriefingDetailResponse) => {
+  return (saved: Briefing) => {
     queryClient.setQueryData(briefingKeys.one(saved.id), saved);
     void queryClient.invalidateQueries({ queryKey: briefingKeys.all });
   };

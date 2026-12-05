@@ -9,10 +9,21 @@ import { Card } from '@/components/data/Card';
 import { briefingRoutes } from '@/features/briefings/routes';
 import { useCan } from '@/lib/auth/AccessProvider';
 import { cn } from '@/lib/cn';
-import type { DashboardCompliance } from './api';
 import { qualificationRoutes } from './routes';
 
-/** The overview's compliance figures, when the backend sent them (they are not in the generated schema yet). */
+/**
+ * `GET /dashboard/overview` → `compliance` from the phase-4 contract, present when the caller may read
+ * qualifications or briefings of others. The backend adds it with its scheduled jobs; until then the card stays
+ * hidden.
+ */
+export interface DashboardCompliance {
+  qualificationsExpiringSoon: number;
+  qualificationsExpired: number;
+  briefingsOverdueRecipients: number;
+  briefingsOpen: number;
+}
+
+/** The overview's compliance figures, when the backend sent them. */
 export function complianceOf(overview: object | undefined): DashboardCompliance | undefined {
   if (!overview || !('compliance' in overview)) return undefined;
   const compliance = (overview as { compliance?: DashboardCompliance }).compliance;

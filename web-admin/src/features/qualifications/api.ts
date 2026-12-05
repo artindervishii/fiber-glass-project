@@ -1,29 +1,20 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { unwrap } from '@/lib/api/client';
+import type { components } from '@/api/schema';
+import { api, unwrap } from '@/lib/api/client';
 import type { SortState } from '@/lib/api/pagination';
-import {
-  qualificationsApi as api,
-  type QualificationRequest,
-  type QualificationResponse,
-  type QualificationStatus,
-  type QualificationTypeRequest,
-  type QualificationTypeResponse,
-} from './contract';
 
-export type {
-  DashboardCompliance,
-  QualificationMatrixCell,
-  QualificationMatrixResponse,
-  QualificationMatrixRow,
-  QualificationRequest,
-  QualificationResponse as Qualification,
-  QualificationStatus,
-  QualificationSummaryResponse,
-  QualificationTypeRequest,
-  QualificationTypeResponse as QualificationType,
-} from './contract';
+type Schemas = components['schemas'];
+export type Qualification = Schemas['QualificationResponse'];
+export type QualificationRequest = Schemas['QualificationRequest'];
+export type QualificationStatus = Qualification['status'];
+export type QualificationType = Schemas['QualificationTypeResponse'];
+export type QualificationTypeRequest = Schemas['QualificationTypeRequest'];
+export type QualificationSummaryResponse = Schemas['QualificationSummaryResponse'];
+export type QualificationMatrixResponse = Schemas['QualificationMatrixResponse'];
+export type QualificationMatrixRow = Schemas['QualificationMatrixRow'];
+export type QualificationMatrixCell = Schemas['QualificationMatrixCell'];
 
 export const QUALIFICATION_STATUSES: readonly QualificationStatus[] = ['VALID', 'EXPIRING_SOON', 'EXPIRED'];
 export const QUALIFICATION_SORT_FIELDS = ['expiresOn', 'employee', 'type'] as const;
@@ -231,9 +222,9 @@ export function exportPath(
 
 /** Types offered for a record: the active ones, plus the record's own type when it has been deactivated since. */
 export function typeChoices(
-  types: readonly QualificationTypeResponse[],
-  current: QualificationResponse['type'] | undefined,
-): Pick<QualificationTypeResponse, 'id' | 'name' | 'defaultValidityMonths' | 'active'>[] {
+  types: readonly QualificationType[],
+  current: Qualification['type'] | undefined,
+): Pick<QualificationType, 'id' | 'name' | 'defaultValidityMonths' | 'active'>[] {
   const active = types.filter((type) => type.active);
   if (!current || active.some((type) => type.id === current.id)) return active;
   const stored = types.find((type) => type.id === current.id);

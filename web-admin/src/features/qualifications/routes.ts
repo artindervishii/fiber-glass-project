@@ -1,5 +1,5 @@
 import type { Route } from 'next';
-import type { QualificationStatus } from './contract';
+import type { QualificationStatus } from './api';
 
 const path = (value: string) => value as Route;
 
