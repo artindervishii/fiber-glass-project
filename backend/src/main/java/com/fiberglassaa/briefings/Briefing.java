@@ -239,6 +239,10 @@ class Briefing {
         return createdByEmployeeId;
     }
 
+    UUID getCreatedByUserId() {
+        return createdByUserId;
+    }
+
     Instant getUpdatedAt() {
         return updatedAt;
     }

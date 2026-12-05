@@ -17,5 +17,13 @@ public enum AlertType {
     /** The reader's scheduled export is ready to download (personal: no employee). */
     REPORT_EXPORT_READY,
     /** The reader's scheduled export failed (personal: no employee). */
-    REPORT_EXPORT_FAILED
+    REPORT_EXPORT_FAILED,
+    /** An employee's qualification enters its reminder period (qualifications.manage). */
+    QUALIFICATION_EXPIRING,
+    /** An employee's qualification has expired (qualifications.manage). */
+    QUALIFICATION_EXPIRED,
+    /** A published safety briefing has recipients past its due date (briefings.manage; no employee). */
+    BRIEFING_OVERDUE,
+    /** A daily site report was submitted with obstructions or incidents (sitereports.read; no employee). */
+    SITE_REPORT_ISSUES
 }

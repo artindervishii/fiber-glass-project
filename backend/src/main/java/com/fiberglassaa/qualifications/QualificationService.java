@@ -7,6 +7,7 @@ import com.fiberglassaa.common.api.Pagination;
 import com.fiberglassaa.common.api.Versions;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.FieldErrorCode;
+import com.fiberglassaa.common.events.QualificationRenewed;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.EmployeeFilter;
 import com.fiberglassaa.common.security.GlobalPermission;
@@ -27,9 +28,15 @@ import com.fiberglassaa.qualifications.api.QualificationRequest;
 import com.fiberglassaa.qualifications.api.QualificationResponse;
 import com.fiberglassaa.qualifications.api.QualificationStatus;
 import com.fiberglassaa.qualifications.api.QualificationSummaryResponse;
+import com.fiberglassaa.reports.TableExports;
+import com.fiberglassaa.reports.api.ReportColumn;
+import com.fiberglassaa.reports.api.ReportColumnType;
+import com.fiberglassaa.reports.api.ReportFormat;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -38,12 +45,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -59,6 +70,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class QualificationService {
 
     private static final Set<String> SORTABLE = Set.of("expiresOn", "employee", "type");
+    private static final List<ReportColumn> EXPORT_COLUMNS = List.of(
+            new ReportColumn("employeeNumber", ReportColumnType.TEXT),
+            new ReportColumn("employeeName", ReportColumnType.TEXT),
+            new ReportColumn("team", ReportColumnType.TEXT),
+            new ReportColumn("qualification", ReportColumnType.TEXT),
+            new ReportColumn("issuedOn", ReportColumnType.DATE),
+            new ReportColumn("expiresOn", ReportColumnType.DATE),
+            new ReportColumn("status", ReportColumnType.TEXT),
+            new ReportColumn("daysUntilExpiry", ReportColumnType.NUMBER),
+            new ReportColumn("certificateNumber", ReportColumnType.TEXT),
+            new ReportColumn("issuer", ReportColumnType.TEXT),
+            new ReportColumn("certificateAttached", ReportColumnType.BOOLEAN));
     private static final Sort DEFAULT_SORT = Sort.by("expiresOn");
     /** The current record of a type comes first: no expiry, then the latest expiry, then the latest issue date. */
     private static final Comparator<Evaluated> CURRENT_FIRST = Comparator
@@ -73,11 +96,12 @@ public class QualificationService {
     private final DocumentService documents;
     private final AccessScope accessScope;
     private final AuditService audit;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     QualificationService(QualificationRepository qualifications, QualificationTypeRepository types,
                          EmployeeDirectory employees, TeamDirectory teams, DocumentService documents,
-                         AccessScope accessScope, AuditService audit, Clock clock) {
+                         AccessScope accessScope, AuditService audit, ApplicationEventPublisher events, Clock clock) {
         this.qualifications = qualifications;
         this.types = types;
         this.employees = employees;
@@ -85,6 +109,7 @@ public class QualificationService {
         this.documents = documents;
         this.accessScope = accessScope;
         this.audit = audit;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -127,21 +152,58 @@ public class QualificationService {
     @Transactional(readOnly = true)
     public PageResponse<QualificationResponse> list(ListQuery query, Pageable pageable) {
         Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
-        EmployeeFilter scope = dashboardReadScope();
-        List<Evaluated> rows = evaluate(recordsOf(narrow(scope, query.employeeId(), query.teamId())));
-        String needle = query.q() == null || query.q().isBlank() ? null : query.q().strip().toLowerCase(Locale.ROOT);
-        List<Evaluated> matching = rows.stream()
-                .filter(row -> query.typeId() == null || row.type().getId().equals(query.typeId()))
-                .filter(row -> query.status() == null || row.status() == query.status())
-                .filter(row -> needle == null || matches(row, needle))
-                .sorted(comparator(page.getSort()))
-                .toList();
+        List<Evaluated> matching = matching(dashboardReadScope(), query, page.getSort());
         int from = (int) Math.min(page.getOffset(), matching.size());
         int to = Math.min(from + page.getPageSize(), matching.size());
         List<QualificationResponse> items = matching.subList(from, to).stream().map(row -> row.toResponse(clock))
                 .toList();
         int totalPages = page.getPageSize() == 0 ? 0 : (matching.size() + page.getPageSize() - 1) / page.getPageSize();
         return new PageResponse<>(items, page.getPageNumber(), page.getPageSize(), matching.size(), totalPages);
+    }
+
+    /**
+     * The dashboard list with its filters and sort as one CSV or XLSX table (every matching record), for
+     * qualifications.manage or qualifications.read with ALL scope. No notes. Audited as an export.
+     */
+    @Transactional(readOnly = true)
+    public TableExports.Table export(ListQuery query, Sort sort, ReportFormat format) {
+        if (format == ReportFormat.PDF) {
+            throw ApiException.invalidField("format", FieldErrorCode.INVALID);
+        }
+        if (!accessScope.has(GlobalPermission.QUALIFICATIONS_MANAGE)
+                && accessScope.scopeOf(ScopedPermission.QUALIFICATIONS_READ).orElse(Scope.SELF) != Scope.ALL) {
+            throw ApiException.forbidden();
+        }
+        Sort order = Pagination.restrictSort(PageRequest.of(0, 1, sort), SORTABLE, DEFAULT_SORT).getSort();
+        List<Evaluated> matching = matching(dashboardReadScope(), query, order);
+        Map<UUID, IdName> teamOf = teams.teamsOf(matching.stream().map(row -> row.employee().id())
+                .collect(Collectors.toSet()));
+        List<List<?>> rows = new ArrayList<>(matching.size());
+        for (Evaluated row : matching) {
+            Qualification q = row.qualification();
+            rows.add(Arrays.asList(row.employee().employeeNumber(), row.employee().displayName(),
+                    teamOf.containsKey(row.employee().id()) ? teamOf.get(row.employee().id()).name() : null,
+                    row.type().getName(), q.getIssuedOn().toString(),
+                    q.getExpiresOn() == null ? null : q.getExpiresOn().toString(), row.status().name(),
+                    QualificationStatusCalculator.daysUntilExpiry(q.getExpiresOn(), row.employee().today(clock)),
+                    q.getCertificateNumber(), q.getIssuer(), q.getDocumentId() != null));
+        }
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("format", format.name());
+        details.put("rowCount", rows.size());
+        if (query.teamId() != null) {
+            details.put("teamId", query.teamId().toString());
+        }
+        if (query.typeId() != null) {
+            details.put("typeId", query.typeId().toString());
+        }
+        if (query.status() != null) {
+            details.put("status", query.status().name());
+        }
+        audit.recordAccess("QUALIFICATIONS_EXPORTED", "QUALIFICATION", null, query.employeeId(), details);
+        LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
+        return new TableExports.Table("qualifications-" + today + "." + TableExports.extension(format), format,
+                "Qualifications", "", EXPORT_COLUMNS, rows);
     }
 
     /**
@@ -158,6 +220,17 @@ public class QualificationService {
         long withIssues = current.stream().filter(row -> row.status() != QualificationStatus.VALID)
                 .map(row -> row.employee().id()).distinct().count();
         return new QualificationSummaryResponse(valid, expiring, expired, withIssues);
+    }
+
+    /**
+     * The summary for the dashboard start page, for callers who read qualifications of others (TEAM or ALL, or
+     * managers); empty for everyone else instead of FORBIDDEN.
+     */
+    @Transactional(readOnly = true)
+    public Optional<QualificationSummaryResponse> overviewSummary(@Nullable UUID teamId) {
+        boolean manager = accessScope.has(GlobalPermission.QUALIFICATIONS_MANAGE);
+        Scope scope = accessScope.scopeOf(ScopedPermission.QUALIFICATIONS_READ).orElse(Scope.SELF);
+        return manager || scope != Scope.SELF ? Optional.of(summary(teamId)) : Optional.empty();
     }
 
     /**
@@ -213,6 +286,7 @@ public class QualificationService {
         Qualification qualification = qualifications.saveAndFlush(new Qualification(employeeId, details,
                 accessScope.currentUserId(), clock.instant()));
         audit.record("QUALIFICATION_CREATED", "QUALIFICATION", qualification.getId(), employeeId, auditDetails(qualification));
+        settleAlerts(employeeId, type.getId(), null);
         return Evaluated.of(qualification, type, employee, clock).toResponse(clock);
     }
 
@@ -222,10 +296,15 @@ public class QualificationService {
         QualificationTypeService.requireVersion(request.version());
         Versions.require(qualification.getVersion(), request.version());
         QualificationType type = requireType(request.typeId(), qualification.getTypeId());
+        UUID typeBefore = qualification.getTypeId();
+        LocalDate expiresBefore = qualification.getExpiresOn();
         qualification.update(validDetails(qualification.getEmployeeId(), request), clock.instant());
         qualifications.flush();
         audit.record("QUALIFICATION_UPDATED", "QUALIFICATION", qualification.getId(), qualification.getEmployeeId(),
                 auditDetails(qualification));
+        boolean changed = !typeBefore.equals(qualification.getTypeId())
+                || !Objects.equals(expiresBefore, qualification.getExpiresOn());
+        settleAlerts(qualification.getEmployeeId(), qualification.getTypeId(), changed ? qualification.getId() : null);
         return Evaluated.of(qualification, type, employees.get(qualification.getEmployeeId()), clock).toResponse(clock);
     }
 
@@ -237,6 +316,27 @@ public class QualificationService {
         qualifications.flush();
         audit.record("QUALIFICATION_DELETED", "QUALIFICATION", qualificationId, qualification.getEmployeeId(),
                 Map.of("typeId", qualification.getTypeId()));
+        settleAlerts(qualification.getEmployeeId(), qualification.getTypeId(), qualificationId);
+    }
+
+    /**
+     * Closes the open dashboard alerts of a record whose type or expiry changed, or that was deleted
+     * ({@code changedId}), and of the employee's other records of the type that are no longer the current one (a new
+     * certificate supersedes the old one). The reminder job raises them again when the current record needs it.
+     */
+    private void settleAlerts(UUID employeeId, UUID typeId, @Nullable UUID changedId) {
+        if (changedId != null) {
+            events.publishEvent(new QualificationRenewed(changedId));
+        }
+        List<Evaluated> rows = evaluate(qualifications.findByEmployeeIdAndTypeId(employeeId, typeId));
+        Set<UUID> current = currentRecords(rows).stream().map(row -> row.qualification().getId())
+                .collect(Collectors.toSet());
+        for (Evaluated row : rows) {
+            UUID id = row.qualification().getId();
+            if (!current.contains(id) && !id.equals(changedId)) {
+                events.publishEvent(new QualificationRenewed(id));
+            }
+        }
     }
 
     /**
@@ -328,6 +428,18 @@ public class QualificationService {
         }
         ids.removeIf(id -> !scope.allows(id));
         return ids;
+    }
+
+    /** Records in scope that pass the list filters, sorted. */
+    private List<Evaluated> matching(EmployeeFilter scope, ListQuery query, Sort sort) {
+        List<Evaluated> rows = evaluate(recordsOf(narrow(scope, query.employeeId(), query.teamId())));
+        String needle = query.q() == null || query.q().isBlank() ? null : query.q().strip().toLowerCase(Locale.ROOT);
+        return rows.stream()
+                .filter(row -> query.typeId() == null || row.type().getId().equals(query.typeId()))
+                .filter(row -> query.status() == null || row.status() == query.status())
+                .filter(row -> needle == null || matches(row, needle))
+                .sorted(comparator(sort))
+                .toList();
     }
 
     private Collection<Qualification> recordsOf(@Nullable Set<UUID> employeeIds) {

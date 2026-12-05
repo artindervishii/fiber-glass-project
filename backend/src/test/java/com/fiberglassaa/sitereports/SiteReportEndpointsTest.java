@@ -31,6 +31,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.imageio.ImageIO;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -358,6 +362,79 @@ class SiteReportEndpointsTest extends AttendanceIntegrationTestBase {
     }
 
     /** A token with the account's own roles: the admin manages, everyone else here is a supervisor. */
+    @Test
+    void aReportWithObstructionsAlertsItsReadersAndExportsAsPdf() throws Exception {
+        JsonNode report = json.readTree(create(writer, site, TODAY).andReturn().getResponse().getContentAsString());
+        String id = report.get("id").asString();
+        long saved = json.readTree(update(id, draft(report.get("version").asLong())).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).get("version").asLong();
+        byte[] photo = SitePhotoImagesTest.jpeg(new BufferedImage(400, 300, BufferedImage.TYPE_INT_RGB));
+        upload(id, new MockMultipartFile("file", "IMG_0001.jpg", "image/jpeg", photo), "Gas line at no. 120")
+                .andExpect(status().isCreated());
+        long submitted = json.readTree(submit(id, saved).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).get("version").asLong();
+
+        Map<String, Object> alert = jdbc.queryForMap("""
+                select id, type, category, global_permission, employee_id, cast(params as text) as params, target_date
+                from admin_alerts where target_type = 'SITE_REPORT' and target_id = ? and resolved_at is null""",
+                UUID.fromString(id));
+        assertThat(alert.get("type")).isEqualTo("SITE_REPORT_ISSUES");
+        assertThat(alert.get("category")).isEqualTo("COMPLIANCE");
+        assertThat(alert.get("global_permission")).isEqualTo("SITEREPORTS_READ");
+        assertThat(alert.get("employee_id")).isNull();
+        assertThat(alert.get("target_date").toString()).isEqualTo("2026-11-26");
+        assertThat((String) alert.get("params")).contains("\"obstructions\": \"true\"")
+                .contains("\"incidents\": \"false\"").doesNotContain("gas");
+        UUID alertId = (UUID) alert.get("id");
+        mvc.perform(post("/api/v1/alerts/{id}/read", alertId).header(HttpHeaders.AUTHORIZATION, token(outsider)))
+                .andExpect(status().isNoContent());
+        Account employee = data.account("EMPLOYEE");
+        mvc.perform(post("/api/v1/alerts/{id}/read", alertId)
+                        .header(HttpHeaders.AUTHORIZATION, api.employee(employee)))
+                .andExpect(status().isNotFound());
+
+        byte[] pdf = mvc.perform(get("/api/v1/site-reports/{id}/pdf", id).header(HttpHeaders.AUTHORIZATION,
+                        token(admin)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andReturn().getResponse().getContentAsByteArray();
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            String text = new PDFTextStripper().getText(document);
+            assertThat(text).contains("Daily site report").contains("Unmarked gas line at no. 120")
+                    .contains("Trench dug").contains("Gas line at no. 120").contains("2026-11-26");
+            boolean thumbnail = false;
+            for (PDPage page : document.getPages()) {
+                thumbnail |= page.getResources().getXObjectNames().iterator().hasNext();
+            }
+            assertThat(thumbnail).as("the photo is drawn").isTrue();
+        }
+        assertThat(count("""
+                select count(*) from audit_events where action = 'SITE_REPORT_EXPORTED' and entity_id = ?""",
+                UUID.fromString(id))).isEqualTo(1);
+        mvc.perform(get("/api/v1/site-reports/{id}/pdf", id).header(HttpHeaders.AUTHORIZATION,
+                        api.employee(employee)))
+                .andExpect(status().isForbidden());
+
+        // Reopened, the report is a draft again and its alert closes until it is submitted again.
+        reopen(admin, id, submitted).andExpect(status().isOk());
+        assertThat(count("""
+                select count(*) from admin_alerts
+                where target_type = 'SITE_REPORT' and target_id = ? and resolved_at is null""",
+                UUID.fromString(id))).isZero();
+    }
+
+    @Test
+    void aReportWithoutProblemsRaisesNoAlert() throws Exception {
+        JsonNode report = json.readTree(create(writer, site, TODAY).andReturn().getResponse().getContentAsString());
+        String id = report.get("id").asString();
+        Map<String, Object> body = draft(report.get("version").asLong());
+        body.remove("obstructions");
+        long saved = json.readTree(update(id, body).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).get("version").asLong();
+        submit(id, saved).andExpect(status().isOk());
+        assertThat(count("select count(*) from admin_alerts where target_id = ?", UUID.fromString(id))).isZero();
+    }
+
     private String token(Account account) {
         return account.equals(admin) ? api.bearer(account, "ADMIN", "EMPLOYEE")
                 : api.bearer(account, "SUPERVISOR", "EMPLOYEE");

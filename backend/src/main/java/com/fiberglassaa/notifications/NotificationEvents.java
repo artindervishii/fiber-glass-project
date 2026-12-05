@@ -8,6 +8,7 @@ import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.QualificationExpiryDue;
 import com.fiberglassaa.common.events.SessionRevocationReason;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.UserSessionsRevoked;
@@ -186,6 +187,23 @@ class NotificationEvents {
     public void briefingReminder(BriefingReminderDue event) {
         center.deliver(briefingDrafts(event.briefingId(), event.title(), event.dueOn(), event.employeeIds(),
                 NotificationType.BRIEFING_REMINDER, "BRIEFING_REMINDER:" + event.briefingId() + ":" + event.occasion()));
+    }
+
+    /**
+     * A qualification of the employee is expiring or expired: told once per record and state. The push says only
+     * that a qualification needs attention; the app opens the qualification list.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void qualificationExpiry(QualificationExpiryDue event) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("qualificationId", event.qualificationId().toString());
+        params.put("typeName", event.typeName());
+        params.put("expiresOn", event.expiresOn().toString());
+        NotificationType type = event.expired()
+                ? NotificationType.QUALIFICATION_EXPIRED : NotificationType.QUALIFICATION_EXPIRING;
+        NotificationTarget target = new NotificationTarget(TargetScreen.QUALIFICATIONS, null, null);
+        center.deliver(List.of(new Draft(event.employeeId(), type, params, null, null, target,
+                type + ":" + event.qualificationId() + ":" + event.expiresOn(), PushKind.QUALIFICATION)));
     }
 
     private static List<Draft> briefingDrafts(UUID briefingId, String title, LocalDate dueOn, List<UUID> employeeIds,

@@ -12,13 +12,18 @@ import com.fiberglassaa.briefings.api.BriefingStatus;
 import com.fiberglassaa.briefings.api.BriefingSummaryResponse;
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
+import com.fiberglassaa.reports.TableExports;
+import com.fiberglassaa.reports.api.ReportFormat;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import java.io.IOException;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
@@ -47,9 +52,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class BriefingController {
 
     private final BriefingService briefings;
+    private final TableExports exports;
 
-    BriefingController(BriefingService briefings) {
+    BriefingController(BriefingService briefings, TableExports exports) {
         this.briefings = briefings;
+        this.exports = exports;
     }
 
     @GetMapping
@@ -173,5 +180,22 @@ public class BriefingController {
                     content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary"))))
     public ResponseEntity<Resource> getBriefingAttachment(@PathVariable UUID briefingId) {
         return BriefingDownloads.of(briefings.attachment(briefingId));
+    }
+
+    @GetMapping("/{briefingId}/proof")
+    @Operation(summary = "Download the proof of instruction",
+            description = "PDF (default; company name and logo, title, content version, contact person, due date) "
+                    + "or CSV: per recipient name, number, team, status, confirmation time in the employee's time "
+                    + "zone, attempts. Managers get every recipient, team readers their teams'. CONFLICT for a "
+                    + "draft; VALIDATION_FAILED format INVALID for XLSX. Audited.")
+    @ApiResponse(responseCode = "200", content = {
+            @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")),
+            @Content(mediaType = "text/csv", schema = @Schema(type = "string"))})
+    public void getBriefingProof(@PathVariable UUID briefingId,
+                                 @Parameter(schema = @Schema(type = "string", allowableValues = {"PDF", "CSV"},
+                                         defaultValue = "PDF"))
+                                 @RequestParam(defaultValue = "PDF") ReportFormat format,
+                                 HttpServletResponse response) throws IOException {
+        exports.send(briefings.proof(briefingId, format), response);
     }
 }

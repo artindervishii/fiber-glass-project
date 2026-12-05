@@ -13,7 +13,8 @@ public record AlertResponse(
         AlertType type,
         AlertCategory category,
         @Schema(description = "The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, "
-                + "REPORT_EXPORT_FAILED).") @Nullable EmployeeRef employee,
+                + "REPORT_EXPORT_FAILED) and on BRIEFING_OVERDUE and SITE_REPORT_ISSUES.")
+        @Nullable EmployeeRef employee,
         @Schema(description = "Values for the localised text, e.g. {\"startDate\": \"2026-12-21\", \"count\": \"2\"}. "
                 + "Never medical details; a sick leave request shows as leaveType SICK only to reviewers who may see it.")
         Map<String, String> params,

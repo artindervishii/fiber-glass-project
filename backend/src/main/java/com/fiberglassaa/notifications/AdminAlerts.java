@@ -2,17 +2,24 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.events.AttendanceEventResolved;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
+import com.fiberglassaa.common.events.BriefingOverdue;
+import com.fiberglassaa.common.events.BriefingSettled;
 import com.fiberglassaa.common.events.Decision;
 import com.fiberglassaa.common.events.LeaveRequestCancelled;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.QualificationExpiryDue;
+import com.fiberglassaa.common.events.QualificationRenewed;
 import com.fiberglassaa.common.events.ScheduledExportFinished;
+import com.fiberglassaa.common.events.SiteReportReopened;
+import com.fiberglassaa.common.events.SiteReportSubmitted;
 import com.fiberglassaa.common.events.TimeCorrectionCancelled;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.TimeCorrectionSubmitted;
 import com.fiberglassaa.common.events.WeekReviewApproved;
 import com.fiberglassaa.common.events.WeekReviewReopened;
+import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.notifications.api.AlertCategory;
 import com.fiberglassaa.notifications.api.AlertTargetType;
@@ -37,7 +44,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Raises and resolves dashboard alerts from domain events. Each alert names the review permission whose holders
- * see it; params carry only what the dashboard needs for its text (dates, counts, the leave type), never notes or
+ * see it (a scoped one for an employee's matter, a global one for compliance alerts); params carry only what the
+ * dashboard needs for its text (dates, counts, the leave type, a type or job site name), never notes, report text or
  * medical details.
  */
 @Component
@@ -171,6 +179,73 @@ class AdminAlerts {
         }
     }
 
+    /**
+     * A qualification became EXPIRING_SOON or EXPIRED: holders of qualifications.manage see it, naming the employee.
+     * The expiry replaces the open "expiring" alert of the same record.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void qualificationExpiry(QualificationExpiryDue event) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("typeName", event.typeName());
+        params.put("expiresOn", event.expiresOn().toString());
+        AlertType type = event.expired() ? AlertType.QUALIFICATION_EXPIRED : AlertType.QUALIFICATION_EXPIRING;
+        if (event.expired()) {
+            alerts.resolveSource(AlertType.QUALIFICATION_EXPIRING + ":" + event.qualificationId(), clock.instant());
+        }
+        raiseGlobal(type, GlobalPermission.QUALIFICATIONS_MANAGE, event.employeeId(), params,
+                AlertTargetType.QUALIFICATION, event.qualificationId(), null, type + ":" + event.qualificationId());
+    }
+
+    /** A record whose expiry changed, or that was deleted, closes its open alerts. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void qualificationRenewed(QualificationRenewed event) {
+        alerts.resolveTarget(AlertTargetType.QUALIFICATION, event.qualificationId(), clock.instant());
+    }
+
+    /**
+     * A briefing with overdue recipients, at most once per briefing and day (the job keeps the day): the day's alert
+     * replaces the previous one, so the open alert always carries the current count.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void briefingOverdue(BriefingOverdue event) {
+        Instant now = clock.instant();
+        alerts.resolveTarget(AlertTargetType.BRIEFING, event.briefingId(), now);
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("title", event.title());
+        params.put("dueOn", event.dueOn().toString());
+        params.put("count", String.valueOf(event.overdueRecipients()));
+        raiseGlobal(AlertType.BRIEFING_OVERDUE, GlobalPermission.BRIEFINGS_MANAGE, null, params,
+                AlertTargetType.BRIEFING, event.briefingId(), event.day(),
+                "BRIEFING_OVERDUE:" + event.briefingId() + ":" + event.day());
+    }
+
+    /** Nobody is overdue any more (all confirmed, archived, or the due date moved): the open alert closes. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void briefingSettled(BriefingSettled event) {
+        alerts.resolveTarget(AlertTargetType.BRIEFING, event.briefingId(), clock.instant());
+    }
+
+    /** A submitted site report with obstructions or incidents: the job site name and date only, never report text. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void siteReportSubmitted(SiteReportSubmitted event) {
+        if (!event.hasObstructions() && !event.hasIncidents()) {
+            return;
+        }
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("jobSiteName", event.jobSiteName());
+        params.put("date", event.date().toString());
+        params.put("obstructions", String.valueOf(event.hasObstructions()));
+        params.put("incidents", String.valueOf(event.hasIncidents()));
+        raiseGlobal(AlertType.SITE_REPORT_ISSUES, GlobalPermission.SITEREPORTS_READ, null, params,
+                AlertTargetType.SITE_REPORT, event.reportId(), event.date(), "SITE_REPORT:" + event.reportId());
+    }
+
+    /** A reopened report is a draft again: its alert closes until it is submitted again. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void siteReportReopened(SiteReportReopened event) {
+        alerts.resolveTarget(AlertTargetType.SITE_REPORT, event.reportId(), clock.instant());
+    }
+
     /** Alerts are a feed, not the queue itself: they are dropped after the retention period, open or not. */
     @Scheduled(cron = "${app.alerts.cleanup-cron:0 50 3 * * *}")
     @Transactional
@@ -186,6 +261,17 @@ class AdminAlerts {
                        @Nullable LocalDate targetDate, String sourceKey) {
         int added = alerts.insertIfAbsent(type.name(), category.name(), permission.name(), employeeId, null,
                 json.writeValueAsString(params), targetType.name(), targetId, targetDate, sourceKey, clock.instant());
+        if (added == 0) {
+            log.debug("Alert {} for {} already open", type, sourceKey);
+        }
+    }
+
+    private void raiseGlobal(AlertType type, GlobalPermission permission, @Nullable UUID employeeId,
+                             Map<String, String> params, AlertTargetType targetType, UUID targetId,
+                             @Nullable LocalDate targetDate, String sourceKey) {
+        int added = alerts.insertGlobalIfAbsent(type.name(), AlertCategory.COMPLIANCE.name(), permission.name(),
+                employeeId, json.writeValueAsString(params), targetType.name(), targetId, targetDate, sourceKey,
+                clock.instant());
         if (added == 0) {
             log.debug("Alert {} for {} already open", type, sourceKey);
         }
