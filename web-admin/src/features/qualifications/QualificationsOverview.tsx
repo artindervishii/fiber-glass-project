@@ -1,15 +1,16 @@
 'use client';
 
-import { Award, Download, Paperclip, Pencil, Trash2 } from 'lucide-react';
+import { Award, Download, Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@/components/button/Button';
+import { Avatar } from '@/components/data/Avatar';
 import { Card } from '@/components/data/Card';
 import { StatCard } from '@/components/data/Stat';
 import { EmptyState, NoResults } from '@/components/feedback/States';
 import { notify } from '@/components/feedback/Toaster';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/overlay/Menu';
-import { PersonCell, TwoLineCell } from '@/components/table/cells';
+import { TwoLineCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
 import { FilterBar } from '@/components/table/FilterBar';
 import { documentContentUrl } from '@/features/employees/api';
@@ -33,7 +34,7 @@ import {
   useQualificationTypes,
 } from './api';
 import { DeleteQualificationDialog, QualificationDialog } from './QualificationDialog';
-import { ExpiryCell, StatusCell } from './parts';
+import { ExpiryCell, NarrowRecordLines, QualificationName, StatusCell } from './parts';
 
 /** A stable empty page while the list loads: DataTable keeps its rows by reference. */
 const NO_ROWS: never[] = [];
@@ -82,11 +83,20 @@ export function QualificationsOverview() {
         id: 'employee',
         header: t('columns.employee'),
         enableSorting: true,
+        // On phones this cell also names the qualification and its status (their columns are hidden there).
         cell: ({ row }) => (
-          <PersonCell
-            name={row.original.employee.displayName}
-            secondary={row.original.employee.employeeNumber}
-          />
+          <div className="flex min-w-0 items-center gap-8">
+            <Avatar name={row.original.employee.displayName} className="max-tablet:hidden" />
+            <div className="min-w-0">
+              <p className="fga-body-strong text-text-primary tablet:truncate">
+                {row.original.employee.displayName}
+              </p>
+              <p className="truncate fga-caption text-admin-text-tertiary max-tablet:hidden">
+                {row.original.employee.employeeNumber}
+              </p>
+              <NarrowRecordLines record={row.original} />
+            </div>
+          </div>
         ),
       }),
       helper.display({
@@ -95,22 +105,11 @@ export function QualificationsOverview() {
         enableSorting: true,
         cell: ({ row }) => (
           <TwoLineCell
-            primary={
-              <span className="inline-flex max-w-full items-center gap-4">
-                <span className="truncate">{row.original.type.name}</span>
-                {row.original.documentId ? (
-                  <Paperclip
-                    aria-label={t('certificateAttached')}
-                    className="size-12 shrink-0 text-admin-text-tertiary"
-                    strokeWidth={1.75}
-                  />
-                ) : null}
-              </span>
-            }
+            primary={<QualificationName record={row.original} />}
             secondary={row.original.certificateNumber ?? row.original.issuer}
           />
         ),
-        meta: { className: 'max-w-0 w-[28%]' },
+        meta: { className: 'hidden tablet:table-cell max-w-0 w-[28%]' },
       }),
       helper.display({
         id: 'issuedOn',
