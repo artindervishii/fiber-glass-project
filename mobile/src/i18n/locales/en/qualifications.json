@@ -1,0 +1,42 @@
+{
+  "title": "Qualifications",
+  "profileSection": "Work and safety",
+  "officeNote": "Your office keeps these records up to date. Tell them if something is missing or wrong.",
+  "empty": "No qualifications are recorded for you yet.",
+  "status": {
+    "VALID": "Valid",
+    "EXPIRING_SOON": "Expires soon",
+    "EXPIRED": "Expired"
+  },
+  "expiry": {
+    "none": "No expiry date",
+    "expiresOn": "Expires {{date}}",
+    "expiredOn": "Expired {{date}}",
+    "today": "Expires today",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago"
+  },
+  "summary": {
+    "expired_one": "{{count}} expired",
+    "expired_other": "{{count}} expired",
+    "expiring_one": "{{count}} expires soon",
+    "expiring_other": "{{count}} expire soon"
+  },
+  "details": {
+    "issuedOn": "Issued",
+    "expiresOn": "Expires",
+    "certificateNumber": "Certificate no.",
+    "issuer": "Issued by",
+    "notes": "Notes",
+    "openCertificate": "Open certificate",
+    "noCertificate": "No certificate file is stored with this record."
+  },
+  "notification": {
+    "EXPIRING": "A qualification expires soon",
+    "EXPIRED": "A qualification has expired",
+    "bodyExpiring": "{{typeName}} · expires {{date}}",
+    "bodyExpired": "{{typeName}} · expired {{date}}"
+  }
+}

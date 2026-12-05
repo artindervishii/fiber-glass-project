@@ -17,8 +17,10 @@ import {
   type LucideIcon,
 } from '@/components';
 import { useCurrentUser } from '@/features/auth';
+import { BriefingHomeCard } from '@/features/briefings/BriefingHomeCard';
 import { notificationKeys, UrgentAnnouncementBanner, useUnreadCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile/api';
+import { SiteReportHomeCard } from '@/features/site-reports/SiteReportHomeCard';
 import {
   formatDuration,
   formatTime,
@@ -341,6 +343,7 @@ export function HomeScreen() {
               onLater={() => dismissIssue(issue.sessionId)}
             />
           ) : null}
+          <BriefingHomeCard />
           {!model.online && !heroShowsOnDevice ? (
             <InlineBanner
               tone="brand"
@@ -406,6 +409,7 @@ export function HomeScreen() {
               onPress={() => router.push('/hours')}
             />
           ) : null}
+          <SiteReportHomeCard sessionJobSite={derived.session?.jobSite} timeZone={timeZone} />
           {completedActions}
         </View>
 

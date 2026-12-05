@@ -67,6 +67,9 @@ jest.mock('@/features/notifications', () => ({
   requestPushPermission: jest.fn(async () => false),
 }));
 jest.mock('@/features/hours/api', () => ({ useTimesheetWeek: () => ({ data: undefined }) }));
+// The phase-4 cards load their own data and have their own tests (features/briefings, features/site-reports).
+jest.mock('@/features/briefings/BriefingHomeCard', () => ({ BriefingHomeCard: () => null }));
+jest.mock('@/features/site-reports/SiteReportHomeCard', () => ({ SiteReportHomeCard: () => null }));
 jest.mock('@/offline/sync', () => ({
   requestSync: jest.fn(async () => null),
   activeUserId: () => 'user-arben',

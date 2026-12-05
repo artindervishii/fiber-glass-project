@@ -14,6 +14,7 @@ import { bootSession, useAutoLock, useSessionStore, type SessionStatus } from '@
 import { UnlockOverlay } from '@/features/auth/UnlockOverlay';
 import { NotificationsBoundary } from '@/features/notifications/NotificationsBoundary';
 import { registerProfileCleanup } from '@/features/profile/api';
+import { registerWorkRecordsCleanup } from '@/features/site-reports/cleanup';
 import { i18next, initI18n } from '@/i18n';
 import { SyncBoundary } from '@/offline/SyncBoundary';
 import { fontAssets, hydrateThemePreference, ThemeProvider, useTheme } from '@/theme';
@@ -26,6 +27,7 @@ initI18n();
 wireQueryManagers();
 
 registerProfileCleanup();
+registerWorkRecordsCleanup();
 
 /**
  * Where each session status may be. A locked session keeps the app mounted underneath the unlock
@@ -85,6 +87,8 @@ function RootNavigator() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="attendance" />
         <Stack.Screen name="sync" />
+        <Stack.Screen name="briefings" />
+        <Stack.Screen name="site-reports" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />

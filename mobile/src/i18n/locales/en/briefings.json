@@ -1,0 +1,59 @@
+{
+  "title": "Safety briefings",
+  "detailTitle": "Safety briefing",
+  "status": {
+    "PENDING": "To confirm",
+    "OVERDUE": "Overdue",
+    "CONFIRMED": "Confirmed"
+  },
+  "date": {
+    "due": "Due {{date}}",
+    "wasDue": "Was due {{date}}",
+    "confirmedToday": "Confirmed today at {{time}}",
+    "confirmedOn": "Confirmed on {{date}} at {{time}}"
+  },
+  "list": {
+    "pending": "To confirm",
+    "confirmed": "Confirmed",
+    "empty": "There are no safety briefings for you."
+  },
+  "summary": {
+    "pending_one": "{{count}} to confirm",
+    "pending_other": "{{count}} to confirm"
+  },
+  "home": {
+    "title": "Safety briefing to confirm",
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more"
+  },
+  "contact": {
+    "title": "Questions about this briefing?",
+    "body": "Ask {{name}}.",
+    "call": "Call {{name}}"
+  },
+  "attachment": {
+    "title": "Attachment",
+    "open": "Open {{name}}",
+    "meta": "PDF · {{size}}"
+  },
+  "confirm": {
+    "title": "Your confirmation",
+    "questionsIntro": "Answer the questions to show that you understood the briefing.",
+    "question": "Question {{number}} of {{total}}",
+    "checkbox": "I have read and understood this briefing",
+    "submit": "Confirm briefing",
+    "required": "Choose an answer.",
+    "incorrect": "That's not right. Read the briefing again and choose another answer.",
+    "incorrectSummary_one": "{{count}} answer is not right yet. Check the marked question and try again.",
+    "incorrectSummary_other": "{{count}} answers are not right yet. Check the marked questions and try again.",
+    "checkboxRequired": "Tick the box to confirm.",
+    "offline": "You're offline. Connect to the internet to confirm the briefing.",
+    "success": "Briefing confirmed",
+    "done": "You confirmed this briefing."
+  },
+  "notification": {
+    "ASSIGNED": "New safety briefing to confirm",
+    "REMINDER": "Reminder: safety briefing to confirm",
+    "body": "{{title}} · due {{date}}"
+  }
+}

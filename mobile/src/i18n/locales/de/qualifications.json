@@ -1,0 +1,42 @@
+{
+  "title": "Qualifikationen",
+  "profileSection": "Arbeit und Sicherheit",
+  "officeNote": "Das Büro hält diese Nachweise aktuell. Sag dort Bescheid, wenn etwas fehlt oder falsch ist.",
+  "empty": "Für dich sind noch keine Qualifikationen erfasst.",
+  "status": {
+    "VALID": "Gültig",
+    "EXPIRING_SOON": "Läuft bald ab",
+    "EXPIRED": "Abgelaufen"
+  },
+  "expiry": {
+    "none": "Kein Ablaufdatum",
+    "expiresOn": "Gültig bis {{date}}",
+    "expiredOn": "Abgelaufen am {{date}}",
+    "today": "Läuft heute ab",
+    "daysLeft_one": "noch {{count}} Tag",
+    "daysLeft_other": "noch {{count}} Tage",
+    "daysAgo_one": "vor {{count}} Tag",
+    "daysAgo_other": "vor {{count}} Tagen"
+  },
+  "summary": {
+    "expired_one": "{{count}} abgelaufen",
+    "expired_other": "{{count}} abgelaufen",
+    "expiring_one": "{{count}} läuft bald ab",
+    "expiring_other": "{{count}} laufen bald ab"
+  },
+  "details": {
+    "issuedOn": "Ausgestellt",
+    "expiresOn": "Gültig bis",
+    "certificateNumber": "Nachweis-Nr.",
+    "issuer": "Ausgestellt von",
+    "notes": "Hinweise",
+    "openCertificate": "Nachweis öffnen",
+    "noCertificate": "Zu diesem Eintrag ist keine Datei hinterlegt."
+  },
+  "notification": {
+    "EXPIRING": "Eine Qualifikation läuft bald ab",
+    "EXPIRED": "Eine Qualifikation ist abgelaufen",
+    "bodyExpiring": "{{typeName}} · gültig bis {{date}}",
+    "bodyExpired": "{{typeName}} · abgelaufen am {{date}}"
+  }
+}

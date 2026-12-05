@@ -1,0 +1,42 @@
+{
+  "title": "Kualifikimet",
+  "profileSection": "Puna dhe siguria",
+  "officeNote": "Zyra i mban këto të dhëna të përditësuara. Njoftoje nëse mungon diçka ose është gabim.",
+  "empty": "Ende nuk ka kualifikime të regjistruara për ty.",
+  "status": {
+    "VALID": "E vlefshme",
+    "EXPIRING_SOON": "Skadon së shpejti",
+    "EXPIRED": "Ka skaduar"
+  },
+  "expiry": {
+    "none": "Pa datë skadimi",
+    "expiresOn": "Skadon më {{date}}",
+    "expiredOn": "Skadoi më {{date}}",
+    "today": "Skadon sot",
+    "daysLeft_one": "edhe {{count}} ditë",
+    "daysLeft_other": "edhe {{count}} ditë",
+    "daysAgo_one": "para {{count}} dite",
+    "daysAgo_other": "para {{count}} ditësh"
+  },
+  "summary": {
+    "expired_one": "{{count}} e skaduar",
+    "expired_other": "{{count}} të skaduara",
+    "expiring_one": "{{count}} skadon së shpejti",
+    "expiring_other": "{{count}} skadojnë së shpejti"
+  },
+  "details": {
+    "issuedOn": "Lëshuar më",
+    "expiresOn": "Skadon më",
+    "certificateNumber": "Nr. i certifikatës",
+    "issuer": "Lëshuar nga",
+    "notes": "Shënime",
+    "openCertificate": "Hap certifikatën",
+    "noCertificate": "Për këtë të dhënë nuk është ruajtur asnjë skedar."
+  },
+  "notification": {
+    "EXPIRING": "Një kualifikim skadon së shpejti",
+    "EXPIRED": "Një kualifikim ka skaduar",
+    "bodyExpiring": "{{typeName}} · skadon më {{date}}",
+    "bodyExpired": "{{typeName}} · skadoi më {{date}}"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Udhëzimet e sigurisë",
+  "detailTitle": "Udhëzim sigurie",
+  "status": {
+    "PENDING": "Për t'u konfirmuar",
+    "OVERDUE": "Me vonesë",
+    "CONFIRMED": "E konfirmuar"
+  },
+  "date": {
+    "due": "Afati: {{date}}",
+    "wasDue": "Afati ishte {{date}}",
+    "confirmedToday": "Konfirmuar sot në {{time}}",
+    "confirmedOn": "Konfirmuar më {{date}} në {{time}}"
+  },
+  "list": {
+    "pending": "Për t'u konfirmuar",
+    "confirmed": "Të konfirmuara",
+    "empty": "Nuk ka udhëzime sigurie për ty."
+  },
+  "summary": {
+    "pending_one": "{{count}} për t'u konfirmuar",
+    "pending_other": "{{count}} për t'u konfirmuar"
+  },
+  "home": {
+    "title": "Udhëzim sigurie për t'u konfirmuar",
+    "more_one": "+{{count}} tjetër",
+    "more_other": "+{{count}} të tjera"
+  },
+  "contact": {
+    "title": "Ke pyetje për këtë udhëzim?",
+    "body": "Pyet {{name}}.",
+    "call": "Telefono {{name}}"
+  },
+  "attachment": {
+    "title": "Shtojca",
+    "open": "Hap {{name}}",
+    "meta": "PDF · {{size}}"
+  },
+  "confirm": {
+    "title": "Konfirmimi yt",
+    "questionsIntro": "Përgjigju pyetjeve për të treguar se e ke kuptuar udhëzimin.",
+    "question": "Pyetja {{number}} nga {{total}}",
+    "checkbox": "E kam lexuar dhe e kam kuptuar këtë udhëzim",
+    "submit": "Konfirmo udhëzimin",
+    "required": "Zgjidh një përgjigje.",
+    "incorrect": "Kjo nuk është e saktë. Lexoje sërish udhëzimin dhe zgjidh një përgjigje tjetër.",
+    "incorrectSummary_one": "{{count}} përgjigje nuk është ende e saktë. Kontrollo pyetjen e shënuar dhe provo sërish.",
+    "incorrectSummary_other": "{{count}} përgjigje nuk janë ende të sakta. Kontrollo pyetjet e shënuara dhe provo sërish.",
+    "checkboxRequired": "Shëno kutinë për të konfirmuar.",
+    "offline": "Je jashtë linje. Lidhu me internetin për të konfirmuar udhëzimin.",
+    "success": "Udhëzimi u konfirmua",
+    "done": "E ke konfirmuar këtë udhëzim."
+  },
+  "notification": {
+    "ASSIGNED": "Udhëzim i ri sigurie për t'u konfirmuar",
+    "REMINDER": "Kujtesë: udhëzim sigurie për t'u konfirmuar",
+    "body": "{{title}} · afati {{date}}"
+  }
+}

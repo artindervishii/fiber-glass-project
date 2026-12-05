@@ -1,11 +1,13 @@
 import { getFixedT } from 'i18next';
 import {
+  Award,
   CircleAlert,
   CircleCheck,
   CircleX,
   Megaphone,
   Pencil,
   RefreshCw,
+  ShieldAlert,
   Siren,
   TriangleAlert,
   Users,
@@ -49,6 +51,43 @@ function joined(parts: (string | undefined)[]): string | undefined {
 }
 
 /**
+ * Qualification reminders and safety briefings (phase 4). Their types join the generated `NotificationType`
+ * once the schema is regenerated from the merged backend; until then they are matched as strings.
+ */
+function phase4Content(notification: AppNotification, language?: Language): NotificationContent | null {
+  const type: string = notification.type;
+  if (type === 'QUALIFICATION_EXPIRING' || type === 'QUALIFICATION_EXPIRED') {
+    const t = getFixedT(language ?? null, 'qualifications');
+    const expiring = type === 'QUALIFICATION_EXPIRING';
+    const typeName = param(notification, 'typeName');
+    const expiresOn = dateParam(notification, 'expiresOn');
+    const date = expiresOn ? formatShortDate(parseLocalDate(expiresOn), language) : undefined;
+    return {
+      icon: Award,
+      iconColor: expiring ? 'statusWarningText' : 'statusDangerText',
+      title: t(expiring ? 'notification.EXPIRING' : 'notification.EXPIRED'),
+      body:
+        typeName && date
+          ? t(expiring ? 'notification.bodyExpiring' : 'notification.bodyExpired', { typeName, date })
+          : typeName,
+    };
+  }
+  if (type === 'BRIEFING_ASSIGNED' || type === 'BRIEFING_REMINDER') {
+    const t = getFixedT(language ?? null, 'briefings');
+    const title = param(notification, 'title');
+    const dueOn = dateParam(notification, 'dueOn');
+    const date = dueOn ? formatShortDate(parseLocalDate(dueOn), language) : undefined;
+    return {
+      icon: ShieldAlert,
+      iconColor: 'statusWarningText',
+      title: t(type === 'BRIEFING_ASSIGNED' ? 'notification.ASSIGNED' : 'notification.REMINDER'),
+      body: title && date ? t('notification.body', { title, date }) : title,
+    };
+  }
+  return null;
+}
+
+/**
  * Localized text of a notification. System notifications carry only their type and safe params; the
  * app writes the sentence. Announcements and team updates bring their own title and body.
  */
@@ -62,6 +101,8 @@ export function notificationContent(notification: AppNotification, language?: La
   const leaveType = param(notification, 'leaveType');
   const day = dateParam(notification, 'date');
   const dayText = day ? formatWeekdayShortDate(parseLocalDate(day), language) : undefined;
+  const phase4 = phase4Content(notification, language);
+  if (phase4) return phase4;
 
   switch (notification.type) {
     case 'LEAVE_APPROVED':

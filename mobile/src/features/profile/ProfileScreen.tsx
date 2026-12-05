@@ -29,6 +29,7 @@ import {
   SettingsRow,
 } from '@/components';
 import { rememberEmployeeNumber, signOut, useCurrentUser, useLogoutWarnings } from '@/features/auth';
+import { ProfileWorkSection } from '@/features/qualifications/ProfileWorkSection';
 import { currentLanguage } from '@/i18n';
 import { formatDuration, formatWorkDays } from '@/i18n/format';
 import { useTheme, useThemePreferenceStore } from '@/theme';
@@ -123,6 +124,8 @@ export function ProfileScreen() {
           loading={loading}
         />
       </ListGroup>
+
+      <ProfileWorkSection />
 
       <ListGroup title={t('profile:sections.settings')}>
         <SettingsRow
