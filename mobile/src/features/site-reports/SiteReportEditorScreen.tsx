@@ -256,7 +256,7 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
             variant="secondary"
             onPress={saveDraft}
             loading={editor.saveState.kind === 'saving' && !editor.submitting}
-            disabled={!online || editor.submitting}
+            disabled={!online || editor.submitting || editor.saveState.kind === 'conflict'}
             testID="site-report-save"
           />
           <AppButton

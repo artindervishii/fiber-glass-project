@@ -282,6 +282,9 @@ describe('site report editor', () => {
     const toast = useToastStore.getState().current;
     expect(toast).toMatchObject({ tone: 'error', message: 'This report was changed on another phone.' });
     expect(toast?.action?.label).toBe('Keep my version');
+    // Saving or submitting again would only meet the same conflict: "Keep my version" is the way on.
+    expect(screen.getByTestId('site-report-save')).toBeDisabled();
+    expect(screen.getByTestId('site-report-submit')).toBeDisabled();
     await fireEvent.changeText(screen.getByTestId('site-report-workPerformed'), 'My text, longer');
     expect(useToastStore.getState().queue).toEqual([]);
     await fireEvent.changeText(screen.getByTestId('site-report-workPerformed'), 'My text');
