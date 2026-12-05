@@ -78,9 +78,12 @@ class Qualification {
                    @Nullable String issuer, @Nullable String notes, @Nullable UUID documentId) {
     }
 
-    /** Applies an edit; a changed expiry date resets the reminders, so they come again for the new date. */
+    /**
+     * Applies an edit; a changed expiry date or type resets the reminders, so they come again for the new date or the
+     * corrected type (the change also closes the record's dashboard alerts).
+     */
     void update(Details details, Instant now) {
-        if (!Objects.equals(this.expiresOn, details.expiresOn())) {
+        if (!Objects.equals(this.expiresOn, details.expiresOn()) || !Objects.equals(this.typeId, details.typeId())) {
             this.expiringNotifiedAt = null;
             this.expiredNotifiedAt = null;
         }
@@ -92,14 +95,6 @@ class Qualification {
         this.notes = details.notes();
         this.documentId = details.documentId();
         this.updatedAt = now;
-    }
-
-    void expiringNotified(Instant now) {
-        this.expiringNotifiedAt = now;
-    }
-
-    void expiredNotified(Instant now) {
-        this.expiredNotifiedAt = now;
     }
 
     UUID getId() {

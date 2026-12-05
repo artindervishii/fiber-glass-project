@@ -3,14 +3,17 @@ package com.fiberglassaa.qualifications;
 import static com.fiberglassaa.TestTokens.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -271,6 +274,55 @@ class QualificationEndpointsTest {
                 .andExpect(jsonPath("$.valid").value(1));
         mvc.perform(get("/api/v1/qualifications").param("sort", "salary").header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theExportHasTheListsRowsAndIsAudited() throws Exception {
+        UUID type = type(TestData.unique("Export check"), 30);
+        record(worker, type, today.minusYears(1), today.plusDays(5));
+        record(colleague, type, today.minusYears(1), today.plusYears(1));
+        record(outsider, type, today.minusYears(2), today.minusDays(2));
+        String token = web(hr, "HR_MANAGER", "EMPLOYEE");
+
+        String csv = mvc.perform(get("/api/v1/qualifications/export").param("typeId", type.toString())
+                        .param("teamId", crew.toString()).param("sort", "expiresOn,desc")
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, startsWith("text/csv")))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, startsWith("attachment")))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        String[] lines = csv.replace("﻿", "").split("\r\n");
+        assertThat(lines[0]).isEqualTo("employeeNumber;employeeName;team;qualification;issuedOn;expiresOn;status;"
+                + "daysUntilExpiry;certificateNumber;issuer;certificateAttached");
+        assertThat(lines).hasSize(3);
+        // Newest expiry first, as asked; the outsider is in another team.
+        assertThat(lines[1]).startsWith(colleague.employeeNumber() + ";").contains(";VALID;");
+        assertThat(lines[2]).startsWith(worker.employeeNumber() + ";").contains(";EXPIRING_SOON;5;")
+                .endsWith(";false");
+
+        byte[] xlsx = mvc.perform(get("/api/v1/qualifications/export").param("typeId", type.toString())
+                        .param("format", "XLSX").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE,
+                        startsWith("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(new String(xlsx, 0, 2, StandardCharsets.US_ASCII)).isEqualTo("PK");
+        assertThat(jdbc.queryForObject("""
+                select count(*) from audit_events where action = 'QUALIFICATIONS_EXPORTED' and actor_user_id = ?""",
+                Integer.class, hr.userId())).isEqualTo(2);
+
+        mvc.perform(get("/api/v1/qualifications/export").param("format", "PDF")
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("format"));
+        mvc.perform(get("/api/v1/qualifications/export").param("sort", "salary")
+                        .header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isBadRequest());
+        // Team readers have the list, not the export.
+        mvc.perform(get("/api/v1/qualifications/export").header(HttpHeaders.AUTHORIZATION,
+                        web(supervisor, "SUPERVISOR", "EMPLOYEE")))
+                .andExpect(status().isForbidden());
     }
 
     private record Created(UUID id) {

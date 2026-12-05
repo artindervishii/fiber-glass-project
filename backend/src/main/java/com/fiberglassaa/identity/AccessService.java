@@ -26,10 +26,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class AccessService {
 
-    /** Permissions every employee holds for their own records; they don't open the dashboard. */
+    /** Permissions used in the app (own records, site reports written on site); they don't open the dashboard. */
     private static final Set<String> SELF_SERVICE = EnumSet.of(GlobalPermission.ATTENDANCE_RECORD,
                     GlobalPermission.CORRECTIONS_REQUEST, GlobalPermission.LEAVE_REQUEST,
-                    GlobalPermission.DOCUMENTS_UPLOAD).stream()
+                    GlobalPermission.DOCUMENTS_UPLOAD, GlobalPermission.SITEREPORTS_WRITE).stream()
             .map(GlobalPermission::code)
             .collect(Collectors.toUnmodifiableSet());
 

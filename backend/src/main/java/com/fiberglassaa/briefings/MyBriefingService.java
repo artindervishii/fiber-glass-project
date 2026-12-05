@@ -12,6 +12,7 @@ import com.fiberglassaa.briefings.api.MyBriefingResponse;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.ApiFieldError;
 import com.fiberglassaa.common.error.ErrorCode;
+import com.fiberglassaa.common.events.BriefingSettled;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -48,12 +50,13 @@ public class MyBriefingService {
     private final AccessScope accessScope;
     private final AuditService audit;
     private final TransactionTemplate transactions;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     MyBriefingService(BriefingRepository briefings, BriefingRecipientRepository recipients,
                       BriefingQuestions questions, BriefingFiles files, EmployeeDirectory employees,
                       CompanySettingsService settings, AccessScope accessScope, AuditService audit,
-                      TransactionTemplate transactions, Clock clock) {
+                      TransactionTemplate transactions, ApplicationEventPublisher events, Clock clock) {
         this.briefings = briefings;
         this.recipients = recipients;
         this.questions = questions;
@@ -63,6 +66,7 @@ public class MyBriefingService {
         this.accessScope = accessScope;
         this.audit = audit;
         this.transactions = transactions;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -138,6 +142,9 @@ public class MyBriefingService {
         row.confirm(clock.instant());
         recipients.flush();
         audit.record("BRIEFING_CONFIRMED", "BRIEFING", briefingId, me, Map.of("attempts", row.getAttempts()));
+        if (recipients.countByBriefingIdAndConfirmedAtIsNull(briefingId) == 0) {
+            events.publishEvent(new BriefingSettled(briefingId));
+        }
         return new Outcome(detail(briefing, row), List.of());
     }
 
@@ -167,9 +174,12 @@ public class MyBriefingService {
         return new MyBriefingContact(Objects.requireNonNullElse(name, ""), briefing.getContactPhone());
     }
 
-    /** A briefing recipients may open: published or archived (recipients exist only once it was published). */
+    /**
+     * A briefing recipients may open: one that was published, also once archived (a draft archived unpublished has
+     * no recipients and stays hidden).
+     */
     private Briefing published(UUID briefingId) {
-        return briefings.findById(briefingId).filter(found -> found.getStatus() != BriefingStatus.DRAFT)
+        return briefings.findById(briefingId).filter(found -> found.getPublishedAt() != null)
                 .orElseThrow(MyBriefingService::notFound);
     }
 

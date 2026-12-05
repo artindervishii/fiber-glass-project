@@ -93,6 +93,18 @@ class BriefingConstraintsTest {
     }
 
     @Test
+    void aDraftMayBeArchivedWithoutEverBeingPublished() {
+        jdbc.update("""
+                insert into briefings (status, title, content, content_updated_at, contact_name, audience_type, due_on,
+                                       created_by_user_id, created_at, updated_at)
+                values ('ARCHIVED', 'T', 'C', now(), 'Office', 'ALL', current_date, ?, now(), now())""", author());
+
+        assertThat(jdbc.queryForObject("""
+                select count(*) from briefings where status = 'ARCHIVED' and published_at is null""",
+                Integer.class)).isPositive();
+    }
+
+    @Test
     void publishedBriefingsHaveAPublicationTimeAndAtMostFiveQuestions() {
         assertThatThrownBy(() -> jdbc.update("""
                 insert into briefings (status, title, content, content_updated_at, contact_name, audience_type, due_on,

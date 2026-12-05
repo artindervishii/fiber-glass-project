@@ -18,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Development data: test accounts (listed in the README, "Dev accounts"), one crew, two projects with
  * Leipzig job sites from the design, and assignments, plus example qualifications and a safety briefing
- * ({@link ComplianceSeed}). Only in the {@code dev} profile, idempotent (fixed IDs, inserts skip existing
- * rows). The 40 h schedule and DE-SN holidays come from migrations.
+ * ({@link ComplianceSeed}) and daily site reports ({@link SiteReportSeed}). Only in the {@code dev} profile,
+ * idempotent (fixed IDs, inserts skip existing rows). The 40 h schedule and DE-SN holidays come from migrations.
  */
 @Component
 @Profile("dev")
@@ -87,6 +87,8 @@ public class DevSeeder implements ApplicationRunner {
         new ComplianceSeed(jdbc, clock).seed(new ComplianceSeed.People(HR.userId(), HR.employeeId(),
                 SUPERVISOR.employeeId(), ARBEN.employeeId(), DARDAN.employeeId(), LENA.employeeId(),
                 ADMIN.employeeId()));
+        new SiteReportSeed(jdbc, clock).seed(new SiteReportSeed.Sites(SUPERVISOR.employeeId(), FTTH_PROJECT, LOT_3,
+                LOT_4));
         log.info("Dev seed applied ({} accounts; see README \"Dev accounts\")", ACCOUNTS.size());
     }
 

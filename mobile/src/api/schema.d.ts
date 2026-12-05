@@ -775,6 +775,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/briefings/{briefingId}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the proof of instruction
+         * @description PDF (default; company name and logo, title, content version, contact person, due date) or CSV: per recipient name, number, team, status, confirmation time in the employee's time zone, attempts. Managers get every recipient, team readers their teams'. CONFLICT for a draft; VALIDATION_FAILED format INVALID for XLSX. Audited.
+         */
+        get: operations["getBriefingProof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/briefings/{briefingId}/publish": {
         parameters: {
             query?: never;
@@ -2099,6 +2119,151 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/site-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reports of my job sites
+         * @description Reports of the job sites assigned to me today and the reports I wrote, newest day first.
+         */
+        get: operations["listMySiteReports"];
+        put?: never;
+        /**
+         * Start the report of a job site and day
+         * @description 201 with a new DRAFT, or 200 with the report that exists for that job site and day (any status). Date: today or up to 7 days back (VALIDATION_FAILED date). FORBIDDEN when the job site isn't assigned to me.
+         */
+        post: operations["createMySiteReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/activity-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Activities used on the job site's project
+         * @description Most used first, at most 20.
+         */
+        get: operations["listActivitySuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a report
+         * @description With the crew and hours from attendance.
+         */
+        get: operations["getMySiteReport"];
+        /**
+         * Save a draft
+         * @description DRAFT only (CONFLICT once submitted or on a stale version).
+         */
+        put: operations["updateMySiteReport"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a photo
+         * @description DRAFT only. Part `file`: JPEG, PNG or HEIC, at most 10 MB; optional form field `caption` (at most 200 characters). At most 12 photos (VALIDATION_FAILED photos TOO_MANY). JPEG and PNG are turned upright, scaled to 2048 px and stored without metadata.
+         */
+        post: operations["addMySiteReportPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a photo
+         * @description DRAFT only.
+         */
+        delete: operations["deleteMySiteReportPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/photos/{photoId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo's image */
+        get: operations["getMySiteReportPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/site-reports/{reportId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a report
+         * @description Needs workPerformed and weather.condition (VALIDATION_FAILED, code REQUIRED).
+         */
+        post: operations["submitMySiteReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/time-corrections": {
         parameters: {
             query?: never;
@@ -2430,6 +2595,26 @@ export interface paths {
          * @description Records of employees in the caller's scope (qualifications.read team or all; managers also everyone they read with employees.read). Filters: employeeId, teamId, typeId, status, q (name, employee number, type, certificate number, issuer). Sort: expiresOn (default, ascending, no expiry last), employee, type.
          */
         get: operations["listQualifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qualifications/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export qualification records as CSV or XLSX
+         * @description The list's records with its filters and sort, all of them, as a download. qualifications.manage or qualifications.read with ALL scope (FORBIDDEN otherwise); format CSV (default) or XLSX (VALIDATION_FAILED format INVALID for PDF). No notes. Audited.
+         */
+        get: operations["exportQualifications"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2894,6 +3079,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List site reports
+         * @description q searches the texts and job site names. Sort: date (default, newest first), status, submittedAt.
+         */
+        get: operations["listSiteReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which job sites have a report per day
+         * @description Job sites with crew or a report in the range, every day of it (at most 31 days, else VALIDATION_FAILED to).
+         */
+        get: operations["getSiteReportCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a site report */
+        get: operations["getSiteReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/{reportId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a site report as PDF
+         * @description sitereports.read. Company name and logo, job site, date, weather, crew with hours, work, quantities, obstructions, incidents and photo thumbnails (HEIC photos by caption only). Times in the company time zone. Audited as an export.
+         */
+        get: operations["getSiteReportPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/{reportId}/photos/{photoId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A photo's image */
+        get: operations["getSiteReportPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-reports/{reportId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen a submitted report
+         * @description sitereports.manage. DRAFT again; audited; the author is not notified. CONFLICT when it isn't submitted or on a stale version.
+         */
+        post: operations["reopenSiteReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teams": {
         parameters: {
             query?: never;
@@ -3235,6 +3534,9 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
         };
+        ActivitySuggestionsResponse: {
+            items: string[];
+        };
         /** @description Either a search text (query) or an opened result (resultType + resultId). Repeating an entry moves it to the top. */
         AddRecentSearchRequest: {
             /** @example krasn */
@@ -3247,10 +3549,10 @@ export interface components {
         /** @description A dashboard alert for a reviewer (in-app only, no push). */
         AlertResponse: {
             /** @enum {string} */
-            category: "REQUESTS" | "ATTENDANCE" | "SYSTEM";
+            category: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | "COMPLIANCE";
             /** Format: date-time */
             createdAt: string;
-            /** @description The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED). */
+            /** @description The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED) and on BRIEFING_OVERDUE and SITE_REPORT_ISSUES. */
             employee?: components["schemas"]["EmployeeRef"];
             /** Format: uuid */
             id: string;
@@ -3267,22 +3569,22 @@ export interface components {
             resolvedAt?: string;
             target: components["schemas"]["AlertTarget"];
             /** @enum {string} */
-            type: "LEAVE_REQUEST_SUBMITTED" | "CORRECTION_SUBMITTED" | "ATTENDANCE_NEEDS_REVIEW" | "SYNC_PROBLEM" | "MISSED_CLOCK_OUT" | "WEEK_REOPENED" | "REPORT_EXPORT_READY" | "REPORT_EXPORT_FAILED";
+            type: "LEAVE_REQUEST_SUBMITTED" | "CORRECTION_SUBMITTED" | "ATTENDANCE_NEEDS_REVIEW" | "SYNC_PROBLEM" | "MISSED_CLOCK_OUT" | "WEEK_REOPENED" | "REPORT_EXPORT_READY" | "REPORT_EXPORT_FAILED" | "QUALIFICATION_EXPIRING" | "QUALIFICATION_EXPIRED" | "BRIEFING_OVERDUE" | "SITE_REPORT_ISSUES";
         };
         /** @description Where the alert leads in the dashboard. */
         AlertTarget: {
             /**
              * Format: date
-             * @description EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week.
+             * @description EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week; BRIEFING: the day the overdue alert was raised; SITE_REPORT: the report's date.
              */
             date?: string;
             /**
              * Format: uuid
-             * @description Leave request, correction or attendance event ID.
+             * @description Leave request, correction, attendance event, report export, qualification, briefing or site report ID.
              */
             id?: string;
             /** @enum {string} */
-            type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK" | "REPORT_EXPORT";
+            type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK" | "REPORT_EXPORT" | "QUALIFICATION" | "BRIEFING" | "SITE_REPORT";
         };
         /** @description Who an announcement would reach if it were sent now ("24 employees · 23 devices reachable · 1 last seen yesterday"). Counts only. */
         AnnouncementAudiencePreview: {
@@ -4386,6 +4688,33 @@ export interface components {
              */
             workingNow: number;
         };
+        /** @description Qualifications and safety briefings within the caller's scope. The qualification counts are present when the caller reads others' qualifications (qualifications.read TEAM/ALL or qualifications.manage), the briefing counts with briefings.manage or briefings.read TEAM/ALL. */
+        DashboardCompliance: {
+            /**
+             * Format: int32
+             * @description Published briefings that still wait for at least one confirmation.
+             * @example 2
+             */
+            briefingsOpen?: number;
+            /**
+             * Format: int32
+             * @description Pending recipients of published briefings past their due date.
+             * @example 4
+             */
+            briefingsOverdueRecipients?: number;
+            /**
+             * Format: int32
+             * @description Current records that have expired.
+             * @example 1
+             */
+            qualificationsExpired?: number;
+            /**
+             * Format: int32
+             * @description Current records (one per active employee and active type) expiring soon.
+             * @example 3
+             */
+            qualificationsExpiringSoon?: number;
+        };
         /** @description Employees on approved leave, each on their own current day. */
         DashboardLeave: {
             /**
@@ -4400,7 +4729,7 @@ export interface components {
              */
             onLeaveToday: number;
         };
-        /** @description Counts for the dashboard start page, within the caller's scope. Each part is present only when the caller holds its permission with TEAM or ALL scope; expect the fields to grow with the design. */
+        /** @description Counts for the dashboard start page, within the caller's scope. Each part is present only when the caller holds its permission with TEAM or ALL scope (site reports: sitereports.read); expect the fields to grow with the design. */
         DashboardOverviewResponse: {
             /** @description attendance.read */
             attendance?: components["schemas"]["DashboardAttendance"];
@@ -4410,6 +4739,8 @@ export interface components {
              * @example 1
              */
             attendanceReviews?: number;
+            /** @description Qualifications and safety briefings: present when the caller may read either for others. */
+            compliance?: components["schemas"]["DashboardCompliance"];
             /**
              * Format: date-time
              * @example 2026-11-30T09:15:00Z
@@ -4441,6 +4772,23 @@ export interface components {
              * @example 4
              */
             pendingLeaveRequests?: number;
+            /** @description sitereports.read */
+            siteReports?: components["schemas"]["DashboardSiteReports"];
+        };
+        /** @description Daily site reports, by the company's calendar day (all job sites; teamId doesn't apply). */
+        DashboardSiteReports: {
+            /**
+             * Format: int32
+             * @description Job sites with crew yesterday but no submitted report for that day.
+             * @example 2
+             */
+            missingYesterday: number;
+            /**
+             * Format: int32
+             * @description Reports submitted today.
+             * @example 5
+             */
+            submittedToday: number;
         };
         /** @description Number of days in the period that carry each day status. */
         DayStatusCounts: {
@@ -6015,6 +6363,30 @@ export interface components {
              */
             totalPages: number;
         };
+        PageResponseSiteReportSummaryResponse: {
+            items: components["schemas"]["SiteReportSummaryResponse"][];
+            /**
+             * Format: int32
+             * @description Zero-based page index.
+             * @example 0
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @example 20
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 57
+             */
+            totalItems: number;
+            /**
+             * Format: int32
+             * @example 3
+             */
+            totalPages: number;
+        };
         PageResponseTeamMemberStatusResponse: {
             items: components["schemas"]["TeamMemberStatusResponse"][];
             /**
@@ -7240,6 +7612,159 @@ export interface components {
              */
             signedInAt: string;
         };
+        SiteReportCoverageDay: {
+            /** Format: int32 */
+            crewCount: number;
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            reportId?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "SUBMITTED";
+        };
+        SiteReportCoverageResponse: {
+            /** Format: date */
+            from: string;
+            items: components["schemas"]["SiteReportCoverageSite"][];
+            /** Format: date */
+            to: string;
+        };
+        SiteReportCoverageSite: {
+            days: components["schemas"]["SiteReportCoverageDay"][];
+            jobSite: components["schemas"]["JobSiteRef"];
+            project?: components["schemas"]["IdName"];
+        };
+        SiteReportCreateRequest: {
+            /**
+             * Format: date
+             * @description Today or up to 7 days back, in the author's time zone.
+             */
+            date: string;
+            /** Format: uuid */
+            jobSiteId: string;
+        };
+        SiteReportCrewMember: {
+            employee: components["schemas"]["EmployeeRef"];
+            /** Format: date-time */
+            firstStartAt: string;
+            /**
+             * Format: date-time
+             * @description Latest clock-out; absent while working or when no clock-out was recorded.
+             */
+            lastEndAt?: string;
+            /**
+             * Format: int32
+             * @description Worked minutes at this job site that day (a missing clock-out counts nothing).
+             * @example 465
+             */
+            workedMinutes: number;
+            /** @description A session at this job site is still open. */
+            working: boolean;
+        };
+        SiteReportPhotoResponse: {
+            caption?: string;
+            /** @example image/jpeg */
+            contentType: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+            uploadedBy: components["schemas"]["EmployeeRef"];
+        };
+        SiteReportQuantity: {
+            /** @example Trench dug */
+            activity: string;
+            /**
+             * @description Greater than 0, at most 1,000,000, at most 2 decimals.
+             * @example 120.5
+             */
+            quantity: number;
+            /** @enum {string} */
+            unit: "METER" | "PIECE" | "SQUARE_METER" | "CUBIC_METER" | "HOUR";
+        };
+        SiteReportResponse: {
+            /** @description Who created the report. */
+            author: components["schemas"]["EmployeeRef"];
+            crew: components["schemas"]["SiteReportCrewMember"][];
+            /**
+             * Format: int32
+             * @example 1860
+             */
+            crewWorkedMinutes: number;
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            id: string;
+            incidents?: string;
+            jobSite: components["schemas"]["JobSiteRef"];
+            notes?: string;
+            obstructions?: string;
+            photos: components["schemas"]["SiteReportPhotoResponse"][];
+            project?: components["schemas"]["IdName"];
+            quantities: components["schemas"]["SiteReportQuantity"][];
+            /** Format: date-time */
+            reopenedAt?: string;
+            reopenedBy?: components["schemas"]["EmployeeRef"];
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            submittedBy?: components["schemas"]["EmployeeRef"];
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+            weather?: components["schemas"]["SiteReportWeather"];
+            workPerformed?: string;
+        };
+        SiteReportSummaryResponse: {
+            author: components["schemas"]["EmployeeRef"];
+            /** Format: int32 */
+            crewCount: number;
+            /** Format: int32 */
+            crewWorkedMinutes: number;
+            /** Format: date */
+            date: string;
+            hasIncidents: boolean;
+            hasObstructions: boolean;
+            /** Format: uuid */
+            id: string;
+            jobSite: components["schemas"]["JobSiteRef"];
+            /** Format: int32 */
+            photoCount: number;
+            project?: components["schemas"]["IdName"];
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED";
+            /** Format: date-time */
+            submittedAt?: string;
+            weather?: components["schemas"]["SiteReportWeather"];
+        };
+        SiteReportUpdateRequest: {
+            incidents?: string;
+            notes?: string;
+            obstructions?: string;
+            quantities: components["schemas"]["SiteReportQuantity"][];
+            /** Format: int64 */
+            version: number;
+            weather?: components["schemas"]["SiteReportWeather"];
+            workPerformed?: string;
+        };
+        SiteReportVersionRequest: {
+            /** Format: int64 */
+            version: number;
+        };
+        SiteReportWeather: {
+            /** @enum {string} */
+            condition: "SUNNY" | "CLOUDY" | "RAIN" | "HEAVY_RAIN" | "SNOW" | "FROST" | "STORM" | "FOG";
+            /**
+             * Format: int32
+             * @description Degrees Celsius, -40 to 50.
+             * @example 8
+             */
+            temperatureC?: number;
+        };
         /** @description The employee's supervisor (first supervisor of their team). */
         SupervisorRef: {
             /**
@@ -8224,7 +8749,7 @@ export interface operations {
     listMyAlerts: {
         parameters: {
             query?: {
-                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | null;
+                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | "COMPLIANCE" | null;
                 unreadOnly?: boolean | null;
                 /** @description false: only alerts whose matter is still open. */
                 includeResolved?: boolean | null;
@@ -8273,7 +8798,7 @@ export interface operations {
     markAllMyAlertsRead: {
         parameters: {
             query?: {
-                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | null;
+                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | "COMPLIANCE" | null;
             };
             header?: never;
             path?: never;
@@ -10009,6 +10534,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getBriefingProof: {
+        parameters: {
+            query?: {
+                format?: "PDF" | "CSV";
+            };
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "text/csv": string;
                 };
             };
             /** @description Client error (see `code`). */
@@ -13568,6 +14136,402 @@ export interface operations {
             };
         };
     };
+    listMySiteReports: {
+        parameters: {
+            query?: {
+                jobSiteId?: string | null;
+                from?: string | null;
+                to?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseSiteReportSummaryResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description The existing report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listActivitySuggestions: {
+        parameters: {
+            query: {
+                jobSiteId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivitySuggestionsResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    addMySiteReportPhoto: {
+        parameters: {
+            query?: {
+                caption?: string | null;
+            };
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportPhotoResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteMySiteReportPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMySiteReportPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    submitMySiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listMyTimeCorrections: {
         parameters: {
             query?: {
@@ -14600,6 +15564,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponseQualificationResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    exportQualifications: {
+        parameters: {
+            query?: {
+                employeeId?: string | null;
+                teamId?: string | null;
+                typeId?: string | null;
+                status?: "VALID" | "EXPIRING_SOON" | "EXPIRED" | null;
+                q?: string | null;
+                format?: "CSV" | "XLSX";
+                /** @description Like the list: expiresOn (default), employee, type; e.g. employee,asc. */
+                sort?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "text/csv": string;
                 };
             };
             /** @description Client error (see `code`). */
@@ -16065,6 +17077,266 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listSiteReports: {
+        parameters: {
+            query?: {
+                projectId?: string | null;
+                jobSiteId?: string | null;
+                from?: string | null;
+                to?: string | null;
+                status?: "DRAFT" | "SUBMITTED" | null;
+                hasObstructions?: boolean | null;
+                hasIncidents?: boolean | null;
+                q?: string | null;
+                /** @description Zero-based page index (0..N) */
+                page?: number;
+                /** @description The size of the page to be returned */
+                size?: number;
+                /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+                sort?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseSiteReportSummaryResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReportCoverage: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                projectId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportCoverageResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReportPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReportPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reopenSiteReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteReportVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteReportResponse"];
+                };
             };
             /** @description Client error (see `code`). */
             "4XX": {

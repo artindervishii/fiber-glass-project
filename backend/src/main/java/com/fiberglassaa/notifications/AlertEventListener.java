@@ -2,11 +2,17 @@ package com.fiberglassaa.notifications;
 
 import com.fiberglassaa.common.events.AttendanceEventResolved;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
+import com.fiberglassaa.common.events.BriefingOverdue;
+import com.fiberglassaa.common.events.BriefingSettled;
 import com.fiberglassaa.common.events.LeaveRequestCancelled;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.LeaveRequestSubmitted;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
+import com.fiberglassaa.common.events.QualificationExpiryDue;
+import com.fiberglassaa.common.events.QualificationRenewed;
 import com.fiberglassaa.common.events.ScheduledExportFinished;
+import com.fiberglassaa.common.events.SiteReportReopened;
+import com.fiberglassaa.common.events.SiteReportSubmitted;
 import com.fiberglassaa.common.events.TimeCorrectionCancelled;
 import com.fiberglassaa.common.events.TimeCorrectionDecided;
 import com.fiberglassaa.common.events.TimeCorrectionSubmitted;
@@ -90,6 +96,36 @@ class AlertEventListener {
     @TransactionalEventListener
     void on(ScheduledExportFinished event) {
         safely("ScheduledExportFinished", () -> alerts.scheduledExportFinished(event));
+    }
+
+    @TransactionalEventListener
+    void on(QualificationExpiryDue event) {
+        safely("QualificationExpiryDue", () -> alerts.qualificationExpiry(event));
+    }
+
+    @TransactionalEventListener
+    void on(QualificationRenewed event) {
+        safely("QualificationRenewed", () -> alerts.qualificationRenewed(event));
+    }
+
+    @TransactionalEventListener
+    void on(BriefingOverdue event) {
+        safely("BriefingOverdue", () -> alerts.briefingOverdue(event));
+    }
+
+    @TransactionalEventListener
+    void on(BriefingSettled event) {
+        safely("BriefingSettled", () -> alerts.briefingSettled(event));
+    }
+
+    @TransactionalEventListener
+    void on(SiteReportSubmitted event) {
+        safely("SiteReportSubmitted", () -> alerts.siteReportSubmitted(event));
+    }
+
+    @TransactionalEventListener
+    void on(SiteReportReopened event) {
+        safely("SiteReportReopened", () -> alerts.siteReportReopened(event));
     }
 
     private static void safely(String eventName, Runnable handler) {

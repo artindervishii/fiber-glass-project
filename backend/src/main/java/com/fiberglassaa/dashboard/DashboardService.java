@@ -11,9 +11,12 @@ import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.corrections.CorrectionQueries;
 import com.fiberglassaa.dashboard.OverviewCalculator.EmployeeLeave;
 import com.fiberglassaa.dashboard.OverviewCalculator.EmployeeToday;
+import com.fiberglassaa.briefings.BriefingService;
 import com.fiberglassaa.dashboard.api.DashboardAttendance;
+import com.fiberglassaa.dashboard.api.DashboardCompliance;
 import com.fiberglassaa.dashboard.api.DashboardLeave;
 import com.fiberglassaa.dashboard.api.DashboardOverviewResponse;
+import com.fiberglassaa.dashboard.api.DashboardSiteReports;
 import com.fiberglassaa.identity.EmployeeDirectory;
 import com.fiberglassaa.identity.EmployeeInfo;
 import com.fiberglassaa.leave.EmployeeLeaveDay;
@@ -21,9 +24,12 @@ import com.fiberglassaa.leave.LeaveCalendarService;
 import com.fiberglassaa.leave.LeaveDirectory;
 import com.fiberglassaa.leave.api.LeaveRequestStatus;
 import com.fiberglassaa.organization.TeamDirectory;
+import com.fiberglassaa.qualifications.QualificationService;
+import com.fiberglassaa.qualifications.api.QualificationSummaryResponse;
 import com.fiberglassaa.scheduling.Holiday;
 import com.fiberglassaa.scheduling.WorkCalendar;
 import com.fiberglassaa.scheduling.WorkCalendarService;
+import com.fiberglassaa.sitereports.SiteReportService;
 import com.fiberglassaa.timesheet.TimesheetService;
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -59,12 +65,16 @@ public class DashboardService {
     private final LeaveDirectory leaveRequests;
     private final CorrectionQueries corrections;
     private final TimesheetService timesheets;
+    private final QualificationService qualifications;
+    private final BriefingService briefings;
+    private final SiteReportService siteReports;
     private final Clock clock;
 
     DashboardService(AccessScope accessScope, EmployeeDirectory employees, TeamDirectory teams,
                      AttendanceRecords attendance, AttendanceMaintenance maintenance, WorkCalendarService workCalendar,
                      LeaveCalendarService leaveCalendar, LeaveDirectory leaveRequests, CorrectionQueries corrections,
-                     TimesheetService timesheets, Clock clock) {
+                     TimesheetService timesheets, QualificationService qualifications, BriefingService briefings,
+                     SiteReportService siteReports, Clock clock) {
         this.accessScope = accessScope;
         this.employees = employees;
         this.teams = teams;
@@ -75,12 +85,15 @@ public class DashboardService {
         this.leaveRequests = leaveRequests;
         this.corrections = corrections;
         this.timesheets = timesheets;
+        this.qualifications = qualifications;
+        this.briefings = briefings;
+        this.siteReports = siteReports;
         this.clock = clock;
     }
 
     /**
-     * FORBIDDEN when the caller holds none of the overview's permissions with TEAM or ALL scope. A team outside
-     * the caller's scope counts nobody.
+     * FORBIDDEN when the caller holds none of the overview's permissions with TEAM or ALL scope (nor
+     * sitereports.read). A team outside the caller's scope counts nobody; site reports ignore the team.
      */
     public DashboardOverviewResponse overview(@Nullable UUID teamId) {
         Set<UUID> teamMembers = teamId == null ? null : teams.membersOf(List.of(teamId));
@@ -90,8 +103,13 @@ public class DashboardService {
         List<EmployeeInfo> approveLeaveScope = inScope(ScopedPermission.LEAVE_APPROVE, teamMembers);
         List<EmployeeInfo> readLeaveScope = inScope(ScopedPermission.LEAVE_READ, teamMembers);
         List<EmployeeInfo> timesheetScope = inScope(ScopedPermission.TIMESHEETS_READ, teamMembers);
+        DashboardCompliance compliance = compliance(teamId, teamMembers);
+        DashboardSiteReports reports = siteReports.overviewCounts()
+                .map(counts -> new DashboardSiteReports(counts.missingYesterday(), counts.submittedToday()))
+                .orElse(null);
         if (attendanceScope == null && resolveScope == null && approveCorrectionsScope == null
-                && approveLeaveScope == null && readLeaveScope == null && timesheetScope == null) {
+                && approveLeaveScope == null && readLeaveScope == null && timesheetScope == null
+                && compliance == null && reports == null) {
             throw ApiException.forbidden();
         }
         return new DashboardOverviewResponse(clock.instant(),
@@ -102,7 +120,22 @@ public class DashboardService {
                         : Math.toIntExact(corrections.countPending(ids(approveCorrectionsScope))),
                 approveLeaveScope == null ? null : Math.toIntExact(leaveRequests.countPending(ids(approveLeaveScope))),
                 readLeaveScope == null ? null : leaveOutlook(readLeaveScope),
-                timesheetScope == null ? null : overtimeThisWeek(timesheetScope));
+                timesheetScope == null ? null : overtimeThisWeek(timesheetScope),
+                compliance, reports);
+    }
+
+    /** Null when the caller reads neither qualifications nor briefings of others. */
+    private @Nullable DashboardCompliance compliance(@Nullable UUID teamId, @Nullable Set<UUID> teamMembers) {
+        QualificationSummaryResponse summary = qualifications.overviewSummary(teamId).orElse(null);
+        BriefingService.OverviewCounts briefingCounts = briefings.overviewCounts(teamMembers).orElse(null);
+        if (summary == null && briefingCounts == null) {
+            return null;
+        }
+        return new DashboardCompliance(
+                summary == null ? null : Math.toIntExact(summary.expiringSoon()),
+                summary == null ? null : Math.toIntExact(summary.expired()),
+                briefingCounts == null ? null : briefingCounts.overdueRecipients(),
+                briefingCounts == null ? null : briefingCounts.open());
     }
 
     /** Active employees the caller may use the permission on, or null without TEAM/ALL scope. */

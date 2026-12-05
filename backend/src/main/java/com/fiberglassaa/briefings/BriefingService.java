@@ -28,6 +28,11 @@ import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.common.events.BriefingAssigned;
 import com.fiberglassaa.common.events.BriefingReminderDue;
+import com.fiberglassaa.common.events.BriefingSettled;
+import com.fiberglassaa.reports.TableExports;
+import com.fiberglassaa.reports.api.ReportColumn;
+import com.fiberglassaa.reports.api.ReportColumnType;
+import com.fiberglassaa.reports.api.ReportFormat;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.Scope;
@@ -41,7 +46,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -51,6 +58,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -78,6 +86,15 @@ public class BriefingService {
     private static final Set<String> RECIPIENT_SORTABLE = Set.of("employee", "status", "confirmedAt");
     private static final Sort RECIPIENT_DEFAULT_SORT = Sort.by("employee");
     private static final Duration REMIND_INTERVAL = Duration.ofHours(1);
+    private static final DateTimeFormatter PROOF_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT);
+    private static final List<ReportColumn> PROOF_COLUMNS = List.of(
+            new ReportColumn("employeeNumber", ReportColumnType.TEXT),
+            new ReportColumn("employeeName", ReportColumnType.TEXT),
+            new ReportColumn("team", ReportColumnType.TEXT),
+            new ReportColumn("status", ReportColumnType.TEXT),
+            new ReportColumn("confirmedAt", ReportColumnType.DATETIME),
+            new ReportColumn("timeZone", ReportColumnType.TEXT),
+            new ReportColumn("attempts", ReportColumnType.NUMBER));
 
     private final BriefingRepository briefings;
     private final BriefingRecipientRepository recipients;
@@ -139,8 +156,8 @@ public class BriefingService {
         if (statuses.isEmpty()) {
             return PageResponse.of(new PageImpl<>(List.of(), page, 0));
         }
-        Page<Briefing> found = briefings.search(statuses, Search.containsPattern(q), scope.allRecipients(),
-                scope.idsForQuery(), overdueOnly, companyToday(), page);
+        Page<Briefing> found = briefings.search(statuses, !scope.manager(), Search.containsPattern(q),
+                scope.allRecipients(), scope.idsForQuery(), overdueOnly, companyToday(), page);
         List<Briefing> shown = found.getContent();
         Map<UUID, Counts> counts = counts(shown, scope);
         Map<UUID, EmployeeRef> authors = authors(shown);
@@ -179,7 +196,10 @@ public class BriefingService {
         return detail(briefing, managerScope());
     }
 
-    /** Moves the due date of a published briefing; the date-based reminders come again for the new date. */
+    /**
+     * Moves the due date of a published briefing; the date-based reminders come again for the new date, and the
+     * overdue alert closes (the new date is today or later).
+     */
     @Transactional
     public BriefingDetailResponse changeDueDate(UUID briefingId, BriefingDueDateRequest request) {
         accessScope.require(GlobalPermission.BRIEFINGS_MANAGE);
@@ -193,6 +213,7 @@ public class BriefingService {
         recipients.resetDateReminders(briefingId);
         audit.record("BRIEFING_DUE_DATE_CHANGED", "BRIEFING", briefingId, null,
                 Map.of("from", previous.toString(), "to", request.dueOn().toString()));
+        events.publishEvent(new BriefingSettled(briefingId));
         return detail(briefing, managerScope());
     }
 
@@ -251,7 +272,10 @@ public class BriefingService {
         return detail(briefing, managerScope());
     }
 
-    /** Closes a draft or published briefing; nobody can confirm it any more. Archiving twice changes nothing. */
+    /**
+     * Closes a draft or published briefing; nobody can confirm it any more and its overdue alert closes. Archiving
+     * twice changes nothing.
+     */
     @Transactional
     public BriefingDetailResponse archive(UUID briefingId) {
         accessScope.require(GlobalPermission.BRIEFINGS_MANAGE);
@@ -260,6 +284,7 @@ public class BriefingService {
             briefing.archive(clock.instant());
             briefings.flush();
             audit.record("BRIEFING_ARCHIVED", "BRIEFING", briefingId, null, Map.of());
+            events.publishEvent(new BriefingSettled(briefingId));
         }
         return detail(briefing, managerScope());
     }
@@ -292,6 +317,133 @@ public class BriefingService {
                 callerEmployeeId(), clock.instant()));
         audit.record("BRIEFING_DUPLICATED", "BRIEFING", copy.getId(), null, Map.of("sourceId", briefingId));
         return detail(copy, managerScope());
+    }
+
+    /**
+     * Publishes the automatic next round of a repeating briefing: the same content, contact, audience definition,
+     * questions and attachment, due {@code dueOn}, linked to its predecessor (a unique link, so it happens once) and
+     * written by the predecessor's author. The audience is taken as it is now; with nobody in it nothing is
+     * published and false is returned. Audited; the recipients are notified.
+     */
+    boolean publishNextRound(Briefing previous, LocalDate dueOn) {
+        if (audienceNow(previous).isEmpty()) {
+            return false;
+        }
+        Briefing.Content content = previous.content();
+        Briefing.Content next = new Briefing.Content(content.title(), content.content(), content.contactEmployeeId(),
+                content.contactName(), content.contactPhone(), content.audienceType(), content.teamIds(),
+                content.employeeIds(), dueOn, content.repeatEveryMonths(), content.questionsJson(),
+                content.attachmentId());
+        Briefing round = briefings.saveAndFlush(new Briefing(next, previous.getId(), previous.getCreatedByUserId(),
+                previous.getCreatedByEmployeeId(), clock.instant()));
+        audit.record("BRIEFING_NEXT_ROUND_CREATED", "BRIEFING", round.getId(), null,
+                Map.of("previousBriefingId", previous.getId().toString(), "dueOn", dueOn.toString()));
+        publishDraft(round);
+        return true;
+    }
+
+    /** Counts for the dashboard start page. */
+    public record OverviewCounts(int overdueRecipients, int open) {
+    }
+
+    /**
+     * For the dashboard start page, for managers and readers with TEAM or ALL scope (empty otherwise): pending
+     * recipients of published briefings past their due date, and published briefings that still wait for someone.
+     * Recipients count within the caller's scope; {@code teamMembers} narrows them further (null: no narrowing).
+     */
+    @Transactional(readOnly = true)
+    public Optional<OverviewCounts> overviewCounts(@Nullable Set<UUID> teamMembers) {
+        boolean manager = accessScope.has(GlobalPermission.BRIEFINGS_MANAGE);
+        Scope scope = accessScope.scopeOf(ScopedPermission.BRIEFINGS_READ).orElse(Scope.SELF);
+        if (!manager && scope == Scope.SELF) {
+            return Optional.empty();
+        }
+        boolean all = manager || scope == Scope.ALL;
+        Set<UUID> ids = new HashSet<>();
+        if (!all) {
+            ids.addAll(accessScope.filterFor(ScopedPermission.BRIEFINGS_READ).employeeIds());
+        }
+        if (teamMembers != null) {
+            if (all) {
+                ids.addAll(teamMembers);
+            } else {
+                ids.retainAll(teamMembers);
+            }
+            all = false;
+        }
+        ids.add(NO_ID);
+        long overdue = recipients.countOverdue(BriefingStatus.PUBLISHED, companyToday(), all, ids);
+        long open = recipients.countWithPending(BriefingStatus.PUBLISHED, all, ids);
+        return Optional.of(new OverviewCounts(Math.toIntExact(overdue), Math.toIntExact(open)));
+    }
+
+    /**
+     * Proof of instruction (§ 12 ArbSchG) of a published or archived briefing, as PDF (company name and logo, title,
+     * content version, contact person, due date) or CSV: per recipient in the caller's scope name, number, team,
+     * status, confirmation time in the employee's own time zone, and attempts. Managers see every recipient, team
+     * readers their teams'. CONFLICT for a draft (nobody was instructed yet). Audited as an export.
+     */
+    @Transactional(readOnly = true)
+    public TableExports.Table proof(UUID briefingId, ReportFormat format) {
+        ReaderScope scope = readerScope();
+        if (format == ReportFormat.XLSX) {
+            throw ApiException.invalidField("format", FieldErrorCode.INVALID);
+        }
+        Briefing briefing = visible(briefingId, scope);
+        Instant publishedAt = briefing.getPublishedAt();
+        if (publishedAt == null) {
+            throw ApiException.conflict("A draft has no recipients yet.");
+        }
+        List<BriefingRecipient> rows = recipients.findByBriefingId(briefingId).stream()
+                .filter(row -> scope.includes(row.getEmployeeId())).toList();
+        Map<UUID, EmployeeInfo> people = employees.findAll(rows.stream().map(BriefingRecipient::getEmployeeId)
+                .collect(Collectors.toSet()));
+        Map<UUID, IdName> teamOf = teams.teamsOf(people.keySet());
+        List<BriefingRecipient> sorted = rows.stream().filter(row -> people.containsKey(row.getEmployeeId()))
+                .sorted(Comparator.comparing((BriefingRecipient row) -> people.get(row.getEmployeeId()).lastName(),
+                                String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(row -> people.get(row.getEmployeeId()).firstName(),
+                                String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        List<List<?>> table = new ArrayList<>(sorted.size());
+        for (BriefingRecipient row : sorted) {
+            EmployeeInfo person = people.get(row.getEmployeeId());
+            IdName team = teamOf.get(person.id());
+            Instant confirmedAt = row.getConfirmedAt();
+            table.add(Arrays.asList(person.employeeNumber(), person.displayName(), team == null ? null : team.name(),
+                    confirmedAt == null ? BriefingRecipientStatus.PENDING.name()
+                            : BriefingRecipientStatus.CONFIRMED.name(),
+                    confirmedAt == null ? null : PROOF_TIME.format(confirmedAt.atZone(person.timeZone())),
+                    person.timeZone().getId(), row.getAttempts()));
+        }
+        audit.recordAccess("BRIEFING_PROOF_EXPORTED", "BRIEFING", briefingId, null,
+                Map.of("format", format.name(), "recipientCount", table.size(), "scope",
+                        scope.allRecipients() ? "ALL" : "TEAM"));
+        ZoneId zone = companyZone();
+        String fileName = "briefing-proof-" + publishedAt.atZone(zone).toLocalDate() + "."
+                + TableExports.extension(format);
+        return new TableExports.Table(fileName, format, "Proof of instruction: " + briefing.getTitle(),
+                proofSubtitle(briefing, scope, zone), PROOF_COLUMNS, table);
+    }
+
+    /** The PDF's line under the title: company, content version, contact person, due date, scope. */
+    private String proofSubtitle(Briefing briefing, ReaderScope scope, ZoneId zone) {
+        String contact = briefing.getContactName();
+        if (contact == null && briefing.getContactEmployeeId() != null) {
+            contact = employees.find(briefing.getContactEmployeeId()).map(EmployeeInfo::displayName).orElse(null);
+        }
+        StringBuilder line = new StringBuilder(settings.profile().companyName());
+        line.append(" · Content version ").append(PROOF_TIME.format(briefing.getContentUpdatedAt().atZone(zone)))
+                .append(" · Contact person ").append(contact == null ? "-" : contact);
+        if (briefing.getContactPhone() != null) {
+            line.append(" (").append(briefing.getContactPhone()).append(')');
+        }
+        line.append(" · Due ").append(briefing.getDueOn());
+        if (!scope.allRecipients()) {
+            line.append(" · Recipients in the caller's teams only");
+        }
+        return line.append(" · Created ").append(PROOF_TIME.format(clock.instant().atZone(zone))).append(' ')
+                .append(zone.getId()).toString();
     }
 
     /** Recipients with their status, in the caller's scope, by name unless sorted by status or confirmedAt. */
@@ -360,13 +512,16 @@ public class BriefingService {
         return new ReaderScope(true, true, Set.of());
     }
 
-    /** A briefing the caller may see: managers any; readers published or archived ones reaching their scope. */
+    /**
+     * A briefing the caller may see: managers any; readers those that were published (also once archived) and reach
+     * their scope. A draft archived without being published stays with the managers.
+     */
     private Briefing visible(UUID briefingId, ReaderScope scope) {
         Briefing briefing = find(briefingId);
         if (scope.manager()) {
             return briefing;
         }
-        boolean shown = briefing.getStatus() != BriefingStatus.DRAFT && (scope.allRecipients()
+        boolean shown = briefing.getPublishedAt() != null && (scope.allRecipients()
                 || recipients.existsByBriefingIdAndEmployeeIdIn(briefingId, scope.idsForQuery()));
         if (!shown) {
             throw notFound();
