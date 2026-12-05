@@ -76,8 +76,10 @@ export function CoverageView({ params }: { params: ReturnType<typeof useQueryPar
                   icon={<ChevronLeft strokeWidth={1.75} />}
                   onClick={() => setWeek(addDaysIso(week, -7))}
                 />
+                {/* The server and the browser space the range differently (thin or normal spaces); same text. */}
                 <span
                   aria-live="polite"
+                  suppressHydrationWarning
                   className="min-w-[10rem] px-4 text-center fga-body-strong text-text-primary tabular-nums"
                 >
                   {label}
@@ -229,7 +231,11 @@ function CoverageGrid({
                   scope="row"
                   className="sticky left-0 z-10 border-r border-admin-border-default bg-surface-default px-16 py-6 text-left font-normal"
                 >
-                  <span className="block truncate fga-body-strong text-text-primary" title={row.jobSite.name}>
+                  {/* Up to two lines: names often share a long prefix ("FTTH Leipzig-Gohlis · Lot 3"). */}
+                  <span
+                    className="line-clamp-2 fga-body-strong break-words text-text-primary"
+                    title={row.jobSite.name}
+                  >
                     {row.jobSite.name}
                   </span>
                   {row.project ? (

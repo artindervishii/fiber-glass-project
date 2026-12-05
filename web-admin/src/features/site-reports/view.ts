@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { addDaysIso, type IsoDate, isIsoDate } from '@/components/date/dates';
 import type { StatusTone } from '@/components/feedback/StatusBadge';
-import type { SiteReportCoverageDay, SiteReportStatus, WeatherCondition } from './types';
+import type { SiteReportCoverageDay, SiteReportStatus, WeatherCondition } from './api';
 
 /*
  * How the site report pages show what the backend returns: status and coverage markers, weather icons and the

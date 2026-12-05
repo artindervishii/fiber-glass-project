@@ -14,11 +14,14 @@ import siteReports from '../src/i18n/messages/en/siteReports.json' with { type: 
 import { currentStep, totp } from './totp';
 
 /**
- * The dashboard's site reports against the real backend (dev profile). The supervisor FG-1001 first prepares the
- * report the way the app does: today's report on one of their job sites (created, or the one earlier runs left),
- * filled in, with a photo, and submitted. Then FG-1001 finds it in the dashboard and pages through its photos, and
- * the administrator FG-9005 reopens it; the next run submits it again. FG-9005 signs in with two-step codes from
- * the secret in e2e/.auth (gitignored), shared with the W5 spec; without that file the reopen test is skipped.
+ * The dashboard's site reports against the real backend (dev profile), on the reports the supervisor FG-1001 already
+ * has (the dev seed writes a draft and two submitted ones), and leaving them as they were:
+ * - FG-1001 adds two photos to their draft through the app API, finds the draft in the dashboard and pages through
+ *   the photos; the photos are deleted again afterwards.
+ * - The administrator FG-9005 reopens a submitted report; FG-1001 submits it again afterwards. FG-9005 signs in with
+ *   two-step codes from the secret in e2e/.auth (gitignored), shared with the W5 spec; without it this part is
+ *   skipped.
+ * Reopening leaves its trace (reopened by, audit entry), as any reopening does.
  */
 
 const BACKEND = process.env.BACKEND_URL ?? 'http://localhost:8080';
@@ -35,8 +38,6 @@ const PHOTO = Buffer.from(
 
 test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
-let backend: APIRequestContext;
-
 interface Report {
   id: string;
   jobSite: { id: string; name: string };
@@ -46,76 +47,23 @@ interface Report {
   version: number;
 }
 
-let report: Report;
+let backend: APIRequestContext;
+/** FG-1001's app session, as the app sends it. */
+let supervisor: { Authorization: string };
 
-async function supervisorToken(): Promise<string> {
-  const response = await backend.post('/api/v1/auth/login', {
-    data: { login: SUPERVISOR, password: PASSWORD, deviceId: 'x3-e2e-fg-1001', deviceName: 'X3 e2e' },
+async function myReports(): Promise<Report[]> {
+  const response = await backend.get('/api/v1/me/site-reports', {
+    headers: supervisor,
+    params: { size: 50 },
   });
-  expect(response.status(), `mobile sign-in of ${SUPERVISOR}`).toBe(200);
-  return ((await response.json()) as { accessToken: string }).accessToken;
+  expect(response.status(), `site reports of ${SUPERVISOR}`).toBe(200);
+  return ((await response.json()) as { items: Report[] }).items;
 }
 
-/** Today in the supervisor's time zone, the day the app writes a report for. */
-function today(timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
-/** Today's submitted report with at least one photo on FG-1001's first job site, as the app would send it. */
-async function prepareReport(): Promise<Report> {
-  const headers = { Authorization: `Bearer ${await supervisorToken()}` };
-  const me = (await (await backend.get('/api/v1/me', { headers })).json()) as { timeZone: string };
-  const sitesResponse = await backend.get('/api/v1/me/job-sites', { headers });
-  expect(sitesResponse.status(), 'job sites of the supervisor').toBe(200);
-  const sites = (await sitesResponse.json()) as { id: string; assignedToday: boolean }[];
-  const site = sites.find((candidate) => candidate.assignedToday) ?? sites[0];
-  if (!site) throw new Error(`${SUPERVISOR} has no job site to write a report for`);
-
-  const created = await backend.post('/api/v1/me/site-reports', {
-    headers,
-    data: { jobSiteId: site.id, date: today(me.timeZone) },
-  });
-  expect([200, 201], 'create or reuse today’s report').toContain(created.status());
-  let current = (await created.json()) as Report;
-  if (current.status === 'SUBMITTED' && current.photos.length > 0) return current;
-  expect(current.status, 'a report without photos can only be completed as a draft').toBe('DRAFT');
-
-  const updated = await backend.put(`/api/v1/me/site-reports/${current.id}`, {
-    headers,
-    data: {
-      weather: { condition: 'CLOUDY', temperatureC: 6 },
-      workPerformed: 'E2E: trench and blown fibre for the site report test.',
-      quantities: [{ activity: 'Trench (open construction)', quantity: 12.5, unit: 'METER' }],
-      version: current.version,
-    },
-  });
-  expect(updated.status(), 'fill in the draft').toBe(200);
-  current = (await updated.json()) as Report;
-
-  if (current.photos.length === 0) {
-    const photo = await backend.post(`/api/v1/me/site-reports/${current.id}/photos`, {
-      headers,
-      multipart: {
-        file: { name: 'e2e-site.png', mimeType: 'image/png', buffer: PHOTO },
-        caption: 'E2E photo',
-      },
-    });
-    expect(photo.status(), 'upload a photo').toBe(201);
-    const refreshed = await backend.get(`/api/v1/me/site-reports/${current.id}`, { headers });
-    current = (await refreshed.json()) as Report;
-  }
-
-  const submitted = await backend.post(`/api/v1/me/site-reports/${current.id}/submit`, {
-    headers,
-    data: { version: current.version },
-  });
-  expect(submitted.status(), 'submit the report').toBe(200);
-  return (await submitted.json()) as Report;
+async function myReport(id: string): Promise<Report> {
+  const response = await backend.get(`/api/v1/me/site-reports/${id}`, { headers: supervisor });
+  expect(response.status(), `site report ${id}`).toBe(200);
+  return (await response.json()) as Report;
 }
 
 async function signInWithPassword(page: Page, login: string) {
@@ -125,6 +73,89 @@ async function signInWithPassword(page: Page, login: string) {
   await page.getByRole('button', { name: auth.signIn.submit, exact: true }).click();
   await page.waitForURL((url) => url.pathname !== '/sign-in');
 }
+
+test.beforeAll(async () => {
+  backend = await apiRequest.newContext({ baseURL: BACKEND });
+  const response = await backend.post('/api/v1/auth/login', {
+    data: { login: SUPERVISOR, password: PASSWORD, deviceId: 'x3-e2e-fg-1001', deviceName: 'X3 e2e' },
+  });
+  expect(response.status(), `mobile sign-in of ${SUPERVISOR}`).toBe(200);
+  supervisor = {
+    Authorization: `Bearer ${((await response.json()) as { accessToken: string }).accessToken}`,
+  };
+});
+
+test.afterAll(async () => {
+  await backend?.dispose();
+});
+
+test.describe('as a supervisor', () => {
+  let draft: Report;
+  const added: string[] = [];
+
+  test.beforeAll(async () => {
+    const found = (await myReports()).find((report) => report.status === 'DRAFT');
+    if (!found)
+      throw new Error(`${SUPERVISOR} has no draft site report to add photos to (the dev seed writes one)`);
+    for (const position of [1, 2]) {
+      const response = await backend.post(`/api/v1/me/site-reports/${found.id}/photos`, {
+        headers: supervisor,
+        params: { caption: `E2E photo ${position}` },
+        multipart: { file: { name: `e2e-site-${position}.png`, mimeType: 'image/png', buffer: PHOTO } },
+      });
+      expect(response.status(), 'upload a photo').toBe(201);
+      added.push(((await response.json()) as { id: string }).id);
+    }
+    draft = await myReport(found.id);
+  });
+
+  test.afterAll(async () => {
+    for (const photoId of added) {
+      const response = await backend.delete(`/api/v1/me/site-reports/${draft?.id}/photos/${photoId}`, {
+        headers: supervisor,
+      });
+      expect(response.ok(), `delete test photo ${photoId}`).toBe(true);
+    }
+  });
+
+  test('finds the draft in the list and pages through its photos', async ({ page }) => {
+    await signInWithPassword(page, SUPERVISOR);
+    await page.waitForURL((url) => url.pathname === '/');
+
+    await page.goto(`/site-reports?site=${draft.jobSite.id}&status=DRAFT`);
+    await expect(page.getByRole('heading', { level: 1, name: siteReports.title })).toBeVisible();
+    const row = page.getByRole('row').filter({ has: page.locator(`time[datetime="${draft.date}"]`) });
+    await expect(row).toHaveCount(1);
+    await expect(row.getByText(siteReports.status.DRAFT)).toBeVisible();
+    await row.click();
+
+    await page.waitForURL(`**/site-reports/${draft.id}`);
+    await expect(page.getByRole('heading', { level: 1, name: draft.jobSite.name })).toBeVisible();
+    await expect(page.getByText(siteReports.detail.draftTitle)).toBeVisible();
+    await expect(page.getByRole('button', { name: siteReports.detail.downloadPdf })).toBeVisible();
+    // A supervisor reads reports; reopening is for administrators (and a draft has nothing to reopen).
+    await expect(page.getByRole('button', { name: siteReports.detail.reopen, exact: true })).toHaveCount(0);
+
+    // The draft may hold photos of its own; the two test photos are next to each other in upload order.
+    const total = draft.photos.length;
+    const first = draft.photos.findIndex((photo) => photo.id === added[0]) + 1;
+    const second = draft.photos.findIndex((photo) => photo.id === added[1]) + 1;
+    expect(second, 'the test photos in upload order').toBe(first + 1);
+
+    await page.getByRole('button', { name: `Open photo ${second}: E2E photo 2` }).click();
+    const lightbox = page.getByRole('dialog');
+    await expect(lightbox.getByRole('heading', { name: `Photo ${second} of ${total}` })).toBeVisible();
+    await expect(lightbox.getByRole('img', { name: `Site photo ${second}: E2E photo 2` })).toBeVisible();
+    await expect(lightbox.getByText(/^Uploaded by /)).toBeVisible();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(lightbox.getByRole('heading', { name: `Photo ${first} of ${total}` })).toBeVisible();
+    await expect(lightbox.getByText('E2E photo 1', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toBeHidden();
+    await expect(page.getByRole('button', { name: `Open photo ${first}: E2E photo 1` })).toBeFocused();
+  });
+});
 
 interface TotpState {
   secret: string;
@@ -141,55 +172,18 @@ async function freshCode(state: TotpState): Promise<{ code: string; step: number
   return { code: totp(state.secret, step), step };
 }
 
-test.beforeAll(async () => {
-  backend = await apiRequest.newContext({ baseURL: BACKEND });
-  report = await prepareReport();
-});
-
-test.afterAll(async () => {
-  await backend.dispose();
-});
-
-test('a supervisor finds the report in the list and pages through its photos', async ({ page }) => {
-  await signInWithPassword(page, SUPERVISOR);
-  await page.waitForURL((url) => url.pathname === '/');
-
-  await page.goto(`/site-reports?site=${report.jobSite.id}&from=${report.date}&to=${report.date}`);
-  await expect(page.getByRole('heading', { level: 1, name: siteReports.title })).toBeVisible();
-  const row = page.getByRole('row').filter({ hasText: report.jobSite.name });
-  await expect(row).toHaveCount(1);
-  await expect(row.getByText(siteReports.status.SUBMITTED)).toBeVisible();
-  await row.click();
-
-  await page.waitForURL(`**/site-reports/${report.id}`);
-  await expect(page.getByRole('heading', { level: 1, name: report.jobSite.name })).toBeVisible();
-  await expect(page.getByRole('button', { name: siteReports.detail.downloadPdf })).toBeVisible();
-  // A supervisor reads reports; reopening is for administrators.
-  await expect(page.getByRole('button', { name: siteReports.detail.reopen, exact: true })).toHaveCount(0);
-
-  const firstThumbnail = page.getByRole('button', { name: /^Open photo 1\b/ });
-  await firstThumbnail.click();
-  const lightbox = page.getByRole('dialog');
-  const total = report.photos.length;
-  await expect(lightbox.getByRole('heading', { name: `Photo 1 of ${total}` })).toBeVisible();
-  await expect(lightbox.getByRole('img')).toBeVisible();
-  if (total > 1) {
-    await page.keyboard.press('ArrowRight');
-    await expect(lightbox.getByRole('heading', { name: `Photo 2 of ${total}` })).toBeVisible();
-    await page.keyboard.press('ArrowLeft');
-    await expect(lightbox.getByRole('heading', { name: `Photo 1 of ${total}` })).toBeVisible();
-  }
-  await page.keyboard.press('Escape');
-  await expect(lightbox).toBeHidden();
-  await expect(firstThumbnail).toBeFocused();
-});
-
 test.describe('as an administrator', () => {
-  let context: BrowserContext;
+  let context: BrowserContext | undefined;
   let page: Page;
+  let submitted: Report;
 
   test.beforeAll(async ({ browser }) => {
     test.skip(!existsSync(ADMIN_STATE), `${ADMIN_STATE} is missing: FG-9005's two-step secret is needed`);
+    const found = (await myReports()).find((report) => report.status === 'SUBMITTED');
+    if (!found)
+      throw new Error(`${SUPERVISOR} has no submitted site report to reopen (the dev seed writes two)`);
+    submitted = found;
+
     context = await browser.newContext();
     page = await context.newPage();
     await signInWithPassword(page, ADMIN);
@@ -204,11 +198,21 @@ test.describe('as an administrator', () => {
 
   test.afterAll(async () => {
     await context?.close();
+    if (!submitted) return;
+    // Back to submitted, as the author would do after the reopening.
+    const report = await myReport(submitted.id);
+    if (report.status === 'DRAFT') {
+      const response = await backend.post(`/api/v1/me/site-reports/${report.id}/submit`, {
+        headers: supervisor,
+        data: { version: report.version },
+      });
+      expect(response.status(), 'submit the reopened report again').toBe(200);
+    }
   });
 
   test('reopens a submitted report after confirming', async () => {
-    await page.goto(`/site-reports/${report.id}`);
-    await expect(page.getByRole('heading', { level: 1, name: report.jobSite.name })).toBeVisible();
+    await page.goto(`/site-reports/${submitted.id}`);
+    await expect(page.getByRole('heading', { level: 1, name: submitted.jobSite.name })).toBeVisible();
 
     await page.getByRole('button', { name: siteReports.detail.reopen, exact: true }).click();
     const confirm = page.getByRole('alertdialog').or(page.getByRole('dialog'));

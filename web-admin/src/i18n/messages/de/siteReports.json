@@ -54,7 +54,7 @@
     "withObstructions": "Mit Behinderungen",
     "withIncidents": "Mit Vorfällen"
   },
-  "items": "{count, plural, one {# Bericht} other {# Berichte}}",
+  "items": "{count, plural, one {Bericht} other {Berichte}}",
   "loading": "Bautagesberichte werden geladen …",
   "emptyTitle": "Noch keine Bautagesberichte",
   "emptyBody": "Vorarbeiter schreiben in der App einen Bericht pro Baustelle und Tag.",

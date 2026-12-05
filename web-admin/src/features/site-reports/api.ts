@@ -1,29 +1,23 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Client } from 'openapi-fetch';
 import type { Route } from 'next';
+import type { components } from '@/api/schema';
 import { api, unwrap } from '@/lib/api/client';
 import type { SortState } from '@/lib/api/pagination';
-import type { SiteReportPaths, SiteReportResponse, SiteReportStatus } from './types';
 
-export type {
-  QuantityUnit,
-  SiteReportCoverageDay,
-  SiteReportCoverageResponse,
-  SiteReportCrewMember,
-  SiteReportPhotoResponse,
-  SiteReportQuantity,
-  SiteReportResponse,
-  SiteReportStatus,
-  SiteReportSummaryResponse,
-  WeatherCondition,
-} from './types';
+type Schemas = components['schemas'];
+export type SiteReportResponse = Schemas['SiteReportResponse'];
+export type SiteReportSummaryResponse = Schemas['SiteReportSummaryResponse'];
+export type SiteReportCoverageResponse = Schemas['SiteReportCoverageResponse'];
+export type SiteReportCoverageDay = Schemas['SiteReportCoverageDay'];
+export type SiteReportCrewMember = Schemas['SiteReportCrewMember'];
+export type SiteReportPhotoResponse = Schemas['SiteReportPhotoResponse'];
+export type SiteReportQuantity = Schemas['SiteReportQuantity'];
+export type SiteReportWeather = Schemas['SiteReportWeather'];
+export type SiteReportStatus = SiteReportResponse['status'];
+export type WeatherCondition = SiteReportWeather['condition'];
+export type QuantityUnit = SiteReportQuantity['unit'];
 
-/*
- * The site report calls of the dashboard (`sitereports.read`, reopening with `sitereports.manage`). They go
- * through the shared typed client; until the regenerated schema has these paths, `reports` types it with the
- * contract's paths from ./types.
- */
-const reports = api as unknown as Client<SiteReportPaths>;
+/* The site report calls of the dashboard (`sitereports.read`, reopening with `sitereports.manage`). */
 
 export type SiteReportSort = 'date';
 export const SITE_REPORT_STATUSES: readonly SiteReportStatus[] = ['DRAFT', 'SUBMITTED'];
@@ -73,7 +67,7 @@ export function useSiteReports(query: SiteReportQuery) {
     queryKey: siteReportKeys.list(query),
     queryFn: ({ signal }) =>
       unwrap(
-        reports.GET('/api/v1/site-reports', {
+        api.GET('/api/v1/site-reports', {
           params: {
             query: {
               projectId: query.projectId,
@@ -102,7 +96,7 @@ export function useSiteReportCoverage(from: string, to: string, projectId: strin
     queryKey: siteReportKeys.coverage(from, to, projectId),
     queryFn: ({ signal }) =>
       unwrap(
-        reports.GET('/api/v1/site-reports/coverage', {
+        api.GET('/api/v1/site-reports/coverage', {
           params: { query: { from, to, projectId } },
           signal,
         }),
@@ -115,7 +109,7 @@ export function useSiteReport(id: string) {
   return useQuery({
     queryKey: siteReportKeys.one(id),
     queryFn: ({ signal }) =>
-      unwrap(reports.GET('/api/v1/site-reports/{reportId}', { params: { path: { reportId: id } }, signal })),
+      unwrap(api.GET('/api/v1/site-reports/{reportId}', { params: { path: { reportId: id } }, signal })),
   });
 }
 
@@ -125,7 +119,7 @@ export function useReopenSiteReport(id: string) {
   return useMutation({
     mutationFn: (version: number) =>
       unwrap(
-        reports.POST('/api/v1/site-reports/{reportId}/reopen', {
+        api.POST('/api/v1/site-reports/{reportId}/reopen', {
           params: { path: { reportId: id } },
           body: { version },
         }),

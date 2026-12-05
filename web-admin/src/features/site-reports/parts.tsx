@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 import { StatusMark } from '@/components/feedback/StatusBadge';
 import { cn } from '@/lib/cn';
-import type { SiteReportStatus, SiteReportWeather } from './types';
+import type { SiteReportStatus, SiteReportWeather } from './api';
 import { REPORT_STATUS_MARKER, WEATHER_ICON } from './view';
 
 /** Draft or Submitted: a ring or a check plus the label. */

@@ -54,7 +54,7 @@
     "withObstructions": "Me pengesa",
     "withIncidents": "Me incidente"
   },
-  "items": "{count, plural, one {# raport} other {# raporte}}",
+  "items": "{count, plural, one {raport} other {raporte}}",
   "loading": "Raportet e kantierit po ngarkohen…",
   "emptyTitle": "Ende nuk ka raporte kantieri",
   "emptyBody": "Përgjegjësit shkruajnë në aplikacion një raport për çdo kantier dhe ditë.",

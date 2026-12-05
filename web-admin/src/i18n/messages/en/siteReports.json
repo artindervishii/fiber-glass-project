@@ -54,7 +54,7 @@
     "withObstructions": "With obstructions",
     "withIncidents": "With incidents"
   },
-  "items": "{count, plural, one {# report} other {# reports}}",
+  "items": "{count, plural, one {report} other {reports}}",
   "loading": "Loading site reports…",
   "emptyTitle": "No site reports yet",
   "emptyBody": "Supervisors write one in the app for each job site and day.",
