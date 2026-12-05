@@ -195,6 +195,39 @@ describe('site report editor', () => {
     await waitFor(() => expect(mockScrollTo.mock.calls).toEqual([['notes']]));
   });
 
+  it('moves a focused Activity field to the top, so its suggestions open above the keyboard', async () => {
+    const server = installFetch({
+      [`GET ${PATH}`]: () => jsonResponse(200, report()),
+      [SUGGESTIONS]: () => jsonResponse(200, { items: ['Pull fibre cable', 'Trench dug'] }),
+    });
+    await renderScreen(<SiteReportEditorScreen id={ID} />);
+    await fireEvent.press(await screen.findByTestId('site-report-quantity-add'));
+    await waitFor(() => expect(server.count(SUGGESTIONS)).toBe(1));
+    await act(async () => undefined);
+    expect(mockScrollTo).not.toHaveBeenCalled();
+
+    await fireEvent(screen.getByTestId('site-report-quantity-0-activity'), 'focus');
+
+    expect(await screen.findByTestId('site-report-quantity-0-suggestions')).toBeTruthy();
+    expect(screen.getByText('Pull fibre cable')).toBeTruthy();
+    expect(mockScrollTo).toHaveBeenCalledTimes(1);
+    expect(mockScrollTo.mock.calls[0]?.[0]).toMatch(/^quantity\..+\.activity$/);
+  });
+
+  it('leaves the screen where it is when the Activity field has no suggestions', async () => {
+    installFetch({
+      [`GET ${PATH}`]: () => jsonResponse(200, report()),
+      [SUGGESTIONS]: () => jsonResponse(200, { items: [] }),
+    });
+    await renderScreen(<SiteReportEditorScreen id={ID} />);
+    await fireEvent.press(await screen.findByTestId('site-report-quantity-add'));
+
+    await fireEvent(screen.getByTestId('site-report-quantity-0-activity'), 'focus');
+
+    expect(screen.queryByTestId('site-report-quantity-0-suggestions')).toBeNull();
+    expect(mockScrollTo).not.toHaveBeenCalled();
+  });
+
   it('keeps text typed offline on the phone and brings it back when the report opens again', async () => {
     const server = installFetch({
       [`GET ${PATH}`]: () => jsonResponse(200, report()),

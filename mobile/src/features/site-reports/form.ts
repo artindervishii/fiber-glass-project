@@ -57,6 +57,8 @@ export const rowField = (key: string, part: 'activity' | 'quantity' | 'unit') =>
 
 /** Name of a quantity row's place on the screen (see `firstMarkedField`). */
 export const rowAnchor = (key: string) => `quantity.${key}`;
+/** Name of a quantity row's Activity field (with the suggestions under it) on the screen. */
+export const activityAnchor = (key: string) => `quantity.${key}.activity`;
 
 const ROW_PARTS = ['activity', 'quantity', 'unit'] as const;
 const FIELDS_BELOW_QUANTITIES = ['obstructions', 'incidents', 'notes', 'photos'] as const;

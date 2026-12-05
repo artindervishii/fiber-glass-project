@@ -325,6 +325,22 @@ describe('offline flags', () => {
     expect(state.secondsToLimit).toBe(28 * 60);
   });
 
+  it('shows overtime only from its first full minute, also on a day without a target', () => {
+    const at = (now: string) => {
+      const status = workingSnapshot('2026-11-28T07:00:00Z', {
+        policy: { ...RULES, overtimeAfterMinutes: 0 },
+        session: { id: 's', startedAt: '2026-11-28T07:00:00Z', breaks: [] },
+        today: { date: '2026-11-28', workedMinutes: 0, breakMinutes: 0, targetMinutes: 0 },
+      });
+      const { derived, totals } = derive({ snapshot: stored(status), now });
+      return computeFlags(derived, totals);
+    };
+    const justStarted = at('2026-11-28T07:00:59Z');
+    expect(justStarted.overtimeSec).toBe(59);
+    expect(justStarted.flags.has('OVERTIME')).toBe(false);
+    expect(at('2026-11-28T07:01:00Z').flags.has('OVERTIME')).toBe(true);
+  });
+
   it('uses the target from the rules, not a fixed 8 hours', () => {
     const status = workingSnapshot('2026-11-27T11:00:00Z', {
       policy: { ...RULES, overtimeAfterMinutes: 300 },

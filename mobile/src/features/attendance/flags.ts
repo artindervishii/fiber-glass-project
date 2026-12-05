@@ -16,6 +16,12 @@ export interface FlagState {
 const NONE: FlagState = { flags: new Set(), overtimeSec: 0, secondsToLimit: 0 };
 
 /**
+ * The overtime chip shows whole minutes, so it waits for the first one past the target: on a day with no
+ * target it would otherwise read "+ 0:00 h" right after starting. When overtime begins (the target) is unchanged.
+ */
+const OVERTIME_SHOWN_FROM_SEC = 60;
+
+/**
  * The flags of CLAUDE.md "Daily limit" / handoff 4, computed on the phone from the rules in the last
  * snapshot so they appear offline too. Every threshold comes from `rules`; nothing is assumed.
  */
@@ -31,7 +37,7 @@ export function computeFlags(derived: DerivedAttendance, totals: LiveTotals): Fl
   if (due && derived.state === 'WORKING') flags.add('BREAK_DUE');
 
   const overtimeSec = Math.max(0, totals.workedTodaySec - rules.overtimeAfterMinutes * 60);
-  if (overtimeSec > 0) flags.add('OVERTIME');
+  if (overtimeSec >= OVERTIME_SHOWN_FROM_SEC) flags.add('OVERTIME');
 
   const limitSec = rules.dailyLimitMinutes * 60;
   if (workedMin >= rules.dailyLimitMinutes) {

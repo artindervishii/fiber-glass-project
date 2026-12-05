@@ -18,6 +18,7 @@ import type { Language } from '@/i18n';
 import { useTheme } from '@/theme';
 
 import {
+  activityAnchor,
   decimalSeparator,
   emptyQuantity,
   LIMITS,
@@ -38,8 +39,16 @@ export interface QuantitiesSectionProps {
   update: (change: Partial<SiteReportForm>, clears?: string[]) => void;
   suggestions: readonly string[];
   language?: Language;
-  /** Registers each row's place on the screen (`rowAnchor`), so the editor can scroll to a marked row. */
+  /**
+   * Registers places on the screen: each row (`rowAnchor`), so the editor can scroll to a marked row, and each
+   * Activity field with its suggestions (`activityAnchor`).
+   */
   anchor?: (name: string) => Ref<ComponentRef<typeof View>>;
+  /**
+   * A row's Activity field got focus with suggestions to show. The editor scrolls the field to the top, so the
+   * suggestions under it have the room above the keyboard (the keyboard's height isn't known on every phone).
+   */
+  onSuggestionsOpen?: (rowKey: string) => void;
 }
 
 /** Quantities: activity (with the project's usual ones), amount with the language's separator, and a unit. */
@@ -50,6 +59,7 @@ export function QuantitiesSection({
   suggestions,
   language,
   anchor,
+  onSuggestionsOpen,
 }: QuantitiesSectionProps) {
   const { t } = useTranslation('siteReports');
   const fieldError = useFieldError();
@@ -82,6 +92,8 @@ export function QuantitiesSection({
             errors={errors}
             suggestions={suggestions}
             language={language}
+            activityRef={anchor?.(activityAnchor(row.key))}
+            onSuggestionsOpen={() => onSuggestionsOpen?.(row.key)}
             onChange={(change, part) => changeRow(row.key, change, part)}
             onPickUnit={() => setUnitFor(row.key)}
             onRemove={() => removeRow(row.key)}
@@ -135,6 +147,8 @@ interface QuantityRowProps {
   errors: FormErrors;
   suggestions: readonly string[];
   language?: Language;
+  activityRef?: Ref<ComponentRef<typeof View>>;
+  onSuggestionsOpen: () => void;
   onChange: (change: Partial<QuantityDraft>, part: 'activity' | 'quantity' | 'unit') => void;
   onPickUnit: () => void;
   onRemove: () => void;
@@ -146,6 +160,8 @@ function QuantityRow({
   errors,
   suggestions,
   language,
+  activityRef,
+  onSuggestionsOpen,
   onChange,
   onPickUnit,
   onRemove,
@@ -167,33 +183,39 @@ function QuantityRow({
   return (
     <Card testID={`site-report-quantity-${index}`}>
       <View style={{ gap: theme.space[12] }}>
-        <TextField
-          label={t('quantities.activity')}
-          value={row.activity}
-          onChangeText={(activity) => onChange({ activity }, 'activity')}
-          onFocus={() => setActivityFocused(true)}
-          onBlur={() => setActivityFocused(false)}
-          maxLength={LIMITS.activity}
-          autoCapitalize="sentences"
-          error={fieldError(errors[rowField(row.key, 'activity')])}
-          testID={`site-report-quantity-${index}-activity`}
-        />
-        {activityFocused && matches.length > 0 ? (
-          <View style={{ gap: theme.space[6] }}>
-            <Text variant="labelCaption" color="textSecondary">
-              {t('quantities.suggestions')}
-            </Text>
-            <View style={[styles.wrap, { gap: theme.space[8] }]}>
-              {matches.map((suggestion) => (
-                <Suggestion
-                  key={suggestion}
-                  label={suggestion}
-                  onPress={() => onChange({ activity: suggestion }, 'activity')}
-                />
-              ))}
+        {/* The field's place on the screen: on focus it moves to the top, its suggestions open under it. */}
+        <View ref={activityRef} collapsable={false} style={{ gap: theme.space[12] }}>
+          <TextField
+            label={t('quantities.activity')}
+            value={row.activity}
+            onChangeText={(activity) => onChange({ activity }, 'activity')}
+            onFocus={() => {
+              setActivityFocused(true);
+              if (matches.length > 0) onSuggestionsOpen();
+            }}
+            onBlur={() => setActivityFocused(false)}
+            maxLength={LIMITS.activity}
+            autoCapitalize="sentences"
+            error={fieldError(errors[rowField(row.key, 'activity')])}
+            testID={`site-report-quantity-${index}-activity`}
+          />
+          {activityFocused && matches.length > 0 ? (
+            <View style={{ gap: theme.space[6] }} testID={`site-report-quantity-${index}-suggestions`}>
+              <Text variant="labelCaption" color="textSecondary">
+                {t('quantities.suggestions')}
+              </Text>
+              <View style={[styles.wrap, { gap: theme.space[8] }]}>
+                {matches.map((suggestion) => (
+                  <Suggestion
+                    key={suggestion}
+                    label={suggestion}
+                    onPress={() => onChange({ activity: suggestion }, 'activity')}
+                  />
+                ))}
+              </View>
             </View>
-          </View>
-        ) : null}
+          ) : null}
+        </View>
         <View style={[styles.amount, { gap: theme.space[8] }]}>
           <TextField
             label={t('quantities.quantity')}
