@@ -125,6 +125,7 @@
     "writtenBy": "Written by {name}",
     "submittedBy": "Submitted by {name} · {moment}",
     "reopenedBy": "Reopened by {name} · {moment}",
+    "submittedAgainBy": "Submitted again by {name} · {moment}",
     "downloadPdf": "Download PDF",
     "pdfName": "Site report {site} {date}.pdf",
     "downloadFailed": "The PDF could not be downloaded. {reason}",

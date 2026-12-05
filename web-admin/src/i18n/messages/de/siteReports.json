@@ -125,6 +125,7 @@
     "writtenBy": "Verfasst von {name}",
     "submittedBy": "Eingereicht von {name} · {moment}",
     "reopenedBy": "Wieder geöffnet von {name} · {moment}",
+    "submittedAgainBy": "Erneut eingereicht von {name} · {moment}",
     "downloadPdf": "PDF herunterladen",
     "pdfName": "Bautagesbericht {site} {date}.pdf",
     "downloadFailed": "Das PDF konnte nicht heruntergeladen werden. {reason}",
