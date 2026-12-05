@@ -10,9 +10,12 @@ import com.fiberglassaa.common.api.Search;
 import com.fiberglassaa.common.api.Versions;
 import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.error.FieldErrorCode;
+import com.fiberglassaa.common.events.SiteReportReopened;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.organization.AssignmentDirectory;
+import com.fiberglassaa.organization.CompanyLogoService;
+import com.fiberglassaa.organization.CompanySettingsService;
 import com.fiberglassaa.organization.JobSiteLocation;
 import com.fiberglassaa.organization.OrganizationSearch;
 import com.fiberglassaa.sitereports.api.SiteReportCoverageDay;
@@ -21,19 +24,26 @@ import com.fiberglassaa.sitereports.api.SiteReportCoverageSite;
 import com.fiberglassaa.sitereports.api.SiteReportResponse;
 import com.fiberglassaa.sitereports.api.SiteReportStatus;
 import com.fiberglassaa.sitereports.api.SiteReportSummaryResponse;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -60,6 +70,23 @@ public class SiteReportService {
     public record PhotoFile(String contentType, long sizeBytes, Path file) {
     }
 
+    /** A report as PDF: its file name and the writer of its body. */
+    public record PdfFile(String fileName, PdfBody body) {
+    }
+
+    /** Writes the PDF. */
+    @FunctionalInterface
+    public interface PdfBody {
+        void writeTo(OutputStream out) throws IOException;
+    }
+
+    /** Counts for the dashboard start page, in the company time zone. */
+    public record OverviewCounts(int missingYesterday, int submittedToday) {
+    }
+
+    /** Photo types the PDF can draw; others (HEIC) are listed by caption only. */
+    private static final Set<String> DRAWABLE = Set.of("image/jpeg", "image/png");
+
     /** List filters; all optional. */
     public record ListQuery(@Nullable UUID projectId, @Nullable UUID jobSiteId, @Nullable LocalDate from,
                             @Nullable LocalDate to, @Nullable SiteReportStatus status,
@@ -75,11 +102,16 @@ public class SiteReportService {
     private final OrganizationSearch search;
     private final AccessScope accessScope;
     private final AuditService audit;
+    private final ApplicationEventPublisher events;
+    private final CompanySettingsService settings;
+    private final CompanyLogoService logos;
     private final Clock clock;
 
     SiteReportService(SiteReportRepository reports, SiteReportPhotoRepository photos, SiteReportViews views,
                       SitePhotos photoFiles, AttendanceRecords attendance, AssignmentDirectory assignments,
-                      OrganizationSearch search, AccessScope accessScope, AuditService audit, Clock clock) {
+                      OrganizationSearch search, AccessScope accessScope, AuditService audit,
+                      ApplicationEventPublisher events, CompanySettingsService settings, CompanyLogoService logos,
+                      Clock clock) {
         this.reports = reports;
         this.photos = photos;
         this.views = views;
@@ -89,6 +121,9 @@ public class SiteReportService {
         this.search = search;
         this.accessScope = accessScope;
         this.audit = audit;
+        this.events = events;
+        this.settings = settings;
+        this.logos = logos;
         this.clock = clock;
     }
 
@@ -164,7 +199,39 @@ public class SiteReportService {
         return new SiteReportCoverageResponse(from, to, items);
     }
 
-    /** Makes a submitted report a DRAFT again so its author can correct it; audited, nobody is notified. */
+    /**
+     * For the dashboard start page, with sitereports.read (empty without): job sites that had crew yesterday but no
+     * submitted report for that day (as the coverage view shows them), and reports submitted today. Days are the
+     * company's.
+     */
+    @Transactional(readOnly = true)
+    public Optional<OverviewCounts> overviewCounts() {
+        if (!accessScope.has(GlobalPermission.SITEREPORTS_READ)) {
+            return Optional.empty();
+        }
+        ZoneId zone = ZoneId.of(settings.profile().defaultTimeZone());
+        LocalDate today = LocalDate.now(clock.withZone(zone));
+        LocalDate yesterday = today.minusDays(1);
+        Set<UUID> crewed = new HashSet<>();
+        for (JobSiteDayCrew day : attendance.crewCounts(yesterday, yesterday)) {
+            if (day.crewCount() > 0) {
+                crewed.add(day.jobSiteId());
+            }
+        }
+        crewed.retainAll(assignments.jobSiteLocations(crewed).keySet());
+        for (SiteReport report : reports.findByReportDateAndStatus(yesterday, SiteReportStatus.SUBMITTED)) {
+            crewed.remove(report.getJobSiteId());
+        }
+        long submitted = reports.countByStatusAndSubmittedAtGreaterThanEqualAndSubmittedAtLessThan(
+                SiteReportStatus.SUBMITTED, today.atStartOfDay(zone).toInstant(),
+                today.plusDays(1).atStartOfDay(zone).toInstant());
+        return Optional.of(new OverviewCounts(crewed.size(), Math.toIntExact(submitted)));
+    }
+
+    /**
+     * Makes a submitted report a DRAFT again so its author can correct it; audited, nobody is notified. Its open
+     * dashboard alert closes.
+     */
     @Transactional
     public SiteReportResponse reopen(UUID reportId, Long version) {
         accessScope.require(GlobalPermission.SITEREPORTS_MANAGE);
@@ -177,7 +244,34 @@ public class SiteReportService {
         reports.flush();
         audit.record("SITE_REPORT_REOPENED", "SITE_REPORT", report.getId(), null,
                 Map.of("jobSiteId", report.getJobSiteId().toString(), "date", report.getReportDate().toString()));
+        events.publishEvent(new SiteReportReopened(report.getId()));
         return views.detail(report);
+    }
+
+    /**
+     * One report as an A4 PDF: company name and logo, job site, date, weather, crew with hours, work, quantities,
+     * obstructions, incidents, notes and photo thumbnails; times in the company time zone. Drafts too (marked as
+     * such). Audited as an export.
+     */
+    @Transactional(readOnly = true)
+    public PdfFile pdf(UUID reportId) {
+        accessScope.require(GlobalPermission.SITEREPORTS_READ);
+        SiteReport report = find(reportId);
+        SiteReportResponse detail = views.detail(report);
+        List<SiteReportPdf.Photo> pdfPhotos = photos.findByReportIdOrderByUploadedAt(reportId).stream()
+                .map(photo -> new SiteReportPdf.Photo(photo.getCaption(),
+                        DRAWABLE.contains(photo.getContentType()) ? photoFiles.open(photo) : null))
+                .toList();
+        String companyName = settings.profile().companyName();
+        ZoneId zone = ZoneId.of(settings.profile().defaultTimeZone());
+        byte[] logo = logos.current().map(CompanyLogoService.Logo::content).orElse(null);
+        Instant now = clock.instant();
+        audit.recordAccess("SITE_REPORT_EXPORTED", "SITE_REPORT", reportId, null, Map.of("format", "PDF",
+                "jobSiteId", report.getJobSiteId().toString(), "date", report.getReportDate().toString()));
+        String site = detail.jobSite().name().replaceAll("[^A-Za-z0-9]+", "-").replaceAll("(^-+)|(-+$)", "")
+                .toLowerCase(Locale.ROOT);
+        String fileName = "site-report-" + report.getReportDate() + (site.isEmpty() ? "" : "-" + site) + ".pdf";
+        return new PdfFile(fileName, out -> SiteReportPdf.write(detail, companyName, logo, pdfPhotos, zone, now, out));
     }
 
     @Transactional(readOnly = true)

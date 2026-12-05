@@ -8,6 +8,8 @@ import org.jspecify.annotations.Nullable;
 @Schema(description = "Where the alert leads in the dashboard.")
 public record AlertTarget(
         AlertTargetType type,
-        @Schema(description = "Leave request, correction or attendance event ID.") @Nullable UUID id,
-        @Schema(description = "EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week.") @Nullable LocalDate date) {
+        @Schema(description = "Leave request, correction, attendance event, report export, qualification, briefing "
+                + "or site report ID.") @Nullable UUID id,
+        @Schema(description = "EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week; BRIEFING: the day the "
+                + "overdue alert was raised; SITE_REPORT: the report's date.") @Nullable LocalDate date) {
 }

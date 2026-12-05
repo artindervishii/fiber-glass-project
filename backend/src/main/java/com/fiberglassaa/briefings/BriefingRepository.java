@@ -43,6 +43,19 @@ interface BriefingRepository extends JpaRepository<Briefing, UUID> {
 
     boolean existsByPreviousBriefingId(UUID previousBriefingId);
 
+    @Query("select b.id from Briefing b where b.status = :status")
+    List<UUID> findIdsByStatus(@Param("status") BriefingStatus status);
+
+    /**
+     * Records that today's overdue alert was raised; 0 when it already was today (at most one per briefing and day).
+     * No version change.
+     */
+    @Modifying
+    @Query(value = """
+            update briefings set overdue_alerted_on = :today
+            where id = :id and overdue_alerted_on is distinct from :today""", nativeQuery = true)
+    int markOverdueAlerted(@Param("id") UUID id, @Param("today") LocalDate today);
+
     /** Those of the given briefings that already have a successor (the next round). */
     @Query("select b.previousBriefingId from Briefing b where b.previousBriefingId in :ids")
     List<UUID> findPredecessorsAmong(@Param("ids") Collection<UUID> ids);

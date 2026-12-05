@@ -2,6 +2,8 @@ package com.fiberglassaa.qualifications;
 
 import com.fiberglassaa.common.api.ApiPaths;
 import com.fiberglassaa.common.api.PageResponse;
+import com.fiberglassaa.common.error.ApiException;
+import com.fiberglassaa.common.error.FieldErrorCode;
 import com.fiberglassaa.qualifications.QualificationService.ListQuery;
 import com.fiberglassaa.qualifications.api.QualificationListResponse;
 import com.fiberglassaa.qualifications.api.QualificationMatrixResponse;
@@ -9,14 +11,23 @@ import com.fiberglassaa.qualifications.api.QualificationRequest;
 import com.fiberglassaa.qualifications.api.QualificationResponse;
 import com.fiberglassaa.qualifications.api.QualificationStatus;
 import com.fiberglassaa.qualifications.api.QualificationSummaryResponse;
+import com.fiberglassaa.reports.TableExports;
+import com.fiberglassaa.reports.api.ReportFormat;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import java.io.IOException;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,9 +46,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class QualificationController {
 
     private final QualificationService qualifications;
+    private final TableExports exports;
 
-    QualificationController(QualificationService qualifications) {
+    QualificationController(QualificationService qualifications, TableExports exports) {
         this.qualifications = qualifications;
+        this.exports = exports;
     }
 
     @GetMapping("/qualifications")
@@ -54,6 +67,31 @@ public class QualificationController {
             @RequestParam(required = false) @Nullable @Size(max = 100) String q,
             @ParameterObject Pageable pageable) {
         return qualifications.list(new ListQuery(employeeId, teamId, typeId, status, q), pageable);
+    }
+
+    @GetMapping("/qualifications/export")
+    @Operation(summary = "Export qualification records as CSV or XLSX",
+            description = "The list's records with its filters and sort, all of them, as a download. "
+                    + "qualifications.manage or qualifications.read with ALL scope (FORBIDDEN otherwise); format CSV "
+                    + "(default) or XLSX (VALIDATION_FAILED format INVALID for PDF). No notes. Audited.")
+    @ApiResponse(responseCode = "200", content = {
+            @Content(mediaType = "text/csv", schema = @Schema(type = "string")),
+            @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    schema = @Schema(type = "string", format = "binary"))})
+    public void exportQualifications(
+            @RequestParam(required = false) @Nullable UUID employeeId,
+            @RequestParam(required = false) @Nullable UUID teamId,
+            @RequestParam(required = false) @Nullable UUID typeId,
+            @RequestParam(required = false) @Nullable QualificationStatus status,
+            @RequestParam(required = false) @Nullable @Size(max = 100) String q,
+            @Parameter(schema = @Schema(type = "string", allowableValues = {"CSV", "XLSX"}, defaultValue = "CSV"))
+            @RequestParam(defaultValue = "CSV") ReportFormat format,
+            @Parameter(description = "Like the list: expiresOn (default), employee, type; e.g. employee,asc.")
+            @RequestParam(name = "sort", required = false) @Nullable String sort,
+            HttpServletResponse response) throws IOException {
+        TableExports.Table table = qualifications.export(new ListQuery(employeeId, teamId, typeId, status, q),
+                sortOf(sort), format);
+        exports.send(table, response);
     }
 
     @GetMapping("/qualifications/summary")
@@ -110,5 +148,19 @@ public class QualificationController {
             description = "qualifications.manage. The certificate stays in the employee's documents.")
     public void deleteQualification(@PathVariable UUID qualificationId) {
         qualifications.delete(qualificationId);
+    }
+
+    /** "property" or "property,asc|desc"; the service checks the property. */
+    private static Sort sortOf(@Nullable String sort) {
+        if (sort == null || sort.isBlank()) {
+            return Sort.unsorted();
+        }
+        String[] parts = sort.split(",", 2);
+        if (parts[0].isBlank()) {
+            throw ApiException.invalidField("sort", FieldErrorCode.NOT_ALLOWED);
+        }
+        boolean descending = parts.length == 2 && parts[1].strip().equalsIgnoreCase("desc");
+        Sort.Order order = new Sort.Order(descending ? Sort.Direction.DESC : Sort.Direction.ASC, parts[0].strip());
+        return Sort.by(order);
     }
 }

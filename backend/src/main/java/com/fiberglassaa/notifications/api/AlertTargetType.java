@@ -11,5 +11,11 @@ public enum AlertTargetType {
     /** One employee's week review. */
     EMPLOYEE_WEEK,
     /** One of the reader's report exports (export history). */
-    REPORT_EXPORT
+    REPORT_EXPORT,
+    /** One qualification record (target ID); the employee is the alert's employee. */
+    QUALIFICATION,
+    /** One safety briefing. */
+    BRIEFING,
+    /** One daily site report. */
+    SITE_REPORT
 }

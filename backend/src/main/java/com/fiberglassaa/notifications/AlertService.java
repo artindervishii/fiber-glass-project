@@ -7,6 +7,7 @@ import com.fiberglassaa.common.error.ApiException;
 import com.fiberglassaa.common.security.AccessScope;
 import com.fiberglassaa.common.security.CurrentUser;
 import com.fiberglassaa.common.security.CurrentUserProvider;
+import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.Scope;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.identity.EmployeeDirectory;
@@ -45,6 +46,9 @@ class AlertService {
     static final Set<ScopedPermission> ALERT_PERMISSIONS = EnumSet.of(ScopedPermission.LEAVE_APPROVE,
             ScopedPermission.CORRECTIONS_APPROVE, ScopedPermission.ATTENDANCE_RESOLVE,
             ScopedPermission.TIMESHEETS_APPROVE);
+    /** Global permissions compliance alerts are raised under. */
+    static final Set<GlobalPermission> GLOBAL_ALERT_PERMISSIONS = EnumSet.of(GlobalPermission.QUALIFICATIONS_MANAGE,
+            GlobalPermission.BRIEFINGS_MANAGE, GlobalPermission.SITEREPORTS_READ);
     private static final UUID NO_ID = new UUID(0, 0);
     private static final int READ_BATCH = 500;
     private static final Set<String> SORTABLE = Set.of("createdAt");
@@ -73,8 +77,8 @@ class AlertService {
         Pageable page = Pagination.restrictSort(pageable, SORTABLE, DEFAULT_SORT);
         AlertAudience audience = audience();
         Page<AdminAlert> result = alerts.search(audience.allPermissions(), audience.teamPermissions(),
-                audience.supervised(), audience.selfEmployeeId(), audience.userId(), category,
-                !Boolean.FALSE.equals(includeResolved), Boolean.TRUE.equals(unreadOnly), page);
+                audience.supervised(), audience.globalPermissions(), audience.selfEmployeeId(), audience.userId(),
+                category, !Boolean.FALSE.equals(includeResolved), Boolean.TRUE.equals(unreadOnly), page);
         return PageResponse.of(new PageImpl<>(toResponses(result.getContent(), audience.userId()), page,
                 result.getTotalElements()));
     }
@@ -83,7 +87,7 @@ class AlertService {
     public UnreadCountResponse unreadCount() {
         AlertAudience audience = audience();
         return new UnreadCountResponse(alerts.countUnread(audience.allPermissions(), audience.teamPermissions(),
-                audience.supervised(), audience.selfEmployeeId(), audience.userId()));
+                audience.supervised(), audience.globalPermissions(), audience.selfEmployeeId(), audience.userId()));
     }
 
     @Transactional
@@ -104,7 +108,8 @@ class AlertService {
     public void markAllRead(@Nullable AlertCategory category) {
         AlertAudience audience = audience();
         List<UUID> unread = alerts.findUnreadIds(audience.allPermissions(), audience.teamPermissions(),
-                audience.supervised(), audience.selfEmployeeId(), audience.userId(), category);
+                audience.supervised(), audience.globalPermissions(), audience.selfEmployeeId(), audience.userId(),
+                category);
         Instant now = clock.instant();
         for (int from = 0; from < unread.size(); from += READ_BATCH) {
             alerts.markRead(unread.subList(from, Math.min(unread.size(), from + READ_BATCH)), audience.userId(), now);
@@ -113,7 +118,8 @@ class AlertService {
 
     private AdminAlert loadVisible(UUID alertId, AlertAudience audience) {
         return alerts.findVisible(alertId, audience.allPermissions(), audience.teamPermissions(),
-                        audience.supervised(), audience.selfEmployeeId(), audience.userId())
+                        audience.supervised(), audience.globalPermissions(), audience.selfEmployeeId(),
+                        audience.userId())
                 .orElseThrow(() -> ApiException.notFound("Alert not found."));
     }
 
@@ -133,11 +139,21 @@ class AlertService {
                 }
             }
         }
+        Set<GlobalPermission> global = EnumSet.noneOf(GlobalPermission.class);
+        for (GlobalPermission permission : GLOBAL_ALERT_PERMISSIONS) {
+            if (accessScope.has(permission)) {
+                global.add(permission);
+            }
+        }
         return new AlertAudience(placeholder(all), placeholder(team), supervised.isEmpty() ? Set.of(NO_ID) : supervised,
+                global.isEmpty() ? EnumSet.of(GlobalPermission.ATTENDANCE_RECORD) : global,
                 user.employeeId() == null ? NO_ID : user.employeeId(), user.userId());
     }
 
-    /** An IN list needs a value: no alert is raised under employees.read, so it matches nothing. */
+    /**
+     * An IN list needs a value: no alert is raised under employees.read (or, for global permissions,
+     * attendance.record), so it matches nothing.
+     */
     private static Set<ScopedPermission> placeholder(Set<ScopedPermission> permissions) {
         return permissions.isEmpty() ? EnumSet.of(ScopedPermission.EMPLOYEES_READ) : permissions;
     }

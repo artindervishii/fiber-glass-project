@@ -417,6 +417,59 @@ class BriefingEndpointsTest {
                 .andExpect(jsonPath("$.items[*].id").value(contains(confirmed.toString())));
     }
 
+    @Test
+    void theProofListsTheRecipientsInTheCallersScopeAndIsAudited() throws Exception {
+        UUID id = id(publish(createDraft(request(List.of(crew, otherCrew), List.of()))));
+        mvc.perform(post("/api/v1/me/briefings/{id}/confirm", id)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(tokens.appAccessToken(worker.userId(),
+                                worker.employeeId(), "EMPLOYEE")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"answers\":[]}"))
+                .andExpect(status().isOk());
+
+        String csv = mvc.perform(get("/api/v1/briefings/{id}/proof", id).param("format", "CSV")
+                        .header(HttpHeaders.AUTHORIZATION, web(hr, "HR_MANAGER")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        String[] lines = csv.replace("﻿", "").split("\r\n");
+        assertThat(lines[0]).isEqualTo("employeeNumber;employeeName;team;status;confirmedAt;timeZone;attempts");
+        assertThat(lines).hasSize(4);
+        String workerLine = java.util.Arrays.stream(lines).filter(line -> line.startsWith(worker.employeeNumber()))
+                .findFirst().orElseThrow();
+        assertThat(workerLine).contains(";CONFIRMED;" + today).contains(";Europe/Berlin;1");
+        assertThat(lines).anySatisfy(line -> assertThat(line).startsWith(outsider.employeeNumber())
+                .contains(";PENDING;;Europe/Berlin;0"));
+
+        // A team reader's proof covers their team only.
+        String team = mvc.perform(get("/api/v1/briefings/{id}/proof", id).param("format", "CSV")
+                        .header(HttpHeaders.AUTHORIZATION, web(supervisor, "SUPERVISOR", "EMPLOYEE")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(team.split("\r\n")).hasSize(3).noneMatch(line -> line.startsWith(outsider.employeeNumber()));
+
+        byte[] pdf = mvc.perform(get("/api/v1/briefings/{id}/proof", id)
+                        .header(HttpHeaders.AUTHORIZATION, web(hr, "HR_MANAGER")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andReturn().getResponse().getContentAsByteArray();
+        try (org.apache.pdfbox.pdmodel.PDDocument document = org.apache.pdfbox.Loader.loadPDF(pdf)) {
+            String text = new org.apache.pdfbox.text.PDFTextStripper().getText(document);
+            assertThat(text).contains("Proof of instruction").contains("Site office").contains("+49 341 5550100")
+                    .contains(today.plusDays(10).toString()).contains(worker.employeeNumber());
+        }
+        assertThat(jdbc.queryForObject("""
+                select count(*) from audit_events where action = 'BRIEFING_PROOF_EXPORTED' and entity_id = ?""",
+                Integer.class, id)).isEqualTo(3);
+
+        mvc.perform(get("/api/v1/briefings/{id}/proof", id).param("format", "XLSX")
+                        .header(HttpHeaders.AUTHORIZATION, web(hr, "HR_MANAGER")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/briefings/{id}/proof", id).header(HttpHeaders.AUTHORIZATION, web(worker, "EMPLOYEE")))
+                .andExpect(status().isForbidden());
+        UUID draft = id(createDraft(request(List.of(crew), List.of())));
+        mvc.perform(get("/api/v1/briefings/{id}/proof", draft).header(HttpHeaders.AUTHORIZATION, web(hr, "HR_MANAGER")))
+                .andExpect(status().isConflict());
+    }
+
     private JsonNode createDraft(Map<String, Object> request) throws Exception {
         String response = mvc.perform(post("/api/v1/briefings").header(HttpHeaders.AUTHORIZATION, web(hr, "HR_MANAGER"))
                         .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request)))

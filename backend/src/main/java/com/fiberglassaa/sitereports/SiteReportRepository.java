@@ -2,6 +2,7 @@ package com.fiberglassaa.sitereports;
 
 import com.fiberglassaa.sitereports.api.SiteReportStatus;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -54,6 +55,11 @@ interface SiteReportRepository extends JpaRepository<SiteReport, UUID> {
                             @Param("matchingSiteIds") Collection<UUID> matchingSiteIds, Pageable pageable);
 
     List<SiteReport> findByReportDateBetween(LocalDate from, LocalDate to);
+
+    List<SiteReport> findByReportDateAndStatus(LocalDate reportDate, SiteReportStatus status);
+
+    long countByStatusAndSubmittedAtGreaterThanEqualAndSubmittedAtLessThan(SiteReportStatus status, Instant from,
+                                                                          Instant to);
 
     /** Activities used on the project's reports, the most used first (spelling of the latest use). */
     @Query(value = """

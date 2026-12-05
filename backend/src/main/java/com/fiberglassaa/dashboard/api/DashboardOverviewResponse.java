@@ -5,7 +5,8 @@ import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
 @Schema(description = "Counts for the dashboard start page, within the caller's scope. Each part is present only "
-        + "when the caller holds its permission with TEAM or ALL scope; expect the fields to grow with the design.")
+        + "when the caller holds its permission with TEAM or ALL scope (site reports: sitereports.read); expect the "
+        + "fields to grow with the design.")
 public record DashboardOverviewResponse(
         @Schema(example = "2026-11-30T09:15:00Z") Instant generatedAt,
         @Schema(description = "attendance.read") @Nullable DashboardAttendance attendance,
@@ -24,5 +25,9 @@ public record DashboardOverviewResponse(
         @Schema(description = "leave.read") @Nullable DashboardLeave leave,
         @Schema(description = "timesheets.read: overtime of the current ISO week under the company overtime rule.",
                 example = "315")
-        @Nullable Integer overtimeMinutesThisWeek) {
+        @Nullable Integer overtimeMinutesThisWeek,
+        @Schema(description = "Qualifications and safety briefings: present when the caller may read either for "
+                + "others.")
+        @Nullable DashboardCompliance compliance,
+        @Schema(description = "sitereports.read") @Nullable DashboardSiteReports siteReports) {
 }

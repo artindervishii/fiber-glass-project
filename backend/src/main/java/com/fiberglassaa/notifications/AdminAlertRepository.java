@@ -1,5 +1,6 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.notifications.api.AlertCategory;
 import com.fiberglassaa.notifications.api.AlertTargetType;
@@ -20,9 +21,9 @@ import org.springframework.data.repository.query.Param;
 
 /**
  * Alerts and their per-user read state. Every reader query takes the reader's {@link AlertAudience} parameters:
- * permissions held for all employees, permissions held for the supervised teams and those teams' members, the
- * reader's own employee record (never shown) and user ID. Empty collections carry placeholders. Personal alerts
- * (no employee) reach their recipient whatever they may review.
+ * permissions held for all employees, permissions held for the supervised teams and those teams' members, global
+ * permissions held (compliance alerts), the reader's own employee record (never shown) and user ID. Empty collections
+ * carry placeholders. Personal alerts (no employee) reach their recipient whatever they may review.
  */
 interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
 
@@ -31,7 +32,9 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
                     or (a.permission in :teamPermissions and a.employeeId in :supervised))
                 and a.employeeId <> :selfEmployeeId
                 and (a.recipientUserId is null or a.recipientUserId = :userId))
-             or (a.employeeId is null and a.recipientUserId = :userId))""";
+             or (a.globalPermission in :globalPermissions
+                and (a.employeeId is null or a.employeeId <> :selfEmployeeId))
+             or (a.employeeId is null and a.globalPermission is null and a.recipientUserId = :userId))""";
 
     String UNREAD = "not exists (select r.alertId from AdminAlertRead r where r.alertId = a.id and r.userId = :userId)";
 
@@ -42,6 +45,7 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
     Page<AdminAlert> search(@Param("allPermissions") Collection<ScopedPermission> allPermissions,
                             @Param("teamPermissions") Collection<ScopedPermission> teamPermissions,
                             @Param("supervised") Collection<UUID> supervised,
+                            @Param("globalPermissions") Collection<GlobalPermission> globalPermissions,
                             @Param("selfEmployeeId") UUID selfEmployeeId,
                             @Param("userId") UUID userId,
                             @Param("category") @Nullable AlertCategory category,
@@ -54,6 +58,7 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
                                      @Param("allPermissions") Collection<ScopedPermission> allPermissions,
                                      @Param("teamPermissions") Collection<ScopedPermission> teamPermissions,
                                      @Param("supervised") Collection<UUID> supervised,
+                                     @Param("globalPermissions") Collection<GlobalPermission> globalPermissions,
                                      @Param("selfEmployeeId") UUID selfEmployeeId,
                                      @Param("userId") UUID userId);
 
@@ -61,6 +66,7 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
     long countUnread(@Param("allPermissions") Collection<ScopedPermission> allPermissions,
                      @Param("teamPermissions") Collection<ScopedPermission> teamPermissions,
                      @Param("supervised") Collection<UUID> supervised,
+                     @Param("globalPermissions") Collection<GlobalPermission> globalPermissions,
                      @Param("selfEmployeeId") UUID selfEmployeeId,
                      @Param("userId") UUID userId);
 
@@ -69,6 +75,7 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
     List<UUID> findUnreadIds(@Param("allPermissions") Collection<ScopedPermission> allPermissions,
                              @Param("teamPermissions") Collection<ScopedPermission> teamPermissions,
                              @Param("supervised") Collection<UUID> supervised,
+                             @Param("globalPermissions") Collection<GlobalPermission> globalPermissions,
                              @Param("selfEmployeeId") UUID selfEmployeeId,
                              @Param("userId") UUID userId,
                              @Param("category") @Nullable AlertCategory category);
@@ -102,6 +109,25 @@ interface AdminAlertRepository extends JpaRepository<AdminAlert, UUID> {
                        @Param("targetType") String targetType, @Param("targetId") @Nullable UUID targetId,
                        @Param("targetDate") @Nullable LocalDate targetDate, @Param("sourceKey") String sourceKey,
                        @Param("now") Instant now);
+
+    /** Adds a compliance alert for holders of a global permission unless the matter already has an open one. */
+    @Modifying
+    @Query(value = """
+            insert into admin_alerts (id, type, category, global_permission, employee_id, params, target_type,
+                                      target_id, target_date, source_key, created_at)
+            values (uuidv7(), :type, :category, :globalPermission, :employeeId, cast(:params as jsonb), :targetType,
+                    :targetId, :targetDate, :sourceKey, :now)
+            on conflict (source_key) where resolved_at is null do nothing""", nativeQuery = true)
+    int insertGlobalIfAbsent(@Param("type") String type, @Param("category") String category,
+                             @Param("globalPermission") String globalPermission,
+                             @Param("employeeId") @Nullable UUID employeeId, @Param("params") String params,
+                             @Param("targetType") String targetType, @Param("targetId") @Nullable UUID targetId,
+                             @Param("targetDate") @Nullable LocalDate targetDate, @Param("sourceKey") String sourceKey,
+                             @Param("now") Instant now);
+
+    @Modifying
+    @Query("update AdminAlert a set a.resolvedAt = :now where a.sourceKey = :sourceKey and a.resolvedAt is null")
+    int resolveSource(@Param("sourceKey") String sourceKey, @Param("now") Instant now);
 
     @Modifying
     @Query("""
