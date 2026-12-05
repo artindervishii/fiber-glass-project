@@ -12,13 +12,20 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,6 +76,23 @@ public class SiteReportController {
     @Operation(summary = "Read a site report")
     public SiteReportResponse getSiteReport(@PathVariable UUID reportId) {
         return reports.get(reportId);
+    }
+
+    @GetMapping("/{reportId}/pdf")
+    @Operation(summary = "Download a site report as PDF",
+            description = "sitereports.read. Company name and logo, job site, date, weather, crew with hours, work, "
+                    + "quantities, obstructions, incidents and photo thumbnails (HEIC photos by caption only). Times in "
+                    + "the company time zone. Audited as an export.",
+            responses = @ApiResponse(responseCode = "200", description = "The PDF",
+                    content = @Content(mediaType = "application/pdf",
+                            schema = @Schema(type = "string", format = "binary"))))
+    public void getSiteReportPdf(@PathVariable UUID reportId, HttpServletResponse response) throws IOException {
+        SiteReportService.PdfFile pdf = reports.pdf(reportId);
+        response.setContentType(MediaType.APPLICATION_PDF_VALUE);
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                .filename(pdf.fileName(), StandardCharsets.UTF_8).build().toString());
+        response.setHeader(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue());
+        pdf.body().writeTo(response.getOutputStream());
     }
 
     @PostMapping("/{reportId}/reopen")

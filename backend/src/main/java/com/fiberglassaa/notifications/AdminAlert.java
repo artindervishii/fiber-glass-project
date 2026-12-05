@@ -1,5 +1,6 @@
 package com.fiberglassaa.notifications;
 
+import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.ScopedPermission;
 import com.fiberglassaa.notifications.api.AlertCategory;
 import com.fiberglassaa.notifications.api.AlertTargetType;
@@ -20,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * A dashboard alert about one employee's matter. Readers see it when they hold {@code permission} in a scope that
  * covers the employee (and are not the employee). A personal alert (no employee, no permission) is seen by its
- * recipient only. Rows are written by {@link AdminAlerts} only.
+ * recipient only. A compliance alert names a global permission ({@code globalPermission}, e.g. qualifications.manage)
+ * whose holders see it, with or without an employee (never their own). Rows are written by {@link AdminAlerts} only.
  */
 @Entity
 @Table(name = "admin_alerts")
@@ -40,6 +42,10 @@ public class AdminAlert {
     @Enumerated(EnumType.STRING)
     @Column(length = 60)
     private @Nullable ScopedPermission permission;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "global_permission", length = 60)
+    private @Nullable GlobalPermission globalPermission;
 
     @Column(name = "employee_id")
     private @Nullable UUID employeeId;

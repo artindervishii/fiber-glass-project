@@ -4,6 +4,7 @@ import com.fiberglassaa.common.events.AnnouncementPublished;
 import com.fiberglassaa.common.events.AttendanceSyncProblem;
 import com.fiberglassaa.common.events.BriefingAssigned;
 import com.fiberglassaa.common.events.BriefingReminderDue;
+import com.fiberglassaa.common.events.QualificationExpiryDue;
 import com.fiberglassaa.common.events.DeviceSignedOut;
 import com.fiberglassaa.common.events.LeaveRequestDecided;
 import com.fiberglassaa.common.events.MissedClockOutDetected;
@@ -69,6 +70,11 @@ class NotificationEventListener {
     @TransactionalEventListener
     void on(BriefingReminderDue event) {
         safely("BriefingReminderDue", () -> events.briefingReminder(event));
+    }
+
+    @TransactionalEventListener
+    void on(QualificationExpiryDue event) {
+        safely("QualificationExpiryDue", () -> events.qualificationExpiry(event));
     }
 
     @TransactionalEventListener
