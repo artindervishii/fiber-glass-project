@@ -175,5 +175,12 @@
       "body": "Er wird wieder zum Entwurf, sodass {name} ihn in der App ändern und erneut einreichen kann. Es wird keine Benachrichtigung gesendet.",
       "confirm": "Bericht wieder öffnen"
     }
+  },
+  "home": {
+    "title": "Bautagesberichte",
+    "missing": "{count, plural, =0 {Kein Bautagesbericht von gestern fehlt} one {# Bautagesbericht von gestern fehlt} other {# Bautagesberichte von gestern fehlen}}",
+    "missingHint": "Baustellen, auf denen gestern gearbeitet wurde, ohne eingereichten Bericht",
+    "submitted": "{count, plural, =0 {Heute kein Bericht eingereicht} one {# Bericht heute eingereicht} other {# Berichte heute eingereicht}}",
+    "submittedHint": "Eingereichte Berichte, neuester Tag zuerst"
   }
 }

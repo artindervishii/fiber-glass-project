@@ -175,5 +175,12 @@
       "body": "It goes back to draft, so {name} can change it in the app and submit it again. They don't get a notification.",
       "confirm": "Reopen report"
     }
+  },
+  "home": {
+    "title": "Site reports",
+    "missing": "{count, plural, =0 {No site reports missing for yesterday} one {# site report missing for yesterday} other {# site reports missing for yesterday}}",
+    "missingHint": "Job sites where crew worked yesterday without a submitted report",
+    "submitted": "{count, plural, =0 {No site reports submitted today} one {# site report submitted today} other {# site reports submitted today}}",
+    "submittedHint": "Submitted reports, newest day first"
   }
 }

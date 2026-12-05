@@ -175,5 +175,12 @@
       "body": "Kthehet në draft, që {name} ta ndryshojë në aplikacion dhe ta dorëzojë përsëri. Nuk dërgohet njoftim.",
       "confirm": "Rihap raportin"
     }
+  },
+  "home": {
+    "title": "Raportet e kantierit",
+    "missing": "{count, plural, =0 {Asnjë raport kantieri nuk mungon për dje} one {# raport kantieri mungon për dje} other {# raporte kantieri mungojnë për dje}}",
+    "missingHint": "Kantiere ku ekipi punoi dje pa raport të dorëzuar",
+    "submitted": "{count, plural, =0 {Asnjë raport i dorëzuar sot} one {# raport i dorëzuar sot} other {# raporte të dorëzuara sot}}",
+    "submittedHint": "Raportet e dorëzuara, dita më e re në krye"
   }
 }

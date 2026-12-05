@@ -204,6 +204,39 @@ describe('the start page', () => {
     expect(screen.getByText(/ref-3/)).toBeInTheDocument();
   });
 
+  it('shows the site reports card only to accounts that may read site reports', async () => {
+    const siteReports = { missingYesterday: 1, submittedToday: 3 };
+    backend.GET.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === '/api/v1/dashboard/overview' ? reply({ ...overview, siteReports }) : reply(weekOverview()),
+      ),
+    );
+    const reader: Access = {
+      ...admin,
+      permissions: [...admin.permissions, { code: 'sitereports.read', scope: 'ALL' }],
+    };
+    const { unmount } = renderHome(reader);
+    const card = await screen.findByRole('region', { name: 'Site reports' });
+    expect(
+      within(card).getByRole('link', { name: /1 site report missing for yesterday/ }),
+    ).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: /3 site reports submitted today/ })).toBeInTheDocument();
+    unmount();
+
+    renderHome(admin);
+    await screen.findByRole('region', { name: 'Needs attention' });
+    expect(screen.queryByRole('region', { name: 'Site reports' })).not.toBeInTheDocument();
+  });
+
+  it('leaves the site reports card out when the backend sends no site report figures', async () => {
+    backend.GET.mockImplementation((path: string) =>
+      Promise.resolve(path === '/api/v1/dashboard/overview' ? reply(overview) : reply(weekOverview())),
+    );
+    renderHome({ ...admin, permissions: [...admin.permissions, { code: 'sitereports.read', scope: 'ALL' }] });
+    await screen.findByRole('region', { name: 'Needs attention' });
+    expect(screen.queryByRole('region', { name: 'Site reports' })).not.toBeInTheDocument();
+  });
+
   it('shows a calm note to an account without any of the dashboard’s figures', async () => {
     backend.GET.mockResolvedValue(problem(403, 'FORBIDDEN'));
     renderHome(projectManager);
