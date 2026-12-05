@@ -28,15 +28,16 @@ interface SiteReportRepository extends JpaRepository<SiteReport, UUID> {
     /**
      * Reports matching the filters. {@code allSites} false limits them to {@code jobSiteIds} (never empty: pass a
      * placeholder) or to reports written by {@code authorId}; {@code textPattern} matches the texts, and
-     * {@code matchingSiteIds} are job sites whose name matched the same search.
+     * {@code matchingSiteIds} are job sites whose name matched the same search. The optional dates are cast in
+     * their null check: PgJDBC sends a bound date without a type, and PostgreSQL can't type a bare "? is null".
      */
     @Query("""
             select r from SiteReport r
             where (:allSites = true or r.jobSiteId in :jobSiteIds or r.authorEmployeeId = :authorId)
               and (:projectId is null or r.projectId = :projectId)
               and (:jobSiteId is null or r.jobSiteId = :jobSiteId)
-              and (:from is null or r.reportDate >= :from)
-              and (:to is null or r.reportDate <= :to)
+              and (cast(:from as LocalDate) is null or r.reportDate >= :from)
+              and (cast(:to as LocalDate) is null or r.reportDate <= :to)
               and (:status is null or r.status = :status)
               and (:hasObstructions is null or (:hasObstructions = true and r.obstructions is not null)
                    or (:hasObstructions = false and r.obstructions is null))

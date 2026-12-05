@@ -208,6 +208,27 @@ class BriefingEndpointsTest {
     }
 
     @Test
+    void theListFiltersByTitleAndOverdueOnPostgres() throws Exception {
+        JsonNode upcoming = publish(createDraft(request(List.of(crew), List.of())));
+        JsonNode overdue = publish(createDraft(request(List.of(crew), List.of())));
+        jdbc.update("update briefings set due_on = ? where id = ?", today.minusDays(2), id(overdue));
+        String manager = web(hr, "HR_MANAGER", "EMPLOYEE");
+
+        mvc.perform(get("/api/v1/briefings").param("q", upcoming.get("title").asString())
+                        .header(HttpHeaders.AUTHORIZATION, manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id").value(contains(id(upcoming).toString())));
+        mvc.perform(get("/api/v1/briefings").param("overdueOnly", "true").param("q", overdue.get("title").asString())
+                        .header(HttpHeaders.AUTHORIZATION, manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id").value(contains(id(overdue).toString())));
+        mvc.perform(get("/api/v1/briefings").param("overdueOnly", "true").param("q", upcoming.get("title").asString())
+                        .header(HttpHeaders.AUTHORIZATION, manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+    }
+
+    @Test
     void theLifecycleKeepsPublishedContentFixed() throws Exception {
         String token = web(hr, "HR_MANAGER");
         JsonNode draft = createDraft(request(List.of(crew), List.of()));
