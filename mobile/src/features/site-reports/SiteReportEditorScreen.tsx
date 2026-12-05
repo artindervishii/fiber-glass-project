@@ -32,7 +32,7 @@ import { fetchSiteReport, siteReportKeys, useActivitySuggestions, useSiteReport 
 import { CrewSection, Section, TextSection, WeatherSection } from './components/EditorSections';
 import { PhotosSection } from './components/PhotosSection';
 import { QuantitiesSection } from './components/QuantitiesSection';
-import { firstMarkedField, formatDecimal } from './form';
+import { activityAnchor, firstMarkedField, formatDecimal } from './form';
 import { reportChip, reportDateText } from './presentation';
 import type { SiteReportResponse } from './types';
 import { useFieldAnchors } from './useFieldAnchors';
@@ -327,6 +327,7 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
           suggestions={suggestions}
           language={language}
           anchor={anchor}
+          onSuggestionsOpen={(rowKey) => scrollTo(activityAnchor(rowKey))}
         />
       </View>
       {/* A single field's label is its heading; the groups above and below have section titles. */}
