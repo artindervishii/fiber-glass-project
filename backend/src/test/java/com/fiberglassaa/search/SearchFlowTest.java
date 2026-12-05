@@ -140,7 +140,7 @@ class SearchFlowTest {
                 .andExpect(jsonPath("$.groups[0].items[0].id").value(beta.employeeId().toString()));
 
         // An inactive exact match is left out by default, and ranked after every active match on request.
-        jdbc.update("update employees set active = false where id = ?", beta.employeeId());
+        jdbc.update("update employees set active = false, deactivated_at = now() where id = ?", beta.employeeId());
         search(hr, Map.of("q", beta.employeeNumber().toLowerCase(), "types", "EMPLOYEE"))
                 .andExpect(jsonPath("$.groups.length()").value(0));
         search(hr, Map.of("q", tag, "types", "EMPLOYEE"))

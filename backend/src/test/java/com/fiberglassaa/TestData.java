@@ -17,6 +17,14 @@ public class TestData {
     public static final UUID DEFAULT_SCHEDULE = UUID.fromString("0193a000-0000-7000-8000-000000000001");
     public static final String PASSWORD = "correct-horse-42";
 
+    /**
+     * Test employees exist long before the days tests look at (days before an employee's record was created have no
+     * target), and inactive ones were deactivated when they were inserted ({@code DEACTIVATED} takes the active
+     * flag).
+     */
+    private static final String CREATED = "now() - interval '10 years'";
+    private static final String DEACTIVATED = "case when ? then null else now() end";
+
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
     private String passwordHash;
@@ -50,9 +58,9 @@ public class TestData {
         UUID employeeId = UUID.randomUUID();
         jdbc.update("""
                 insert into employees (id, user_id, employee_number, first_name, last_name, email, time_zone,
-                                       holiday_region, work_schedule_id, active)
-                values (?, ?, ?, 'Test', ?, ?, 'Europe/Berlin', 'DE-SN', ?, ?)""",
-                employeeId, userId, number, number, email, DEFAULT_SCHEDULE, active);
+                                       holiday_region, work_schedule_id, active, created_at, deactivated_at)
+                values (?, ?, ?, 'Test', ?, ?, 'Europe/Berlin', 'DE-SN', ?, ?, %s, %s)""".formatted(CREATED, DEACTIVATED),
+                employeeId, userId, number, number, email, DEFAULT_SCHEDULE, active, active);
         return new Account(userId, employeeId, number, email);
     }
 
@@ -74,8 +82,9 @@ public class TestData {
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 insert into employees (id, employee_number, first_name, last_name, time_zone, holiday_region,
-                                       work_schedule_id, active)
-                values (?, ?, 'Test', ?, 'Europe/Berlin', ?, ?, ?)""", id, number, number, region, scheduleId, active);
+                                       work_schedule_id, active, created_at, deactivated_at)
+                values (?, ?, 'Test', ?, 'Europe/Berlin', ?, ?, ?, %s, %s)""".formatted(CREATED, DEACTIVATED),
+                id, number, number, region, scheduleId, active, active);
         return id;
     }
 

@@ -222,6 +222,79 @@ class TimeCorrectionIntegrationTest extends AttendanceIntegrationTestBase {
     }
 
     @Test
+    void aCorrectionNeverLeavesARecordedBreakOutsideItsSession() throws Exception {
+        clock.setBerlin("2026-11-26T17:00");
+        String synced = api.sync(worker, located(WORK_START, "2026-11-24T07:00", site),
+                event(BREAK_START, "2026-11-24T12:00"), event(BREAK_END, "2026-11-24T12:30"),
+                located(WORK_STOP, "2026-11-24T16:00"));
+        UUID session = UUID.fromString(read(synced, "$.results[0].eventId"));
+        List<UUID> breakEvents = List.of(UUID.fromString(read(synced, "$.results[1].eventId")),
+                UUID.fromString(read(synced, "$.results[2].eventId")));
+        String bearer = api.employee(worker);
+
+        // A stop during the break or before it, and a start after the break began, are refused on the changed time.
+        for (String end : List.of("2026-11-24T12:15", "2026-11-24T11:00")) {
+            Map<String, Object> body = request("2026-11-24", session, "WRONG_TIMES", null, end, null, "OTHER");
+            api.postRaw(bearer, MINE + "/preview", body).andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.code").value("CORRECTION_INVALID"))
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("requested.endAt"))
+                    .andExpect(jsonPath("$.fieldErrors[0].code").value("INVALID"));
+            create(worker, body).andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.code").value("CORRECTION_INVALID"))
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("requested.endAt"));
+        }
+        create(worker, request("2026-11-24", session, "WRONG_TIMES", "2026-11-24T12:10", null, null, "OTHER"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("CORRECTION_INVALID"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("requested.startAt"));
+        assertThat(count("select count(*) from time_corrections where employee_id = ?", worker.employeeId())).isZero();
+        assertThat(breakEvents).allSatisfy(id -> assertThat(statusOf(id)).isEqualTo("ACCEPTED"));
+
+        // Stopping when the break ended keeps the break inside the session.
+        String created = create(worker, request("2026-11-24", session, "WRONG_TIMES", null, "2026-11-24T12:30", null,
+                "OTHER")).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        api.postRaw(api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE"), REVIEW + "/{id}/approve", Map.of(),
+                UUID.fromString(read(created, "$.id"))).andExpect(status().isOk());
+        assertThat(breakEvents).allSatisfy(id -> assertThat(statusOf(id)).isEqualTo("ACCEPTED"));
+        String day = api.day(worker, "2026-11-24");
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.workedMinutes")).isEqualTo(330 - 30);
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.breakMinutes")).isEqualTo(30);
+    }
+
+    @Test
+    void approvalChecksTheCorrectionAgainstEventsRecordedSinceItWasRequested() throws Exception {
+        clock.setBerlin("2026-11-26T17:00");
+        String synced = api.sync(worker, located(WORK_START, "2026-11-25T07:00", site),
+                located(WORK_STOP, "2026-11-25T16:00"));
+        UUID session = UUID.fromString(read(synced, "$.results[0].eventId"));
+        String created = create(worker, request("2026-11-25", session, "WRONG_TIMES", null, "2026-11-25T12:15", null,
+                "OTHER")).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        UUID correction = UUID.fromString(read(created, "$.id"));
+
+        // A phone that was offline sends the day's break afterwards; it fits the recorded session.
+        String late = api.sync(worker, event(BREAK_START, "2026-11-25T12:00"), event(BREAK_END, "2026-11-25T12:30"));
+        List<UUID> breakEvents = List.of(UUID.fromString(read(late, "$.results[0].eventId")),
+                UUID.fromString(read(late, "$.results[1].eventId")));
+        assertThat(breakEvents).allSatisfy(id -> assertThat(statusOf(id)).isEqualTo("ACCEPTED"));
+
+        api.postRaw(api.bearer(supervisor, "SUPERVISOR", "EMPLOYEE"), REVIEW + "/{id}/approve", Map.of(), correction)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("CORRECTION_INVALID"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("requested.endAt"));
+
+        // Nothing changed: the request still waits, the break still counts and the session still ends at 16:00.
+        assertThat(AttendanceTestClient.<String>read(api.fetch(api.employee(worker), MINE + "/{id}", correction),
+                "$.status")).isEqualTo("PENDING");
+        assertThat(breakEvents).allSatisfy(id -> assertThat(statusOf(id)).isEqualTo("ACCEPTED"));
+        String day = api.day(worker, "2026-11-25");
+        assertThat(AttendanceTestClient.<String>read(day, "$.sessions[0].endedAt"))
+                .isEqualTo(berlin("2026-11-25T16:00").toString());
+        assertThat(AttendanceTestClient.<Integer>read(day, "$.breakMinutes")).isEqualTo(30);
+        assertThat(count("select count(*) from audit_events where entity_id = ? and action = 'ATTENDANCE_CORRECTED'",
+                session)).isZero();
+    }
+
+    @Test
     void aForgottenSessionIsAdded() throws Exception {
         clock.setBerlin("2026-11-26T17:00");
         String created = create(worker, request("2026-11-25", null, "MISSING_START", "2026-11-25T08:00",
