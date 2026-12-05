@@ -52,6 +52,12 @@
     "description" : "Notification center and push device registration.",
     "name" : "Notifications"
   }, {
+    "description" : "Qualifications and certificates with expiry. Reading follows qualifications.read (self, team, all); qualifications.manage changes types and records.",
+    "name" : "Qualifications"
+  }, {
+    "description" : "Yearly safety instruction (§ 12 ArbSchG, DGUV Vorschrift 1) with a contact person, comprehension questions and a confirmation per employee. briefings.manage writes, publishes and exports; briefings.read (team, all) sees who confirmed.",
+    "name" : "Safety briefings"
+  }, {
     "description" : "Change history. Requires audit.read.",
     "name" : "Audit"
   }, {
@@ -2046,6 +2052,788 @@
         "tags" : [ "Auth" ]
       }
     },
+    "/api/v1/briefings" : {
+      "get" : {
+        "description" : "Managers see every status; readers published and archived briefings that reach someone in their scope, with counts for that scope. Filters: status, q (title), overdueOnly (published, past due, someone pending). Sort: updatedAt (default, newest first), dueOn, publishedAt, title, createdAt.",
+        "operationId" : "listBriefings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "overdueOnly",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseBriefingSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "List safety briefings",
+        "tags" : [ "Safety briefings" ]
+      },
+      "post" : {
+        "description" : "briefings.manage. The contact needs an employeeId or a name (VALIDATION_FAILED contactPerson). Each question marks its correct option by correctOptionId or correctOptionIndex; the server assigns IDs.",
+        "operationId" : "createBriefing",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BriefingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Create a briefing (draft)",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/attachments" : {
+      "post" : {
+        "description" : "briefings.manage. Part `file`: PDF only, at most 10 MB (DOCUMENT_TYPE_NOT_ALLOWED, DOCUMENT_TOO_LARGE). Pass the documentId as attachmentDocumentId.",
+        "operationId" : "uploadBriefingAttachment",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingAttachmentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Upload a PDF for a briefing",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}" : {
+      "get" : {
+        "description" : "Questions carry correctOptionId only for briefings.manage. NOT_FOUND for readers when it is a draft or reaches nobody in their scope.",
+        "operationId" : "getBriefing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Get a briefing",
+        "tags" : [ "Safety briefings" ]
+      },
+      "put" : {
+        "description" : "briefings.manage; version required. CONFLICT once published or when the version is outdated.",
+        "operationId" : "updateBriefing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BriefingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Edit a draft",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/archive" : {
+      "post" : {
+        "description" : "briefings.manage. Closes a draft or published briefing; nobody can confirm it any more.",
+        "operationId" : "archiveBriefing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Archive a briefing",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/attachment" : {
+      "get" : {
+        "description" : "Managers and readers who see the briefing. NOT_FOUND without an attachment. Audited.",
+        "operationId" : "getBriefingAttachment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The PDF"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Download the briefing's PDF",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/due-date" : {
+      "put" : {
+        "description" : "briefings.manage. Not in the past (VALIDATION_FAILED dueOn). CONFLICT unless published or when the version is outdated. The date-based reminders come again for the new date.",
+        "operationId" : "changeBriefingDueDate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BriefingDueDateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Move the due date of a published briefing",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/duplicate" : {
+      "post" : {
+        "description" : "briefings.manage. Same content, contact, audience, questions and attachment, for a manual new round.",
+        "operationId" : "duplicateBriefing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Copy a briefing as a new draft",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/publish" : {
+      "post" : {
+        "description" : "briefings.manage. The audience's active employees become recipients and are notified (generic push). VALIDATION_FAILED audience when that is nobody, dueOn when it has passed; CONFLICT unless it is a draft.",
+        "operationId" : "publishBriefing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Publish a draft",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/recipients" : {
+      "get" : {
+        "description" : "In the caller's scope. Filters: status, teamId (current members), overdueOnly, q (name or number). Sort: employee (default), status, confirmedAt.",
+        "operationId" : "listBriefingRecipients",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "PENDING", "CONFIRMED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "overdueOnly",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseBriefingRecipientResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Recipients and their confirmations",
+        "tags" : [ "Safety briefings" ]
+      },
+      "post" : {
+        "description" : "briefings.manage. Active employees only (VALIDATION_FAILED employeeIds); people already listed are skipped; new ones are notified. CONFLICT unless published.",
+        "operationId" : "addBriefingRecipients",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BriefingRecipientsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Add recipients to a published briefing",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/remind" : {
+      "post" : {
+        "description" : "briefings.manage. At most once an hour per briefing (CONFLICT otherwise); CONFLICT unless published.",
+        "operationId" : "remindBriefingRecipients",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BriefingRemindResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Remind pending recipients now",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
     "/api/v1/company-settings" : {
       "get" : {
         "operationId" : "getCompanySettings",
@@ -3592,6 +4380,112 @@
         "tags" : [ "Employees" ]
       }
     },
+    "/api/v1/employees/{employeeId}/qualifications" : {
+      "get" : {
+        "description" : "Expired first, then expiring soon, then valid. NOT_FOUND for an unknown employee, FORBIDDEN outside the caller's scope.",
+        "operationId" : "listEmployeeQualifications",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "One employee's qualifications",
+        "tags" : [ "Qualifications" ]
+      },
+      "post" : {
+        "description" : "qualifications.manage and employees.read for the employee. documentId: a QUALIFICATION document of this employee (VALIDATION_FAILED documentId INVALID otherwise). The server never fills in an expiry date.",
+        "operationId" : "createQualification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "employeeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QualificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Add a qualification to an employee",
+        "tags" : [ "Qualifications" ]
+      }
+    },
     "/api/v1/employees/{employeeId}/reset-password" : {
       "post" : {
         "description" : "Returns a one-time password; the employee must change it at next login.",
@@ -5115,6 +6009,213 @@
         "tags" : [ "Attendance" ]
       }
     },
+    "/api/v1/me/briefings" : {
+      "get" : {
+        "description" : "Published briefings the caller has to confirm or has confirmed (and archived ones they confirmed). Pending first by due date.",
+        "operationId" : "listMyBriefings",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "PENDING", "CONFIRMED" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyBriefingListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "My safety briefings",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/me/briefings/{briefingId}" : {
+      "get" : {
+        "description" : "Recipients only (NOT_FOUND otherwise). No correct answers.",
+        "operationId" : "getMyBriefing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyBriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Read a briefing",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/me/briefings/{briefingId}/attachment" : {
+      "get" : {
+        "description" : "Recipients only; NOT_FOUND without an attachment. Audited.",
+        "operationId" : "getMyBriefingAttachment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The PDF"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Download a briefing's PDF",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/me/briefings/{briefingId}/confirm" : {
+      "post" : {
+        "description" : "One answer per question (empty without questions). Wrong or missing answers: VALIDATION_FAILED with one fieldError {field: \"answers.<questionId>\", code: INCORRECT} per question; every try counts in attempts. Confirming again returns 200 unchanged. CONFLICT when archived. Audited (BRIEFING_CONFIRMED).",
+        "operationId" : "confirmMyBriefing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BriefingConfirmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyBriefingDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Confirm a briefing",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
     "/api/v1/me/devices/{deviceId}" : {
       "delete" : {
         "operationId" : "unregisterMyDevice",
@@ -6048,6 +7149,46 @@
         },
         "summary" : "Update language and notification preferences",
         "tags" : [ "Me" ]
+      }
+    },
+    "/api/v1/me/qualifications" : {
+      "get" : {
+        "description" : "Read-only. Expired first, then expiring soon, then valid; each by expiry date. The certificate opens with GET /documents/{documentId}/content.",
+        "operationId" : "listMyQualifications",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "My qualifications",
+        "tags" : [ "Qualifications" ]
       }
     },
     "/api/v1/me/sessions" : {
@@ -7234,6 +8375,564 @@
         },
         "summary" : "Update a public holiday",
         "tags" : [ "Public holidays" ]
+      }
+    },
+    "/api/v1/qualification-types" : {
+      "get" : {
+        "description" : "By name. Needs qualifications.read (team or all) or qualifications.manage.",
+        "operationId" : "listQualificationTypes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "includeInactive",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/QualificationTypeResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "List qualification types",
+        "tags" : [ "Qualifications" ]
+      },
+      "post" : {
+        "description" : "qualifications.manage. CONFLICT when another type has the same name (ignoring case).",
+        "operationId" : "createQualificationType",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QualificationTypeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationTypeResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Create a qualification type",
+        "tags" : [ "Qualifications" ]
+      }
+    },
+    "/api/v1/qualification-types/{typeId}" : {
+      "delete" : {
+        "description" : "qualifications.manage. CONFLICT while records of the type exist (inUse): deactivate it instead.",
+        "operationId" : "deleteQualificationType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "typeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Delete an unused qualification type",
+        "tags" : [ "Qualifications" ]
+      },
+      "put" : {
+        "description" : "qualifications.manage; version required. CONFLICT on an outdated version or a taken name.",
+        "operationId" : "updateQualificationType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "typeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QualificationTypeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationTypeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Update a qualification type",
+        "tags" : [ "Qualifications" ]
+      }
+    },
+    "/api/v1/qualifications" : {
+      "get" : {
+        "description" : "Records of employees in the caller's scope (qualifications.read team or all; managers also everyone they read with employees.read). Filters: employeeId, teamId, typeId, status, q (name, employee number, type, certificate number, issuer). Sort: expiresOn (default, ascending, no expiry last), employee, type.",
+        "operationId" : "listQualifications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "employeeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "description" : "VALID; EXPIRING_SOON from expiresOn minus the type's reminderDays; EXPIRED after expiresOn.",
+            "enum" : [ "VALID", "EXPIRING_SOON", "EXPIRED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseQualificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "List qualification records",
+        "tags" : [ "Qualifications" ]
+      }
+    },
+    "/api/v1/qualifications/matrix" : {
+      "get" : {
+        "description" : "A page of active employees in scope, by name (q searches name, number and email), with one cell per type they have a record of. types lists the active types with records in scope, or every active type with allTypes=true.",
+        "operationId" : "getQualificationMatrix",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "allTypes",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationMatrixResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Employees × qualification types",
+        "tags" : [ "Qualifications" ]
+      }
+    },
+    "/api/v1/qualifications/summary" : {
+      "get" : {
+        "description" : "For each active employee in scope and each active type, the current record (latest expiry) counts once. Optional teamId.",
+        "operationId" : "getQualificationSummary",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Counts by status",
+        "tags" : [ "Qualifications" ]
+      }
+    },
+    "/api/v1/qualifications/{qualificationId}" : {
+      "delete" : {
+        "description" : "qualifications.manage. The certificate stays in the employee's documents.",
+        "operationId" : "deleteQualification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "qualificationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Delete a qualification",
+        "tags" : [ "Qualifications" ]
+      },
+      "put" : {
+        "description" : "qualifications.manage; version required. A changed expiry date resets its reminders.",
+        "operationId" : "updateQualification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "qualificationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QualificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QualificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Update a qualification",
+        "tags" : [ "Qualifications" ]
       }
     },
     "/api/v1/reports/approval-weeks" : {
@@ -11362,6 +13061,520 @@
         },
         "required" : [ "startedAt" ]
       },
+      "BriefingAnswer" : {
+        "type" : "object",
+        "properties" : {
+          "optionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "optionId", "questionId" ]
+      },
+      "BriefingAttachmentResponse" : {
+        "type" : "object",
+        "description" : "A PDF attached to a briefing.",
+        "properties" : {
+          "documentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Pass it as attachmentDocumentId."
+          },
+          "fileName" : {
+            "type" : "string",
+            "example" : "Unterweisung-2026.pdf"
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 482113
+          }
+        },
+        "required" : [ "documentId", "fileName", "sizeBytes" ]
+      },
+      "BriefingAudienceRequest" : {
+        "type" : "object",
+        "description" : "Who gets the briefing when it is published: active employees of the audience at that moment.",
+        "properties" : {
+          "employeeIds" : {
+            "type" : "array",
+            "description" : "EMPLOYEES only.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0
+          },
+          "teamIds" : {
+            "type" : "array",
+            "description" : "TEAMS only.",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "BriefingAudienceResponse" : {
+        "type" : "object",
+        "description" : "The audience as defined (teams and employees as they are now).",
+        "properties" : {
+          "employees" : {
+            "type" : "array",
+            "description" : "EMPLOYEES only.",
+            "items" : {
+              "$ref" : "#/components/schemas/EmployeeRef"
+            }
+          },
+          "teams" : {
+            "type" : "array",
+            "description" : "TEAMS only.",
+            "items" : {
+              "$ref" : "#/components/schemas/IdName"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "BriefingConfirmRequest" : {
+        "type" : "object",
+        "description" : "One answer per question; empty or absent when the briefing has no questions.",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingAnswer"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          }
+        }
+      },
+      "BriefingContactRequest" : {
+        "type" : "object",
+        "description" : "Who answers questions about the briefing: an employee, a name, or both (at least one).",
+        "properties" : {
+          "employeeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Markus Vogel",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+49 151 5550104",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        }
+      },
+      "BriefingContactResponse" : {
+        "type" : "object",
+        "properties" : {
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BriefingDetailResponse" : {
+        "type" : "object",
+        "description" : "A briefing with its content: the summary fields plus content, contact, audience, questions and attachment.",
+        "properties" : {
+          "attachment" : {
+            "$ref" : "#/components/schemas/BriefingAttachmentResponse"
+          },
+          "audience" : {
+            "$ref" : "#/components/schemas/BriefingAudienceResponse"
+          },
+          "audienceType" : {
+            "type" : "string",
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
+          },
+          "confirmed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "contactPerson" : {
+            "$ref" : "#/components/schemas/BriefingContactResponse"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "createdBy" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nextRoundOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "overdue" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "previousBriefingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingQuestion"
+            }
+          },
+          "recipients" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repeatEveryMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "audience", "audienceType", "confirmed", "contactPerson", "content", "dueOn", "id", "overdue", "questions", "recipients", "status", "title", "updatedAt", "version" ]
+      },
+      "BriefingDueDateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "dueOn", "version" ]
+      },
+      "BriefingOption" : {
+        "type" : "object",
+        "description" : "One answer option of a comprehension question.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string",
+            "example" : "Stop work and secure the trench"
+          }
+        },
+        "required" : [ "id", "text" ]
+      },
+      "BriefingOptionRequest" : {
+        "type" : "object",
+        "description" : "An answer option. The server assigns new IDs; an id sent here only marks the correct option.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "BriefingQuestion" : {
+        "type" : "object",
+        "description" : "A comprehension question with 2 to 4 options.",
+        "properties" : {
+          "correctOptionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Only for callers with briefings.manage; never in /me responses."
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingOption"
+            }
+          },
+          "text" : {
+            "type" : "string",
+            "example" : "What do you do when a cable is damaged?"
+          }
+        },
+        "required" : [ "id", "options", "text" ]
+      },
+      "BriefingQuestionRequest" : {
+        "type" : "object",
+        "description" : "A comprehension question as written (a BriefingQuestion without server IDs). Mark the correct option with correctOptionId (the id of one of these options) or correctOptionIndex (0-based). The server assigns new IDs to the question and its options.",
+        "properties" : {
+          "correctOptionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "correctOptionIndex" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3,
+            "minimum" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ignored; the server assigns IDs."
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingOptionRequest"
+            },
+            "maxItems" : 4,
+            "minItems" : 2
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "options", "text" ]
+      },
+      "BriefingRecipientResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attempts" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Confirmation tries, wrong answers included.",
+            "example" : 1
+          },
+          "confirmedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED" ]
+          },
+          "team" : {
+            "$ref" : "#/components/schemas/IdName",
+            "description" : "The employee's current team."
+          }
+        },
+        "required" : [ "attempts", "employee", "overdue", "status" ]
+      },
+      "BriefingRecipientsRequest" : {
+        "type" : "object",
+        "description" : "Active employees to add to a published briefing (e.g. people who joined later).",
+        "properties" : {
+          "employeeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "employeeIds" ]
+      },
+      "BriefingRemindResponse" : {
+        "type" : "object",
+        "properties" : {
+          "notified" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Pending recipients reminded.",
+            "example" : 5
+          }
+        },
+        "required" : [ "notified" ]
+      },
+      "BriefingRequest" : {
+        "type" : "object",
+        "description" : "A safety briefing as written. Saved as a draft; publishing sends it.",
+        "properties" : {
+          "attachmentDocumentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A PDF uploaded with POST /briefings/attachments."
+          },
+          "audience" : {
+            "$ref" : "#/components/schemas/BriefingAudienceRequest"
+          },
+          "contactPerson" : {
+            "$ref" : "#/components/schemas/BriefingContactRequest"
+          },
+          "content" : {
+            "type" : "string",
+            "description" : "Plain text: paragraphs separated by a blank line, list lines starting with \"- \". No HTML; clients show it as text.",
+            "maxLength" : 20000,
+            "minLength" : 0
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Recipients confirm by this day (company time zone)."
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingQuestionRequest"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "repeatEveryMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Repeat automatically: a new round is published this many months after publishing.",
+            "example" : 12,
+            "maximum" : 36,
+            "minimum" : 1
+          },
+          "title" : {
+            "type" : "string",
+            "example" : "Annual safety instruction 2026",
+            "maxLength" : 160,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Required when updating: the version this edit is based on."
+          }
+        },
+        "required" : [ "audience", "contactPerson", "content", "dueOn", "title" ]
+      },
+      "BriefingSummaryResponse" : {
+        "type" : "object",
+        "description" : "A briefing in lists. Counts cover the recipients in the caller's scope (team readers see their teams' members only); zero for drafts.",
+        "properties" : {
+          "audienceType" : {
+            "type" : "string",
+            "enum" : [ "ALL", "TEAMS", "EMPLOYEES" ]
+          },
+          "confirmed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 19
+          },
+          "createdBy" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nextRoundOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "When the next round is published automatically (published, repeating, no successor yet)."
+          },
+          "overdue" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Pending after the due date (published briefings only).",
+            "example" : 2
+          },
+          "previousBriefingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "recipients" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 24
+          },
+          "repeatEveryMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "audienceType", "confirmed", "dueOn", "id", "overdue", "recipients", "status", "title", "updatedAt", "version" ]
+      },
       "CalendarHoliday" : {
         "type" : "object",
         "properties" : {
@@ -12459,7 +14672,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "REQUIRED", "INVALID_FORMAT", "TOO_SHORT", "TOO_LONG", "TOO_SMALL", "TOO_LARGE", "NOT_ALLOWED", "INVALID" ],
+            "enum" : [ "REQUIRED", "INVALID_FORMAT", "TOO_SHORT", "TOO_LONG", "TOO_SMALL", "TOO_LARGE", "NOT_ALLOWED", "INVALID", "INCORRECT", "TOO_MANY" ],
             "example" : "REQUIRED"
           },
           "field" : {
@@ -13557,6 +15770,161 @@
         },
         "required" : [ "challengeToken" ]
       },
+      "MyBriefingAttachment" : {
+        "type" : "object",
+        "description" : "The briefing's PDF; download it with GET /me/briefings/{id}/attachment.",
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "fileName", "sizeBytes" ]
+      },
+      "MyBriefingContact" : {
+        "type" : "object",
+        "description" : "Whom to ask about the briefing.",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "example" : "Markus Vogel"
+          },
+          "phone" : {
+            "type" : "string",
+            "example" : "+49 151 5550104"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "MyBriefingDetailResponse" : {
+        "type" : "object",
+        "description" : "A briefing to read and confirm: MyBriefingResponse plus content, contact, questions (without answers) and attachment.",
+        "properties" : {
+          "attachment" : {
+            "$ref" : "#/components/schemas/MyBriefingAttachment"
+          },
+          "confirmedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "contactPerson" : {
+            "$ref" : "#/components/schemas/MyBriefingContact"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "hasAttachment" : {
+            "type" : "boolean"
+          },
+          "hasQuestions" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MyBriefingQuestion"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "contactPerson", "content", "dueOn", "hasAttachment", "hasQuestions", "id", "overdue", "publishedAt", "questions", "status", "title" ]
+      },
+      "MyBriefingListResponse" : {
+        "type" : "object",
+        "description" : "Pending briefings first by due date, then confirmed ones, newest confirmation first.",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MyBriefingResponse"
+            }
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "MyBriefingQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingOption"
+            }
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "options", "text" ]
+      },
+      "MyBriefingResponse" : {
+        "type" : "object",
+        "description" : "A briefing the caller has to confirm or has confirmed.",
+        "properties" : {
+          "confirmedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "hasAttachment" : {
+            "type" : "boolean"
+          },
+          "hasQuestions" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "overdue" : {
+            "type" : "boolean",
+            "description" : "PENDING after the due date."
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "dueOn", "hasAttachment", "hasQuestions", "id", "overdue", "publishedAt", "status", "title" ]
+      },
       "NotificationPreferences" : {
         "type" : "object",
         "description" : "Which notifications the employee wants (Profile · Notification preferences).",
@@ -13633,7 +16001,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "LEAVE_APPROVED", "LEAVE_REJECTED", "CORRECTION_APPROVED", "CORRECTION_REJECTED", "MISSED_CLOCK_OUT", "ANNOUNCEMENT", "TEAM_UPDATE", "SYNC_PROBLEM", "WEEK_CLARIFICATION_REQUESTED" ]
+            "enum" : [ "LEAVE_APPROVED", "LEAVE_REJECTED", "CORRECTION_APPROVED", "CORRECTION_REJECTED", "MISSED_CLOCK_OUT", "ANNOUNCEMENT", "TEAM_UPDATE", "SYNC_PROBLEM", "WEEK_CLARIFICATION_REQUESTED", "QUALIFICATION_EXPIRING", "QUALIFICATION_EXPIRED", "BRIEFING_ASSIGNED", "BRIEFING_REMINDER" ]
           }
         },
         "required" : [ "createdAt", "id", "params", "target", "type" ]
@@ -13654,7 +16022,7 @@
           },
           "screen" : {
             "type" : "string",
-            "enum" : [ "LEAVE_REQUEST", "TIME_CORRECTION", "DAY", "HOME", "ANNOUNCEMENT" ]
+            "enum" : [ "LEAVE_REQUEST", "TIME_CORRECTION", "DAY", "HOME", "ANNOUNCEMENT", "BRIEFING", "QUALIFICATIONS" ]
           }
         },
         "required" : [ "screen" ]
@@ -13942,6 +16310,72 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseBriefingRecipientResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingRecipientResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseBriefingSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BriefingSummaryResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseEmployeeDocumentResponse" : {
         "type" : "object",
         "properties" : {
@@ -14180,6 +16614,39 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PublishedAnnouncementResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseQualificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QualificationResponse"
             }
           },
           "page" : {
@@ -14864,6 +17331,321 @@
           }
         },
         "required" : [ "audience", "body", "confirmationRequested", "confirmedCount", "createdAt", "deliveredCount", "employees", "id", "priority", "publishedBy", "readCount", "recipientCount", "status", "teams", "title", "updatedAt", "version" ]
+      },
+      "QualificationListResponse" : {
+        "type" : "object",
+        "description" : "One employee's qualifications: expired first, then expiring soon, then valid; each by expiry date (no expiry last), then type name.",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QualificationResponse"
+            }
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "QualificationMatrixCell" : {
+        "type" : "object",
+        "properties" : {
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "qualificationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "VALID; EXPIRING_SOON from expiresOn minus the type's reminderDays; EXPIRED after expiresOn.",
+            "enum" : [ "VALID", "EXPIRING_SOON", "EXPIRED" ]
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "qualificationId", "status", "typeId" ]
+      },
+      "QualificationMatrixResponse" : {
+        "type" : "object",
+        "description" : "Active employees in the caller's scope (a page, by name) against qualification types.",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QualificationMatrixRow"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based page index.",
+            "example" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 20
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 57
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 3
+          },
+          "types" : {
+            "type" : "array",
+            "description" : "Active types with at least one record in scope, or every active type with allTypes=true; by name.",
+            "items" : {
+              "$ref" : "#/components/schemas/IdName"
+            }
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages", "types" ]
+      },
+      "QualificationMatrixRow" : {
+        "type" : "object",
+        "properties" : {
+          "cells" : {
+            "type" : "array",
+            "description" : "One cell per listed type the employee has a record of; a missing cell means none.",
+            "items" : {
+              "$ref" : "#/components/schemas/QualificationMatrixCell"
+            }
+          },
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "team" : {
+            "$ref" : "#/components/schemas/IdName"
+          }
+        },
+        "required" : [ "cells", "employee" ]
+      },
+      "QualificationRequest" : {
+        "type" : "object",
+        "description" : "A qualification record of an employee.",
+        "properties" : {
+          "certificateNumber" : {
+            "type" : "string",
+            "example" : "EH-2026-0412",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "documentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The certificate: a document of this employee with category QUALIFICATION, uploaded first through POST /employees/{employeeId}/documents."
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "On or after issuedOn. Absent: the qualification does not expire."
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "issuer" : {
+            "type" : "string",
+            "example" : "DRK Kreisverband Leipzig",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "An active type for new records; an update may keep a type that was deactivated since."
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Required when updating: the version this edit is based on."
+          }
+        },
+        "required" : [ "issuedOn", "typeId" ]
+      },
+      "QualificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "certificateNumber" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "daysUntilExpiry" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days from the employee's today to expiresOn; negative when expired, absent without expiresOn.",
+            "example" : 42
+          },
+          "documentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The certificate; open it with GET /documents/{documentId}/content."
+          },
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeRef"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "issuer" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "VALID; EXPIRING_SOON from expiresOn minus the type's reminderDays; EXPIRED after expiresOn.",
+            "enum" : [ "VALID", "EXPIRING_SOON", "EXPIRED" ]
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/IdName",
+            "description" : "The qualification type."
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "createdAt", "employee", "id", "issuedOn", "status", "type", "updatedAt", "version" ]
+      },
+      "QualificationSummaryResponse" : {
+        "type" : "object",
+        "description" : "Counts in the caller's scope: for each active employee and active type the current record (the one with the latest expiry), so a renewed certificate no longer counts as expired.",
+        "properties" : {
+          "employeesWithIssues" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Employees with at least one qualification expiring soon or expired.",
+            "example" : 4
+          },
+          "expired" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 1
+          },
+          "expiringSoon" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 3
+          },
+          "valid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 48
+          }
+        },
+        "required" : [ "employeesWithIssues", "expired", "expiringSoon", "valid" ]
+      },
+      "QualificationTypeRequest" : {
+        "type" : "object",
+        "description" : "A qualification type. The name is unique (ignoring case) among all types.",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Absent means true. Inactive types keep their records but get no new ones."
+          },
+          "defaultValidityMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Usual validity; the dashboard pre-fills the expiry date with it. The server never invents an expiry date.",
+            "example" : 24,
+            "maximum" : 240,
+            "minimum" : 1
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "First aider",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "reminderDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many days before the expiry date a qualification counts as EXPIRING_SOON. Absent means 30.",
+            "example" : 30,
+            "maximum" : 365,
+            "minimum" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Required when updating: the version this edit is based on."
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "QualificationTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "defaultValidityMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 24
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inUse" : {
+            "type" : "boolean",
+            "description" : "True when qualification records of this type exist; then it can't be deleted, only deactivated."
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "First aider"
+          },
+          "reminderDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "example" : 30
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "id", "inUse", "name", "reminderDays", "version" ]
       },
       "QuietHours" : {
         "type" : "object",

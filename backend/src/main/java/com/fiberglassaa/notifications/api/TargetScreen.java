@@ -5,5 +5,9 @@ public enum TargetScreen {
     TIME_CORRECTION,
     DAY,
     HOME,
-    ANNOUNCEMENT
+    ANNOUNCEMENT,
+    /** One safety briefing ({@code id}). */
+    BRIEFING,
+    /** The employee's qualification list. */
+    QUALIFICATIONS
 }
