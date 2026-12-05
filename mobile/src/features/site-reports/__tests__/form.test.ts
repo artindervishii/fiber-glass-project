@@ -2,10 +2,12 @@ import {
   contentKey,
   draftErrors,
   emptyQuantity,
+  firstMarkedField,
   formatDecimal,
   formFromReport,
   parseDecimal,
   parseTemperature,
+  rowAnchor,
   rowField,
   serverFieldErrors,
   submitErrors,
@@ -126,6 +128,32 @@ describe('validation', () => {
     const errors = draftErrors({ ...blank, quantities: [zero, huge] });
     expect(errors[rowField(zero.key, 'quantity')]).toBe('TOO_SMALL');
     expect(errors[rowField(huge.key, 'quantity')]).toBe('TOO_LARGE');
+  });
+});
+
+describe('firstMarkedField', () => {
+  it('finds the topmost marked field in the order the editor shows them', () => {
+    const first = row({ activity: 'Cable' });
+    const second = row({ activity: 'Duct' });
+    const form: SiteReportForm = { ...blank, quantities: [first, second] };
+    expect(firstMarkedField({}, form)).toBeNull();
+    expect(firstMarkedField({ photos: 'TOO_MANY', notes: 'TOO_LONG' }, form)).toBe('notes');
+    expect(firstMarkedField({ incidents: 'TOO_LONG', quantities: 'TOO_MANY' }, form)).toBe('quantities');
+    expect(
+      firstMarkedField(
+        {
+          quantities: 'TOO_MANY',
+          [rowField(second.key, 'unit')]: 'REQUIRED',
+          [rowField(first.key, 'quantity')]: 'INVALID',
+        },
+        form,
+      ),
+    ).toBe(rowAnchor(first.key));
+    expect(
+      firstMarkedField({ [rowField(first.key, 'unit')]: 'REQUIRED', workPerformed: 'REQUIRED' }, form),
+    ).toBe('workPerformed');
+    // The temperature sits in the weather section.
+    expect(firstMarkedField({ workPerformed: 'REQUIRED', temperature: 'TOO_LARGE' }, form)).toBe('weather');
   });
 });
 

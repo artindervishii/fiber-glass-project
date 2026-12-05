@@ -34,6 +34,11 @@ jest.mock('@/features/leave/certificates/pickers', () => ({
   PickerPermissionError: class PickerPermissionError extends Error {},
 }));
 jest.mock('@/features/leave/certificates/uploader', () => ({ accessToken: jest.fn(async () => 'token') }));
+// Measuring and scrolling are native; the tests check which field the editor asks to bring into view.
+const mockScrollTo = jest.fn();
+jest.mock('../useFieldAnchors', () => ({
+  useFieldAnchors: () => ({ anchor: () => () => undefined, scrollTo: mockScrollTo }),
+}));
 
 const ID = 'c0000000-0000-4000-8000-000000000001';
 const PATH = `/api/v1/me/site-reports/${ID}`;
@@ -76,6 +81,7 @@ beforeEach(() => {
   setDatabaseForTests(db);
   setOnline(true);
   useToastStore.setState({ current: null, queue: [] });
+  mockScrollTo.mockClear();
   useSessionStore.setState({
     status: 'signedIn',
     user: { id: 'user-1', displayName: 'Markus Vogel', language: 'en' },
@@ -138,12 +144,15 @@ describe('site report editor', () => {
     await fireEvent.press(await screen.findByTestId('site-report-submit'));
     expect(screen.getByTestId('site-report-invalid')).toBeTruthy();
     expect(screen.getByTestId('site-report-weather-error')).toBeTruthy();
+    // The topmost marked field is brought into view, once.
+    expect(mockScrollTo.mock.calls).toEqual([['weather']]);
     expect(screen.queryByTestId('site-report-submit-dialog')).toBeNull();
     expect(server.count(`POST ${PATH}/submit`)).toBe(0);
 
     await fireEvent.press(screen.getByTestId('site-report-weather-RAIN'));
     await fireEvent.changeText(screen.getByTestId('site-report-workPerformed'), 'Trench closed');
     expect(screen.queryByTestId('site-report-weather-error')).toBeNull();
+    expect(mockScrollTo).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByTestId('site-report-submit'));
     await fireEvent.press(await screen.findByTestId('site-report-submit-dialog-confirm'));
 
@@ -157,7 +166,34 @@ describe('site report editor', () => {
       workPerformed: 'Trench closed',
     });
     expect(screen.queryByTestId('site-report-save')).toBeNull();
+    expect(mockScrollTo).toHaveBeenCalledTimes(1);
   }, 15_000);
+
+  it('brings the field the server marked into view when it refuses the submit', async () => {
+    installFetch({
+      [`GET ${PATH}`]: () =>
+        jsonResponse(200, report({ weather: { condition: 'RAIN' }, workPerformed: 'Trench closed' })),
+      [SUGGESTIONS]: () => jsonResponse(200, { items: [] }),
+      [`PUT ${PATH}`]: async (request) =>
+        jsonResponse(200, report({ ...(await body(request)), version: 2 } as Partial<SiteReportResponse>)),
+      [`POST ${PATH}/submit`]: () =>
+        jsonResponse(400, {
+          type: 'about:blank',
+          title: 'Validation failed',
+          status: 400,
+          code: 'VALIDATION_FAILED',
+          reference: 'REF-7',
+          fieldErrors: [{ field: 'notes', code: 'TOO_LONG' }],
+        }),
+    });
+    await renderScreen(<SiteReportEditorScreen id={ID} />);
+
+    await fireEvent.press(await screen.findByTestId('site-report-submit'));
+    await fireEvent.press(await screen.findByTestId('site-report-submit-dialog-confirm'));
+
+    expect(await screen.findByTestId('site-report-invalid')).toBeTruthy();
+    await waitFor(() => expect(mockScrollTo.mock.calls).toEqual([['notes']]));
+  });
 
   it('keeps text typed offline on the phone and brings it back when the report opens again', async () => {
     const server = installFetch({

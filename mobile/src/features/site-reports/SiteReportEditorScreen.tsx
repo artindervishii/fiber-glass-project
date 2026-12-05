@@ -2,9 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { CircleCheck, CloudOff, History, Info, Send, TriangleAlert } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ScrollView } from 'react-native';
 
 import { isApiError, useErrorMessage } from '@/api';
 import {
@@ -32,9 +32,10 @@ import { fetchSiteReport, siteReportKeys, useActivitySuggestions, useSiteReport 
 import { CrewSection, Section, TextSection, WeatherSection } from './components/EditorSections';
 import { PhotosSection } from './components/PhotosSection';
 import { QuantitiesSection } from './components/QuantitiesSection';
-import { formatDecimal } from './form';
+import { firstMarkedField, formatDecimal } from './form';
 import { reportChip, reportDateText } from './presentation';
 import type { SiteReportResponse } from './types';
+import { useFieldAnchors } from './useFieldAnchors';
 import { useSiteReportEditor, type SaveState } from './useSiteReportEditor';
 
 /** One daily site report: the editor while it is a draft, read-only once submitted. */
@@ -128,6 +129,7 @@ function saveStateText(state: SaveState, t: TFunction<'siteReports'>, timeZone?:
 
 function DraftEditor({ report }: { report: SiteReportResponse }) {
   const router = useRouter();
+  const theme = useTheme();
   const client = useQueryClient();
   const userId = useCurrentUser()?.id;
   const { t } = useTranslation('siteReports');
@@ -136,6 +138,10 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
   const timeZone = useMyProfile().data?.timeZone;
   const online = useOfflineStore((s) => s.online);
   const editor = useSiteReportEditor(report, language);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { anchor, scrollTo } = useFieldAnchors(scrollRef, theme.space[16]);
+  // Set when a submit is checked; once its marks are on screen, the topmost one is scrolled into view.
+  const scrollToMark = useRef(false);
   const suggestions = useActivitySuggestions(report.jobSite.id).data ?? [];
   const [confirming, setConfirming] = useState(false);
   const [submitTried, setSubmitTried] = useState(false);
@@ -143,6 +149,13 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
   const { form, errors, update } = editor;
   const hasErrors = Object.keys(errors).length > 0;
   const saveLine = saveStateText(editor.saveState, t, timeZone);
+
+  useEffect(() => {
+    const marked = firstMarkedField(errors, form);
+    if (!scrollToMark.current || !marked) return;
+    scrollToMark.current = false;
+    scrollTo(marked);
+  }, [errors, form, scrollTo]);
 
   const reloadAfterPhotos = async () => {
     try {
@@ -168,11 +181,18 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
 
   const askSubmit = () => {
     setSubmitTried(true);
-    if (editor.validate('submit')) setConfirming(true);
+    scrollToMark.current = true;
+    if (editor.validate('submit')) {
+      scrollToMark.current = false;
+      setConfirming(true);
+    }
   };
 
   const submit = async () => {
+    // The server's field errors arrive with the result; the effect scrolls once they are marked.
+    scrollToMark.current = true;
     const result = await editor.submit();
+    if (result !== 'invalid') scrollToMark.current = false;
     setConfirming(false);
     if (result === 'submitted') showToast({ tone: 'success', message: t('submit.done') });
     else if (result === 'failed' && !isConflict(editor.lastError())) {
@@ -193,6 +213,7 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
   return (
     <Screen
       header={<ScreenHeader title={t('editorTitle')} onBack={() => router.back()} />}
+      scrollRef={scrollRef}
       footer={
         <>
           {submitTried && hasErrors ? (
@@ -272,21 +293,33 @@ function DraftEditor({ report }: { report: SiteReportResponse }) {
         />
       ) : null}
 
-      <WeatherSection form={form} errors={errors} update={update} />
+      {/* Each field's place, so a failed submit can bring the topmost marked one into view. */}
+      <View ref={anchor('weather')} collapsable={false}>
+        <WeatherSection form={form} errors={errors} update={update} />
+      </View>
       <CrewSection crew={report.crew} totalMinutes={report.crewWorkedMinutes} timeZone={timeZone} />
-      <TextSection field="workPerformed" form={form} errors={errors} update={update} />
-      <QuantitiesSection
-        form={form}
-        errors={errors}
-        update={update}
-        suggestions={suggestions}
-        language={language}
-      />
+      <View ref={anchor('workPerformed')} collapsable={false}>
+        <TextSection field="workPerformed" form={form} errors={errors} update={update} />
+      </View>
+      <View ref={anchor('quantities')} collapsable={false}>
+        <QuantitiesSection
+          form={form}
+          errors={errors}
+          update={update}
+          suggestions={suggestions}
+          language={language}
+          anchor={anchor}
+        />
+      </View>
       {/* A single field's label is its heading; the groups above and below have section titles. */}
-      <TextSection field="obstructions" form={form} errors={errors} update={update} />
-      <TextSection field="incidents" form={form} errors={errors} update={update} />
-      <TextSection field="notes" form={form} errors={errors} update={update} />
-      <PhotosSection report={report} editable errors={errors} onChanged={reloadAfterPhotos} />
+      {(['obstructions', 'incidents', 'notes'] as const).map((field) => (
+        <View key={field} ref={anchor(field)} collapsable={false}>
+          <TextSection field={field} form={form} errors={errors} update={update} />
+        </View>
+      ))}
+      <View ref={anchor('photos')} collapsable={false}>
+        <PhotosSection report={report} editable errors={errors} onChanged={reloadAfterPhotos} />
+      </View>
 
       <ConfirmDialog
         visible={confirming}

@@ -55,6 +55,27 @@ export type FormErrors = Readonly<Record<string, FormErrorCode>>;
 
 export const rowField = (key: string, part: 'activity' | 'quantity' | 'unit') => `quantity.${key}.${part}`;
 
+/** Name of a quantity row's place on the screen (see `firstMarkedField`). */
+export const rowAnchor = (key: string) => `quantity.${key}`;
+
+const ROW_PARTS = ['activity', 'quantity', 'unit'] as const;
+const FIELDS_BELOW_QUANTITIES = ['obstructions', 'incidents', 'notes', 'photos'] as const;
+
+/**
+ * The topmost marked field in screen order, as the name of its place on the screen: `weather` (with the
+ * temperature), `workPerformed`, a quantity row (`rowAnchor`), `quantities`, `obstructions`, `incidents`,
+ * `notes` or `photos`. Null without a marked field.
+ */
+export function firstMarkedField(errors: FormErrors, form: SiteReportForm): string | null {
+  const marked = (field: string) => errors[field] !== undefined;
+  if (marked('weather') || marked('temperature')) return 'weather';
+  if (marked('workPerformed')) return 'workPerformed';
+  const row = form.quantities.find((item) => ROW_PARTS.some((part) => marked(rowField(item.key, part))));
+  if (row) return rowAnchor(row.key);
+  if (marked('quantities')) return 'quantities';
+  return FIELDS_BELOW_QUANTITIES.find(marked) ?? null;
+}
+
 let rowCounter = 0;
 export function emptyQuantity(): QuantityDraft {
   rowCounter += 1;

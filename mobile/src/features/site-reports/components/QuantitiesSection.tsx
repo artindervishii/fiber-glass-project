@@ -1,5 +1,5 @@
 import { ChevronDown, Plus, Trash2 } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ComponentRef, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -21,6 +21,7 @@ import {
   decimalSeparator,
   emptyQuantity,
   LIMITS,
+  rowAnchor,
   rowField,
   type FormErrors,
   type QuantityDraft,
@@ -37,10 +38,19 @@ export interface QuantitiesSectionProps {
   update: (change: Partial<SiteReportForm>, clears?: string[]) => void;
   suggestions: readonly string[];
   language?: Language;
+  /** Registers each row's place on the screen (`rowAnchor`), so the editor can scroll to a marked row. */
+  anchor?: (name: string) => Ref<ComponentRef<typeof View>>;
 }
 
 /** Quantities: activity (with the project's usual ones), amount with the language's separator, and a unit. */
-export function QuantitiesSection({ form, errors, update, suggestions, language }: QuantitiesSectionProps) {
+export function QuantitiesSection({
+  form,
+  errors,
+  update,
+  suggestions,
+  language,
+  anchor,
+}: QuantitiesSectionProps) {
   const { t } = useTranslation('siteReports');
   const fieldError = useFieldError();
   const [unitFor, setUnitFor] = useState<string | null>(null);
@@ -65,17 +75,18 @@ export function QuantitiesSection({ form, errors, update, suggestions, language 
   return (
     <Section title={t('quantities.title')} testID="site-report-quantities">
       {rows.map((row, index) => (
-        <QuantityRow
-          key={row.key}
-          row={row}
-          index={index}
-          errors={errors}
-          suggestions={suggestions}
-          language={language}
-          onChange={(change, part) => changeRow(row.key, change, part)}
-          onPickUnit={() => setUnitFor(row.key)}
-          onRemove={() => removeRow(row.key)}
-        />
+        <View key={row.key} ref={anchor?.(rowAnchor(row.key))} collapsable={false}>
+          <QuantityRow
+            row={row}
+            index={index}
+            errors={errors}
+            suggestions={suggestions}
+            language={language}
+            onChange={(change, part) => changeRow(row.key, change, part)}
+            onPickUnit={() => setUnitFor(row.key)}
+            onRemove={() => removeRow(row.key)}
+          />
+        </View>
       ))}
       <FieldMessage message={fieldError(errors.quantities)} testID="site-report-quantities-error" />
       {full ? (
