@@ -443,6 +443,48 @@ describe('site report', () => {
     expect(screen.queryByRole('button', { name: 'Reopen' })).not.toBeInTheDocument();
   });
 
+  it('lists the submission and the reopening in the order they happened', async () => {
+    const office = { id: 'e-9005', employeeNumber: 'FG-9005', displayName: 'Admin Office' };
+    const headerLines = async () => {
+      const first = await screen.findByText(/Written by Markus Vogel/);
+      return [...first.parentElement!.children].map((line) => line.textContent);
+    };
+
+    // Reopened and sent in again within the same minute: the instants decide the order, not the minutes shown.
+    serve({
+      '/api/v1/site-reports/{reportId}': reply({
+        ...report,
+        reopenedBy: office,
+        reopenedAt: '2026-12-05T06:56:10Z',
+        submittedAt: '2026-12-05T06:56:40Z',
+      }),
+    });
+    const { unmount } = renderAs(supervisor, <SiteReportPage id="r-1" />);
+    expect(await headerLines()).toEqual([
+      'FTTH Leipzig-Gohlis · Thu, 3 Dec 2026 · Written by Markus Vogel',
+      'Reopened by Admin Office · Sat, 5 Dec 2026 · 07:56',
+      'Submitted again by Markus Vogel · Sat, 5 Dec 2026 · 07:56',
+    ]);
+    unmount();
+
+    // Reopened and not sent in yet: the backend keeps the earlier submission, which comes first.
+    serve({
+      '/api/v1/site-reports/{reportId}': reply({
+        ...report,
+        status: 'DRAFT',
+        reopenedBy: office,
+        reopenedAt: '2026-12-05T06:56:10Z',
+      }),
+    });
+    renderAs(supervisor, <SiteReportPage id="r-1" />);
+    expect(await headerLines()).toEqual([
+      'FTTH Leipzig-Gohlis · Thu, 3 Dec 2026 · Written by Markus Vogel',
+      'Submitted by Markus Vogel · Thu, 3 Dec 2026 · 16:40',
+      'Reopened by Admin Office · Sat, 5 Dec 2026 · 07:56',
+    ]);
+    expect(screen.getByText('Reopened: back with the author')).toBeInTheDocument();
+  });
+
   it('says the report changed when someone else reopened it first', async () => {
     serve({ '/api/v1/site-reports/{reportId}': reply(report) });
     backend.POST.mockResolvedValue(problem(409, 'CONFLICT'));

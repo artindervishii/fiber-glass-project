@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { addDaysIso, type IsoDate, isIsoDate } from '@/components/date/dates';
 import type { StatusTone } from '@/components/feedback/StatusBadge';
-import type { SiteReportCoverageDay, SiteReportStatus, WeatherCondition } from './api';
+import type { SiteReportCoverageDay, SiteReportResponse, SiteReportStatus, WeatherCondition } from './api';
 
 /*
  * How the site report pages show what the backend returns: status and coverage markers, weather icons and the
@@ -83,4 +83,35 @@ export function coveragePeriod(week: IsoDate, span: CoverageSpan): { from: IsoDa
 /** Reads `?week=` (any day; it becomes that week's Monday); this week when missing or not a date. */
 export function weekParam(value: string | undefined, today: IsoDate): IsoDate {
   return mondayOf(value && isIsoDate(value) ? value : today);
+}
+
+/** A line of a report's header: who submitted or reopened it, and when. */
+export interface HistoryLine {
+  kind: 'SUBMITTED' | 'SUBMITTED_AGAIN' | 'REOPENED';
+  name: string;
+  at: string;
+}
+
+/**
+ * The report's last submission and last reopening, oldest first. The backend keeps the latest of each, so a
+ * submission after the reopening is the report sent in again; one before it is the submission that was reopened.
+ */
+export function reportHistory(
+  report: Pick<SiteReportResponse, 'submittedBy' | 'submittedAt' | 'reopenedBy' | 'reopenedAt'>,
+): HistoryLine[] {
+  const { submittedBy, submittedAt, reopenedBy, reopenedAt } = report;
+  const lines: HistoryLine[] = [];
+  const reopened = reopenedBy && reopenedAt ? Date.parse(reopenedAt) : undefined;
+  if (submittedBy && submittedAt) {
+    const again = reopened !== undefined && Date.parse(submittedAt) > reopened;
+    lines.push({
+      kind: again ? 'SUBMITTED_AGAIN' : 'SUBMITTED',
+      name: submittedBy.displayName,
+      at: submittedAt,
+    });
+  }
+  if (reopenedBy && reopenedAt) {
+    lines.push({ kind: 'REOPENED', name: reopenedBy.displayName, at: reopenedAt });
+  }
+  return lines.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }

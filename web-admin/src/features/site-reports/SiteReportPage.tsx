@@ -33,6 +33,13 @@ import {
 } from './api';
 import { IssueCallout, ReportStatus, WeatherLabel } from './parts';
 import { PhotoGrid } from './Photos';
+import { type HistoryLine, reportHistory } from './view';
+
+const HISTORY_TEXT = {
+  SUBMITTED: 'submittedBy',
+  SUBMITTED_AGAIN: 'submittedAgainBy',
+  REOPENED: 'reopenedBy',
+} as const satisfies Record<HistoryLine['kind'], string>;
 
 /** One site report as the office reads it: what the supervisor wrote, the crew from attendance, the photos. */
 export function SiteReportPage({ id }: { id: string }) {
@@ -160,22 +167,11 @@ function Report({
                 .filter(Boolean)
                 .join(' · ')}
             </span>
-            {report.submittedBy && report.submittedAt ? (
-              <span className="block">
-                {t('submittedBy', {
-                  name: report.submittedBy.displayName,
-                  moment: format.momentFull(report.submittedAt),
-                })}
+            {reportHistory(report).map(({ kind, name, at }) => (
+              <span key={kind} className="block">
+                {t(HISTORY_TEXT[kind], { name, moment: format.momentFull(at) })}
               </span>
-            ) : null}
-            {report.reopenedBy && report.reopenedAt ? (
-              <span className="block">
-                {t('reopenedBy', {
-                  name: report.reopenedBy.displayName,
-                  moment: format.momentFull(report.reopenedAt),
-                })}
-              </span>
-            ) : null}
+            ))}
           </>
         }
         actions={

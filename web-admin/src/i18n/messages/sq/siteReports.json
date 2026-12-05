@@ -125,6 +125,7 @@
     "writtenBy": "Shkruar nga {name}",
     "submittedBy": "Dorëzuar nga {name} · {moment}",
     "reopenedBy": "Rihapur nga {name} · {moment}",
+    "submittedAgainBy": "Dorëzuar sërish nga {name} · {moment}",
     "downloadPdf": "Shkarko PDF",
     "pdfName": "Raport kantieri {site} {date}.pdf",
     "downloadFailed": "PDF-ja nuk u shkarkua. {reason}",
