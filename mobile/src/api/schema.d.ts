@@ -775,6 +775,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/briefings/{briefingId}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the proof of instruction
+         * @description PDF (default; company name and logo, title, content version, contact person, due date) or CSV: per recipient name, number, team, status, confirmation time in the employee's time zone, attempts. Managers get every recipient, team readers their teams'. CONFLICT for a draft; VALIDATION_FAILED format INVALID for XLSX. Audited.
+         */
+        get: operations["getBriefingProof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/briefings/{briefingId}/publish": {
         parameters: {
             query?: never;
@@ -2583,6 +2603,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/qualifications/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export qualification records as CSV or XLSX
+         * @description The list's records with its filters and sort, all of them, as a download. qualifications.manage or qualifications.read with ALL scope (FORBIDDEN otherwise); format CSV (default) or XLSX (VALIDATION_FAILED format INVALID for PDF). No notes. Audited.
+         */
+        get: operations["exportQualifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/qualifications/matrix": {
         parameters: {
             query?: never;
@@ -3096,6 +3136,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site-reports/{reportId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a site report as PDF
+         * @description sitereports.read. Company name and logo, job site, date, weather, crew with hours, work, quantities, obstructions, incidents and photo thumbnails (HEIC photos by caption only). Times in the company time zone. Audited as an export.
+         */
+        get: operations["getSiteReportPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/site-reports/{reportId}/photos/{photoId}/content": {
         parameters: {
             query?: never;
@@ -3489,10 +3549,10 @@ export interface components {
         /** @description A dashboard alert for a reviewer (in-app only, no push). */
         AlertResponse: {
             /** @enum {string} */
-            category: "REQUESTS" | "ATTENDANCE" | "SYSTEM";
+            category: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | "COMPLIANCE";
             /** Format: date-time */
             createdAt: string;
-            /** @description The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED). */
+            /** @description The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED) and on BRIEFING_OVERDUE and SITE_REPORT_ISSUES. */
             employee?: components["schemas"]["EmployeeRef"];
             /** Format: uuid */
             id: string;
@@ -3509,22 +3569,22 @@ export interface components {
             resolvedAt?: string;
             target: components["schemas"]["AlertTarget"];
             /** @enum {string} */
-            type: "LEAVE_REQUEST_SUBMITTED" | "CORRECTION_SUBMITTED" | "ATTENDANCE_NEEDS_REVIEW" | "SYNC_PROBLEM" | "MISSED_CLOCK_OUT" | "WEEK_REOPENED" | "REPORT_EXPORT_READY" | "REPORT_EXPORT_FAILED";
+            type: "LEAVE_REQUEST_SUBMITTED" | "CORRECTION_SUBMITTED" | "ATTENDANCE_NEEDS_REVIEW" | "SYNC_PROBLEM" | "MISSED_CLOCK_OUT" | "WEEK_REOPENED" | "REPORT_EXPORT_READY" | "REPORT_EXPORT_FAILED" | "QUALIFICATION_EXPIRING" | "QUALIFICATION_EXPIRED" | "BRIEFING_OVERDUE" | "SITE_REPORT_ISSUES";
         };
         /** @description Where the alert leads in the dashboard. */
         AlertTarget: {
             /**
              * Format: date
-             * @description EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week.
+             * @description EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week; BRIEFING: the day the overdue alert was raised; SITE_REPORT: the report's date.
              */
             date?: string;
             /**
              * Format: uuid
-             * @description Leave request, correction or attendance event ID.
+             * @description Leave request, correction, attendance event, report export, qualification, briefing or site report ID.
              */
             id?: string;
             /** @enum {string} */
-            type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK" | "REPORT_EXPORT";
+            type: "LEAVE_REQUEST" | "TIME_CORRECTION" | "ATTENDANCE_EVENT" | "EMPLOYEE_DAY" | "EMPLOYEE_WEEK" | "REPORT_EXPORT" | "QUALIFICATION" | "BRIEFING" | "SITE_REPORT";
         };
         /** @description Who an announcement would reach if it were sent now ("24 employees · 23 devices reachable · 1 last seen yesterday"). Counts only. */
         AnnouncementAudiencePreview: {
@@ -4628,6 +4688,33 @@ export interface components {
              */
             workingNow: number;
         };
+        /** @description Qualifications and safety briefings within the caller's scope. The qualification counts are present when the caller reads others' qualifications (qualifications.read TEAM/ALL or qualifications.manage), the briefing counts with briefings.manage or briefings.read TEAM/ALL. */
+        DashboardCompliance: {
+            /**
+             * Format: int32
+             * @description Published briefings that still wait for at least one confirmation.
+             * @example 2
+             */
+            briefingsOpen?: number;
+            /**
+             * Format: int32
+             * @description Pending recipients of published briefings past their due date.
+             * @example 4
+             */
+            briefingsOverdueRecipients?: number;
+            /**
+             * Format: int32
+             * @description Current records that have expired.
+             * @example 1
+             */
+            qualificationsExpired?: number;
+            /**
+             * Format: int32
+             * @description Current records (one per active employee and active type) expiring soon.
+             * @example 3
+             */
+            qualificationsExpiringSoon?: number;
+        };
         /** @description Employees on approved leave, each on their own current day. */
         DashboardLeave: {
             /**
@@ -4642,7 +4729,7 @@ export interface components {
              */
             onLeaveToday: number;
         };
-        /** @description Counts for the dashboard start page, within the caller's scope. Each part is present only when the caller holds its permission with TEAM or ALL scope; expect the fields to grow with the design. */
+        /** @description Counts for the dashboard start page, within the caller's scope. Each part is present only when the caller holds its permission with TEAM or ALL scope (site reports: sitereports.read); expect the fields to grow with the design. */
         DashboardOverviewResponse: {
             /** @description attendance.read */
             attendance?: components["schemas"]["DashboardAttendance"];
@@ -4652,6 +4739,8 @@ export interface components {
              * @example 1
              */
             attendanceReviews?: number;
+            /** @description Qualifications and safety briefings: present when the caller may read either for others. */
+            compliance?: components["schemas"]["DashboardCompliance"];
             /**
              * Format: date-time
              * @example 2026-11-30T09:15:00Z
@@ -4683,6 +4772,23 @@ export interface components {
              * @example 4
              */
             pendingLeaveRequests?: number;
+            /** @description sitereports.read */
+            siteReports?: components["schemas"]["DashboardSiteReports"];
+        };
+        /** @description Daily site reports, by the company's calendar day (all job sites; teamId doesn't apply). */
+        DashboardSiteReports: {
+            /**
+             * Format: int32
+             * @description Job sites with crew yesterday but no submitted report for that day.
+             * @example 2
+             */
+            missingYesterday: number;
+            /**
+             * Format: int32
+             * @description Reports submitted today.
+             * @example 5
+             */
+            submittedToday: number;
         };
         /** @description Number of days in the period that carry each day status. */
         DayStatusCounts: {
@@ -8643,7 +8749,7 @@ export interface operations {
     listMyAlerts: {
         parameters: {
             query?: {
-                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | null;
+                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | "COMPLIANCE" | null;
                 unreadOnly?: boolean | null;
                 /** @description false: only alerts whose matter is still open. */
                 includeResolved?: boolean | null;
@@ -8692,7 +8798,7 @@ export interface operations {
     markAllMyAlertsRead: {
         parameters: {
             query?: {
-                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | null;
+                category?: "REQUESTS" | "ATTENDANCE" | "SYSTEM" | "COMPLIANCE" | null;
             };
             header?: never;
             path?: never;
@@ -10428,6 +10534,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BriefingDetailResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getBriefingProof: {
+        parameters: {
+            query?: {
+                format?: "PDF" | "CSV";
+            };
+            header?: never;
+            path: {
+                briefingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "text/csv": string;
                 };
             };
             /** @description Client error (see `code`). */
@@ -15437,6 +15586,54 @@ export interface operations {
             };
         };
     };
+    exportQualifications: {
+        parameters: {
+            query?: {
+                employeeId?: string | null;
+                teamId?: string | null;
+                typeId?: string | null;
+                status?: "VALID" | "EXPIRING_SOON" | "EXPIRED" | null;
+                q?: string | null;
+                format?: "CSV" | "XLSX";
+                /** @description Like the list: expiresOn (default), employee, type; e.g. employee,asc. */
+                sort?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "text/csv": string;
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     getQualificationMatrix: {
         parameters: {
             query?: {
@@ -17014,6 +17211,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteReportResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSiteReportPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Client error (see `code`). */

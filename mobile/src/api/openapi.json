@@ -123,7 +123,7 @@
           "required" : false,
           "schema" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "REQUESTS", "ATTENDANCE", "SYSTEM" ]
+            "enum" : [ "REQUESTS", "ATTENDANCE", "SYSTEM", "COMPLIANCE" ]
           }
         }, {
           "in" : "query",
@@ -218,7 +218,7 @@
           "required" : false,
           "schema" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "REQUESTS", "ATTENDANCE", "SYSTEM" ]
+            "enum" : [ "REQUESTS", "ATTENDANCE", "SYSTEM", "COMPLIANCE" ]
           }
         } ],
         "responses" : {
@@ -2569,6 +2569,70 @@
           }
         },
         "summary" : "Copy a briefing as a new draft",
+        "tags" : [ "Safety briefings" ]
+      }
+    },
+    "/api/v1/briefings/{briefingId}/proof" : {
+      "get" : {
+        "description" : "PDF (default; company name and logo, title, content version, contact person, due date) or CSV: per recipient name, number, team, status, confirmation time in the employee's time zone, attempts. Managers get every recipient, team readers their teams'. CONFLICT for a draft; VALIDATION_FAILED format INVALID for XLSX. Audited.",
+        "operationId" : "getBriefingProof",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "briefingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "PDF",
+            "enum" : [ "PDF", "CSV" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Download the proof of instruction",
         "tags" : [ "Safety briefings" ]
       }
     },
@@ -9243,6 +9307,112 @@
         "tags" : [ "Qualifications" ]
       }
     },
+    "/api/v1/qualifications/export" : {
+      "get" : {
+        "description" : "The list's records with its filters and sort, all of them, as a download. qualifications.manage or qualifications.read with ALL scope (FORBIDDEN otherwise); format CSV (default) or XLSX (VALIDATION_FAILED format INVALID for PDF). No notes. Audited.",
+        "operationId" : "exportQualifications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "employeeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "teamId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typeId",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "description" : "VALID; EXPIRING_SOON from expiresOn minus the type's reminderDays; EXPIRED after expiresOn.",
+            "enum" : [ "VALID", "EXPIRING_SOON", "EXPIRED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "CSV",
+            "enum" : [ "CSV", "XLSX" ]
+          }
+        }, {
+          "description" : "Like the list: expiresOn (default), employee, type; e.g. employee,asc.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Export qualification records as CSV or XLSX",
+        "tags" : [ "Qualifications" ]
+      }
+    },
     "/api/v1/qualifications/matrix" : {
       "get" : {
         "description" : "A page of active employees in scope, by name (q searches name, number and email), with one cell per type they have a record of. types lists the active types with records in scope, or every active type with allTypes=true.",
@@ -11430,6 +11600,56 @@
         "tags" : [ "Daily site reports" ]
       }
     },
+    "/api/v1/site-reports/{reportId}/pdf" : {
+      "get" : {
+        "description" : "sitereports.read. Company name and logo, job site, date, weather, crew with hours, work, quantities, obstructions, incidents and photo thumbnails (HEIC photos by caption only). Times in the company time zone. Audited as an export.",
+        "operationId" : "getSiteReportPdf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The PDF"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Client error (see `code`)."
+          },
+          "5XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Server error."
+          }
+        },
+        "summary" : "Download a site report as PDF",
+        "tags" : [ "Daily site reports" ]
+      }
+    },
     "/api/v1/site-reports/{reportId}/photos/{photoId}/content" : {
       "get" : {
         "operationId" : "getSiteReportPhoto",
@@ -12958,7 +13178,7 @@
         "properties" : {
           "category" : {
             "type" : "string",
-            "enum" : [ "REQUESTS", "ATTENDANCE", "SYSTEM" ]
+            "enum" : [ "REQUESTS", "ATTENDANCE", "SYSTEM", "COMPLIANCE" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -12966,7 +13186,7 @@
           },
           "employee" : {
             "$ref" : "#/components/schemas/EmployeeRef",
-            "description" : "The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED)."
+            "description" : "The employee it is about; absent on personal alerts (REPORT_EXPORT_READY, REPORT_EXPORT_FAILED) and on BRIEFING_OVERDUE and SITE_REPORT_ISSUES."
           },
           "id" : {
             "type" : "string",
@@ -12993,7 +13213,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "LEAVE_REQUEST_SUBMITTED", "CORRECTION_SUBMITTED", "ATTENDANCE_NEEDS_REVIEW", "SYNC_PROBLEM", "MISSED_CLOCK_OUT", "WEEK_REOPENED", "REPORT_EXPORT_READY", "REPORT_EXPORT_FAILED" ]
+            "enum" : [ "LEAVE_REQUEST_SUBMITTED", "CORRECTION_SUBMITTED", "ATTENDANCE_NEEDS_REVIEW", "SYNC_PROBLEM", "MISSED_CLOCK_OUT", "WEEK_REOPENED", "REPORT_EXPORT_READY", "REPORT_EXPORT_FAILED", "QUALIFICATION_EXPIRING", "QUALIFICATION_EXPIRED", "BRIEFING_OVERDUE", "SITE_REPORT_ISSUES" ]
           }
         },
         "required" : [ "category", "createdAt", "id", "params", "target", "type" ]
@@ -13005,16 +13225,16 @@
           "date" : {
             "type" : "string",
             "format" : "date",
-            "description" : "EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week."
+            "description" : "EMPLOYEE_DAY: the day; EMPLOYEE_WEEK: the Monday of the week; BRIEFING: the day the overdue alert was raised; SITE_REPORT: the report's date."
           },
           "id" : {
             "type" : "string",
             "format" : "uuid",
-            "description" : "Leave request, correction or attendance event ID."
+            "description" : "Leave request, correction, attendance event, report export, qualification, briefing or site report ID."
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "LEAVE_REQUEST", "TIME_CORRECTION", "ATTENDANCE_EVENT", "EMPLOYEE_DAY", "EMPLOYEE_WEEK", "REPORT_EXPORT" ]
+            "enum" : [ "LEAVE_REQUEST", "TIME_CORRECTION", "ATTENDANCE_EVENT", "EMPLOYEE_DAY", "EMPLOYEE_WEEK", "REPORT_EXPORT", "QUALIFICATION", "BRIEFING", "SITE_REPORT" ]
           }
         },
         "required" : [ "type" ]
@@ -15179,6 +15399,36 @@
         },
         "required" : [ "notStartedToday", "onBreak", "workingNow" ]
       },
+      "DashboardCompliance" : {
+        "type" : "object",
+        "description" : "Qualifications and safety briefings within the caller's scope. The qualification counts are present when the caller reads others' qualifications (qualifications.read TEAM/ALL or qualifications.manage), the briefing counts with briefings.manage or briefings.read TEAM/ALL.",
+        "properties" : {
+          "briefingsOpen" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Published briefings that still wait for at least one confirmation.",
+            "example" : 2
+          },
+          "briefingsOverdueRecipients" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Pending recipients of published briefings past their due date.",
+            "example" : 4
+          },
+          "qualificationsExpired" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Current records that have expired.",
+            "example" : 1
+          },
+          "qualificationsExpiringSoon" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Current records (one per active employee and active type) expiring soon.",
+            "example" : 3
+          }
+        }
+      },
       "DashboardLeave" : {
         "type" : "object",
         "description" : "Employees on approved leave, each on their own current day.",
@@ -15199,7 +15449,7 @@
       },
       "DashboardOverviewResponse" : {
         "type" : "object",
-        "description" : "Counts for the dashboard start page, within the caller's scope. Each part is present only when the caller holds its permission with TEAM or ALL scope; expect the fields to grow with the design.",
+        "description" : "Counts for the dashboard start page, within the caller's scope. Each part is present only when the caller holds its permission with TEAM or ALL scope (site reports: sitereports.read); expect the fields to grow with the design.",
         "properties" : {
           "attendance" : {
             "$ref" : "#/components/schemas/DashboardAttendance",
@@ -15210,6 +15460,10 @@
             "format" : "int32",
             "description" : "attendance.resolve: attendance events waiting for review (own events not counted).",
             "example" : 1
+          },
+          "compliance" : {
+            "$ref" : "#/components/schemas/DashboardCompliance",
+            "description" : "Qualifications and safety briefings: present when the caller may read either for others."
           },
           "generatedAt" : {
             "type" : "string",
@@ -15243,9 +15497,32 @@
             "format" : "int32",
             "description" : "leave.approve: leave requests waiting for a decision (own requests not counted).",
             "example" : 4
+          },
+          "siteReports" : {
+            "$ref" : "#/components/schemas/DashboardSiteReports",
+            "description" : "sitereports.read"
           }
         },
         "required" : [ "generatedAt" ]
+      },
+      "DashboardSiteReports" : {
+        "type" : "object",
+        "description" : "Daily site reports, by the company's calendar day (all job sites; teamId doesn't apply).",
+        "properties" : {
+          "missingYesterday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Job sites with crew yesterday but no submitted report for that day.",
+            "example" : 2
+          },
+          "submittedToday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Reports submitted today.",
+            "example" : 5
+          }
+        },
+        "required" : [ "missingYesterday", "submittedToday" ]
       },
       "DayStatusCounts" : {
         "type" : "object",
