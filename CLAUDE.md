@@ -64,7 +64,7 @@ The app and the dashboard share one brand, each at its own density. The app is s
 
 ## Backend conventions (`backend/`)
 - Java 25 (Gradle toolchain), Spring Boot 4.2.x, Gradle Kotlin DSL, PostgreSQL 18, Flyway, springdoc-openapi. No Lombok, no MapStruct, no Redis/Kafka/S3.
-- Root package `com.fiberglassaa`. One package per module: `common`, `auth`, `identity`, `organization`, `scheduling`, `attendance`, `timesheet`, `corrections`, `leave`, `documents`, `notifications`, `audit`.
+- Root package `com.fiberglassaa`. One package per module: `common`, `auth`, `identity`, `organization`, `scheduling`, `attendance`, `timesheet`, `corrections`, `leave`, `documents`, `notifications`, `audit` (later also `dashboard`, `reports`, `search`, `weekreview`, and in phase 4 `qualifications`, `briefings`, `sitereports`).
 - Inside a module: `XController` → `XService` → `XRepository`/entities; request/response DTOs are Java records in `api/`; a small hand-written mapper. Entities never leave the module through REST.
 - Modules use each other's **services**, never each other's repositories or tables. Cross-module references are by UUID.
 - Cross-module side effects (e.g. "notify the employee") go through Spring application events in `common.events`, handled with `@TransactionalEventListener`.
@@ -188,6 +188,15 @@ The dashboard shows what the backend computes; sample figures and texts on the s
   - data-retention settings
   - date/number format and first day of week (formats follow the language; weeks start Monday)
   - available languages (always EN/DE/SQ)
+
+## Phase 4 features (user delegated the choices to the orchestrator, 2026-12-05)
+The user asked for the features this kind of company needs, with the recommended options and no questions. The orchestrator chose three; the API is fixed in the orchestrator's phase-4 contract (named in each brief).
+- **Qualifications and certificates** with expiry: types with their own reminder lead time, a matrix of employees × types, reminders to the employee and an alert to HR. Read-only in the app.
+- **Safety briefings** (yearly instruction, § 12 ArbSchG / DGUV Vorschrift 1): content, a named contact person, up to 5 comprehension questions, a confirmation per employee in the app, reminders, optional automatic yearly repeat, and a proof export (PDF/CSV).
+- **Daily site reports** (Bautagesbericht), one per job site and day, written by supervisors in the app: weather, work done, quantities, obstructions, incidents, photos. The crew and hours come from attendance, read-only. Readable, reopenable and exportable as PDF in the dashboard.
+- Defaults: permissions as in the contract (editable in Settings › Roles); no production qualification catalogue (the dev seed has examples); photos are scaled and stripped of location metadata in the app before upload.
+- Not built: crew clock-in by a foreman, geofencing, payroll/DATEV export, expenses and per-diem, equipment tracking, shift planning. These need the user's rules or conflict with "no continuous tracking".
+- Migrations: phase-4 backend uses `V525`–`V599`.
 
 ## Security rules (non-negotiable)
 - No secrets in the repo: use env vars (see `.env.example`). Dev seed accounts exist only in the `dev` profile.
