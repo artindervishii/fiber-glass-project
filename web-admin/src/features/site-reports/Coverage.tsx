@@ -76,10 +76,8 @@ export function CoverageView({ params }: { params: ReturnType<typeof useQueryPar
                   icon={<ChevronLeft strokeWidth={1.75} />}
                   onClick={() => setWeek(addDaysIso(week, -7))}
                 />
-                {/* The server and the browser space the range differently (thin or normal spaces); same text. */}
                 <span
                   aria-live="polite"
-                  suppressHydrationWarning
                   className="min-w-[10rem] px-4 text-center fga-body-strong text-text-primary tabular-nums"
                 >
                   {label}
