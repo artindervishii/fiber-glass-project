@@ -1,0 +1,179 @@
+{
+  "title": "Site Reports",
+  "description": "Daily reports from the job sites, written by supervisors in the app. Crew and hours come from attendance.",
+  "denied": "Site reports are open to supervisors and administrators.",
+  "views": {
+    "label": "View",
+    "reports": "Reports",
+    "coverage": "Coverage"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "SUBMITTED": "Submitted"
+  },
+  "weather": {
+    "SUNNY": "Sunny",
+    "CLOUDY": "Cloudy",
+    "RAIN": "Rain",
+    "HEAVY_RAIN": "Heavy rain",
+    "SNOW": "Snow",
+    "FROST": "Frost",
+    "STORM": "Storm",
+    "FOG": "Fog",
+    "temperature": "{value} °C"
+  },
+  "units": {
+    "METER": "{count, plural, one {metre} other {metres}}",
+    "PIECE": "{count, plural, one {piece} other {pieces}}",
+    "SQUARE_METER": "{count, plural, one {square metre} other {square metres}}",
+    "CUBIC_METER": "{count, plural, one {cubic metre} other {cubic metres}}",
+    "HOUR": "{count, plural, one {hour} other {hours}}"
+  },
+  "flags": {
+    "obstructions": "Obstruction",
+    "incidents": "Incident",
+    "none": "Nothing reported"
+  },
+  "columns": {
+    "date": "Date",
+    "jobSite": "Job site",
+    "status": "Status",
+    "author": "Author",
+    "crew": "Crew",
+    "crewHours": "Crew hours",
+    "photos": "Photos",
+    "issues": "Reported"
+  },
+  "filters": {
+    "search": "Search reports",
+    "project": "Project",
+    "jobSite": "Job site",
+    "status": "Status",
+    "period": "Period",
+    "anyTime": "Any time",
+    "withObstructions": "With obstructions",
+    "withIncidents": "With incidents"
+  },
+  "items": "{count, plural, one {# report} other {# reports}}",
+  "loading": "Loading site reports…",
+  "emptyTitle": "No site reports yet",
+  "emptyBody": "Supervisors write one in the app for each job site and day.",
+  "emptyFiltered": "No site reports match these filters.",
+  "coverage": {
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "span": "Days shown",
+    "oneWeek": "1 week",
+    "twoWeeks": "2 weeks",
+    "loading": "Loading coverage…",
+    "failed": "Coverage could not be loaded",
+    "emptyTitle": "No crew and no reports in this period",
+    "emptyBody": "A job site appears here once someone clocks in there or a report is written for it.",
+    "emptyFiltered": "No job site of this project had crew or a report in this period.",
+    "gridLabel": "Site report coverage, {period}",
+    "jobSite": "Job site",
+    "today": "Today",
+    "crew": "{count, plural, =0 {no crew} one {# person worked} other {# people worked}}",
+    "cellLabel": "{site}, {day}: {state}, {crew}",
+    "openReport": "Open report. {description}",
+    "state": {
+      "SUBMITTED": "Report submitted",
+      "DRAFT": "Report is a draft",
+      "MISSING": "Report missing",
+      "DUE": "Report due today",
+      "EMPTY": "No crew and no report"
+    },
+    "short": {
+      "SUBMITTED": "Submitted",
+      "DRAFT": "Draft",
+      "MISSING": "Missing",
+      "DUE": "Due today"
+    },
+    "legend": {
+      "title": "Legend",
+      "SUBMITTED": "Submitted",
+      "DRAFT": "Draft, not submitted yet",
+      "MISSING": "Missing: crew worked, no report",
+      "DUE": "Due today: crew is working",
+      "crew": "People who clocked in at the site",
+      "empty": "Empty: no crew and no report"
+    }
+  },
+  "photos": {
+    "open": "Open photo {position}: {caption}",
+    "openNoCaption": "Open photo {position}",
+    "thumbnailFailed": "Not loaded",
+    "position": "Photo {position} of {total}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "noCaption": "No caption",
+    "uploaded": "Uploaded by {name} · {moment}",
+    "alt": "Site photo {position}: {caption}",
+    "altNoCaption": "Site photo {position}",
+    "loading": "Loading photo…",
+    "failed": "This photo could not be loaded."
+  },
+  "detail": {
+    "pageTitle": "Site report",
+    "loading": "Loading site report…",
+    "notFoundTitle": "This site report doesn't exist",
+    "notFoundBody": "The link may be wrong, or the report is on a job site you can't see.",
+    "backToList": "Back to site reports",
+    "errorTitle": "The site report could not be loaded",
+    "crumb": "{site} · {day}",
+    "writtenBy": "Written by {name}",
+    "submittedBy": "Submitted by {name} · {moment}",
+    "reopenedBy": "Reopened by {name} · {moment}",
+    "downloadPdf": "Download PDF",
+    "pdfName": "Site report {site} {date}.pdf",
+    "downloadFailed": "The PDF could not be downloaded. {reason}",
+    "tryAgain": "Try again",
+    "reopen": "Reopen",
+    "reopened": "Report reopened. It is a draft again.",
+    "reopenFailed": "The report could not be reopened. {reason}",
+    "draftTitle": "Draft: still being written",
+    "reopenedDraftTitle": "Reopened: back with the author",
+    "draftBody": "{name} can still change it in the app. It is final once submitted.",
+    "sections": {
+      "weather": "Weather",
+      "work": "Work performed",
+      "quantities": "Quantities",
+      "obstructions": "Obstructions",
+      "incidents": "Incidents",
+      "issues": "Obstructions and incidents",
+      "notes": "Notes",
+      "crew": "Crew",
+      "photos": "Photos"
+    },
+    "empty": {
+      "weather": "No weather recorded.",
+      "work": "No work described yet.",
+      "quantities": "No quantities recorded.",
+      "issues": "Nothing reported.",
+      "notes": "No notes.",
+      "crew": "Nobody clocked in at this job site on this day.",
+      "photos": "No photos."
+    },
+    "crewSource": "From attendance at this job site; it can't be changed here.",
+    "photoCount": "{count, plural, one {# photo} other {# photos}}",
+    "quantityColumns": {
+      "activity": "Activity",
+      "quantity": "Quantity",
+      "unit": "Unit"
+    },
+    "crewColumns": {
+      "employee": "Employee",
+      "firstStart": "First start",
+      "lastEnd": "Last end",
+      "worked": "Worked"
+    },
+    "stillWorking": "Still working",
+    "total": "Total",
+    "reopenDialog": {
+      "title": "Reopen this report?",
+      "body": "It goes back to draft, so {name} can change it in the app and submit it again. They don't get a notification.",
+      "confirm": "Reopen report"
+    }
+  }
+}

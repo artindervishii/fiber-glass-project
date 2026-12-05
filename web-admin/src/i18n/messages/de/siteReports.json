@@ -1,0 +1,179 @@
+{
+  "title": "Bautagesberichte",
+  "description": "Tägliche Berichte von den Baustellen, von Vorarbeitern in der App geschrieben. Team und Stunden kommen aus der Anwesenheit.",
+  "denied": "Bautagesberichte sehen Vorarbeiter und Administration.",
+  "views": {
+    "label": "Ansicht",
+    "reports": "Berichte",
+    "coverage": "Wochenübersicht"
+  },
+  "status": {
+    "DRAFT": "Entwurf",
+    "SUBMITTED": "Eingereicht"
+  },
+  "weather": {
+    "SUNNY": "Sonnig",
+    "CLOUDY": "Bewölkt",
+    "RAIN": "Regen",
+    "HEAVY_RAIN": "Starkregen",
+    "SNOW": "Schnee",
+    "FROST": "Frost",
+    "STORM": "Sturm",
+    "FOG": "Nebel",
+    "temperature": "{value} °C"
+  },
+  "units": {
+    "METER": "{count, plural, one {Meter} other {Meter}}",
+    "PIECE": "{count, plural, one {Stück} other {Stück}}",
+    "SQUARE_METER": "{count, plural, one {Quadratmeter} other {Quadratmeter}}",
+    "CUBIC_METER": "{count, plural, one {Kubikmeter} other {Kubikmeter}}",
+    "HOUR": "{count, plural, one {Stunde} other {Stunden}}"
+  },
+  "flags": {
+    "obstructions": "Behinderung",
+    "incidents": "Vorfall",
+    "none": "Nichts gemeldet"
+  },
+  "columns": {
+    "date": "Datum",
+    "jobSite": "Baustelle",
+    "status": "Status",
+    "author": "Verfasst von",
+    "crew": "Team",
+    "crewHours": "Std. Team",
+    "photos": "Fotos",
+    "issues": "Gemeldet"
+  },
+  "filters": {
+    "search": "Berichte suchen",
+    "project": "Projekt",
+    "jobSite": "Baustelle",
+    "status": "Status",
+    "period": "Zeitraum",
+    "anyTime": "Beliebiger Zeitraum",
+    "withObstructions": "Mit Behinderungen",
+    "withIncidents": "Mit Vorfällen"
+  },
+  "items": "{count, plural, one {# Bericht} other {# Berichte}}",
+  "loading": "Bautagesberichte werden geladen …",
+  "emptyTitle": "Noch keine Bautagesberichte",
+  "emptyBody": "Vorarbeiter schreiben in der App einen Bericht pro Baustelle und Tag.",
+  "emptyFiltered": "Kein Bautagesbericht passt zu diesen Filtern.",
+  "coverage": {
+    "previousWeek": "Vorige Woche",
+    "nextWeek": "Nächste Woche",
+    "thisWeek": "Diese Woche",
+    "span": "Angezeigte Tage",
+    "oneWeek": "1 Woche",
+    "twoWeeks": "2 Wochen",
+    "loading": "Wochenübersicht wird geladen …",
+    "failed": "Die Wochenübersicht konnte nicht geladen werden",
+    "emptyTitle": "Kein Team und keine Berichte in diesem Zeitraum",
+    "emptyBody": "Eine Baustelle erscheint hier, sobald sich dort jemand einstempelt oder ein Bericht dazu geschrieben wird.",
+    "emptyFiltered": "Auf keiner Baustelle dieses Projekts gab es in diesem Zeitraum ein Team oder einen Bericht.",
+    "gridLabel": "Bautagesberichte je Baustelle, {period}",
+    "jobSite": "Baustelle",
+    "today": "Heute",
+    "crew": "{count, plural, =0 {kein Team} one {# Person hat gearbeitet} other {# Personen haben gearbeitet}}",
+    "cellLabel": "{site}, {day}: {state}, {crew}",
+    "openReport": "Bericht öffnen. {description}",
+    "state": {
+      "SUBMITTED": "Bericht eingereicht",
+      "DRAFT": "Bericht ist ein Entwurf",
+      "MISSING": "Bericht fehlt",
+      "DUE": "Bericht heute fällig",
+      "EMPTY": "Kein Team und kein Bericht"
+    },
+    "short": {
+      "SUBMITTED": "Eingereicht",
+      "DRAFT": "Entwurf",
+      "MISSING": "Fehlt",
+      "DUE": "Heute fällig"
+    },
+    "legend": {
+      "title": "Legende",
+      "SUBMITTED": "Eingereicht",
+      "DRAFT": "Entwurf, noch nicht eingereicht",
+      "MISSING": "Fehlt: Team hat gearbeitet, kein Bericht",
+      "DUE": "Heute fällig: Team arbeitet",
+      "crew": "Personen, die sich dort eingestempelt haben",
+      "empty": "Leer: kein Team und kein Bericht"
+    }
+  },
+  "photos": {
+    "open": "Foto {position} öffnen: {caption}",
+    "openNoCaption": "Foto {position} öffnen",
+    "thumbnailFailed": "Nicht geladen",
+    "position": "Foto {position} von {total}",
+    "previous": "Vorheriges Foto",
+    "next": "Nächstes Foto",
+    "noCaption": "Ohne Beschreibung",
+    "uploaded": "Hochgeladen von {name} · {moment}",
+    "alt": "Baustellenfoto {position}: {caption}",
+    "altNoCaption": "Baustellenfoto {position}",
+    "loading": "Foto wird geladen …",
+    "failed": "Dieses Foto konnte nicht geladen werden."
+  },
+  "detail": {
+    "pageTitle": "Bautagesbericht",
+    "loading": "Bautagesbericht wird geladen …",
+    "notFoundTitle": "Diesen Bautagesbericht gibt es nicht",
+    "notFoundBody": "Der Link ist vielleicht falsch, oder der Bericht gehört zu einer Baustelle, die Sie nicht sehen.",
+    "backToList": "Zurück zu den Bautagesberichten",
+    "errorTitle": "Der Bautagesbericht konnte nicht geladen werden",
+    "crumb": "{site} · {day}",
+    "writtenBy": "Verfasst von {name}",
+    "submittedBy": "Eingereicht von {name} · {moment}",
+    "reopenedBy": "Wieder geöffnet von {name} · {moment}",
+    "downloadPdf": "PDF herunterladen",
+    "pdfName": "Bautagesbericht {site} {date}.pdf",
+    "downloadFailed": "Das PDF konnte nicht heruntergeladen werden. {reason}",
+    "tryAgain": "Erneut versuchen",
+    "reopen": "Wieder öffnen",
+    "reopened": "Bericht wieder geöffnet. Er ist wieder ein Entwurf.",
+    "reopenFailed": "Der Bericht konnte nicht wieder geöffnet werden. {reason}",
+    "draftTitle": "Entwurf: wird noch geschrieben",
+    "reopenedDraftTitle": "Wieder geöffnet: liegt beim Verfasser",
+    "draftBody": "{name} kann ihn in der App noch ändern. Mit dem Einreichen ist er endgültig.",
+    "sections": {
+      "weather": "Wetter",
+      "work": "Ausgeführte Arbeiten",
+      "quantities": "Mengen",
+      "obstructions": "Behinderungen",
+      "incidents": "Vorfälle",
+      "issues": "Behinderungen und Vorfälle",
+      "notes": "Bemerkungen",
+      "crew": "Team",
+      "photos": "Fotos"
+    },
+    "empty": {
+      "weather": "Kein Wetter erfasst.",
+      "work": "Noch keine Arbeiten beschrieben.",
+      "quantities": "Keine Mengen erfasst.",
+      "issues": "Nichts gemeldet.",
+      "notes": "Keine Bemerkungen.",
+      "crew": "An diesem Tag hat sich niemand auf dieser Baustelle eingestempelt.",
+      "photos": "Keine Fotos."
+    },
+    "crewSource": "Aus der Anwesenheit auf dieser Baustelle; hier nicht änderbar.",
+    "photoCount": "{count, plural, one {# Foto} other {# Fotos}}",
+    "quantityColumns": {
+      "activity": "Tätigkeit",
+      "quantity": "Menge",
+      "unit": "Einheit"
+    },
+    "crewColumns": {
+      "employee": "Mitarbeitende",
+      "firstStart": "Erster Beginn",
+      "lastEnd": "Letztes Ende",
+      "worked": "Gearbeitet"
+    },
+    "stillWorking": "Arbeitet noch",
+    "total": "Gesamt",
+    "reopenDialog": {
+      "title": "Diesen Bericht wieder öffnen?",
+      "body": "Er wird wieder zum Entwurf, sodass {name} ihn in der App ändern und erneut einreichen kann. Es wird keine Benachrichtigung gesendet.",
+      "confirm": "Bericht wieder öffnen"
+    }
+  }
+}

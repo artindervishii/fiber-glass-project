@@ -1,0 +1,179 @@
+{
+  "title": "Raportet e kantierit",
+  "description": "Raporte ditore nga kantieret, të shkruara nga përgjegjësit në aplikacion. Ekipi dhe orët vijnë nga prezenca.",
+  "denied": "Raportet e kantierit i shohin përgjegjësit dhe administratorët.",
+  "views": {
+    "label": "Pamja",
+    "reports": "Raportet",
+    "coverage": "Pasqyra javore"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "SUBMITTED": "Dorëzuar"
+  },
+  "weather": {
+    "SUNNY": "Me diell",
+    "CLOUDY": "Vranët",
+    "RAIN": "Shi",
+    "HEAVY_RAIN": "Shi i dendur",
+    "SNOW": "Borë",
+    "FROST": "Ngricë",
+    "STORM": "Stuhi",
+    "FOG": "Mjegull",
+    "temperature": "{value} °C"
+  },
+  "units": {
+    "METER": "{count, plural, one {metër} other {metra}}",
+    "PIECE": "{count, plural, one {copë} other {copë}}",
+    "SQUARE_METER": "{count, plural, one {metër katror} other {metra katrorë}}",
+    "CUBIC_METER": "{count, plural, one {metër kub} other {metra kub}}",
+    "HOUR": "{count, plural, one {orë} other {orë}}"
+  },
+  "flags": {
+    "obstructions": "Pengesë",
+    "incidents": "Incident",
+    "none": "Asgjë e raportuar"
+  },
+  "columns": {
+    "date": "Data",
+    "jobSite": "Kantieri",
+    "status": "Statusi",
+    "author": "Autori",
+    "crew": "Ekipi",
+    "crewHours": "Orët e ekipit",
+    "photos": "Foto",
+    "issues": "Raportuar"
+  },
+  "filters": {
+    "search": "Kërko raporte",
+    "project": "Projekti",
+    "jobSite": "Kantieri",
+    "status": "Statusi",
+    "period": "Periudha",
+    "anyTime": "Çdo kohë",
+    "withObstructions": "Me pengesa",
+    "withIncidents": "Me incidente"
+  },
+  "items": "{count, plural, one {# raport} other {# raporte}}",
+  "loading": "Raportet e kantierit po ngarkohen…",
+  "emptyTitle": "Ende nuk ka raporte kantieri",
+  "emptyBody": "Përgjegjësit shkruajnë në aplikacion një raport për çdo kantier dhe ditë.",
+  "emptyFiltered": "Asnjë raport kantieri nuk përputhet me këta filtra.",
+  "coverage": {
+    "previousWeek": "Java e kaluar",
+    "nextWeek": "Java tjetër",
+    "thisWeek": "Kjo javë",
+    "span": "Ditët që shfaqen",
+    "oneWeek": "1 javë",
+    "twoWeeks": "2 javë",
+    "loading": "Pasqyra javore po ngarkohet…",
+    "failed": "Pasqyra javore nuk u ngarkua",
+    "emptyTitle": "Asnjë ekip dhe asnjë raport në këtë periudhë",
+    "emptyBody": "Një kantier shfaqet këtu sapo dikush regjistron hyrjen atje ose shkruhet një raport për të.",
+    "emptyFiltered": "Asnjë kantier i këtij projekti nuk pati ekip ose raport në këtë periudhë.",
+    "gridLabel": "Raportet e kantierit sipas kantierit, {period}",
+    "jobSite": "Kantieri",
+    "today": "Sot",
+    "crew": "{count, plural, =0 {pa ekip} one {# person punoi} other {# persona punuan}}",
+    "cellLabel": "{site}, {day}: {state}, {crew}",
+    "openReport": "Hap raportin. {description}",
+    "state": {
+      "SUBMITTED": "Raporti u dorëzua",
+      "DRAFT": "Raporti është draft",
+      "MISSING": "Raporti mungon",
+      "DUE": "Raporti duhet sot",
+      "EMPTY": "Pa ekip dhe pa raport"
+    },
+    "short": {
+      "SUBMITTED": "Dorëzuar",
+      "DRAFT": "Draft",
+      "MISSING": "Mungon",
+      "DUE": "Duhet sot"
+    },
+    "legend": {
+      "title": "Legjenda",
+      "SUBMITTED": "Dorëzuar",
+      "DRAFT": "Draft, ende i padorëzuar",
+      "MISSING": "Mungon: ekipi punoi, pa raport",
+      "DUE": "Duhet sot: ekipi është në punë",
+      "crew": "Personat që regjistruan hyrjen në kantier",
+      "empty": "Bosh: pa ekip dhe pa raport"
+    }
+  },
+  "photos": {
+    "open": "Hap foton {position}: {caption}",
+    "openNoCaption": "Hap foton {position}",
+    "thumbnailFailed": "Nuk u ngarkua",
+    "position": "Foto {position} nga {total}",
+    "previous": "Foto e mëparshme",
+    "next": "Foto tjetër",
+    "noCaption": "Pa përshkrim",
+    "uploaded": "Ngarkuar nga {name} · {moment}",
+    "alt": "Foto e kantierit {position}: {caption}",
+    "altNoCaption": "Foto e kantierit {position}",
+    "loading": "Fotoja po ngarkohet…",
+    "failed": "Kjo foto nuk u ngarkua."
+  },
+  "detail": {
+    "pageTitle": "Raport kantieri",
+    "loading": "Raporti i kantierit po ngarkohet…",
+    "notFoundTitle": "Ky raport kantieri nuk ekziston",
+    "notFoundBody": "Lidhja mund të jetë e gabuar, ose raporti i përket një kantieri që nuk e shihni.",
+    "backToList": "Kthehu te raportet e kantierit",
+    "errorTitle": "Raporti i kantierit nuk u ngarkua",
+    "crumb": "{site} · {day}",
+    "writtenBy": "Shkruar nga {name}",
+    "submittedBy": "Dorëzuar nga {name} · {moment}",
+    "reopenedBy": "Rihapur nga {name} · {moment}",
+    "downloadPdf": "Shkarko PDF",
+    "pdfName": "Raport kantieri {site} {date}.pdf",
+    "downloadFailed": "PDF-ja nuk u shkarkua. {reason}",
+    "tryAgain": "Provo përsëri",
+    "reopen": "Rihap",
+    "reopened": "Raporti u rihap. Është sërish draft.",
+    "reopenFailed": "Raporti nuk u rihap. {reason}",
+    "draftTitle": "Draft: ende po shkruhet",
+    "reopenedDraftTitle": "Rihapur: te autori",
+    "draftBody": "{name} mund ta ndryshojë ende në aplikacion. Pasi dorëzohet, është përfundimtar.",
+    "sections": {
+      "weather": "Moti",
+      "work": "Punimet e kryera",
+      "quantities": "Sasitë",
+      "obstructions": "Pengesat",
+      "incidents": "Incidentet",
+      "issues": "Pengesa dhe incidente",
+      "notes": "Shënime",
+      "crew": "Ekipi",
+      "photos": "Foto"
+    },
+    "empty": {
+      "weather": "Nuk është regjistruar moti.",
+      "work": "Ende nuk janë përshkruar punimet.",
+      "quantities": "Nuk janë regjistruar sasi.",
+      "issues": "Asgjë e raportuar.",
+      "notes": "Pa shënime.",
+      "crew": "Askush nuk regjistroi hyrjen në këtë kantier këtë ditë.",
+      "photos": "Pa foto."
+    },
+    "crewSource": "Nga prezenca në këtë kantier; nuk mund të ndryshohet këtu.",
+    "photoCount": "{count, plural, one {# foto} other {# foto}}",
+    "quantityColumns": {
+      "activity": "Aktiviteti",
+      "quantity": "Sasia",
+      "unit": "Njësia"
+    },
+    "crewColumns": {
+      "employee": "Punonjësi",
+      "firstStart": "Fillimi i parë",
+      "lastEnd": "Mbarimi i fundit",
+      "worked": "Punuar"
+    },
+    "stillWorking": "Ende në punë",
+    "total": "Gjithsej",
+    "reopenDialog": {
+      "title": "Ta rihapim këtë raport?",
+      "body": "Kthehet në draft, që {name} ta ndryshojë në aplikacion dhe ta dorëzojë përsëri. Nuk dërgohet njoftim.",
+      "confirm": "Rihap raportin"
+    }
+  }
+}

@@ -62,9 +62,21 @@ describe('visibleNavigation', () => {
       'audit.read',
       'settings.manage',
       'teams.manage',
+      'sitereports.read',
     ];
     const admin = access(codes.map((code) => ({ code, scope: 'ALL' as const })));
-    expect(visibleNavigation(admin).flatMap((g) => g.items)).toHaveLength(13);
+    expect(visibleNavigation(admin).flatMap((g) => g.items)).toHaveLength(14);
+  });
+
+  it('shows site reports in operations to accounts that read them', () => {
+    const writer = access([
+      ...supervisor.permissions,
+      { code: 'sitereports.read' },
+      { code: 'sitereports.write' },
+    ]);
+    expect(keys(writer)).toContainEqual(['operations', ['siteReports']]);
+    const onlyWrites = access([...supervisor.permissions, { code: 'sitereports.write' }]);
+    expect(keys(onlyWrites).map(([group]) => group)).not.toContain('operations');
   });
 
   it('never shows self-only permissions as dashboard sections', () => {
@@ -90,6 +102,11 @@ describe('activeNavItem', () => {
     ['/employees/abc/hours', 'employees'],
   ])('maps %s to %s', (path, key) => {
     expect(activeNavItem(path, groups)?.item.key).toBe(key);
+  });
+
+  it('maps a site report page to its section', () => {
+    const withReports = visibleNavigation(access([...supervisor.permissions, { code: 'sitereports.read' }]));
+    expect(activeNavItem('/site-reports/r-1', withReports)?.item.key).toBe('siteReports');
   });
 
   it('matches nothing outside the sections', () => {
