@@ -139,6 +139,15 @@ export function recordHref(
         return recordRoutes.timeCorrection(entityId);
       case 'ATTENDANCE_EVENT':
         return recordRoutes.attendanceEvent(entityId);
+      case 'QUALIFICATION':
+        // A record opens on its employee's Qualifications tab (a deleted one just opens the tab).
+        return subjectEmployeeId
+          ? recordRoutes.qualification(subjectEmployeeId, entityId)
+          : recordRoutes.qualifications();
+      case 'BRIEFING':
+        return recordRoutes.briefing(entityId);
+      case 'SITE_REPORT':
+        return recordRoutes.siteReport(entityId);
     }
   }
   switch (entityType) {
@@ -152,6 +161,12 @@ export function recordHref(
       return recordRoutes.settings('roles');
     case 'REPORT_EXPORT':
       return recordRoutes.exportHistory();
+    // An export of qualifications is about no single record.
+    case 'QUALIFICATION':
+      return recordRoutes.qualifications();
+    // Types have no page of their own; the attachment of a briefing (BRIEFING_ATTACHMENT) has no link.
+    case 'QUALIFICATION_TYPE':
+      return recordRoutes.qualificationTypes();
   }
   return subjectEmployeeId ? recordRoutes.employee(subjectEmployeeId) : undefined;
 }
