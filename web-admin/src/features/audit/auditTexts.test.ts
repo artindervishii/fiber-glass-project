@@ -4,7 +4,8 @@ import { actionTone, ENTITY_TYPES } from './auditView';
 
 /*
  * Every action and record type the backend writes to the audit trail has a name in the audit log, so none shows as
- * a raw code. German and Albanian are held to the English keys by the translation file test.
+ * a raw code, and so does every detail the phase 4 modules record. German and Albanian are held to the English keys
+ * by the translation file test.
  */
 
 /** The backend's sources beside this app in the repository; absent when the dashboard is checked out alone. */
@@ -15,7 +16,11 @@ const audit = JSON.parse(
 ) as {
   actions: Record<string, string>;
   entities: Record<string, string>;
+  fields: Record<string, string>;
 };
+
+/** Backend packages of qualifications, safety briefings and site reports. */
+const PHASE_4_MODULES = ['qualifications', 'briefings', 'sitereports'];
 
 function javaFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -43,6 +48,22 @@ function backendAuditCodes() {
   return { actions: [...actions].sort(), types: [...types].sort() };
 }
 
+/**
+ * Detail keys a backend package records: the keys of a `Map.of("key", value, …)` written in an audit call, and of
+ * `details.put("key", …)` where an entry's details are built up first.
+ */
+function detailKeys(dir: string): string[] {
+  const keys = new Set<string>();
+  for (const file of javaFiles(dir)) {
+    const source = readFileSync(file, 'utf8');
+    for (const [, args] of source.matchAll(/\baudit\.record(?:Access)?\(([\s\S]*?)\);/g)) {
+      for (const [, key] of args!.matchAll(/"([a-z][A-Za-z]*)"\s*,/g)) keys.add(key!);
+    }
+    for (const [, key] of source.matchAll(/\bdetails\.put\(\s*"([a-z][A-Za-z]*)"/g)) keys.add(key!);
+  }
+  return [...keys].sort();
+}
+
 describe.skipIf(!existsSync(BACKEND))('audit log texts for what the backend records', () => {
   const { actions, types } = backendAuditCodes();
 
@@ -63,6 +84,14 @@ describe.skipIf(!existsSync(BACKEND))('audit log texts for what the backend reco
   it('names every record type and offers it in the record type filter', () => {
     expect(types.filter((type) => !(type in audit.entities))).toEqual([]);
     expect(types.filter((type) => !(ENTITY_TYPES as readonly string[]).includes(type))).toEqual([]);
+  });
+
+  it('labels every detail that qualifications, briefings and site reports record', () => {
+    const keys = PHASE_4_MODULES.flatMap((module) =>
+      detailKeys(join(BACKEND, 'com', 'fiberglassaa', module)),
+    );
+    expect(keys).toEqual(expect.arrayContaining(['jobSiteId', 'recipientCount', 'issuedOn']));
+    expect(keys.filter((key) => !(key in audit.fields))).toEqual([]);
   });
 });
 
