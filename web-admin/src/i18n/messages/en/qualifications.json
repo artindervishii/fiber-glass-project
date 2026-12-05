@@ -1,0 +1,218 @@
+{
+  "title": "Qualifications",
+  "description": "Certificates and licences with their expiry dates, per employee.",
+  "denied": "Your role does not include qualifications. Ask an administrator if you need access.",
+  "tabsLabel": "Qualification views",
+  "tabs": {
+    "overview": "Overview",
+    "matrix": "Matrix",
+    "types": "Types"
+  },
+  "loading": "Loading qualifications…",
+  "items": "{count, plural, one {qualification} other {qualifications}}",
+  "inactive": "Inactive",
+  "noExpiry": "No expiry",
+  "certificateAttached": "Certificate attached",
+  "status": {
+    "VALID": "Valid",
+    "EXPIRING_SOON": "Expiring soon",
+    "EXPIRED": "Expired"
+  },
+  "days": {
+    "today": "Expires today",
+    "left": "{count, plural, one {# day left} other {# days left}}",
+    "ago": "{count, plural, one {expired # day ago} other {expired # days ago}}"
+  },
+  "summary": {
+    "valid": "Valid",
+    "expiringSoon": "Expiring soon",
+    "expiringSoonCaption": "Within the reminder time",
+    "expired": "Expired",
+    "employeesWithIssues": "Employees with issues",
+    "employeesWithIssuesCaption": "Expired or expiring soon"
+  },
+  "columns": {
+    "employee": "Employee",
+    "qualification": "Qualification",
+    "issued": "Issued",
+    "expires": "Expires",
+    "status": "Status"
+  },
+  "filters": {
+    "search": "Search name or certificate no.",
+    "searchEmployee": "Search name or number",
+    "type": "Type",
+    "status": "Status"
+  },
+  "empty": {
+    "title": "No qualifications yet",
+    "body": "Qualifications recorded by HR appear here.",
+    "bodyManage": "Add the first certificate or licence to track its expiry."
+  },
+  "emptyFiltered": "No qualifications match these filters.",
+  "actions": {
+    "add": "Add",
+    "addQualification": "Add qualification",
+    "edit": "Edit",
+    "view": "View",
+    "delete": "Delete",
+    "save": "Save changes",
+    "cancel": "Cancel"
+  },
+  "fields": {
+    "employee": "Employee",
+    "type": "Qualification",
+    "issuedOn": "Issued on",
+    "expiresOn": "Expires on",
+    "certificateNumber": "Certificate number",
+    "issuer": "Issued by",
+    "notes": "Notes",
+    "certificate": "Certificate",
+    "status": "Status"
+  },
+  "form": {
+    "chooseEmployee": "Choose an employee",
+    "chooseType": "Choose a qualification",
+    "loadingTypes": "Loading qualifications…",
+    "inactiveType": "{name} (inactive)",
+    "employeeRequired": "Choose the employee.",
+    "typeRequired": "Choose the qualification.",
+    "issuedRequired": "Enter the issue date.",
+    "expiryBeforeIssue": "The expiry date must be after the issue date.",
+    "expiryHint": "Leave empty if it does not expire.",
+    "expirySuggested": "{count, plural, one {Filled in from the type's validity of # month.} other {Filled in from the type's validity of # months.}}",
+    "typeValidity": "{count, plural, one {This type is usually valid for # month.} other {This type is usually valid for # months.}}",
+    "noDefaultValidity": "This type has no standard validity: enter the date on the certificate.",
+    "noExpiry": "No expiry",
+    "tooLong": "Use at most {max} characters."
+  },
+  "dialog": {
+    "addTitle": "Add qualification",
+    "editTitle": "Edit qualification",
+    "close": "Close",
+    "failed": "The qualification could not be saved",
+    "fileHint": "PDF, JPG or PNG · up to 10 MB",
+    "tooLarge": "The file is larger than 10 MB.",
+    "typeNotAllowed": "Use a PDF, JPG or PNG file.",
+    "employeeFirst": "Choose the employee first: the certificate is stored with their documents.",
+    "noUpload": "Uploading certificates needs permission to manage employee documents.",
+    "certificateAttached": "Certificate attached",
+    "openCertificate": "Open certificate",
+    "removeCertificate": "Remove certificate"
+  },
+  "employeePicker": {
+    "label": "Employees",
+    "search": "Search name or number",
+    "searching": "Searching…",
+    "failed": "Employees could not be loaded: {reason}",
+    "noMatches": "No active employee matches.",
+    "refine": "Type more of the name to see other employees."
+  },
+  "delete": {
+    "title": "Delete this qualification?",
+    "body": "{type} for {name} is removed from the list and the matrix. An attached certificate stays in the employee's documents.",
+    "confirm": "Delete qualification",
+    "failed": "The qualification could not be deleted"
+  },
+  "conflict": {
+    "title": "Someone else changed this qualification",
+    "body": "Reload to see the current version, then make your change again."
+  },
+  "toast": {
+    "added": "Qualification added for {name}.",
+    "saved": "Changes saved.",
+    "deleted": "Qualification deleted."
+  },
+  "export": {
+    "label": "Export",
+    "csv": "CSV",
+    "xlsx": "Excel (XLSX)",
+    "failed": "The export could not be downloaded: {reason}"
+  },
+  "matrix": {
+    "label": "Qualifications by employee",
+    "employees": "{count, plural, one {employee} other {employees}}",
+    "allTypes": "Show all types",
+    "legend": "Legend",
+    "noRecord": "No record",
+    "noExpiryShort": "∞",
+    "cellLabel": "{name}, {type}: {status}, {expiry}",
+    "addLabel": "Add {type} for {name}",
+    "noRecordFor": "No {type}",
+    "failed": "The matrix could not be loaded",
+    "emptyTitle": "Nothing to show yet",
+    "emptyBody": "No employees match these filters.",
+    "emptyNoRecords": "No qualifications are recorded yet. Turn on “Show all types” to add some from here.",
+    "openFailed": "The qualification could not be opened",
+    "recordGone": "This qualification no longer exists. It may have been deleted."
+  },
+  "types": {
+    "description": "What can be recorded, how long it is usually valid, and when reminders start.",
+    "denied": "Only HR and administrators manage qualification types.",
+    "add": "Add type",
+    "addTitle": "Add qualification type",
+    "editTitle": "Edit qualification type",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "noValidity": "No standard validity",
+    "inUse": "In use",
+    "notInUse": "Not in use",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "emptyTitle": "No qualification types yet",
+    "emptyBody": "Add the certificates and licences your crews need, such as first aid or road works safety.",
+    "columns": {
+      "name": "Type",
+      "validity": "Validity",
+      "reminder": "Reminder",
+      "inUse": "Records",
+      "status": "Status"
+    },
+    "form": {
+      "name": "Name",
+      "description": "Description",
+      "validity": "Standard validity",
+      "validityHint": "Pre-fills the expiry date. Leave empty if it does not expire.",
+      "monthsUnit": "months",
+      "reminder": "Reminder lead time",
+      "reminderHint": "Employee and HR are reminded this many days before expiry.",
+      "daysUnit": "days",
+      "active": "Active: can be chosen for new records",
+      "nameRequired": "Enter a name.",
+      "nameTaken": "A type with this name already exists.",
+      "tooLong": "Use at most {max} characters.",
+      "between": "Enter a whole number from {min} to {max}."
+    },
+    "saveFailed": "The type could not be saved",
+    "conflictTitle": "Someone else changed this type",
+    "conflictBody": "Reload to see the current version, then make your change again.",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "The type is not used by any record, so it can be removed.",
+    "deleteConfirm": "Delete type",
+    "deleteFailed": "The type could not be deleted",
+    "deleteInUse": "Records use this type, so it can't be deleted. Deactivate it instead.",
+    "toast": {
+      "added": "{name} added.",
+      "saved": "{name} saved.",
+      "deleted": "{name} deleted.",
+      "activated": "{name} is active again.",
+      "deactivated": "{name} is deactivated. Existing records keep it.",
+      "changeFailed": "{name} could not be changed."
+    }
+  },
+  "profile": {
+    "title": "Qualifications",
+    "description": "Certificates and licences with their expiry dates.",
+    "emptyTitle": "No qualifications recorded",
+    "emptyBody": "{name} has no recorded certificates or licences."
+  },
+  "home": {
+    "title": "Compliance",
+    "expired": "{count, plural, =0 {No expired qualifications} one {# qualification expired} other {# qualifications expired}}",
+    "expiredHint": "Renew or record the new certificate",
+    "expiring": "{count, plural, =0 {None expiring soon} one {# qualification expiring soon} other {# qualifications expiring soon}}",
+    "expiringHint": "Within each type's reminder time",
+    "overdue": "{count, plural, =0 {No overdue briefing confirmations} one {# briefing confirmation overdue} other {# briefing confirmations overdue}}",
+    "openBriefings": "{count, plural, =0 {No published briefings open} one {# published briefing open} other {# published briefings open}}"
+  }
+}

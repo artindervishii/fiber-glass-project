@@ -1,7 +1,9 @@
 import {
+  Award,
   Calendar,
   CalendarCheck,
   ChartColumn,
+  ClipboardCheck,
   Clock,
   History,
   LayoutGrid,
@@ -30,6 +32,8 @@ export type NavKey =
   | 'corrections'
   | 'leave'
   | 'leaveCalendar'
+  | 'qualifications'
+  | 'safetyBriefings'
   | 'projects'
   | 'notifications'
   | 'reports'
@@ -54,7 +58,7 @@ export interface NavGroup {
 
 const route = (path: string) => path as Route;
 
-/** The sidebar as drawn (shell-and-navigation handoff): four groups, 13 sections. */
+/** The sidebar as drawn (shell-and-navigation handoff), plus the phase-4 compliance sections. */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     key: 'overview',
@@ -109,6 +113,18 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         href: route('/leave-calendar'),
         icon: Calendar,
         visible: (a) => canForOthers(a, 'leave.read'),
+      },
+      {
+        key: 'qualifications',
+        href: route('/qualifications'),
+        icon: Award,
+        visible: (a) => canForOthers(a, 'qualifications.read') || can(a, 'qualifications.manage'),
+      },
+      {
+        key: 'safetyBriefings',
+        href: route('/safety-briefings'),
+        icon: ClipboardCheck,
+        visible: (a) => canForOthers(a, 'briefings.read') || can(a, 'briefings.manage'),
       },
     ],
   },

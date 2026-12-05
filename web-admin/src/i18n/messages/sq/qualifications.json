@@ -1,0 +1,218 @@
+{
+  "title": "Kualifikimet",
+  "description": "Certifikata dhe leje me datën e skadimit, për çdo punonjës.",
+  "denied": "Roli juaj nuk përfshin kualifikimet. Kërkojini një administratori qasje nëse ju duhet.",
+  "tabsLabel": "Pamjet e kualifikimeve",
+  "tabs": {
+    "overview": "Përmbledhje",
+    "matrix": "Matrica",
+    "types": "Llojet"
+  },
+  "loading": "Po ngarkohen kualifikimet…",
+  "items": "{count, plural, one {kualifikim} other {kualifikime}}",
+  "inactive": "Joaktiv",
+  "noExpiry": "Pa skadim",
+  "certificateAttached": "Certifikata u bashkëngjit",
+  "status": {
+    "VALID": "E vlefshme",
+    "EXPIRING_SOON": "Skadon së shpejti",
+    "EXPIRED": "E skaduar"
+  },
+  "days": {
+    "today": "Skadon sot",
+    "left": "{count, plural, one {edhe # ditë} other {edhe # ditë}}",
+    "ago": "{count, plural, one {skadoi para # dite} other {skadoi para # ditësh}}"
+  },
+  "summary": {
+    "valid": "Të vlefshme",
+    "expiringSoon": "Skadojnë së shpejti",
+    "expiringSoonCaption": "Brenda afatit të kujtesës",
+    "expired": "Të skaduara",
+    "employeesWithIssues": "Punonjës me probleme",
+    "employeesWithIssuesCaption": "Të skaduara ose afër skadimit"
+  },
+  "columns": {
+    "employee": "Punonjësi",
+    "qualification": "Kualifikimi",
+    "issued": "Lëshuar",
+    "expires": "Skadon",
+    "status": "Statusi"
+  },
+  "filters": {
+    "search": "Kërko emër ose nr. certifikate",
+    "searchEmployee": "Kërko emër ose numër",
+    "type": "Lloji",
+    "status": "Statusi"
+  },
+  "empty": {
+    "title": "Ende pa kualifikime",
+    "body": "Kualifikimet e regjistruara nga burimet njerëzore shfaqen këtu.",
+    "bodyManage": "Shtoni certifikatën ose lejen e parë për të ndjekur skadimin e saj."
+  },
+  "emptyFiltered": "Asnjë kualifikim nuk përputhet me këta filtra.",
+  "actions": {
+    "add": "Shto",
+    "addQualification": "Shto kualifikim",
+    "edit": "Ndrysho",
+    "view": "Shiko",
+    "delete": "Fshi",
+    "save": "Ruaj ndryshimet",
+    "cancel": "Anulo"
+  },
+  "fields": {
+    "employee": "Punonjësi",
+    "type": "Kualifikimi",
+    "issuedOn": "Lëshuar më",
+    "expiresOn": "Skadon më",
+    "certificateNumber": "Numri i certifikatës",
+    "issuer": "Lëshuar nga",
+    "notes": "Shënime",
+    "certificate": "Certifikata",
+    "status": "Statusi"
+  },
+  "form": {
+    "chooseEmployee": "Zgjidhni një punonjës",
+    "chooseType": "Zgjidhni një kualifikim",
+    "loadingTypes": "Po ngarkohen kualifikimet…",
+    "inactiveType": "{name} (joaktiv)",
+    "employeeRequired": "Zgjidhni punonjësin.",
+    "typeRequired": "Zgjidhni kualifikimin.",
+    "issuedRequired": "Vendosni datën e lëshimit.",
+    "expiryBeforeIssue": "Data e skadimit duhet të jetë pas datës së lëshimit.",
+    "expiryHint": "Lëreni bosh nëse nuk skadon.",
+    "expirySuggested": "{count, plural, one {Plotësuar nga vlefshmëria e llojit prej # muaji.} other {Plotësuar nga vlefshmëria e llojit prej # muajsh.}}",
+    "typeValidity": "{count, plural, one {Ky lloj zakonisht vlen # muaj.} other {Ky lloj zakonisht vlen # muaj.}}",
+    "noDefaultValidity": "Ky lloj nuk ka vlefshmëri standarde: vendosni datën nga certifikata.",
+    "noExpiry": "Pa skadim",
+    "tooLong": "Përdorni jo më shumë se {max} shenja."
+  },
+  "dialog": {
+    "addTitle": "Shto kualifikim",
+    "editTitle": "Ndrysho kualifikimin",
+    "close": "Mbyll",
+    "failed": "Kualifikimi nuk u ruajt",
+    "fileHint": "PDF, JPG ose PNG · deri në 10 MB",
+    "tooLarge": "Skedari është më i madh se 10 MB.",
+    "typeNotAllowed": "Përdorni një skedar PDF, JPG ose PNG.",
+    "employeeFirst": "Zgjidhni fillimisht punonjësin: certifikata ruhet te dokumentet e tij.",
+    "noUpload": "Për të ngarkuar certifikata ju duhet leja për të menaxhuar dokumentet e punonjësve.",
+    "certificateAttached": "Certifikata u bashkëngjit",
+    "openCertificate": "Hap certifikatën",
+    "removeCertificate": "Hiq certifikatën"
+  },
+  "employeePicker": {
+    "label": "Punonjësit",
+    "search": "Kërko emër ose numër",
+    "searching": "Duke kërkuar…",
+    "failed": "Punonjësit nuk u ngarkuan: {reason}",
+    "noMatches": "Asnjë punonjës aktiv nuk përputhet.",
+    "refine": "Shkruani më shumë nga emri për të parë punonjës të tjerë."
+  },
+  "delete": {
+    "title": "Të fshihet ky kualifikim?",
+    "body": "{type} për {name} hiqet nga lista dhe matrica. Certifikata e bashkëngjitur mbetet te dokumentet e punonjësit.",
+    "confirm": "Fshi kualifikimin",
+    "failed": "Kualifikimi nuk u fshi"
+  },
+  "conflict": {
+    "title": "Dikush tjetër e ndryshoi këtë kualifikim",
+    "body": "Ringarkoni për të parë versionin aktual, pastaj bëni sërish ndryshimin."
+  },
+  "toast": {
+    "added": "Kualifikimi u shtua për {name}.",
+    "saved": "Ndryshimet u ruajtën.",
+    "deleted": "Kualifikimi u fshi."
+  },
+  "export": {
+    "label": "Eksporto",
+    "csv": "CSV",
+    "xlsx": "Excel (XLSX)",
+    "failed": "Eksporti nuk u shkarkua: {reason}"
+  },
+  "matrix": {
+    "label": "Kualifikimet sipas punonjësit",
+    "employees": "{count, plural, one {punonjës} other {punonjës}}",
+    "allTypes": "Shfaq të gjitha llojet",
+    "legend": "Legjenda",
+    "noRecord": "Pa regjistrim",
+    "noExpiryShort": "∞",
+    "cellLabel": "{name}, {type}: {status}, {expiry}",
+    "addLabel": "Shto {type} për {name}",
+    "noRecordFor": "Pa {type}",
+    "failed": "Matrica nuk u ngarkua",
+    "emptyTitle": "Ende asgjë për të shfaqur",
+    "emptyBody": "Asnjë punonjës nuk përputhet me këta filtra.",
+    "emptyNoRecords": "Ende nuk ka kualifikime të regjistruara. Aktivizoni „Shfaq të gjitha llojet“ për të shtuar nga këtu.",
+    "openFailed": "Kualifikimi nuk u hap",
+    "recordGone": "Ky kualifikim nuk ekziston më. Mund të jetë fshirë."
+  },
+  "types": {
+    "description": "Çfarë mund të regjistrohet, sa zgjat zakonisht dhe kur fillojnë kujtesat.",
+    "denied": "Vetëm burimet njerëzore dhe administratorët menaxhojnë llojet e kualifikimeve.",
+    "add": "Shto lloj",
+    "addTitle": "Shto lloj kualifikimi",
+    "editTitle": "Ndrysho llojin e kualifikimit",
+    "months": "{count, plural, one {# muaj} other {# muaj}}",
+    "days": "{count, plural, one {# ditë} other {# ditë}}",
+    "noValidity": "Pa vlefshmëri standarde",
+    "inUse": "Në përdorim",
+    "notInUse": "Pa përdorim",
+    "activate": "Aktivizo",
+    "deactivate": "Çaktivizo",
+    "emptyTitle": "Ende pa lloje kualifikimesh",
+    "emptyBody": "Shtoni certifikatat dhe lejet që u duhen ekipeve, si ndihma e parë ose siguria në punimet rrugore.",
+    "columns": {
+      "name": "Lloji",
+      "validity": "Vlefshmëria",
+      "reminder": "Kujtesa",
+      "inUse": "Regjistrime",
+      "status": "Statusi"
+    },
+    "form": {
+      "name": "Emri",
+      "description": "Përshkrimi",
+      "validity": "Vlefshmëria standarde",
+      "validityHint": "Plotëson paraprakisht datën e skadimit. Lëreni bosh nëse nuk skadon.",
+      "monthsUnit": "muaj",
+      "reminder": "Kujtesa paraprake",
+      "reminderHint": "Punonjësi dhe burimet njerëzore kujtohen kaq ditë para skadimit.",
+      "daysUnit": "ditë",
+      "active": "Aktiv: mund të zgjidhet për regjistrime të reja",
+      "nameRequired": "Vendosni një emër.",
+      "nameTaken": "Ekziston tashmë një lloj me këtë emër.",
+      "tooLong": "Përdorni jo më shumë se {max} shenja.",
+      "between": "Vendosni një numër të plotë nga {min} deri në {max}."
+    },
+    "saveFailed": "Lloji nuk u ruajt",
+    "conflictTitle": "Dikush tjetër e ndryshoi këtë lloj",
+    "conflictBody": "Ringarkoni për të parë versionin aktual, pastaj bëni sërish ndryshimin.",
+    "deleteTitle": "Të fshihet {name}?",
+    "deleteBody": "Asnjë regjistrim nuk e përdor këtë lloj, prandaj mund të hiqet.",
+    "deleteConfirm": "Fshi llojin",
+    "deleteFailed": "Lloji nuk u fshi",
+    "deleteInUse": "Ka regjistrime me këtë lloj, prandaj nuk mund të fshihet. Çaktivizojeni në vend të kësaj.",
+    "toast": {
+      "added": "{name} u shtua.",
+      "saved": "{name} u ruajt.",
+      "deleted": "{name} u fshi.",
+      "activated": "{name} është sërish aktiv.",
+      "deactivated": "{name} u çaktivizua. Regjistrimet ekzistuese e mbajnë.",
+      "changeFailed": "{name} nuk u ndryshua."
+    }
+  },
+  "profile": {
+    "title": "Kualifikimet",
+    "description": "Certifikata dhe leje me datën e skadimit.",
+    "emptyTitle": "Asnjë kualifikim i regjistruar",
+    "emptyBody": "{name} nuk ka certifikata ose leje të regjistruara."
+  },
+  "home": {
+    "title": "Përputhshmëria",
+    "expired": "{count, plural, =0 {Asnjë kualifikim i skaduar} one {# kualifikim i skaduar} other {# kualifikime të skaduara}}",
+    "expiredHint": "Rinovoni ose regjistroni certifikatën e re",
+    "expiring": "{count, plural, =0 {Asnjë nuk skadon së shpejti} one {# kualifikim skadon së shpejti} other {# kualifikime skadojnë së shpejti}}",
+    "expiringHint": "Brenda afatit të kujtesës së llojit",
+    "overdue": "{count, plural, =0 {Asnjë konfirmim udhëzimi i vonuar} one {# konfirmim udhëzimi i vonuar} other {# konfirmime udhëzimi të vonuara}}",
+    "openBriefings": "{count, plural, =0 {Asnjë udhëzim i publikuar i hapur} one {# udhëzim i publikuar i hapur} other {# udhëzime të publikuara të hapura}}"
+  }
+}
