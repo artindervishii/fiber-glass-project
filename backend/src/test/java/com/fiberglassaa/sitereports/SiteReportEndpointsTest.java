@@ -308,6 +308,73 @@ class SiteReportEndpointsTest extends AttendanceIntegrationTestBase {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Every optional filter of both lists, alone and together, against PostgreSQL: a bound date must not leave the
+     * "parameter is null" check without a type.
+     */
+    @Test
+    void bothListsFilterByDatesAndTheOtherOptionalFilters() throws Exception {
+        UUID nextLot = data.jobSite(project, TestData.unique("Lot"), true);
+        JsonNode first = json.readTree(create(writer, site, TODAY.minusDays(3)).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        String r3 = first.get("id").asString();
+        String saved = update(r3, draft(first.get("version").asLong())).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        submit(r3, json.readTree(saved).get("version").asLong()).andExpect(status().isOk());
+        JsonNode second = json.readTree(create(writer, nextLot, TODAY.minusDays(2)).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString());
+        String r2 = second.get("id").asString();
+        Map<String, Object> incident = new LinkedHashMap<>();
+        incident.put("quantities", List.of());
+        incident.put("incidents", "Small cut on a hand; first-aid book entry.");
+        incident.put("version", second.get("version").asLong());
+        update(r2, incident).andExpect(status().isOk());
+        String r1 = id(create(writer, site, TODAY.minusDays(1)).andExpect(status().isCreated()));
+        String r0 = id(create(writer, site, TODAY).andExpect(status().isCreated()));
+
+        // Dashboard: SUBMITTED r3 (site, obstructions), DRAFT r2 (next lot, incidents), DRAFT r1 and r0 (site).
+        dashboardList(Map.of("from", "2026-11-24", "to", "2026-11-25")).andExpect(ids(r1, r2));
+        dashboardList(Map.of("from", "2026-11-25")).andExpect(ids(r0, r1));
+        dashboardList(Map.of("to", "2026-11-24")).andExpect(ids(r2, r3));
+        dashboardList(Map.of("from", "2026-11-23", "to", "2026-11-23", "status", "DRAFT")).andExpect(ids());
+        dashboardList(Map.of("jobSiteId", nextLot.toString(), "from", "2026-11-24", "to", "2026-11-24"))
+                .andExpect(ids(r2));
+        dashboardList(Map.of("hasIncidents", "true", "from", "2026-11-19")).andExpect(ids(r2));
+        dashboardList(Map.of("hasObstructions", "false", "to", "2026-11-25")).andExpect(ids(r1, r2));
+        Map<String, String> all = new LinkedHashMap<>();
+        all.put("jobSiteId", site.toString());
+        all.put("from", "2026-11-23");
+        all.put("to", "2026-11-26");
+        all.put("status", "SUBMITTED");
+        all.put("hasObstructions", "true");
+        all.put("hasIncidents", "false");
+        all.put("q", "gas line");
+        dashboardList(all).andExpect(ids(r3));
+
+        // App: the reports of my job sites, newest day first.
+        myList(Map.of("from", "2026-11-24", "to", "2026-11-25")).andExpect(ids(r1, r2));
+        myList(Map.of("jobSiteId", site.toString(), "from", "2026-11-23", "to", "2026-11-25")).andExpect(ids(r1, r3));
+        myList(Map.of("from", "2026-11-26")).andExpect(ids(r0));
+        myList(Map.of("to", "2026-11-23")).andExpect(ids(r3));
+    }
+
+    private ResultActions dashboardList(Map<String, String> filters) throws Exception {
+        var request = get("/api/v1/site-reports").param("projectId", project.toString());
+        filters.forEach(request::param);
+        return mvc.perform(request.header(HttpHeaders.AUTHORIZATION, token(admin))).andExpect(status().isOk());
+    }
+
+    private ResultActions myList(Map<String, String> filters) throws Exception {
+        var request = get("/api/v1/me/site-reports");
+        filters.forEach(request::param);
+        return mvc.perform(request.header(HttpHeaders.AUTHORIZATION, token(writer))).andExpect(status().isOk());
+    }
+
+    /** The listed report IDs, in this order. */
+    private static org.springframework.test.web.servlet.ResultMatcher ids(String... ids) {
+        return ids.length == 0 ? jsonPath("$.items").isEmpty() : jsonPath("$.items[*].id").value(contains(ids));
+    }
+
     private Account worker(UUID jobSite) {
         Account account = data.account("EMPLOYEE");
         data.assignment(account.employeeId(), project, jobSite, LocalDate.of(2026, 1, 1), null);
