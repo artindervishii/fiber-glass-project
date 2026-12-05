@@ -18,13 +18,16 @@ import com.fiberglassaa.IntegrationTest;
 import com.fiberglassaa.TestData;
 import com.fiberglassaa.TestData.Account;
 import com.fiberglassaa.TestTokens;
+import com.fiberglassaa.identity.RolePermissionService;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +59,10 @@ class BriefingEndpointsTest {
     @Autowired
     JsonMapper json;
 
+    @Autowired
+    RolePermissionService rolePermissions;
+
+    String customRole;
     Account worker;
     Account colleague;
     Account outsider;
@@ -276,6 +283,45 @@ class BriefingEndpointsTest {
     }
 
     @Test
+    void aDraftArchivedUnpublishedStaysWithTheManagers() throws Exception {
+        String manager = web(hr, "HR_MANAGER");
+        UUID draft = id(createDraft(request(List.of(crew), List.of())));
+        UUID published = id(publish(createDraft(request(List.of(crew), List.of()))));
+        for (UUID id : List.of(draft, published)) {
+            mvc.perform(post("/api/v1/briefings/{id}/archive", id).header(HttpHeaders.AUTHORIZATION, manager))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("ARCHIVED"));
+        }
+        mvc.perform(post("/api/v1/briefings/{id}/archive", draft).header(HttpHeaders.AUTHORIZATION, manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.publishedAt").doesNotExist());
+        mvc.perform(post("/api/v1/briefings/{id}/publish", draft).header(HttpHeaders.AUTHORIZATION, manager))
+                .andExpect(status().isConflict());
+        mvc.perform(get("/api/v1/briefings").param("status", "ARCHIVED").param("size", "100")
+                        .header(HttpHeaders.AUTHORIZATION, manager))
+                .andExpect(jsonPath("$.items[*].id").value(hasItem(draft.toString())));
+
+        // Readers with team or company-wide scope see the archived round that was published, never the draft.
+        String readAll = readAllRole();
+        for (String reader : List.of(web(supervisor, "SUPERVISOR"), web(colleague, readAll))) {
+            mvc.perform(get("/api/v1/briefings").param("status", "ARCHIVED").param("size", "100")
+                            .header(HttpHeaders.AUTHORIZATION, reader))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].id").value(hasItem(published.toString())))
+                    .andExpect(jsonPath("$.items[*].id").value(not(hasItem(draft.toString()))));
+            mvc.perform(get("/api/v1/briefings/{id}", draft).header(HttpHeaders.AUTHORIZATION, reader))
+                    .andExpect(status().isNotFound());
+            mvc.perform(get("/api/v1/briefings/{id}", published).header(HttpHeaders.AUTHORIZATION, reader))
+                    .andExpect(status().isOk());
+        }
+        String app = bearer(tokens.appAccessToken(worker.userId(), worker.employeeId(), "EMPLOYEE"));
+        mvc.perform(get("/api/v1/me/briefings/{id}", draft).header(HttpHeaders.AUTHORIZATION, app))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/me/briefings").header(HttpHeaders.AUTHORIZATION, app))
+                .andExpect(jsonPath("$.items[*].id").value(not(hasItem(draft.toString()))));
+    }
+
+    @Test
     void publishingNeedsSomebodyAndAValidQuestion() throws Exception {
         String token = web(hr, "HR_MANAGER");
         UUID emptyTeam = data.team(TestData.unique("Empty"), true);
@@ -422,5 +468,28 @@ class BriefingEndpointsTest {
 
     private String web(Account account, String... roles) {
         return bearer(tokens.accessToken(account.userId(), account.employeeId(), roles));
+    }
+
+    /** A custom role that reads every briefing without managing them (removed after the test). */
+    private String readAllRole() {
+        String code = TestData.unique("BRIEFING_READER").toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_]", "_");
+        jdbc.update("insert into roles (code, name) values (?, ?)", code, code);
+        jdbc.update("""
+                insert into role_permissions (role_id, permission_id)
+                select r.id, p.id from roles r, permissions p where r.code = ? and p.code = 'briefings.read.all'""",
+                code);
+        rolePermissions.reload();
+        customRole = code;
+        return code;
+    }
+
+    @AfterEach
+    void removeCustomRole() {
+        if (customRole != null) {
+            jdbc.update("delete from role_permissions where role_id = (select id from roles where code = ?)",
+                    customRole);
+            jdbc.update("delete from roles where code = ?", customRole);
+            rolePermissions.reload();
+        }
     }
 }

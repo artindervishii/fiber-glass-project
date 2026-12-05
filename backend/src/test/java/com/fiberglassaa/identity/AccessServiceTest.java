@@ -28,6 +28,11 @@ class AccessServiceTest {
         assertThat(AccessService.canUseDashboard(AccessService.effectivePermissions(Set.of(
                 "attendance.record", "attendance.read.self", "leave.request", "leave.read.self",
                 "documents.upload", "corrections.request")))).isFalse();
+        // A foreman who writes site reports in the app doesn't get the dashboard; reading them does.
+        assertThat(AccessService.canUseDashboard(AccessService.effectivePermissions(Set.of(
+                "attendance.record", "sitereports.write", "qualifications.read.self")))).isFalse();
+        assertThat(AccessService.canUseDashboard(AccessService.effectivePermissions(Set.of("sitereports.read"))))
+                .isTrue();
     }
 
     @Test
