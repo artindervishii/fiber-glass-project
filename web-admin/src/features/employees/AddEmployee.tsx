@@ -32,7 +32,7 @@ import {
   LANGUAGES,
 } from './employeeForm';
 import { EmployeeCreatedView } from './EmployeeCreatedView';
-import { useRoleName } from './useEmployeeText';
+import { useRoleDescription, useRoleName } from './useEmployeeText';
 
 const NONE = '__none';
 
@@ -75,6 +75,7 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
   const errorMessage = useErrorMessage();
   const fieldMessage = useFieldErrorMessage();
   const roleName = useRoleName();
+  const roleDescription = useRoleDescription();
   const day = useDayFormat();
   const create = useCreateEmployee();
   const teams = useTeamOptions();
@@ -290,9 +291,9 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
                               label={
                                 <span className="flex flex-col">
                                   <span>{roleName(role)}</span>
-                                  {role.description ? (
+                                  {roleDescription(role) ? (
                                     <span className="fga-caption text-admin-text-tertiary">
-                                      {role.description}
+                                      {roleDescription(role)}
                                     </span>
                                   ) : null}
                                 </span>

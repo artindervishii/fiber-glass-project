@@ -12,18 +12,18 @@
     "onBreak": "Pause",
     "completed": "Beendet",
     "onDevice": "Auf dem Gerät",
-    "overtime": "Überstunden + {{duration}} Std."
+    "overtime": "Überstunden +\u00a0{{duration}}\u00a0Std."
   },
   "hero": {
     "workedToday": "Heute gearbeitet",
     "workingTime": "Arbeitszeit",
     "breakTime": "Pausenzeit",
     "hours": "Std.",
-    "workingSubline": "Beginn {{time}} · Pause {{duration}} Std.",
+    "workingSubline": "Beginn {{time}} · Pause {{duration}}\u00a0Std.",
     "workingSublineNoBreak": "Beginn {{time}} · Noch keine Pause",
     "workingSublineGps": "Beginn {{time}} · GPS-Position gespeichert",
-    "breakSubline": "Pause seit {{time}} · Heute gearbeitet {{duration}} Std.",
-    "completedSubline": "{{start}} – {{end}} · Pause {{duration}} Std.",
+    "breakSubline": "Pause seit {{time}} · Heute gearbeitet {{duration}}\u00a0Std.",
+    "completedSubline": "{{start}} –\u00a0{{end}} · Pause {{duration}}\u00a0Std.",
     "pausedTitle": "Die Arbeitszeit ist pausiert",
     "pausedCaption_one": "Pausen unter {{count}} Minute werden nicht erfasst.",
     "pausedCaption_other": "Pausen unter {{count}} Minuten werden nicht erfasst.",
@@ -177,7 +177,7 @@
     "endSavedSynced": "Endstandort gespeichert · abgeglichen {{time}}",
     "endMissingSynced": "Ohne Endstandort gespeichert · abgeglichen {{time}}",
     "limitTitle": "Tagesgrenze erreicht",
-    "limitCaption": "Überstunden + {{duration}} Std. sind erfasst.",
+    "limitCaption": "Überstunden +\u00a0{{duration}}\u00a0Std. sind erfasst.",
     "backHome": "Zurück zum Start",
     "viewDetails": "Heutige Details ansehen"
   },
@@ -198,12 +198,12 @@
     "nearLimitTitle": "Noch {{minutes}} Minuten bis zur Tagesgrenze",
     "nearLimitBody": "Komm zum Ende und beende die Arbeit.",
     "limitCheckTitle": "Arbeitest du noch?",
-    "limitCheckBody": "Deine Zeit hat {{duration}} Std. erreicht. Öffne die App, um zu bestätigen oder zu beenden.",
+    "limitCheckBody": "Deine Zeit hat {{duration}}\u00a0Std. erreicht. Öffne die App, um zu bestätigen oder zu beenden.",
     "ongoingWorkingTitle": "Arbeitszeit läuft · seit {{time}}",
-    "ongoingWorkingBody": "Heute {{worked}} Std.",
-    "ongoingWorkingBodySite": "Heute {{worked}} Std. · {{site}}",
+    "ongoingWorkingBody": "Heute {{worked}}\u00a0Std.",
+    "ongoingWorkingBodySite": "Heute {{worked}}\u00a0Std. · {{site}}",
     "ongoingBreakTitle": "Pause · seit {{time}}",
-    "ongoingBreakBody": "Heute gearbeitet {{worked}} Std."
+    "ongoingBreakBody": "Heute gearbeitet {{worked}}\u00a0Std."
   },
   "welcomeBack": "Willkommen zurück. Deine Zeit lief weiter.",
   "a11y": {

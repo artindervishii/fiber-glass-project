@@ -587,6 +587,30 @@ describe('roles and permissions', () => {
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
   });
 
+  it('describes built-in roles in the reading language and custom roles in their own words', async () => {
+    const siteLead: Role = {
+      id: 'r-9',
+      code: 'SITE_LEAD',
+      name: 'Site lead',
+      description: 'Leads one job site',
+      system: false,
+      version: 1,
+      permissions: [],
+    };
+    backend.GET.mockImplementation(async (path: string) =>
+      path === '/api/v1/permissions'
+        ? reply(permissions)
+        : reply([{ ...supervisor, description: 'Text stored by the backend' }, siteLead]),
+    );
+    renderAs(admin, <RolesSection />);
+
+    expect(
+      await screen.findByText('Sees and approves records of the teams they supervise.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Leads one job site')).toBeInTheDocument();
+    expect(screen.queryByText('Text stored by the backend')).not.toBeInTheDocument();
+  });
+
   it('shows how many active users hold each role and the first of them', async () => {
     const people = [
       {

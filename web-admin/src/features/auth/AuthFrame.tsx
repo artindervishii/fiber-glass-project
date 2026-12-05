@@ -46,7 +46,17 @@ function BrandPanel() {
       </div>
       <div className="my-auto flex flex-col pb-40">
         <p className="fga-label text-text-on-brand-muted">{t('overline')}</p>
-        <p className="mt-12 ui-display text-text-on-brand">{t.rich('headline', { br: () => <br /> })}</p>
+        <p className="mt-12 ui-display text-text-on-brand">
+          {t.rich('headline', {
+            // The space keeps the words apart for screen readers and copied text; the line break hides it.
+            br: () => (
+              <>
+                {' '}
+                <br />
+              </>
+            ),
+          })}
+        </p>
         <ul className="mt-32 flex flex-col gap-12">
           {POINTS.map((point) => (
             <li key={point} className="flex items-center gap-12 fg-body-small text-text-on-brand-secondary">

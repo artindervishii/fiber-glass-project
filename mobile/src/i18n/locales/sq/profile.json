@@ -11,7 +11,7 @@
     "supervisor": "Përgjegjësi",
     "company": "Kompania",
     "contractedHours": "Orët sipas kontratës",
-    "contractedValue": "{{hours}} orë në javë · {{days}}",
+    "contractedValue": "{{hours}}\u00a0orë në javë · {{days}}",
     "notAssigned": "Pa caktuar"
   },
   "settings": {

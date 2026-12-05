@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useRootNavigationState, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
@@ -10,7 +10,28 @@ import { clearViewedDocuments } from '@/features/leave/certificates/viewer';
 
 import { markReadQuietly, notificationKeys } from './api';
 import { forgetRegistration, registerDeviceIfPermitted } from './push';
-import { isAttendanceNotification, parsePushData, routeForTarget, type TargetRoute } from './targets';
+import {
+  isAttendanceNotification,
+  parsePushData,
+  queriesForTarget,
+  routeForTarget,
+  type TargetRoute,
+} from './targets';
+import type { AppNotification, NotificationPage } from './types';
+
+function invalidateAll(client: QueryClient, queryKeys: readonly (readonly string[])[]): void {
+  for (const queryKey of queryKeys) void client.invalidateQueries({ queryKey: [...queryKey] });
+}
+
+/** What notifications about leave or corrections make stale, without duplicates. */
+function queriesForNotifications(
+  notifications: readonly Pick<AppNotification, 'target'>[],
+): (readonly string[])[] {
+  const keys = new Map<string, readonly string[]>();
+  for (const notification of notifications)
+    for (const key of queriesForTarget(notification.target.screen)) keys.set(JSON.stringify(key), key);
+  return [...keys.values()];
+}
 
 function useSignedInUserId(): string | undefined {
   return useSessionStore((s) => (s.status === 'signedIn' || s.status === 'locked' ? s.user?.id : undefined));
@@ -60,7 +81,7 @@ export function usePushRegistration(): void {
 /**
  * Opens the screen a tapped push is about, on a warm start (listener) and a cold start (last
  * response), once someone is signed in and the navigator is ready. Arriving pushes refresh the unread
- * count and the list.
+ * count and the list, and a push about leave or a correction the screens that show its status.
  */
 export function usePushResponses(): void {
   const router = useRouter();
@@ -101,8 +122,12 @@ export function usePushResponses(): void {
     const last = Notifications.getLastNotificationResponse();
     if (last) handle(last);
     const responses = Notifications.addNotificationResponseReceivedListener(handle);
-    const received = Notifications.addNotificationReceivedListener(() => {
+    const received = Notifications.addNotificationReceivedListener((notification) => {
       void client.invalidateQueries({ queryKey: notificationKeys.all });
+      invalidateAll(
+        client,
+        queriesForTarget(parsePushData(notification.request.content.data)?.target.screen),
+      );
     });
     return () => {
       responses.remove();
@@ -114,25 +139,60 @@ export function usePushResponses(): void {
 /** Queries a new notification may have changed (a decision on leave or a correction, an urgent announcement). */
 const AFFECTED_BY_DECISIONS = [['timesheets'], ['leave'], ['corrections'], notificationKeys.urgent] as const;
 
+type ListData = InfiniteData<NotificationPage, number>;
+
+/** Newest creation time among the notifications, in ms; null for an empty list. */
+function newestCreatedAt(items: readonly AppNotification[]): number | null {
+  return items.reduce<number | null>((newest, n) => {
+    const at = Date.parse(n.createdAt);
+    return Number.isNaN(at) || (newest !== null && newest >= at) ? newest : at;
+  }, null);
+}
+
 /**
- * When the unread count goes up (a push arrived, or Home's bell refetched it on return to the app),
- * the hours, leave and correction screens and Home's urgent banner refetch, so a supervisor's decision
- * or an urgent announcement shows without a push.
+ * Keeps leave, corrections and hours current without a pull to refresh, and without polling:
+ * - when the unread count goes up (a push arrived, or Home's bell refetched it on return to the app),
+ *   the hours, leave and correction screens and Home's urgent banner refetch;
+ * - when the notification centre's list refreshes with newer notifications about leave or a correction,
+ *   the screens showing that status refetch (seen with no push: the centre showed "Leave approved"
+ *   while the leave list still said Pending).
  */
 export function useRefreshOnNewNotifications(): void {
   const client = useQueryClient();
   useEffect(() => {
-    const key = JSON.stringify(notificationKeys.unreadCount);
-    let last: number | undefined;
+    const countKey = JSON.stringify(notificationKeys.unreadCount);
+    const listKey = JSON.stringify(notificationKeys.list);
+    let lastCount: number | undefined;
+    // Newest notification time already seen in the list; undefined until the first page arrives.
+    let newestSeen: number | null | undefined;
     return client.getQueryCache().subscribe((event) => {
-      if (event.type !== 'updated' || JSON.stringify(event.query.queryKey) !== key) return;
-      const count = event.query.state.data;
-      if (typeof count !== 'number') return;
-      if (last !== undefined && count > last) {
-        for (const queryKey of AFFECTED_BY_DECISIONS)
-          void client.invalidateQueries({ queryKey: [...queryKey] });
+      const key = JSON.stringify(event.query.queryKey);
+      if (key !== countKey && key !== listKey) return;
+      if (event.type === 'removed') {
+        // Signed out or the cache was cleared: the next user's first load is a new baseline.
+        if (key === countKey) lastCount = undefined;
+        else newestSeen = undefined;
+        return;
       }
-      last = count;
+      if (event.type !== 'updated') return;
+      if (key === countKey) {
+        const count = event.query.state.data;
+        if (typeof count !== 'number') return;
+        if (lastCount !== undefined && count > lastCount) invalidateAll(client, AFFECTED_BY_DECISIONS);
+        lastCount = count;
+        return;
+      }
+      const data = event.query.state.data as ListData | undefined;
+      if (!data) return;
+      const items = data.pages.flatMap((page) => page.items);
+      if (newestSeen !== undefined) {
+        const seen = newestSeen;
+        const fresh = items.filter((n) => seen === null || Date.parse(n.createdAt) > seen);
+        invalidateAll(client, queriesForNotifications(fresh));
+      }
+      const newest = newestCreatedAt(items);
+      if (newestSeen === undefined || (newest !== null && (newestSeen === null || newest > newestSeen)))
+        newestSeen = newest;
     });
   }, [client]);
 }

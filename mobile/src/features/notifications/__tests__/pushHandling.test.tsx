@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
-import type { NotificationResponse } from 'expo-notifications';
+import type { Notification, NotificationResponse } from 'expo-notifications';
 import type { ReactNode } from 'react';
 
 import { presentationFor } from '../push';
@@ -11,6 +11,7 @@ const mockMarkRead = jest.fn(async () => undefined);
 const mockClearLast = jest.fn();
 let mockLastResponse: NotificationResponse | null = null;
 let mockResponseListener: ((response: NotificationResponse) => void) | null = null;
+let mockReceivedListener: ((notification: Notification) => void) | null = null;
 
 jest.mock('expo-notifications', () => ({
   getLastNotificationResponse: () => mockLastResponse,
@@ -19,7 +20,10 @@ jest.mock('expo-notifications', () => ({
     mockResponseListener = listener;
     return { remove: jest.fn() };
   },
-  addNotificationReceivedListener: () => ({ remove: jest.fn() }),
+  addNotificationReceivedListener: (listener: (notification: Notification) => void) => {
+    mockReceivedListener = listener;
+    return { remove: jest.fn() };
+  },
   addPushTokenListener: () => ({ remove: jest.fn() }),
   setNotificationHandler: jest.fn(),
   dismissAllNotificationsAsync: jest.fn(async () => undefined),
@@ -40,6 +44,7 @@ jest.mock('../api', () => ({
   markReadQuietly: (...args: unknown[]) => mockMarkRead(...(args as [])),
   notificationKeys: {
     all: ['notifications'],
+    list: ['notifications', 'list'],
     unreadCount: ['notifications', 'unread-count'],
     urgent: ['notifications', 'urgent'],
   },
@@ -69,7 +74,18 @@ beforeEach(() => {
   mockClearLast.mockReset();
   mockLastResponse = null;
   mockResponseListener = null;
+  mockReceivedListener = null;
 });
+
+/** A query client whose invalidations are recorded, for the refresh tests. */
+function spiedClient() {
+  const client = new QueryClient();
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  const local = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  return { client, local, invalidated: () => spy.mock.calls.map(([filters]) => filters?.queryKey) };
+}
 
 describe('presentationFor (the app’s notification handler)', () => {
   it('keeps the ongoing work notification quiet', () => {
@@ -154,6 +170,18 @@ describe('usePushResponses', () => {
     expect(mockMarkRead).not.toHaveBeenCalled();
   });
 
+  it('refreshes the leave screens when a push about a leave decision arrives in the foreground', async () => {
+    const { client, local, invalidated } = spiedClient();
+    await renderHook(() => usePushResponses(), { wrapper: local });
+    await act(async () =>
+      mockReceivedListener?.({
+        request: { identifier: 'p-4', content: { data: { screen: 'LEAVE_REQUEST', id: NOTIFICATION_ID } } },
+      } as unknown as Notification),
+    );
+    expect(invalidated()).toEqual([['notifications'], ['leave'], ['timesheets']]);
+    client.clear();
+  });
+
   it('handles each push once', async () => {
     await renderHook(() => usePushResponses(), { wrapper });
     const tapped = response({ notificationId: NOTIFICATION_ID, screen: 'HOME' }, 'p-3');
@@ -165,22 +193,65 @@ describe('usePushResponses', () => {
 
 describe('useRefreshOnNewNotifications', () => {
   it('refetches hours, leave and corrections when the unread count goes up', async () => {
-    const client = new QueryClient();
-    const spy = jest.spyOn(client, 'invalidateQueries');
-    const local = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    );
+    const { client, local, invalidated } = spiedClient();
     await renderHook(() => useRefreshOnNewNotifications(), { wrapper: local });
     await act(async () => client.setQueryData(['notifications', 'unread-count'], 2));
     await act(async () => client.setQueryData(['notifications', 'unread-count'], 1));
-    expect(spy).not.toHaveBeenCalled();
+    expect(invalidated()).toEqual([]);
     await act(async () => client.setQueryData(['notifications', 'unread-count'], 3));
-    expect(spy.mock.calls.map(([filters]) => filters?.queryKey)).toEqual([
-      ['timesheets'],
-      ['leave'],
-      ['corrections'],
-      ['notifications', 'urgent'],
-    ]);
+    expect(invalidated()).toEqual([['timesheets'], ['leave'], ['corrections'], ['notifications', 'urgent']]);
+    client.clear();
+  });
+
+  function notification(id: string, screen: string, createdAt: string, readAt?: string) {
+    return { id, type: 'LEAVE_APPROVED', target: { screen }, createdAt, ...(readAt ? { readAt } : {}) };
+  }
+
+  function list(...pages: ReturnType<typeof notification>[][]) {
+    return {
+      pageParams: pages.map((_, index) => index),
+      pages: pages.map((items, page) => ({ items, page, size: 30, totalItems: 3, totalPages: 2 })),
+    };
+  }
+
+  const LIST = ['notifications', 'list'];
+  const older = notification('n-1', 'TIME_CORRECTION', '2026-12-03T09:00:00Z');
+
+  it('refetches the leave screens when the centre’s list brings a newer leave decision (no push)', async () => {
+    const { client, local, invalidated } = spiedClient();
+    await renderHook(() => useRefreshOnNewNotifications(), { wrapper: local });
+    // The first load is only the baseline.
+    await act(async () => client.setQueryData(LIST, list([older])));
+    expect(invalidated()).toEqual([]);
+
+    const approved = notification('n-2', 'LEAVE_REQUEST', '2026-12-04T22:09:12.5Z');
+    await act(async () => client.setQueryData(LIST, list([approved, older])));
+    expect(invalidated()).toEqual([['leave'], ['timesheets']]);
+    client.clear();
+  });
+
+  it('does nothing when the list only changes read states or loads an older page', async () => {
+    const { client, local, invalidated } = spiedClient();
+    await renderHook(() => useRefreshOnNewNotifications(), { wrapper: local });
+    const approved = notification('n-2', 'LEAVE_REQUEST', '2026-12-04T22:09:12Z');
+    await act(async () => client.setQueryData(LIST, list([approved])));
+    await act(async () =>
+      client.setQueryData(LIST, list([notification('n-2', 'LEAVE_REQUEST', '2026-12-04T22:09:12Z', 'now')])),
+    );
+    await act(async () => client.setQueryData(LIST, list([approved], [older])));
+    expect(invalidated()).toEqual([]);
+    client.clear();
+  });
+
+  it('takes the next user’s first list as a new baseline after the cache is cleared', async () => {
+    const { client, local, invalidated } = spiedClient();
+    await renderHook(() => useRefreshOnNewNotifications(), { wrapper: local });
+    await act(async () => client.setQueryData(LIST, list([older])));
+    await act(async () => client.removeQueries({ queryKey: LIST }));
+    await act(async () =>
+      client.setQueryData(LIST, list([notification('n-9', 'LEAVE_REQUEST', '2026-12-05T08:00:00Z')])),
+    );
+    expect(invalidated()).toEqual([]);
     client.clear();
   });
 });

@@ -40,6 +40,23 @@ export function routeForTarget(target: NotificationTarget): TargetRoute {
   }
 }
 
+/**
+ * Cached queries a notification about this screen makes stale: a leave decision changes the requests,
+ * the balance and the days shown in the hours; a correction decision the corrections and the hours.
+ */
+export function queriesForTarget(
+  screen: NotificationTarget['screen'] | undefined,
+): readonly (readonly string[])[] {
+  switch (screen) {
+    case 'LEAVE_REQUEST':
+      return [['leave'], ['timesheets']];
+    case 'TIME_CORRECTION':
+      return [['corrections'], ['timesheets']];
+    default:
+      return [];
+  }
+}
+
 /** Attendance's own local notifications (and their Break/Resume/Stop actions): Home handles their taps. */
 export function isAttendanceNotification(data: unknown): boolean {
   return (

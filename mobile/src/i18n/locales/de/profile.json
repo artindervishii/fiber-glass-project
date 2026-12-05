@@ -11,7 +11,7 @@
     "supervisor": "Vorgesetzte",
     "company": "Firma",
     "contractedHours": "Vertragsstunden",
-    "contractedValue": "{{hours}} Std. pro Woche · {{days}}",
+    "contractedValue": "{{hours}}\u00a0Std. pro Woche · {{days}}",
     "notAssigned": "Nicht zugeordnet"
   },
   "settings": {

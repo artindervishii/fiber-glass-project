@@ -36,7 +36,7 @@
   "row": {
     "start": "Fillimi i punës · {{time}}",
     "stop": "Përfundimi i punës · {{time}}",
-    "break": "Pushim · {{start}} – {{end}}",
+    "break": "Pushim · {{start}} –\u00a0{{end}}",
     "breakStarted": "Pushimi filloi · {{time}}",
     "breakEnded": "Pushimi mbaroi · {{time}}",
     "void": "Fillimi u anulua · {{time}}",

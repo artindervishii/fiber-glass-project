@@ -11,7 +11,7 @@
     "supervisor": "Supervisor",
     "company": "Company",
     "contractedHours": "Contracted hours",
-    "contractedValue": "{{hours}} h per week · {{days}}",
+    "contractedValue": "{{hours}}\u00a0h per week · {{days}}",
     "notAssigned": "Not assigned"
   },
   "settings": {

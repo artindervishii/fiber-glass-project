@@ -23,6 +23,7 @@ import { Input } from '@/components/form/Input';
 import { Select } from '@/components/form/Select';
 import { Textarea } from '@/components/form/Textarea';
 import { ConfirmDialog, Dialog } from '@/components/overlay/Dialog';
+import { useRoleDescription } from '@/features/employees/useEmployeeText';
 import { isBuiltInRole, ROLE_ORDER } from '@/features/shell/account';
 import { ApiError } from '@/lib/api/errors';
 import { applyFieldErrors, useErrorMessage, useFieldErrorMessage } from '@/lib/api/messages';
@@ -177,6 +178,7 @@ function RoleList({
 }) {
   const t = useTranslations('settings.roles');
   const roleName = useRoleName();
+  const roleDescription = useRoleDescription();
   return (
     <Card
       flush
@@ -207,7 +209,7 @@ function RoleList({
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate fga-body-strong text-text-primary">{roleName(role)}</span>
                   <span className="truncate fga-caption text-admin-text-tertiary">
-                    {role.description ?? t('permissionCount', { count: role.permissions.length })}
+                    {roleDescription(role) ?? t('permissionCount', { count: role.permissions.length })}
                   </span>
                 </span>
                 {role.system ? (

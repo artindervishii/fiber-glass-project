@@ -159,7 +159,9 @@ export function WeekStrand({
         </View>
       </View>
       {compact ? null : (
-        <View style={styles.days}>
+        // The strand reaches into half the card's padding, so the seven columns get a little more room on
+        // small screens.
+        <View style={[styles.days, { marginHorizontal: -theme.space[8] }]}>
           <View
             style={[
               styles.track,

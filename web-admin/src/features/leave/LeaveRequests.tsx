@@ -10,7 +10,7 @@ import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { StatCard } from '@/components/data/Stat';
 import { DateRangePicker } from '@/components/date/DateRangePicker';
-import type { DateRange } from '@/components/date/dates';
+import { type DateRange, isIsoDate } from '@/components/date/dates';
 import { EmptyState, NoResults } from '@/components/feedback/States';
 import { Badge, StatusBadge } from '@/components/feedback/StatusBadge';
 import { FilterChip, FilterChipClear } from '@/components/form/FilterChip';
@@ -21,11 +21,12 @@ import { EmptyValue, NumberCell, PersonCell, TwoLineCell } from '@/components/ta
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
 import { FilterBar } from '@/components/table/FilterBar';
 import { EmployeeFilter, type PickedEmployee } from '@/features/audit/EmployeeFilter';
+import { useQueryParams } from '@/features/employees/useQueryParams';
 import { useFormat } from '@/features/reports/format';
 import { TeamFilter } from '@/features/reports/lookups';
 import { PermissionDenied } from '@/features/shell';
 import { ApiError } from '@/lib/api/errors';
-import { DEFAULT_PAGE_SIZE, type SortState } from '@/lib/api/pagination';
+import { DEFAULT_PAGE_SIZE, fromSortParam, type SortState } from '@/lib/api/pagination';
 import { useCan } from '@/lib/auth/AccessProvider';
 import { recordRoutes } from '@/lib/routes/records';
 import {
@@ -35,6 +36,7 @@ import {
   type LeaveSort,
   type LeaveStatus,
   type LeaveType,
+  useEmployeeName,
   useLeaveCount,
   useLeaveRequests,
   useOverview,
@@ -47,6 +49,16 @@ const NO_ROWS: never[] = [];
 
 type View = LeaveStatus | 'ALL';
 const VIEWS: readonly View[] = [...LEAVE_STATUSES, 'ALL'];
+const SORT_FIELDS: readonly LeaveSort[] = ['submittedAt', 'startDate'];
+
+/** Waiting requests oldest first, so the longest wait is on top; decided ones newest first. */
+function defaultSort(view: View): SortState<LeaveSort> {
+  return { field: 'submittedAt', direction: view === 'PENDING' ? 'asc' : 'desc' };
+}
+
+function oneOf<T extends string>(value: string | undefined, allowed: readonly T[]): T | undefined {
+  return value !== undefined && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
+}
 
 /** Leave Management (09): requests from the mobile app, waiting ones first, with the leave counts of today. */
 export function LeaveRequests() {
@@ -71,14 +83,28 @@ function Requests() {
   const can = useCan();
   const canRead = can('leave.read', 'TEAM');
   const canMedical = can('documents.medical.read');
-  const [view, setView] = useState<View>('PENDING');
-  const [teamId, setTeamId] = useState<string>();
-  const [employee, setEmployee] = useState<PickedEmployee>();
-  const [type, setType] = useState<LeaveType>();
-  const [period, setPeriod] = useState<DateRange>();
-  const [page, setPage] = useState(0);
-  const [size, setSize] = useState<number>(DEFAULT_PAGE_SIZE);
-  const [sort, setSort] = useState<SortState<LeaveSort>>({ field: 'submittedAt', direction: 'asc' });
+  // The view, filters, page and sort live in the address, so Back, reload and shared links show the same list.
+  const params = useQueryParams();
+  const view = oneOf(params.get('view'), VIEWS) ?? 'PENDING';
+  const teamId = params.get('team');
+  const type = oneOf(params.get('type'), LEAVE_TYPES);
+  const from = params.get('from');
+  const to = params.get('to');
+  const period: DateRange | undefined =
+    from && to && isIsoDate(from) && isIsoDate(to) && from <= to ? { from, to } : undefined;
+  const page = params.getNumber('page', 0);
+  const size = params.getNumber('size', DEFAULT_PAGE_SIZE) || DEFAULT_PAGE_SIZE;
+  const sort = fromSortParam(params.get('sort'), SORT_FIELDS) ?? defaultSort(view);
+  // The address keeps only the employee's ID: the name comes from the pick, or is looked up after a reload.
+  const employeeId = params.get('employee');
+  const [picked, setPicked] = useState<PickedEmployee>();
+  const lookedUp = useEmployeeName(employeeId && picked?.id !== employeeId ? employeeId : undefined);
+  const employee: PickedEmployee | undefined = employeeId
+    ? { id: employeeId, name: picked?.id === employeeId ? picked.name : (lookedUp.data ?? '') }
+    : undefined;
+  /** Changes filters and starts again on the first page. */
+  const setFilter = (changes: Record<string, string | number | undefined>) =>
+    params.set({ ...changes, page: undefined });
 
   const list = useLeaveRequests({
     status: view === 'ALL' ? undefined : view,
@@ -104,14 +130,8 @@ function Requests() {
   const leave = overview.data?.leave;
 
   const filtered = Boolean(teamId || employee || type || period);
-  const resetPage = () => setPage(0);
-  const clearFilters = () => {
-    setTeamId(undefined);
-    setEmployee(undefined);
-    setType(undefined);
-    setPeriod(undefined);
-    resetPage();
-  };
+  const clearFilters = () =>
+    setFilter({ team: undefined, employee: undefined, type: undefined, from: undefined, to: undefined });
 
   const columns = useMemo(() => {
     const helper = dataTableColumns<LeaveRequest>();
@@ -273,11 +293,7 @@ function Requests() {
       <Tabs
         aria-label={t('viewsLabel')}
         value={view}
-        onValueChange={(next) => {
-          setView(next);
-          setSort({ field: 'submittedAt', direction: next === 'PENDING' ? 'asc' : 'desc' });
-          resetPage();
-        }}
+        onValueChange={(next) => setFilter({ view: next === 'PENDING' ? undefined : next, sort: undefined })}
         items={VIEWS.map((value) => ({
           value,
           label: t(`views.${value}`),
@@ -295,41 +311,20 @@ function Requests() {
                     label={t('filters.employee')}
                     value={employee}
                     onChange={(next) => {
-                      setEmployee(next);
-                      resetPage();
+                      setPicked(next);
+                      setFilter({ employee: next?.id });
                     }}
                   />
-                  <TeamFilter
-                    value={teamId}
-                    onChange={(next) => {
-                      setTeamId(next);
-                      resetPage();
-                    }}
-                  />
-                  <TypeFilter
-                    value={type}
-                    onChange={(next) => {
-                      setType(next);
-                      resetPage();
-                    }}
-                  />
+                  <TeamFilter value={teamId} onChange={(next) => setFilter({ team: next })} />
+                  <TypeFilter value={type} onChange={(next) => setFilter({ type: next })} />
                   <DateRangePicker
                     aria-label={t('filters.period')}
                     value={period}
-                    onValueChange={(next) => {
-                      setPeriod(next);
-                      resetPage();
-                    }}
+                    onValueChange={(next) => setFilter({ from: next?.from, to: next?.to })}
                     size="filter"
                   />
                   {period ? (
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        setPeriod(undefined);
-                        resetPage();
-                      }}
-                    >
+                    <Button variant="ghost" onClick={() => setFilter({ from: undefined, to: undefined })}>
                       {t('filters.anyTime')}
                     </Button>
                   ) : null}
@@ -346,19 +341,21 @@ function Requests() {
           onRowClick={(row) => router.push(recordRoutes.leaveRequest(row.id) as Route)}
           sort={sort}
           onSortChange={(next) => {
-            setSort(
+            const chosen: SortState<LeaveSort> =
               next && (next.field === 'submittedAt' || next.field === 'startDate')
                 ? { field: next.field, direction: next.direction }
-                : { field: 'submittedAt', direction: 'desc' },
-            );
-            resetPage();
+                : { field: 'submittedAt', direction: 'desc' };
+            const fallback = defaultSort(view);
+            setFilter({
+              sort:
+                chosen.field === fallback.field && chosen.direction === fallback.direction
+                  ? undefined
+                  : `${chosen.field},${chosen.direction}`,
+            });
           }}
           page={list.data}
-          onPageChange={setPage}
-          onPageSizeChange={(next) => {
-            setSize(next);
-            resetPage();
-          }}
+          onPageChange={(next) => params.set({ page: next || undefined })}
+          onPageSizeChange={(next) => setFilter({ size: next === DEFAULT_PAGE_SIZE ? undefined : next })}
           itemsLabel={(total) => t('items', { count: total })}
           loadingLabel={t('loading')}
           fetching={list.isFetching && list.isPlaceholderData}

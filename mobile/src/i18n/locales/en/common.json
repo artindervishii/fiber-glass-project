@@ -65,15 +65,15 @@
     "apply": "Apply dates",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
-    "workingDays_one": "{{count}} working day",
-    "workingDays_other": "{{count}} working days",
+    "workingDays_one": "{{count}}\u00a0working day",
+    "workingDays_other": "{{count}}\u00a0working days",
     "pickEnd": "Now pick the last day"
   },
   "format": {
     "weekNumber": "KW {{week}}",
     "weekLabel": "KW {{week}} · {{range}}",
-    "hoursValue": "{{value}} h",
-    "ofTarget": "of {{value}} h"
+    "hoursValue": "{{value}}\u00a0h",
+    "ofTarget": "of {{value}}\u00a0h"
   },
   "a11y": {
     "notifications": "Notifications",

@@ -36,7 +36,7 @@
   "row": {
     "start": "Start work · {{time}}",
     "stop": "Stop work · {{time}}",
-    "break": "Break · {{start}} – {{end}}",
+    "break": "Break · {{start}} –\u00a0{{end}}",
     "breakStarted": "Break started · {{time}}",
     "breakEnded": "Break ended · {{time}}",
     "void": "Start undone · {{time}}",

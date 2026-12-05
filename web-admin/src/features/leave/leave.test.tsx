@@ -15,11 +15,12 @@ import { datesBetween, holidayIndex, isWeekend, leaveBars, windowAround } from '
 /** Multi-step form flows type and click a lot; under a full parallel run they need more than the 5 s default. */
 const LONG_FLOW_MS = 15_000;
 
-const navigation = vi.hoisted(() => ({ push: vi.fn() }));
+/** The address Leave Management reads its view and filters from, and the router it writes them back with. */
+const navigation = vi.hoisted(() => ({ search: '', push: vi.fn(), replace: vi.fn() }));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: navigation.push, replace: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: navigation.push, replace: navigation.replace, refresh: vi.fn() }),
   usePathname: () => '/leave',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(navigation.search),
 }));
 
 /** Backend calls through the typed client. */
@@ -172,6 +173,8 @@ beforeEach(() => {
   backend.GET.mockReset();
   backend.POST.mockReset();
   navigation.push.mockReset();
+  navigation.replace.mockReset();
+  navigation.search = '';
 });
 
 describe('leave view', () => {
@@ -243,6 +246,44 @@ describe('Leave Management list', () => {
 
     await user.click(row);
     expect(navigation.push).toHaveBeenCalledWith('/leave/l-1');
+  });
+
+  it('opens the view, filters, page and sort of a shared link and keeps changes in the address', async () => {
+    navigation.search =
+      'view=APPROVED&team=t-4&type=SICK&employee=e-3&from=2026-12-01&to=2026-12-31&page=1&sort=startDate,asc';
+    const lists: Record<string, unknown>[] = [];
+    backend.GET.mockImplementation(
+      async (path: string, init: { params: { query?: Record<string, unknown> } }) => {
+        if (path === '/api/v1/dashboard/overview') return reply({ generatedAt: '2026-12-01T10:00:00Z' });
+        if (path === '/api/v1/teams') return reply(page([crew]));
+        if (path === '/api/v1/employees/{employeeId}') return reply(lena);
+        if (init.params.query?.size === 1) return reply({ ...page([]), totalItems: 0 });
+        lists.push(init.params.query ?? {});
+        return reply(page([{ ...sick, status: 'APPROVED' }]));
+      },
+    );
+    const user = userEvent.setup();
+    renderAs(manager, <LeaveRequests />);
+
+    // The address keeps only the employee's ID; the chip looks the name up.
+    expect(await screen.findByRole('button', { name: /Employee.*Lena Schulz/ })).toBeInTheDocument();
+    expect(lists[0]).toMatchObject({
+      status: 'APPROVED',
+      type: 'SICK',
+      teamId: 't-4',
+      employeeId: 'e-3',
+      from: '2026-12-01',
+      to: '2026-12-31',
+      page: 1,
+      sort: ['startDate,asc'],
+    });
+
+    // Another view keeps the filters and starts again on the first page with its own order.
+    await user.click(screen.getByRole('tab', { name: /Rejected/ }));
+    expect(navigation.replace).toHaveBeenCalledWith(
+      '/leave?view=REJECTED&team=t-4&type=SICK&employee=e-3&from=2026-12-01&to=2026-12-31',
+      { scroll: false },
+    );
   });
 });
 

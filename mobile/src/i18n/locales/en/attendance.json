@@ -12,18 +12,18 @@
     "onBreak": "On break",
     "completed": "Completed",
     "onDevice": "On device",
-    "overtime": "Overtime + {{duration}} h"
+    "overtime": "Overtime +\u00a0{{duration}}\u00a0h"
   },
   "hero": {
     "workedToday": "Worked today",
     "workingTime": "Working time",
     "breakTime": "Break time",
     "hours": "hours",
-    "workingSubline": "Started {{time}} · Break {{duration}} h",
+    "workingSubline": "Started {{time}} · Break {{duration}}\u00a0h",
     "workingSublineNoBreak": "Started {{time}} · No break yet",
     "workingSublineGps": "Started {{time}} · GPS position saved",
-    "breakSubline": "Break started {{time}} · Worked today {{duration}} h",
-    "completedSubline": "{{start}} – {{end}} · Break {{duration}} h",
+    "breakSubline": "Break started {{time}} · Worked today {{duration}}\u00a0h",
+    "completedSubline": "{{start}} –\u00a0{{end}} · Break {{duration}}\u00a0h",
     "pausedTitle": "Working time is paused",
     "pausedCaption_one": "Breaks under {{count}} minute are not recorded.",
     "pausedCaption_other": "Breaks under {{count}} minutes are not recorded.",
@@ -177,7 +177,7 @@
     "endSavedSynced": "End location saved · synced {{time}}",
     "endMissingSynced": "Saved without end location · synced {{time}}",
     "limitTitle": "Daily limit reached",
-    "limitCaption": "Overtime + {{duration}} h is recorded.",
+    "limitCaption": "Overtime +\u00a0{{duration}}\u00a0h is recorded.",
     "backHome": "Back to Home",
     "viewDetails": "View today’s details"
   },
@@ -200,10 +200,10 @@
     "limitCheckTitle": "Still working?",
     "limitCheckBody": "Your timer has reached {{duration}} h. Open the app to confirm or stop.",
     "ongoingWorkingTitle": "Working · since {{time}}",
-    "ongoingWorkingBody": "{{worked}} h today",
-    "ongoingWorkingBodySite": "{{worked}} h today · {{site}}",
+    "ongoingWorkingBody": "{{worked}}\u00a0h today",
+    "ongoingWorkingBodySite": "{{worked}}\u00a0h today · {{site}}",
     "ongoingBreakTitle": "On break · since {{time}}",
-    "ongoingBreakBody": "Worked today {{worked}} h"
+    "ongoingBreakBody": "Worked today {{worked}}\u00a0h"
   },
   "welcomeBack": "Welcome back. Your timer kept running.",
   "a11y": {

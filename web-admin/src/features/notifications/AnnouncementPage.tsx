@@ -19,6 +19,7 @@ import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
 import { ConfirmDialog } from '@/components/overlay/Dialog';
 import { EmptyValue, PersonCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
+import { TruncatedText } from '@/components/table/TruncatedText';
 import { useFormat } from '@/features/reports/format';
 import { TeamFilter } from '@/features/reports/lookups';
 import { DetailList, DetailRow, RecordNotFound, RecordSkeleton } from '@/features/reports/parts';
@@ -383,8 +384,14 @@ function RecipientsCard({ announcement }: { announcement: Announcement }) {
       helper.display({
         id: 'team',
         header: t('columns.team'),
-        cell: ({ row }) => (row.original.team ? row.original.team.name : <EmptyValue label={t('noTeam')} />),
-        meta: { className: 'hidden tablet:table-cell' },
+        cell: ({ row }) =>
+          row.original.team ? (
+            <TruncatedText text={row.original.team.name} />
+          ) : (
+            <EmptyValue label={t('noTeam')} />
+          ),
+        // Takes the room the other columns leave and truncates there, so rows stay one line high.
+        meta: { className: 'hidden w-full max-w-0 min-w-96 tablet:table-cell' },
       }),
       helper.display({
         id: 'status',

@@ -128,7 +128,7 @@ describe('timelineEntries (day details)', () => {
     const entries = timelineEntries(missingClockOutDay(), { t: tHours(), timeZone: TZ });
     expect(entries.map((e) => [e.time, e.title, e.caption])).toEqual([
       ['07:05', 'Clock-in', 'Georg-Schumann-Straße 118, Leipzig'],
-      ['12:10', 'Break · 0:45 h', '12:10 – 12:55'],
+      ['12:10', 'Break · 0:45\u00a0h', '12:10 – 12:55'],
       ['––:––', 'Clock-out missing', 'No end time or location was saved'],
     ]);
   });
@@ -144,7 +144,7 @@ describe('timelineEntries (day details)', () => {
       ],
     });
     const entry = timelineEntries(day, { t: tHours(), timeZone: TZ }).find((e) => e.marker === 'break');
-    expect(entry?.title).toBe('Break · 0:01 h');
+    expect(entry?.title).toBe('Break · 0:01\u00a0h');
   });
 
   it('names the rejected end time', () => {

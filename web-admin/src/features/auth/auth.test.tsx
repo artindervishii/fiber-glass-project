@@ -3,8 +3,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { withNext } from '@/lib/auth/routes';
+import { PreferencesProvider } from '@/lib/preferences/PreferencesProvider';
 import { renderWithProviders } from '@/test/render';
 import { pathAfterSignIn } from './afterSignIn';
+import { AuthFrame } from './AuthFrame';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { normalizeCode } from './CodeInput';
 import { ForgotPasswordForm, formatCountdown } from './ForgotPasswordForm';
@@ -75,6 +77,21 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('sign-in frame', () => {
+  it('keeps a space at the headline’s line break, so it reads as words', () => {
+    renderAuth(
+      <PreferencesProvider initialTheme="system">
+        <AuthFrame year={2026}>
+          <p>form</p>
+        </AuthFrame>
+      </PreferencesProvider>,
+    );
+    expect(screen.getByRole('complementary').textContent).toContain(
+      'Hours, attendance and leave in one place.',
+    );
+  });
 });
 
 describe('where sign-in leads', () => {
