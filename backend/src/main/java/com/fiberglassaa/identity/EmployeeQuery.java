@@ -14,8 +14,10 @@ import org.jspecify.annotations.Nullable;
  * @param onlyIds      narrows the result further (team members, one employee); null = no narrowing
  * @param active       only active (true) or inactive (false) employees; null = both
  * @param search       free text over name, employee number and email
- * @param employedFrom with {@code employedTo}: only employees whose employment (hired/left dates, when set)
- *                     overlaps the period
+ * @param employedFrom with {@code employedTo}: only employees employed and active during part of the period:
+ *                     from the hire date (without one, the day the record was created) to the leaving date, and
+ *                     for a deactivated employee no later than the day of deactivation (days in the employee's
+ *                     time zone)
  */
 public record EmployeeQuery(EmployeeFilter scope, @Nullable Set<UUID> onlyIds, @Nullable Boolean active,
                             @Nullable String search, @Nullable LocalDate employedFrom,

@@ -142,7 +142,7 @@ class AnnouncementReadReceiptsTest {
         String confirmable = publish(true);
         perform(post("/api/v1/me/announcements/{id}/confirm", confirmable), anna).andExpect(status().isNoContent());
         readNotification(eli);
-        jdbc.update("update employees set active = false where id = ?", cleo.employeeId());
+        jdbc.update("update employees set active = false, deactivated_at = now() where id = ?", cleo.employeeId());
 
         // Eli read it but did not confirm; Cleo left the company.
         perform(post("/api/v1/announcements/{id}/reminders", confirmable), hr).andExpect(status().isOk())

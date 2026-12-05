@@ -77,8 +77,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
 
     /**
      * Search for aggregating lists ({@link EmployeeQuery}): like {@link #search} plus an excluded employee and
-     * employment overlapping {@code employedFrom..employedTo} (open hired/left dates always overlap; both
-     * dates are required).
+     * employment overlapping {@code employedFrom..employedTo}, both required. Employment starts on the hire date,
+     * or without one on the day the record was created, and ends on the leaving date or, for a deactivated
+     * employee, the day of deactivation; days are in the employee's time zone.
      */
     @Query("""
             select e from Employee e
@@ -86,8 +87,12 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
               and e.id <> :excludedId
               and (:filterByIds = false or e.id in :onlyIds)
               and (:active is null or e.active = :active)
-              and (e.hiredOn is null or e.hiredOn <= :employedTo)
+              and (e.hiredOn <= :employedTo
+                   or (e.hiredOn is null
+                       and cast(function('timezone', e.timeZone, e.createdAt) as LocalDate) <= :employedTo))
               and (e.leftOn is null or e.leftOn >= :employedFrom)
+              and (e.deactivatedAt is null
+                   or cast(function('timezone', e.timeZone, e.deactivatedAt) as LocalDate) >= :employedFrom)
               and (:search is null
                    or lower(e.firstName) like :search or lower(e.lastName) like :search
                    or lower(concat(e.firstName, ' ', e.lastName)) like :search

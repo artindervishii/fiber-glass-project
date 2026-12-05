@@ -61,6 +61,10 @@ public class Employee {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** Set while the employee is inactive: when they were deactivated. */
+    @Column(name = "deactivated_at")
+    private @Nullable Instant deactivatedAt;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -108,6 +112,9 @@ public class Employee {
     }
 
     public void setActive(boolean active, Instant now) {
+        if (this.active != active) {
+            this.deactivatedAt = active ? null : now;
+        }
         this.active = active;
         this.updatedAt = now;
     }

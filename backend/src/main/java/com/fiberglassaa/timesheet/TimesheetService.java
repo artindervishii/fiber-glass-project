@@ -299,7 +299,7 @@ public class TimesheetService {
         LocalDate to = last.with(DayOfWeek.SUNDAY);
         WorkCalendar calendar = workCalendar.calendarOf(employee.id(), from, to);
         Map<LocalDate, Integer> targets = new LinkedHashMap<>(calendar.targetMinutes(from, to));
-        targets.replaceAll((date, minutes) -> employed(employee, date) ? minutes : 0);
+        targets.replaceAll((date, minutes) -> employee.employedOn(date) ? minutes : 0);
         Map<LocalDate, String> holidays = new HashMap<>();
         for (DayOff dayOff : calendar.workingDays(from, to).daysOff()) {
             if (dayOff.reason() == DayOffReason.HOLIDAY && dayOff.holidayName() != null) {
@@ -319,11 +319,6 @@ public class TimesheetService {
         return leaveCalendar.leaveDays(employeeId, from, to).stream()
                 .map(day -> new LeaveEntry(day.date(), day.type(), day.status(), day.paid()))
                 .toList();
-    }
-
-    private static boolean employed(EmployeeInfo employee, LocalDate date) {
-        return (employee.hiredOn() == null || !date.isBefore(employee.hiredOn()))
-                && (employee.leftOn() == null || !date.isAfter(employee.leftOn()));
     }
 
     private AttendancePolicy policy() {

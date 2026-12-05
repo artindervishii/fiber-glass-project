@@ -148,7 +148,7 @@ public class DashboardService {
             LocalDate day = today.get(employee.id());
             WorkCalendar calendar = calendars.computeIfAbsent(employee.workScheduleId() + "|" + employee.holidayRegion(),
                     key -> calendar(employee, first, last));
-            boolean scheduled = employed(employee, day) && calendar.targetMinutes(day) > 0;
+            boolean scheduled = employee.employedOn(day) && calendar.targetMinutes(day) > 0;
             facts.add(new EmployeeToday(OverviewCalculator.state(open.get(employee.id())),
                     workedToday.contains(employee.id()), scheduled, onLeave.contains(employee.id())));
         }
@@ -203,11 +203,6 @@ public class DashboardService {
         Map<UUID, LocalDate> today = new HashMap<>();
         scope.forEach(employee -> today.put(employee.id(), employee.today(clock)));
         return today;
-    }
-
-    private static boolean employed(EmployeeInfo employee, LocalDate date) {
-        return (employee.hiredOn() == null || !date.isBefore(employee.hiredOn()))
-                && (employee.leftOn() == null || !date.isAfter(employee.leftOn()));
     }
 
     private static List<UUID> ids(List<EmployeeInfo> scope) {
