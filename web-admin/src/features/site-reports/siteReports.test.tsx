@@ -515,4 +515,20 @@ describe('photo lightbox', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Open photo 2' })).toHaveFocus());
   });
+
+  it('starts with focus on the dialog and keeps it there when the buttons reach the last photo', async () => {
+    serve({ '/api/v1/site-reports/{reportId}': reply(report) });
+    const user = userEvent.setup();
+    renderAs(supervisor, <SiteReportPage id="r-1" />);
+
+    await user.click(await screen.findByRole('button', { name: 'Open photo 1: Gas line at no. 120' }));
+    const dialog = screen.getByRole('dialog', { name: 'Photo 1 of 2' });
+    expect(dialog).toHaveFocus();
+
+    // The next button turns disabled on the last photo; focus moves to the dialog, so the arrow keys still work.
+    await user.click(within(dialog).getByRole('button', { name: 'Next photo' }));
+    expect(screen.getByRole('dialog', { name: 'Photo 2 of 2' })).toHaveFocus();
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('dialog', { name: 'Photo 1 of 2' })).toBeInTheDocument();
+  });
 });

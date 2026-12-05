@@ -117,6 +117,7 @@ function Lightbox({
   const t = useTranslations('siteReports.photos');
   const tActions = useTranslations('common.actions');
   const format = useFormat();
+  const content = useRef<HTMLDivElement>(null);
   const photo = photos[index]!;
   const total = photos.length;
   const hasPrevious = index > 0;
@@ -124,6 +125,15 @@ function Lightbox({
   const alt = photo.caption
     ? t('alt', { position: index + 1, caption: photo.caption })
     : t('altNoCaption', { position: index + 1 });
+
+  /**
+   * Steps to another photo. At the first or last photo the button just pressed turns disabled and would drop focus
+   * out of the dialog, so focus goes to the dialog itself, where the arrow keys keep working.
+   */
+  const show = (next: number) => {
+    onIndexChange(next);
+    if (next === 0 || next === total - 1) content.current?.focus();
+  };
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowLeft' && hasPrevious) {
@@ -145,8 +155,14 @@ function Lightbox({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay-scrim motion-safe:animate-fade-in" />
         <DialogPrimitive.Content
+          ref={content}
           aria-describedby={undefined}
           onKeyDown={onKeyDown}
+          // Focus starts on the dialog, not on its first button: no tooltip pops up, and Esc closes at once.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            content.current?.focus();
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             onRestoreFocus();
@@ -164,7 +180,7 @@ function Lightbox({
               variant="outline"
               label={t('previous')}
               icon={<ChevronLeft strokeWidth={1.75} />}
-              onClick={() => onIndexChange(index - 1)}
+              onClick={() => show(index - 1)}
               disabled={!hasPrevious}
               shortcut="←"
             />
@@ -172,7 +188,7 @@ function Lightbox({
               variant="outline"
               label={t('next')}
               icon={<ChevronRight strokeWidth={1.75} />}
-              onClick={() => onIndexChange(index + 1)}
+              onClick={() => show(index + 1)}
               disabled={!hasNext}
               shortcut="→"
             />

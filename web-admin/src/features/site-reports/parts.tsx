@@ -27,12 +27,15 @@ export function WeatherLabel({ weather, className }: { weather: SiteReportWeathe
   return (
     <span className={cn('inline-flex items-center gap-6 text-text-primary', className)}>
       <Icon aria-hidden className="size-16 shrink-0 text-admin-text-secondary" strokeWidth={1.75} />
-      <span>{t(weather.condition)}</span>
-      {weather.temperatureC !== undefined ? (
-        <span className="text-admin-text-secondary tabular-nums">
-          · {t('temperature', { value: format.number(weather.temperatureC, { maximumFractionDigits: 1 }) })}
-        </span>
-      ) : null}
+      <span>
+        {t(weather.condition)}
+        {weather.temperatureC !== undefined ? (
+          <span className="text-admin-text-secondary tabular-nums">
+            {' · '}
+            {t('temperature', { value: format.number(weather.temperatureC, { maximumFractionDigits: 1 }) })}
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 }

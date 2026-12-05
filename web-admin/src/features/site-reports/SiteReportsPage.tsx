@@ -12,7 +12,7 @@ import { EmptyState, NoResults } from '@/components/feedback/States';
 import { Checkbox } from '@/components/form/Choice';
 import { SegmentedControl } from '@/components/form/SegmentedControl';
 import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
-import { EmptyValue, NumberCell, PersonCell, TwoLineCell } from '@/components/table/cells';
+import { EmptyValue, NumberCell, TwoLineCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
 import { type ActiveFilter, FilterBar } from '@/components/table/FilterBar';
 import { useQueryParams, useSearchParam } from '@/features/employees/useQueryParams';
@@ -195,8 +195,17 @@ function ReportsView({ params }: { params: ReturnType<typeof useQueryParams> }) 
       helper.display({
         id: 'jobSite',
         header: t('columns.jobSite'),
+        // Long job site names truncate (full name on hover), so the table fits from 1024 px.
+        meta: { className: 'max-w-[15rem]' },
         cell: ({ row }) => (
-          <TwoLineCell primary={row.original.jobSite.name} secondary={row.original.project?.name} />
+          <TwoLineCell
+            primary={<span title={row.original.jobSite.name}>{row.original.jobSite.name}</span>}
+            secondary={
+              row.original.project ? (
+                <span title={row.original.project.name}>{row.original.project.name}</span>
+              ) : undefined
+            }
+          />
         ),
       }),
       helper.accessor('status', {
@@ -207,7 +216,12 @@ function ReportsView({ params }: { params: ReturnType<typeof useQueryParams> }) 
       helper.display({
         id: 'author',
         header: t('columns.author'),
-        cell: ({ row }) => <PersonCell name={row.original.author.displayName} />,
+        meta: { className: 'max-w-[11rem]' },
+        cell: ({ row }) => (
+          <TwoLineCell
+            primary={<span title={row.original.author.displayName}>{row.original.author.displayName}</span>}
+          />
+        ),
       }),
       helper.accessor('crewCount', {
         header: t('columns.crew'),
