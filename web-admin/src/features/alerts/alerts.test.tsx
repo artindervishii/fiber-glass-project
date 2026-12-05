@@ -126,6 +126,12 @@ function renderBell() {
   );
 }
 
+/** Picks a category in the bell's dropdown; its options carry the unread counts ("Requests 1"). */
+async function chooseCategory(panel: HTMLElement, name: RegExp) {
+  await userEvent.click(within(panel).getByRole('combobox', { name: 'Notification categories' }));
+  await userEvent.click(await screen.findByRole('option', { name }));
+}
+
 beforeEach(() => {
   backend.GET.mockReset();
   backend.POST.mockReset();
@@ -185,11 +191,16 @@ describe('notification center', () => {
     expect(within(panel).getByRole('link', { name: /Export finished/ })).toHaveTextContent(
       'Report · ready in the export history',
     );
-    expect(within(panel).getByRole('tab', { name: /Requests 1/ })).toBeInTheDocument();
     expect(within(panel).getByRole('link', { name: 'View all notifications' })).toHaveAttribute(
       'href',
       '/notifications/alerts',
     );
+
+    await userEvent.click(within(panel).getByRole('combobox', { name: 'Notification categories' }));
+    expect(await screen.findByRole('option', { name: 'Requests 1' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Compliance 2' })).toBeInTheDocument();
+    // No counter for a category without unread alerts.
+    expect(screen.getByRole('option', { name: 'Attendance' })).toBeInTheDocument();
   });
 
   it('words the compliance alerts under their own category', async () => {
@@ -197,7 +208,7 @@ describe('notification center', () => {
     renderBell();
     await userEvent.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }));
     const panel = await screen.findByRole('dialog', { name: 'Notifications' });
-    await userEvent.click(within(panel).getByRole('tab', { name: /Compliance 2/ }));
+    await chooseCategory(panel, /Compliance/);
 
     expect(
       await within(panel).findByRole('link', { name: /Qualification expiring: Besnik Hoxha/ }),
@@ -231,7 +242,7 @@ describe('notification center', () => {
     renderBell();
     await userEvent.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }));
     const panel = await screen.findByRole('dialog', { name: 'Notifications' });
-    await userEvent.click(within(panel).getByRole('tab', { name: /Requests/ }));
+    await chooseCategory(panel, /Requests/);
     await within(panel).findByRole('link', { name: /Leave request/ });
     expect(within(panel).queryByRole('link', { name: /Missing clock-out/ })).not.toBeInTheDocument();
     await userEvent.click(within(panel).getByRole('button', { name: 'Mark all as read' }));

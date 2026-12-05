@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Spinner } from '@/components/button/Spinner';
+import { Counter } from '@/components/data/Counter';
 import { EmptyState, ErrorState } from '@/components/feedback/States';
 import { notify } from '@/components/feedback/Toaster';
-import { Tabs } from '@/components/navigation/Tabs';
+import { Select } from '@/components/form/Select';
 import { recordRoutes } from '@/lib/routes/records';
 import {
   ALERT_CATEGORIES,
@@ -26,8 +27,9 @@ type Tab = AlertCategory | 'ALL';
 export const CENTER_SIZE = 6;
 
 /**
- * Dashboard · Notification center: the newest alerts by category with their unread counts, "Mark all as read"
- * for the open category, and a link to the full list. `onNavigate` closes the panel when a link is followed.
+ * Dashboard · Notification center: the newest alerts by category, "Mark all as read" for the chosen category, and a
+ * link to the full list. `onNavigate` closes the panel when a link is followed. The categories are a dropdown with
+ * their unread counts (none shown for zero): five tabs don't fit the panel in German or Albanian.
  */
 export function NotificationCenter({
   unread,
@@ -52,7 +54,7 @@ export function NotificationCenter({
 
   return (
     <div className="flex max-h-(--radix-popover-content-available-height) flex-col">
-      <div className="flex flex-col gap-4 border-b border-admin-border-default px-16 pt-12">
+      <div className="flex flex-col gap-8 border-b border-admin-border-default px-16 py-12">
         <div className="flex items-center justify-between gap-12">
           <h2 className="fga-heading-card text-text-primary">{t('title')}</h2>
           <button
@@ -64,14 +66,18 @@ export function NotificationCenter({
             {t('markAllRead')}
           </button>
         </div>
-        <Tabs
+        <Select
           aria-label={t('tabsLabel')}
           value={tab}
           onValueChange={setTab}
-          className="-mb-px"
-          items={[
-            { value: 'ALL' as Tab, label: t('tabs.ALL'), count: unread },
-            ...ALERT_CATEGORIES.map((c) => ({ value: c as Tab, label: t(`tabs.${c}`), count: counts[c] })),
+          size="filter"
+          className="w-auto min-w-menu self-start"
+          options={[
+            { value: 'ALL' as Tab, label: <CategoryLabel text={t('tabs.ALL')} count={unread} /> },
+            ...ALERT_CATEGORIES.map((c) => ({
+              value: c as Tab,
+              label: <CategoryLabel text={t(`tabs.${c}`)} count={counts[c]} />,
+            })),
           ]}
         />
       </div>
@@ -110,5 +116,20 @@ export function NotificationCenter({
         {t('viewAll')}
       </Link>
     </div>
+  );
+}
+
+/** A category and its unread count; nothing for zero, so the open ones stand out. */
+function CategoryLabel({ text, count }: { text: string; count: number | undefined }) {
+  return (
+    <span className="inline-flex items-center gap-6">
+      {text}
+      {count ? (
+        <>
+          {' '}
+          <Counter value={count} tone="neutral" />
+        </>
+      ) : null}
+    </span>
   );
 }
