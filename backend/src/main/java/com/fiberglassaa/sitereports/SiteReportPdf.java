@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import javax.imageio.ImageIO;
@@ -49,6 +50,13 @@ final class SiteReportPdf implements Closeable {
     /** A photo of the report: the stored file for JPEG/PNG, no file for a format the PDF can't draw (HEIC). */
     record Photo(@Nullable String caption, @Nullable Path file) {
     }
+
+    /** A step in the report's history as the header lists it: what happened, who did it (when known) and when. */
+    record Step(String label, @Nullable EmployeeRef by, Instant at) {
+    }
+
+    static final String SUBMITTED = "Submitted";
+    static final String REOPENED = "Reopened";
 
     private static final Logger log = LoggerFactory.getLogger(SiteReportPdf.class);
 
@@ -120,11 +128,10 @@ final class SiteReportPdf implements Closeable {
         field("Date", report.date().toString());
         field("Status", report.status() == SiteReportStatus.SUBMITTED ? "Submitted" : "Draft");
         field("Written by", person(report.author()));
-        if (report.submittedAt() != null && report.submittedBy() != null) {
-            field("Submitted", person(report.submittedBy()) + ", " + dateTime(report.submittedAt()));
-        }
-        if (report.reopenedAt() != null) {
-            field("Reopened", dateTime(report.reopenedAt()));
+        for (Step step : history(report.status(), report.submittedBy(), report.submittedAt(), report.reopenedBy(),
+                report.reopenedAt())) {
+            String when = dateTime(step.at());
+            field(step.label(), step.by() == null ? when : person(step.by()) + ", " + when);
         }
         field("Weather", weather(report.weather()));
 
@@ -476,6 +483,26 @@ final class SiteReportPdf implements Closeable {
             }
         });
         return safe.toString();
+    }
+
+    /**
+     * Submitting and reopening in the order they happened: a report reopened and submitted again lists "Reopened"
+     * before "Submitted", a reopened draft the other way round. A reopened report keeps its earlier submission until
+     * it is submitted again. On equal instants the step behind the current status comes last.
+     */
+    static List<Step> history(SiteReportStatus status, @Nullable EmployeeRef submittedBy,
+                              @Nullable Instant submittedAt, @Nullable EmployeeRef reopenedBy,
+                              @Nullable Instant reopenedAt) {
+        List<Step> steps = new ArrayList<>(2);
+        if (submittedAt != null) {
+            steps.add(new Step(SUBMITTED, submittedBy, submittedAt));
+        }
+        if (reopenedAt != null) {
+            steps.add(new Step(REOPENED, reopenedBy, reopenedAt));
+        }
+        String current = status == SiteReportStatus.SUBMITTED ? SUBMITTED : REOPENED;
+        steps.sort(Comparator.comparing(Step::at).thenComparing(step -> step.label().equals(current)));
+        return steps;
     }
 
     private String time(Instant instant) {

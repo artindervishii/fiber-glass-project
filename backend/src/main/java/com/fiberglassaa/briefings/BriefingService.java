@@ -411,8 +411,7 @@ public class BriefingService {
             IdName team = teamOf.get(person.id());
             Instant confirmedAt = row.getConfirmedAt();
             table.add(Arrays.asList(person.employeeNumber(), person.displayName(), team == null ? null : team.name(),
-                    confirmedAt == null ? BriefingRecipientStatus.PENDING.name()
-                            : BriefingRecipientStatus.CONFIRMED.name(),
+                    proofStatus(BriefingMapper.status(row), format),
                     confirmedAt == null ? null : PROOF_TIME.format(confirmedAt.atZone(person.timeZone())),
                     person.timeZone().getId(), row.getAttempts()));
         }
@@ -424,6 +423,20 @@ public class BriefingService {
                 + TableExports.extension(format);
         return new TableExports.Table(fileName, format, "Proof of instruction: " + briefing.getTitle(),
                 proofSubtitle(briefing, scope, zone), PROOF_COLUMNS, table);
+    }
+
+    /**
+     * A recipient's status as the proof shows it: in words in the PDF, which people read, and as the enum value in the
+     * CSV, which spreadsheets and imports read.
+     */
+    static String proofStatus(BriefingRecipientStatus status, ReportFormat format) {
+        if (format != ReportFormat.PDF) {
+            return status.name();
+        }
+        return switch (status) {
+            case PENDING -> "Pending";
+            case CONFIRMED -> "Confirmed";
+        };
     }
 
     /** The PDF's line under the title: company, content version, contact person, due date, scope. */
