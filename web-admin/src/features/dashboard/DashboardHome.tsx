@@ -32,7 +32,7 @@ import { Figure } from '../working-hours/Figure';
 import { progressRatio, useClockTime, useDayFormat, useDurationFormat } from '../working-hours/format';
 import { type AttentionItem, type AttentionKey, attentionItems } from './attention';
 import { useOvertimeRule } from '../working-hours/overtimeRule';
-import { ComplianceCard, complianceOf } from '../qualifications/ComplianceCard';
+import { ComplianceCard } from '../qualifications/ComplianceCard';
 
 const ICONS: Record<AttentionKey, ReactNode> = {
   missingClockOuts: <AlarmClockOff strokeWidth={1.75} />,
@@ -75,7 +75,7 @@ export function DashboardHome() {
 
   const data = noOverview ? undefined : overview.data;
   const live = data?.attendance ? data : undefined;
-  const compliance = complianceOf(data);
+  const compliance = data?.compliance;
   return (
     <>
       <div

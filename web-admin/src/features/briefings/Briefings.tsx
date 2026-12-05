@@ -127,7 +127,7 @@ function BriefingList() {
         id: 'progress',
         header: t('columns.confirmed'),
         cell: ({ row }) =>
-          row.original.status === 'DRAFT' ? (
+          !row.original.publishedAt ? (
             <EmptyValue label={t('notPublished')} />
           ) : (
             <ProgressMeter
@@ -142,7 +142,7 @@ function BriefingList() {
         header: t('columns.overdue'),
         meta: { align: 'right', className: 'hidden laptop:table-cell' },
         cell: ({ row }) =>
-          row.original.status === 'DRAFT' ? (
+          !row.original.publishedAt ? (
             <EmptyValue label={t('notPublished')} />
           ) : (
             <NumberCell strong={row.original.overdue > 0}>

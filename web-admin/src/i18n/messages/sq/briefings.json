@@ -151,6 +151,7 @@
     "draftBody": "Askush nuk e sheh derisa ta publikoni.",
     "archivedTitle": "I arkivuar",
     "archivedBody": "Punonjësit nuk mund ta konfirmojnë më. Dëshmia mbetet e disponueshme.",
+    "archivedDraftBody": "U arkivua para se të publikohej, ndaj nuk e mori askush. Kopjojeni si draft të ri për ta përdorur sërish.",
     "content": "Si e shohin punonjësit",
     "contentDescription": "Teksti, shtojca dhe pyetjet në aplikacion",
     "contact": "Personi i kontaktit",

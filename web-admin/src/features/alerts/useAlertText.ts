@@ -10,6 +10,14 @@ const NOON = 'T12:00:00Z';
 /** Calendar dates are shown as they are, whatever the reader's time zone. */
 const dateOnly = { timeZone: 'UTC' } as const;
 
+/** What a site report flagged; the params carry each as the text "true" or "false". */
+function siteReportProblems(obstructions: string | undefined, incidents: string | undefined) {
+  if (obstructions === 'true' && incidents === 'true') return 'BOTH';
+  if (obstructions === 'true') return 'OBSTRUCTION';
+  if (incidents === 'true') return 'INCIDENT';
+  return 'NONE';
+}
+
 /** Title and detail line of an alert in the reader's language, from its type and params. */
 export function useAlertText() {
   const t = useTranslations('alerts');
@@ -84,6 +92,34 @@ export function useAlertText() {
         return {
           title,
           detail: t('detail.exportFailed', { report: label('report', p.report) }),
+        };
+      case 'QUALIFICATION_EXPIRING':
+        return {
+          title,
+          detail: t('detail.qualificationExpiring', { type: p.typeName ?? '', date: day(p.expiresOn) }),
+        };
+      case 'QUALIFICATION_EXPIRED':
+        return {
+          title,
+          detail: t('detail.qualificationExpired', { type: p.typeName ?? '', date: day(p.expiresOn) }),
+        };
+      case 'BRIEFING_OVERDUE':
+        return {
+          title,
+          detail: t('detail.briefingOverdue', {
+            title: p.title ?? '',
+            date: day(p.dueOn),
+            count: Number(p.count ?? 0),
+          }),
+        };
+      case 'SITE_REPORT_ISSUES':
+        return {
+          title,
+          detail: t('detail.siteReportIssues', {
+            site: p.jobSiteName ?? '',
+            date: day(p.date),
+            problems: t(`siteReportProblem.${siteReportProblems(p.obstructions, p.incidents)}`),
+          }),
         };
     }
   };

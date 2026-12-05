@@ -11,6 +11,7 @@ import { TwoLineCell } from '@/components/table/cells';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
 import { documentContentUrl } from '@/features/employees/api';
 import { useProfileEmployee } from '@/features/employees/profile/ProfileContext';
+import { useQueryParams } from '@/features/employees/useQueryParams';
 import { useFormat } from '@/features/reports/format';
 import { PermissionDenied } from '@/features/shell';
 import { ApiError } from '@/lib/api/errors';
@@ -22,7 +23,10 @@ import { ExpiryCell, StatusCell } from './parts';
 /** A stable empty list while the records load: DataTable keeps its rows by reference. */
 const NO_ROWS: never[] = [];
 
-/** The employee profile's Qualifications tab: the employee's records, with the same actions as the overview. */
+/**
+ * The employee profile's Qualifications tab: the employee's records, with the same actions as the overview.
+ * `?record=<id>` (the link of an expiry alert) opens that record.
+ */
 export function EmployeeQualificationsTab() {
   const t = useTranslations('qualifications');
   const tTabs = useTranslations('employees.profile.tabs');
@@ -34,6 +38,9 @@ export function EmployeeQualificationsTab() {
   const allowed = can('qualifications.read', 'TEAM') || canManage;
   const records = useEmployeeQualifications(allowed ? employee.id : undefined);
   const [open, setOpen] = useState<Qualification>();
+  const params = useQueryParams();
+  const linkedId = params.get('record');
+  const shown = open ?? (linkedId ? records.data?.find((record) => record.id === linkedId) : undefined);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Qualification>();
 
@@ -134,10 +141,14 @@ export function EmployeeQualificationsTab() {
         />
       </Card>
       <QualificationDialog
-        key={open?.id}
-        open={Boolean(open)}
-        onOpenChange={(next) => (next ? undefined : setOpen(undefined))}
-        record={open}
+        key={shown?.id}
+        open={Boolean(shown)}
+        onOpenChange={(next) => {
+          if (next) return;
+          setOpen(undefined);
+          if (linkedId) params.set({ record: undefined });
+        }}
+        record={shown}
         onReload={() => records.refetch()}
       />
       <QualificationDialog

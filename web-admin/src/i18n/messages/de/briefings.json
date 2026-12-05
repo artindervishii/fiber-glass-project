@@ -151,6 +151,7 @@
     "draftBody": "Niemand sieht ihn, bis Sie ihn veröffentlichen.",
     "archivedTitle": "Archiviert",
     "archivedBody": "Mitarbeitende können sie nicht mehr bestätigen. Der Nachweis bleibt verfügbar.",
+    "archivedDraftBody": "Sie wurde vor dem Veröffentlichen archiviert und hat niemanden erreicht. Kopieren Sie sie als neuen Entwurf, um sie wieder zu verwenden.",
     "content": "So sehen es die Mitarbeitenden",
     "contentDescription": "Text, Anhang und Fragen in der App",
     "contact": "Ansprechperson",

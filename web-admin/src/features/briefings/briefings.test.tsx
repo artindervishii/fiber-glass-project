@@ -358,6 +358,21 @@ describe('briefing page', () => {
     expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
   });
 
+  it('shows a draft archived before publishing as never sent, without a proof', async () => {
+    serve({ ...draft, status: 'ARCHIVED' });
+    renderAs(hr, <BriefingPage id="b-2" />);
+
+    expect(
+      await screen.findByText(
+        'It was archived before it was published, so nobody received it. Duplicate it to use it again.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Crew 2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Proof' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Recipients' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+  });
+
   it('says when the briefing does not exist', async () => {
     backend.GET.mockResolvedValue(problem(404, 'NOT_FOUND'));
     renderAs(hr, <BriefingPage id="gone" />);

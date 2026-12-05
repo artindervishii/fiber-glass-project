@@ -60,6 +60,30 @@ const exportReady = alert({
   target: { type: 'REPORT_EXPORT', id: 'x-1' },
 });
 
+const expiring = alert({
+  id: 'a-4',
+  type: 'QUALIFICATION_EXPIRING',
+  category: 'COMPLIANCE',
+  params: { typeName: 'First aider', expiresOn: '2027-01-15' },
+  target: { type: 'QUALIFICATION', id: 'q-1' },
+});
+const overdue = alert({
+  id: 'a-5',
+  type: 'BRIEFING_OVERDUE',
+  category: 'COMPLIANCE',
+  employee: undefined,
+  params: { title: 'Ladder safety', dueOn: '2026-12-01', count: '4' },
+  target: { type: 'BRIEFING', id: 'b-1', date: '2026-12-02' },
+});
+const siteIssues = alert({
+  id: 'a-6',
+  type: 'SITE_REPORT_ISSUES',
+  category: 'COMPLIANCE',
+  employee: undefined,
+  params: { jobSiteName: 'Dresden Nord', date: '2026-12-04', obstructions: 'true', incidents: 'false' },
+  target: { type: 'SITE_REPORT', id: 'r-1', date: '2026-12-04' },
+});
+
 function page(items: Alert[], totalItems = items.length) {
   return { items, page: 0, size: items.length, totalItems, totalPages: 1 };
 }
@@ -74,7 +98,7 @@ function answerAlerts({ unread = 2, items = [leave, clockOut, exportReady] } = {
       if (path === '/api/v1/alerts/unread-count') return reply({ count: unread });
       const query = init.params?.query ?? {};
       if (query.unreadOnly) {
-        const counts: Record<string, number> = { REQUESTS: 1, ATTENDANCE: 0, SYSTEM: 1 };
+        const counts: Record<string, number> = { REQUESTS: 1, ATTENDANCE: 0, COMPLIANCE: 2, SYSTEM: 1 };
         return reply(page([], counts[String(query.category)] ?? 0));
       }
       return reply(page(items.filter((a) => !query.category || a.category === query.category)));
@@ -118,6 +142,13 @@ describe('where an alert leads', () => {
     );
     expect(alertHref(clockOut)).toBe('/working-hours/e-9?date=2026-11-26');
     expect(alertHref(exportReady)).toBe('/reports/exports');
+    expect(alertHref(expiring)).toBe('/employees/e-7/qualifications?record=q-1');
+    expect(alertHref(overdue)).toBe('/safety-briefings/b-1');
+    expect(alertHref(siteIssues)).toBe('/site-reports/r-1');
+  });
+
+  it('falls back to the qualifications overview when the record has no employee', () => {
+    expect(alertHref({ ...expiring, employee: undefined })).toBe('/qualifications');
   });
 
   it('has no link when the backend sent too little', () => {
@@ -159,6 +190,25 @@ describe('notification center', () => {
       'href',
       '/notifications/alerts',
     );
+  });
+
+  it('words the compliance alerts under their own category', async () => {
+    answerAlerts({ items: [leave, expiring, overdue, siteIssues] });
+    renderBell();
+    await userEvent.click(await screen.findByRole('button', { name: 'Notifications, 2 unread' }));
+    const panel = await screen.findByRole('dialog', { name: 'Notifications' });
+    await userEvent.click(within(panel).getByRole('tab', { name: /Compliance 2/ }));
+
+    expect(
+      await within(panel).findByRole('link', { name: /Qualification expiring: Besnik Hoxha/ }),
+    ).toHaveTextContent('First aider · expires Fri 15 Jan');
+    expect(within(panel).getByRole('link', { name: /Safety briefing overdue/ })).toHaveTextContent(
+      "Ladder safety · due Tue 1 Dec · 4 people haven't confirmed",
+    );
+    expect(within(panel).getByRole('link', { name: /Problems in a site report/ })).toHaveTextContent(
+      'Dresden Nord · Fri 4 Dec · obstruction',
+    );
+    expect(within(panel).queryByRole('link', { name: /Leave request/ })).not.toBeInTheDocument();
   });
 
   it('marks an alert as read when it is opened and closes the panel', async () => {

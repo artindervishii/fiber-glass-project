@@ -305,9 +305,13 @@ describe('compliance card', () => {
     );
   });
 
-  it('shows only what the account may read', () => {
-    renderAs(supervisor, <ComplianceCard compliance={compliance} />);
-    expect(screen.getByRole('link', { name: /qualifications expired/ })).toBeInTheDocument();
+  it('shows only the parts the backend sent', () => {
+    renderAs(
+      supervisor,
+      <ComplianceCard compliance={{ qualificationsExpired: 0, qualificationsExpiringSoon: 1 }} />,
+    );
+    expect(screen.getByRole('link', { name: /No expired qualifications/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /1 qualification expiring soon/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /briefing/ })).not.toBeInTheDocument();
   });
 });

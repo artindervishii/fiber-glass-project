@@ -103,6 +103,8 @@ function Detail({ briefing, onReload }: { briefing: Briefing; onReload: () => Pr
   const conflict = () => setOpen('conflict');
   const errorText = useErrorMessage();
   const published = briefing.status === 'PUBLISHED';
+  /** Published at some point, so it has recipients and a proof; a draft archived unpublished never had either. */
+  const sentOut = Boolean(briefing.publishedAt);
 
   const meta: string[] = [];
   if (briefing.publishedAt) meta.push(t('detail.publishedOn', { date: format.dayOf(briefing.publishedAt) }));
@@ -148,7 +150,7 @@ function Detail({ briefing, onReload }: { briefing: Briefing; onReload: () => Pr
     </Menu>
   );
 
-  let actions: ReactNode = briefing.status === 'DRAFT' ? null : proofMenu;
+  let actions: ReactNode = sentOut ? proofMenu : null;
   if (canManage) {
     actions =
       briefing.status === 'DRAFT' ? (
@@ -180,7 +182,7 @@ function Detail({ briefing, onReload }: { briefing: Briefing; onReload: () => Pr
         </>
       ) : (
         <>
-          {proofMenu}
+          {sentOut ? proofMenu : null}
           <Menu>
             <MenuTrigger asChild>
               <Button size="large" icon={<MoreHorizontal strokeWidth={1.75} />} loading={duplicate.isPending}>
@@ -242,17 +244,13 @@ function Detail({ briefing, onReload }: { briefing: Briefing; onReload: () => Pr
       ) : null}
       {briefing.status === 'ARCHIVED' ? (
         <Banner tone="info" title={t('detail.archivedTitle')}>
-          {t('detail.archivedBody')}
+          {sentOut ? t('detail.archivedBody') : t('detail.archivedDraftBody')}
         </Banner>
       ) : null}
-      {briefing.status === 'DRAFT' ? null : <Tiles briefing={briefing} />}
+      {sentOut ? <Tiles briefing={briefing} /> : null}
       <div className="grid items-start gap-16 laptop:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <ContentCard briefing={briefing} />
-        {briefing.status === 'DRAFT' ? (
-          <AudienceCard briefing={briefing} />
-        ) : (
-          <RecipientsCard briefing={briefing} />
-        )}
+        {sentOut ? <RecipientsCard briefing={briefing} /> : <AudienceCard briefing={briefing} />}
       </div>
 
       {open === 'publish' ? (
@@ -423,7 +421,11 @@ function AudienceCard({ briefing }: { briefing: Briefing }) {
   return (
     <Card
       title={t('detail.audience')}
-      description={estimate === undefined ? undefined : t('form.reach', { count: estimate })}
+      description={
+        estimate === undefined || briefing.status !== 'DRAFT'
+          ? undefined
+          : t('form.reach', { count: estimate })
+      }
     >
       {names.length === 0 ? (
         <p className="fga-body-default text-text-primary">{t(`audience.${briefing.audience.type}`)}</p>

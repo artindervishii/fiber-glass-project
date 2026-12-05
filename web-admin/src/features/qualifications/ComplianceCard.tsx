@@ -5,30 +5,17 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import type { components } from '@/api/schema';
 import { Card } from '@/components/data/Card';
 import { briefingRoutes } from '@/features/briefings/routes';
-import { useCan } from '@/lib/auth/AccessProvider';
 import { cn } from '@/lib/cn';
 import { qualificationRoutes } from './routes';
 
 /**
- * `GET /dashboard/overview` → `compliance` from the phase-4 contract, present when the caller may read
- * qualifications or briefings of others. The backend adds it with its scheduled jobs; until then the card stays
- * hidden.
+ * `GET /dashboard/overview` → `compliance`. The qualification pair is present when the caller may read others'
+ * qualifications, the briefing pair when they may read others' briefings; each in the caller's scope.
  */
-export interface DashboardCompliance {
-  qualificationsExpiringSoon: number;
-  qualificationsExpired: number;
-  briefingsOverdueRecipients: number;
-  briefingsOpen: number;
-}
-
-/** The overview's compliance figures, when the backend sent them. */
-export function complianceOf(overview: object | undefined): DashboardCompliance | undefined {
-  if (!overview || !('compliance' in overview)) return undefined;
-  const compliance = (overview as { compliance?: DashboardCompliance }).compliance;
-  return compliance ?? undefined;
-}
+export type DashboardCompliance = components['schemas']['DashboardCompliance'];
 
 interface Row {
   key: 'expiring' | 'expired' | 'overdue';
@@ -47,42 +34,42 @@ const TONES: Record<Row['tone'], string> = {
 
 /**
  * Dashboard home: qualifications expiring soon and expired, and safety briefing confirmations past their due
- * date, each a link to the page filtered to them. The counts are the backend's, in the account's scope.
+ * date, each a link to the page filtered to them. The counts are the backend's, in the account's scope; a part the
+ * backend left out (no permission for it) has no row.
  */
 export function ComplianceCard({ compliance }: { compliance: DashboardCompliance }) {
   const t = useTranslations('qualifications.home');
-  const can = useCan();
-  const qualifications = can('qualifications.read', 'TEAM') || can('qualifications.manage');
-  const briefings = can('briefings.read', 'TEAM') || can('briefings.manage');
+  const { qualificationsExpired: expired, qualificationsExpiringSoon: expiring } = compliance;
+  const { briefingsOverdueRecipients: overdue, briefingsOpen: open } = compliance;
   const rows: Row[] = [];
-  if (qualifications) {
+  if (expired !== undefined && expiring !== undefined) {
     rows.push(
       {
         key: 'expired',
         href: qualificationRoutes.overview({ status: 'EXPIRED' }),
         icon: <CircleX strokeWidth={1.75} />,
-        tone: compliance.qualificationsExpired > 0 ? 'danger' : 'neutral',
-        label: t('expired', { count: compliance.qualificationsExpired }),
+        tone: expired > 0 ? 'danger' : 'neutral',
+        label: t('expired', { count: expired }),
         hint: t('expiredHint'),
       },
       {
         key: 'expiring',
         href: qualificationRoutes.overview({ status: 'EXPIRING_SOON' }),
         icon: <Clock strokeWidth={1.75} />,
-        tone: compliance.qualificationsExpiringSoon > 0 ? 'warning' : 'neutral',
-        label: t('expiring', { count: compliance.qualificationsExpiringSoon }),
+        tone: expiring > 0 ? 'warning' : 'neutral',
+        label: t('expiring', { count: expiring }),
         hint: t('expiringHint'),
       },
     );
   }
-  if (briefings) {
+  if (overdue !== undefined && open !== undefined) {
     rows.push({
       key: 'overdue',
-      href: briefingRoutes.list({ overdue: compliance.briefingsOverdueRecipients > 0 }),
+      href: briefingRoutes.list({ overdue: overdue > 0 }),
       icon: <ClipboardCheck strokeWidth={1.75} />,
-      tone: compliance.briefingsOverdueRecipients > 0 ? 'warning' : 'neutral',
-      label: t('overdue', { count: compliance.briefingsOverdueRecipients }),
-      hint: t('openBriefings', { count: compliance.briefingsOpen }),
+      tone: overdue > 0 ? 'warning' : 'neutral',
+      label: t('overdue', { count: overdue }),
+      hint: t('openBriefings', { count: open }),
     });
   }
   if (rows.length === 0) return null;

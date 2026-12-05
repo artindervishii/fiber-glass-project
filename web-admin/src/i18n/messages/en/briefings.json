@@ -151,6 +151,7 @@
     "draftBody": "Nobody sees it until you publish it.",
     "archivedTitle": "Archived",
     "archivedBody": "Employees can no longer confirm it. The proof stays available.",
+    "archivedDraftBody": "It was archived before it was published, so nobody received it. Duplicate it to use it again.",
     "content": "As employees see it",
     "contentDescription": "Text, attachment and questions in the app",
     "contact": "Contact person",
