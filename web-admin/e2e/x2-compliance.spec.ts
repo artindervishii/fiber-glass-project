@@ -8,12 +8,15 @@ import { signIn } from './session';
 /**
  * Qualifications and safety briefings against the real backend (dev profile seed), signed in as FG-9004 (admin,
  * two-step secret in e2e/.auth, gitignored). Every run makes its own type, record and briefing (named with the run
- * time), and sends its briefing only to Arben Krasniqi (FG-2041), so it never notifies the whole seed.
+ * time), and sends its briefing only to Arben Krasniqi (FG-2041), so it never notifies the whole seed. Afterwards it
+ * removes them again through the API, so the dev dashboard doesn't fill up with test rows.
  */
 
 const RUN = Date.now();
-const TYPE = `E2E working at heights ${RUN}`;
-const BRIEFING = `E2E ladder safety ${RUN}`;
+const TYPE_PREFIX = 'E2E working at heights ';
+const BRIEFING_PREFIX = 'E2E ladder safety ';
+const TYPE = `${TYPE_PREFIX}${RUN}`;
+const BRIEFING = `${BRIEFING_PREFIX}${RUN}`;
 const ARBEN = 'Arben Krasniqi';
 
 // Serial: one sign-in for the file (a two-step code works once). Routes compile on first visit on a dev server.
@@ -38,8 +41,59 @@ test.beforeAll(async ({ browser }, testInfo) => {
 });
 
 test.afterAll(async () => {
+  await removeTestData();
   await context.close();
 });
+
+/**
+ * A backend call through the dashboard server, made from the page so it carries the session cookies and the
+ * dashboard's Origin like the app's own requests (and resolves *.localhost hosts the way the browser does).
+ */
+async function backend<T = unknown>(method: 'GET' | 'POST' | 'DELETE', path: string): Promise<T> {
+  const answer = await page.evaluate(
+    async ([verb, url]) => {
+      const response = await fetch(url, { method: verb });
+      const text = await response.text();
+      return {
+        status: response.status,
+        ok: response.ok,
+        body: text ? (JSON.parse(text) as unknown) : undefined,
+      };
+    },
+    [method, `/api/backend/api/v1${path}`] as const,
+  );
+  expect(answer.ok, `${method} ${path} answered ${answer.status}`).toBe(true);
+  return answer.body as T;
+}
+
+/**
+ * Deletes the test types with their records and archives the test briefings (briefings can't be deleted). It goes
+ * by this spec's name prefixes, so it also clears what an earlier, interrupted run left behind.
+ */
+async function removeTestData() {
+  const types = await backend<{ id: string; name: string }[]>(
+    'GET',
+    '/qualification-types?includeInactive=true',
+  );
+  for (const type of types.filter((candidate) => candidate.name.startsWith(TYPE_PREFIX))) {
+    const records = await backend<{ items: { id: string }[] }>(
+      'GET',
+      `/qualifications?typeId=${type.id}&size=100`,
+    );
+    for (const record of records.items) await backend('DELETE', `/qualifications/${record.id}`);
+    await backend('DELETE', `/qualification-types/${type.id}`);
+  }
+  const query = new URLSearchParams({ q: BRIEFING_PREFIX.trim(), size: '100' });
+  const list = await backend<{ items: { id: string; title: string; status: string }[] }>(
+    'GET',
+    `/briefings?${query.toString()}`,
+  );
+  for (const briefing of list.items) {
+    if (briefing.title.startsWith(BRIEFING_PREFIX) && briefing.status !== 'ARCHIVED') {
+      await backend('POST', `/briefings/${briefing.id}/archive`);
+    }
+  }
+}
 
 /** Opens a day picker and chooses today, the day marked as the current date. */
 async function pickToday(trigger: ReturnType<Page['getByLabel']>) {
