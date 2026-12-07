@@ -1,14 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, View } from 'react-native';
+import { RefreshControl } from 'react-native';
 
-import { ListGroup, Screen, ScreenHeader, SegmentedControl, Skeleton, TimesheetRow } from '@/components';
+import { ListGroup, Screen, ScreenHeader, SegmentedControl, TimesheetRow } from '@/components';
 import { isLanguage } from '@/i18n';
 import { formatDuration, formatMonth, formatWeekLabel, parseLocalDate } from '@/i18n/format';
 import { useTheme } from '@/theme';
 
 import { useEmployeeTimeZone, useTimesheetMonth, useTimesheetWeek } from './api';
 import { EmptyWeekCard } from './components/EmptyWeekCard';
+import { MonthSkeleton, WeekSkeleton } from './components/HoursSkeletons';
 import { MonthCalendar } from './components/MonthCalendar';
 import { PeriodNavigator } from './components/PeriodNavigator';
 import { PeriodSummaryCard } from './components/PeriodSummaryCard';
@@ -73,11 +74,11 @@ export function HoursScreen() {
         canGoNext={nav.canGoNext}
       />
       {nav.mode === 'week' ? (
-        <QueryView query={week} loading={<LoadingSkeleton />} testID="hours">
+        <QueryView query={week} loading={<WeekSkeleton />} testID="hours">
           {(data) => <WeekContent week={data} today={today} />}
         </QueryView>
       ) : (
-        <QueryView query={month} loading={<LoadingSkeleton />} testID="hours">
+        <QueryView query={month} loading={<MonthSkeleton month={nav.month} />} testID="hours">
           {(data) => <MonthContent month={data} today={today} />}
         </QueryView>
       )}
@@ -210,15 +211,5 @@ function WeekRow({ row, onPress }: { row: DayRowModel; onPress: (date: string) =
       accessibilityLabel={row.accessibilityLabel}
       testID={testID}
     />
-  );
-}
-
-function LoadingSkeleton() {
-  const theme = useTheme();
-  return (
-    <View style={{ gap: theme.space[12] }} testID="hours-loading">
-      <Skeleton height={122} radius={theme.radius.card} />
-      <Skeleton height={380} radius={theme.radius.card} />
-    </View>
   );
 }

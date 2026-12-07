@@ -2,23 +2,20 @@ import { useRouter } from 'expo-router';
 import { ClipboardList, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-
-import { AppButton, EmptyState, ListGroup, Screen, ScreenHeader, Skeleton } from '@/components';
+import { AppButton, EmptyState, ListGroup, Screen, ScreenHeader } from '@/components';
 import { zonedIsoDate } from '@/features/hours/datetime';
 import { QueryView } from '@/features/hours/components/QueryView';
 import { usePullToRefresh } from '@/features/hours/components/usePullToRefresh';
 import { useMyProfile } from '@/features/profile/api';
 import { isLanguage } from '@/i18n';
-import { useTheme } from '@/theme';
 
 import { useSiteReports } from './api';
 import { NewReportSheet } from './components/NewReportSheet';
 import { SiteReportRow } from './components/SiteReportRow';
+import { SiteReportsSkeleton } from './components/SiteReportSkeletons';
 
 /** Profile › Daily site reports: recent reports on the supervisor's job sites, and "New report". */
 export function SiteReportsScreen() {
-  const theme = useTheme();
   const router = useRouter();
   const { t, i18n } = useTranslation('siteReports');
   const language = isLanguage(i18n.language) ? i18n.language : undefined;
@@ -44,16 +41,7 @@ export function SiteReportsScreen() {
       footerMode="pinned"
       testID="site-reports-screen"
     >
-      <QueryView
-        query={query}
-        testID="site-reports"
-        loading={
-          <View style={{ gap: theme.space[8] }}>
-            <Skeleton height={20} width="40%" />
-            <Skeleton height={120} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={query} testID="site-reports" loading={<SiteReportsSkeleton />}>
         {() =>
           items.length === 0 ? (
             <EmptyState

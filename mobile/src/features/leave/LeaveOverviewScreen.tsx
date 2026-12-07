@@ -3,7 +3,7 @@ import { CalendarDays, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
-import { AppButton, EmptyState, ListGroup, Screen, ScreenHeader, Skeleton, Text } from '@/components';
+import { AppButton, EmptyState, ListGroup, Screen, ScreenHeader, Text } from '@/components';
 import { QueryView } from '@/features/hours/components/QueryView';
 import { useToday } from '@/features/hours/useToday';
 import { toIsoDate } from '@/i18n/format';
@@ -12,6 +12,7 @@ import { useTheme } from '@/theme';
 import { useLeaveBalance, useLeaveOverviewRequests } from './api';
 import { BalanceHero } from './components/BalanceHero';
 import { LeaveListRow } from './components/LeaveListRow';
+import { BalanceSkeleton, LeaveRequestsSkeleton } from './components/LeaveSkeletons';
 import { historyRequests, upcomingRequests } from './presentation';
 import type { LeaveRequest } from './types';
 
@@ -46,11 +47,7 @@ export function LeaveOverviewScreen() {
       }
       testID="leave-overview"
     >
-      <QueryView
-        query={balance}
-        loading={<Skeleton height={194} radius={theme.radius.hero} />}
-        testID="leave-balance"
-      >
+      <QueryView query={balance} loading={<BalanceSkeleton />} testID="leave-balance">
         {(data) => <BalanceHero balance={data} />}
       </QueryView>
       <AppButton
@@ -59,11 +56,7 @@ export function LeaveOverviewScreen() {
         onPress={() => router.push('/leave/new')}
         testID="leave-new"
       />
-      <QueryView
-        query={requests}
-        testID="leave-requests"
-        loading={<Skeleton height={164} radius={theme.radius.card} />}
-      >
+      <QueryView query={requests} testID="leave-requests" loading={<LeaveRequestsSkeleton />}>
         {(page) => (
           <RequestLists
             requests={page.items}

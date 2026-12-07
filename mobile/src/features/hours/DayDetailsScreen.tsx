@@ -25,7 +25,6 @@ import {
   Screen,
   ScreenHeader,
   showToast,
-  Skeleton,
   StatusChip,
   Text,
 } from '@/components';
@@ -38,6 +37,7 @@ import { useTheme } from '@/theme';
 
 import { useTimesheetDay } from './api';
 import { DetailRow } from './components/DetailRow';
+import { DayDetailsSkeleton } from './components/HoursSkeletons';
 import { QueryView } from './components/QueryView';
 import { usePullToRefresh } from './components/usePullToRefresh';
 import { SessionTimeline } from './components/SessionTimeline';
@@ -48,7 +48,6 @@ import type { TimesheetDay } from './types';
 /** One day: total, sessions with breaks and locations, flags and corrections (hours/day-details). */
 export function DayDetailsScreen({ date }: { date: string }) {
   const router = useRouter();
-  const theme = useTheme();
   const day = useTimesheetDay(date);
   const client = useQueryClient();
   const refresh = usePullToRefresh(() =>
@@ -60,16 +59,7 @@ export function DayDetailsScreen({ date }: { date: string }) {
       refreshControl={refresh}
       testID="day-details"
     >
-      <QueryView
-        query={day}
-        testID="day-details"
-        loading={
-          <View style={{ gap: theme.space[16] }}>
-            <Skeleton height={94} radius={theme.radius.card} />
-            <Skeleton height={220} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={day} testID="day-details" loading={<DayDetailsSkeleton />}>
         {(data) => <DayContent day={data} />}
       </QueryView>
     </Screen>

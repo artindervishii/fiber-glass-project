@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useErrorMessage } from '@/api';
-import { AppButton, BottomSheet, InlineBanner, Spinner, Text, TextField } from '@/components';
+import { AppButton, BottomSheet, InlineBanner, Skeleton, Text, TextField } from '@/components';
 import { PickerPermissionError } from '@/features/leave/certificates/pickers';
 import { useTheme } from '@/theme';
 
@@ -166,9 +166,10 @@ export function AddPhotoSheet({ visible, reportId, onClose, onUploaded }: AddPho
           </Text>
         </View>
       ) : step.kind === 'preparing' ? (
-        <View style={[styles.center, { gap: theme.space[8], minHeight: PREVIEW_HEIGHT }]}>
-          <Spinner size={theme.size.icon} color={theme.colors.textSecondary} />
-          <Text variant="bodyDefault" color="textSecondary">
+        // The preview's place while the photo is scaled down, with what is happening under it.
+        <View style={{ gap: theme.space[8] }} testID="site-report-photo-preparing">
+          <Skeleton height={PREVIEW_HEIGHT} radius={theme.radius.control} />
+          <Text variant="bodyDefault" color="textSecondary" align="center" accessibilityLiveRegion="polite">
             {t('photos.preparing')}
           </Text>
         </View>
@@ -227,7 +228,6 @@ const TRACK_HEIGHT = 4;
 
 const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },
-  center: { alignItems: 'center', justifyContent: 'center' },
   preview: { width: '100%' },
   track: { height: TRACK_HEIGHT, borderRadius: TRACK_HEIGHT / 2, overflow: 'hidden' },
 });

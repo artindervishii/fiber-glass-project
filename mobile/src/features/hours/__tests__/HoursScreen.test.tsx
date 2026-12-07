@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { installFetch, jsonResponse } from '@/api/__tests__/testServer';
 
@@ -46,27 +46,30 @@ function serve() {
       const date = new URL(request.url).searchParams.get('date');
       return jsonResponse(200, date === '2026-11-23' ? week48() : emptyWeek(date ?? ''));
     },
-    'GET /api/v1/me/timesheets/month': () =>
-      jsonResponse(200, {
-        employeeId: 'emp-1',
-        month: '2026-11',
-        startDate: '2026-11-01',
-        endDate: '2026-11-30',
-        days: [
-          ...week48().days,
-          summary({ date: '2026-11-18', kind: 'OFF', dayType: 'HOLIDAY', holidayName: 'Buß- und Bettag' }),
-        ],
-        weeks: [],
-        targetMinutes: 9600,
-        workedMinutes: 8350,
-        creditedMinutes: 0,
-        breakMinutes: 810,
-        overtimeMinutes: 195,
-        remainingMinutes: 1250,
-        workingDays: 20,
-        workedDays: 17,
-      }),
+    'GET /api/v1/me/timesheets/month': () => jsonResponse(200, monthOfNovember()),
   });
+}
+
+function monthOfNovember() {
+  return {
+    employeeId: 'emp-1',
+    month: '2026-11',
+    startDate: '2026-11-01',
+    endDate: '2026-11-30',
+    days: [
+      ...week48().days,
+      summary({ date: '2026-11-18', kind: 'OFF', dayType: 'HOLIDAY', holidayName: 'Buß- und Bettag' }),
+    ],
+    weeks: [],
+    targetMinutes: 9600,
+    workedMinutes: 8350,
+    creditedMinutes: 0,
+    breakMinutes: 810,
+    overtimeMinutes: 195,
+    remainingMinutes: 1250,
+    workingDays: 20,
+    workedDays: 17,
+  };
 }
 
 beforeEach(() => {
@@ -128,6 +131,63 @@ describe('HoursScreen', () => {
 
     await fireEvent.press(screen.getByTestId('calendar-2026-11-24'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/hours/day/[date]', params: { date: '2026-11-24' } });
+  });
+
+  it('shows a skeleton shaped like the week until the first load arrives, then the week', async () => {
+    let answer: (response: Response) => void = () => {};
+    installFetch({
+      'GET /api/v1/me/timesheets/week': () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    await renderScreen(<HoursScreen />);
+    expect(screen.getByTestId('hours-loading')).toBeTruthy();
+    expect(screen.queryByText('25:19')).toBeNull();
+
+    await act(async () => answer(jsonResponse(200, week48())));
+    expect(await screen.findByText('25:19')).toBeTruthy();
+    expect(screen.queryByTestId('hours-loading')).toBeNull();
+  });
+
+  it('keeps the week on screen, without a skeleton, while it refreshes', async () => {
+    let answerRefresh: (response: Response) => void = () => {};
+    const server = installFetch({
+      'GET /api/v1/me/timesheets/week': () =>
+        server.count('GET /api/v1/me/timesheets/week') === 1
+          ? jsonResponse(200, week48())
+          : new Promise<Response>((resolve) => {
+              answerRefresh = resolve;
+            }),
+    });
+    const { client } = await renderScreen(<HoursScreen />);
+    await screen.findByText('25:19');
+
+    await act(async () => void client.refetchQueries());
+    await waitFor(() => expect(server.count('GET /api/v1/me/timesheets/week')).toBe(2));
+    expect(screen.queryByTestId('hours-loading')).toBeNull();
+    expect(screen.getByText('25:19')).toBeTruthy();
+    await act(async () => answerRefresh(jsonResponse(200, week48())));
+  });
+
+  it('shows the month skeleton with the calendar while the month loads', async () => {
+    let answerMonth: (response: Response) => void = () => {};
+    installFetch({
+      'GET /api/v1/me/timesheets/week': () => jsonResponse(200, week48()),
+      'GET /api/v1/me/timesheets/month': () =>
+        new Promise<Response>((resolve) => {
+          answerMonth = resolve;
+        }),
+    });
+    await renderScreen(<HoursScreen />);
+    await screen.findByText('25:19');
+    await fireEvent.press(screen.getByText('Month'));
+    expect(await screen.findByTestId('hours-loading')).toBeTruthy();
+    // The period header stays real while only the figures load.
+    expect(screen.getByText('November 2026')).toBeTruthy();
+    await act(async () => answerMonth(jsonResponse(200, monthOfNovember())));
+    expect(await screen.findByText('139:10')).toBeTruthy();
+    expect(screen.queryByTestId('hours-loading')).toBeNull();
   });
 
   it('shows the empty week with a way home', async () => {

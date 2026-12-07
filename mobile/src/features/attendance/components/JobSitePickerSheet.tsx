@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { BottomSheet, haptics, Text } from '@/components';
+import { BottomSheet, haptics, Skeleton, SkeletonGroup, SkeletonRow, SkeletonText, Text } from '@/components';
 import { useTheme } from '@/theme';
 
 import type { AssignedJobSite } from '../api';
@@ -12,6 +12,8 @@ export interface JobSitePickerSheetProps {
   visible: boolean;
   sites: AssignedJobSite[];
   selectedId?: string;
+  /** The list is still loading for the first time (nothing kept on the phone yet). */
+  loading?: boolean;
   onSelect: (site: AssignedJobSite) => void;
   onClose: () => void;
 }
@@ -59,6 +61,7 @@ export function JobSitePickerSheet({
   visible,
   sites,
   selectedId,
+  loading = false,
   onSelect,
   onClose,
 }: JobSitePickerSheetProps) {
@@ -107,7 +110,20 @@ export function JobSitePickerSheet({
         </Text>
       }
     >
-      {rows.length === 0 ? (
+      {rows.length === 0 && loading ? (
+        <SkeletonGroup testID="job-site-picker-loading">
+          {[0, 1, 2].map((key) => (
+            <SkeletonRow
+              key={key}
+              minHeight={theme.size.button + theme.space[8]}
+              leading={<Skeleton width={OUTER} height={OUTER} radius={theme.radius.full} />}
+            >
+              <SkeletonText variant="bodyStrong" width="55%" />
+              <SkeletonText variant="labelCaption" width="35%" />
+            </SkeletonRow>
+          ))}
+        </SkeletonGroup>
+      ) : rows.length === 0 ? (
         <Text variant="bodyDefault" color="textSecondary">
           {t('jobSites.empty')}
         </Text>

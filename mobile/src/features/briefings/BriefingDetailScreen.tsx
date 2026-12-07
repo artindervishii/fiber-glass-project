@@ -13,7 +13,6 @@ import {
   Screen,
   ScreenHeader,
   showToast,
-  Skeleton,
   Spinner,
   StatusChip,
   Text,
@@ -27,6 +26,7 @@ import { useTheme } from '@/theme';
 
 import { openBriefingAttachment, useBriefing } from './api';
 import { BriefingContent } from './components/BriefingContent';
+import { BriefingDetailSkeleton } from './components/BriefingSkeletons';
 import { ConfirmSection } from './components/ConfirmSection';
 import { briefingChip, briefingDateLine, confirmedText, dialNumber } from './presentation';
 import { clearViewedFiles } from './protectedFile';
@@ -34,7 +34,6 @@ import type { MyBriefingDetailResponse } from './types';
 
 /** One safety briefing: the text, the contact person, the PDF, then the confirmation. */
 export function BriefingDetailScreen({ id }: { id: string }) {
-  const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation('briefings');
   const query = useBriefing(id);
@@ -47,16 +46,7 @@ export function BriefingDetailScreen({ id }: { id: string }) {
       refreshControl={refresh}
       testID="briefing-detail"
     >
-      <QueryView
-        query={query}
-        testID="briefing-detail"
-        loading={
-          <View style={{ gap: theme.space[16] }}>
-            <Skeleton height={60} />
-            <Skeleton height={240} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={query} testID="briefing-detail" loading={<BriefingDetailSkeleton />}>
         {(briefing) => <BriefingDetail briefing={briefing} />}
       </QueryView>
     </Screen>

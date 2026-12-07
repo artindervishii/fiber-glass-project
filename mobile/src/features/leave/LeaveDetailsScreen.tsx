@@ -14,7 +14,6 @@ import {
   Screen,
   ScreenHeader,
   showToast,
-  Skeleton,
   StatusChip,
   Text,
 } from '@/components';
@@ -36,6 +35,7 @@ import { clearViewedDocuments, openDocument } from './certificates/viewer';
 import { CertificateNeededCard, DocumentsCard } from './components/CertificateBlocks';
 import { CertificateEntryCard } from './components/CertificateEntryCard';
 import { FileSourceSheet } from './components/FileSourceSheet';
+import { LeaveDetailsSkeleton } from './components/LeaveSkeletons';
 import { NoteCard, ResponseCard } from './components/ResponseCard';
 import { certificateSentCaption, formatDateRange, newestDocument } from './presentation';
 import type { LeaveDocument, LeaveRequest } from './types';
@@ -44,7 +44,6 @@ import type { LeaveDocument, LeaveRequest } from './types';
 export function LeaveDetailsScreen({ id }: { id: string }) {
   const { t } = useTranslation('leave');
   const router = useRouter();
-  const theme = useTheme();
   const request = useLeaveRequest(id);
   const refresh = usePullToRefresh(() => request.refetch());
   // Viewed medical documents never outlive the screen.
@@ -55,16 +54,7 @@ export function LeaveDetailsScreen({ id }: { id: string }) {
       refreshControl={refresh}
       testID="leave-details"
     >
-      <QueryView
-        query={request}
-        testID="leave-details"
-        loading={
-          <View style={{ gap: theme.space[16] }}>
-            <Skeleton height={48} />
-            <Skeleton height={220} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={request} testID="leave-details" loading={<LeaveDetailsSkeleton />}>
         {(data) => <LeaveDetails request={data} />}
       </QueryView>
     </Screen>

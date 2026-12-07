@@ -6,16 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { fieldErrorMessage, useErrorMessage } from '@/api';
-import {
-  AppButton,
-  haptics,
-  InlineBanner,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Text,
-  TextField,
-} from '@/components';
+import { AppButton, haptics, InlineBanner, Screen, ScreenHeader, Text, TextField } from '@/components';
 import { useTimesheetDay } from '@/features/hours/api';
 import { ChoiceGrid } from '@/features/hours/components/ChoiceGrid';
 import { FieldMessage } from '@/features/hours/components/FieldMessage';
@@ -26,6 +17,7 @@ import { formatDuration, formatTime, formatWeekdayShortDate, parseLocalDate } fr
 import { useTheme } from '@/theme';
 
 import { BreakStepper } from './components/BreakStepper';
+import { CorrectionFormSkeleton } from './components/CorrectionSkeletons';
 import { RecordedCard } from './components/RecordedCard';
 import {
   BREAK_STEP_MINUTES,
@@ -54,17 +46,7 @@ export function CorrectionFormScreen({ date, reason, sessionId }: CorrectionForm
       header={<ScreenHeader title={t('form.title')} onBack={() => router.back()} />}
       gap={theme.space[12]}
     >
-      <QueryView
-        query={day}
-        testID="correction-form"
-        loading={
-          <View style={{ gap: theme.space[12] }}>
-            <Skeleton height={92} radius={theme.radius.card} />
-            <Skeleton height={82} />
-            <Skeleton height={82} />
-          </View>
-        }
-      >
+      <QueryView query={day} testID="correction-form" loading={<CorrectionFormSkeleton />}>
         {(data) => <CorrectionForm day={data} reason={reason} sessionId={sessionId} />}
       </QueryView>
     </Screen>

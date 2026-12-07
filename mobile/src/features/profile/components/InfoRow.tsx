@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, Skeleton, Text, type LucideIcon } from '@/components';
+import { Icon, SkeletonText, Text, type LucideIcon } from '@/components';
 import { useTheme, type ColorName } from '@/theme';
 
 interface InfoRowProps {
@@ -48,7 +48,7 @@ export function InfoRow({
         {value !== undefined ? (
           <Text variant="bodyStrong">{value}</Text>
         ) : loading ? (
-          <Skeleton width="70%" height={18} style={{ marginTop: theme.space[2] }} />
+          <SkeletonText variant="bodyStrong" width="70%" testID="info-row-loading" />
         ) : null}
         {caption ? (
           <Text variant="labelCaption" color="textTertiary">

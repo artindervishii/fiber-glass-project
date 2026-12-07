@@ -14,7 +14,6 @@ import {
   Screen,
   ScreenHeader,
   showToast,
-  Skeleton,
   StatusChip,
   Text,
 } from '@/components';
@@ -29,6 +28,7 @@ import { useOfflineStore } from '@/offline/store';
 import { useTheme } from '@/theme';
 
 import { fetchSiteReport, siteReportKeys, useActivitySuggestions, useSiteReport } from './api';
+import { SiteReportSkeleton } from './components/SiteReportSkeletons';
 import { CrewSection, Section, TextSection, WeatherSection } from './components/EditorSections';
 import { PhotosSection } from './components/PhotosSection';
 import { QuantitiesSection } from './components/QuantitiesSection';
@@ -43,7 +43,6 @@ const CONFLICT_TOAST_MS = 6000;
 
 /** One daily site report: the editor while it is a draft, read-only once submitted. */
 export function SiteReportEditorScreen({ id }: { id: string }) {
-  const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation('siteReports');
   const query = useSiteReport(id);
@@ -58,17 +57,7 @@ export function SiteReportEditorScreen({ id }: { id: string }) {
       refreshControl={refresh}
       testID="site-report-screen"
     >
-      <QueryView
-        query={query}
-        testID="site-report"
-        loading={
-          <View style={{ gap: theme.space[16] }}>
-            <Skeleton height={60} />
-            <Skeleton height={160} radius={theme.radius.card} />
-            <Skeleton height={120} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={query} testID="site-report" loading={<SiteReportSkeleton />}>
         {(loaded) => <SubmittedReport report={loaded} />}
       </QueryView>
     </Screen>

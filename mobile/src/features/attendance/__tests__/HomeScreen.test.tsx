@@ -5,7 +5,7 @@ import { renderWithProviders } from '@/components/__tests__/renderWithProviders'
 import { setDatabaseForTests } from '@/offline/db';
 import { appendEvent, listEvents, type OutboxEvent } from '@/offline/outbox';
 import { saveSnapshot, type AttendanceStatus } from '@/offline/snapshot';
-import { loadOfflineUser, setOnline, useOfflineStore } from '@/offline/store';
+import { loadOfflineUser, setOnline, storeSnapshot, useOfflineStore } from '@/offline/store';
 import { RULES, snapshotFixture, workingSnapshot } from '@/offline/__tests__/fixtures';
 import { createMemoryDatabase } from '@/offline/__tests__/memoryDb';
 
@@ -17,6 +17,8 @@ const mockCapture = jest.fn();
 const mockStopCapture = jest.fn();
 const mockPermission = jest.fn();
 const mockServices = jest.fn(() => true);
+/** The server status request; a test sets isPending/isFetching to stand for the first load. */
+let mockStatusQuery = { isError: false, isPending: false, isFetching: false };
 
 jest.mock('expo-router', () => ({
   router: {
@@ -44,7 +46,7 @@ jest.mock('@/features/profile/api', () => ({
   }),
 }));
 jest.mock('../api', () => ({
-  useAttendanceStatusQuery: () => ({ isError: false, refetch: jest.fn() }),
+  useAttendanceStatusQuery: () => ({ ...mockStatusQuery, refetch: jest.fn() }),
   useMyJobSites: () => ({
     sites: [
       {
@@ -121,6 +123,7 @@ const add =
 
 beforeEach(() => {
   jest.useFakeTimers();
+  mockStatusQuery = { isError: false, isPending: false, isFetching: false };
   db = createMemoryDatabase();
   setDatabaseForTests(db);
   setOnline(true);
@@ -162,6 +165,53 @@ describe('Home refresh', () => {
     } finally {
       refetch.mockRestore();
     }
+  });
+});
+
+describe('Home loading', () => {
+  it('first status on this phone: hero and week placeholders instead of a guessed Not working · 0:00', async () => {
+    at('2026-11-27T06:10:00Z');
+    mockStatusQuery = { isError: false, isPending: true, isFetching: true };
+    setup(null);
+    await renderHome();
+    expect(screen.getByTestId('home-hero-loading')).toBeTruthy();
+    expect(screen.getByTestId('home-week-loading')).toBeTruthy();
+    expect(screen.queryByText('Not working')).toBeNull();
+    expect(screen.queryByText('0:00')).toBeNull();
+    // Starting does not wait for the server: the button stays.
+    expect(screen.getByText('Start Work')).toBeTruthy();
+
+    mockStatusQuery = { isError: false, isPending: false, isFetching: false };
+    await act(async () => {
+      storeSnapshot(USER, snapshotFixture(), Date.now());
+    });
+    expect(screen.queryByTestId('home-hero-loading')).toBeNull();
+    expect(screen.queryByTestId('home-week-loading')).toBeNull();
+    expect(screen.getByText('Not working')).toBeTruthy();
+    expect(screen.getByText('25:19')).toBeTruthy();
+  });
+
+  it('shows what is saved on the phone at once, with no placeholder while the status refreshes', async () => {
+    at('2026-11-27T06:10:00Z');
+    mockStatusQuery = { isError: false, isPending: false, isFetching: true };
+    setup(snapshotFixture());
+    await renderHome();
+    expect(screen.queryByTestId('home-hero-loading')).toBeNull();
+    expect(screen.queryByTestId('home-week-loading')).toBeNull();
+    expect(screen.getByText('Not working')).toBeTruthy();
+    expect(screen.getByText('25:19')).toBeTruthy();
+  });
+
+  it('offline with nothing saved: the offline banner and the real hero, not an endless placeholder', async () => {
+    at('2026-11-27T06:10:00Z');
+    // Offline, TanStack Query pauses the request: pending but not fetching.
+    mockStatusQuery = { isError: false, isPending: true, isFetching: false };
+    setOnline(false);
+    setup(null);
+    await renderHome();
+    expect(screen.queryByTestId('home-hero-loading')).toBeNull();
+    expect(screen.getByTestId('home-offline')).toBeTruthy();
+    expect(screen.getByText('Start Work')).toBeTruthy();
   });
 });
 

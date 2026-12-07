@@ -1,9 +1,9 @@
 import { Camera, ImageOff } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppButton, haptics, Icon, Text } from '@/components';
+import { AppButton, haptics, Icon, LoadingImage, Text } from '@/components';
 import { useOfflineStore } from '@/offline/store';
 import { useTheme } from '@/theme';
 
@@ -170,10 +170,11 @@ function Thumbnail({ photo, index, total, size, source, canRetry, onRetry, onPre
       ]}
     >
       {source && !failed ? (
-        <Image
+        <LoadingImage
           source={source}
           resizeMode="cover"
           style={StyleSheet.absoluteFill}
+          testID={`site-report-photo-${index}-image`}
           onError={() => {
             if (canRetry) onRetry();
             else setFailed(true);

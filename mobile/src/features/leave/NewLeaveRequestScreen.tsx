@@ -30,6 +30,7 @@ import { useCertificatePicker } from './certificates/useCertificatePicker';
 import { CertificateEntryCard } from './components/CertificateEntryCard';
 import { DateField } from './components/DateField';
 import { FileSourceSheet } from './components/FileSourceSheet';
+import { BalanceLineSkeleton, WorkingDaysSkeleton } from './components/LeaveSkeletons';
 import {
   BalanceCard,
   excludedHolidaysText,
@@ -62,7 +63,8 @@ export function NewLeaveRequestScreen({
   const message = useErrorMessage();
   const language = isLanguage(i18n.language) ? i18n.language : undefined;
   const supervisor = useMyProfile().data?.supervisor;
-  const balance = useLeaveBalance(today.getFullYear()).data;
+  const balanceQuery = useLeaveBalance(today.getFullYear());
+  const balance = balanceQuery.data;
   const [serverError, setServerError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const sheetOffDays = useSheetOffDays(pickerOpen);
@@ -194,6 +196,9 @@ export function NewLeaveRequestScreen({
         ) : (
           <WorkingDaysCard preview={preview} />
         )
+      ) : leave.previewLoading && from && to && !dateError ? (
+        // The first preview of this form: later ones keep the previous numbers until the new ones arrive.
+        <WorkingDaysSkeleton chip={sick} />
       ) : null}
 
       {type === 'ANNUAL' && !verdict.shortfall && (preview || balance) ? (
@@ -201,6 +206,8 @@ export function NewLeaveRequestScreen({
           before={preview && from && to ? preview.balanceBefore : (balance?.remainingDays ?? 0)}
           after={preview && from && to ? preview.balanceAfter : null}
         />
+      ) : type === 'ANNUAL' && !preview && balanceQuery.isPending && balanceQuery.isFetching ? (
+        <BalanceLineSkeleton />
       ) : null}
 
       {sick ? (
