@@ -37,6 +37,10 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 10000
       mail.smtp.writetimeout: 10000
+      # TLS for real providers: STARTTLS on port 587 whenever the server offers it (MAIL_STARTTLS, not required, so
+      # Mailpit without TLS keeps working), or SSL from the first byte on port 465 (MAIL_SSL=true, MAIL_STARTTLS=false).
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.ssl.enable: ${MAIL_SSL:false}
 
 server:
   port: 8080
