@@ -32,6 +32,8 @@ export interface AttendanceModel {
   /** Device time of the snapshot, for "Job site from last sync · 06:48". */
   snapshotAtMs: number | null;
   statusLoaded: boolean;
+  /** The saved server status is from today; one from an earlier day says nothing about today's work. */
+  statusToday: boolean;
 }
 
 export function useEmployeeTimeZone(): string {
@@ -90,6 +92,7 @@ export function useAttendanceModel(): AttendanceModel {
     sync,
     snapshotAtMs: snapshot?.receivedAtMs ?? null,
     statusLoaded: Boolean(snapshot),
+    statusToday: snapshot?.status.today.date === derived.today,
   };
 }
 

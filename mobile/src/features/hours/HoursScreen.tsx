@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl } from 'react-native';
 
 import { ListGroup, Screen, ScreenHeader, SegmentedControl, TimesheetRow } from '@/components';
 import { isLanguage } from '@/i18n';
@@ -14,6 +13,7 @@ import { MonthCalendar } from './components/MonthCalendar';
 import { PeriodNavigator } from './components/PeriodNavigator';
 import { PeriodSummaryCard } from './components/PeriodSummaryCard';
 import { QueryView } from './components/QueryView';
+import { usePullToRefresh } from './components/usePullToRefresh';
 import { isPastPeriod, monthStart, weekStartOf } from './period';
 import {
   countedMinutes,
@@ -35,21 +35,15 @@ export function HoursScreen() {
   const week = useTimesheetWeek(nav.weekStart);
   const month = useTimesheetMonth(nav.month);
   const active = nav.mode === 'week' ? week : month;
+  // The spinner answers a pull only: a refetch on opening the tab keeps the figures on screen quietly.
+  const refresh = usePullToRefresh(() => active.refetch());
 
   return (
     <Screen
       edges={['top']}
       header={<ScreenHeader title={t('title')} />}
       gap={theme.space[12]}
-      refreshControl={
-        <RefreshControl
-          refreshing={active.isRefetching && !active.isPending}
-          onRefresh={() => void active.refetch()}
-          tintColor={theme.colors.textSecondary}
-          colors={[theme.colors.textPrimary]}
-          progressBackgroundColor={theme.colors.surfaceRaised}
-        />
-      }
+      refreshControl={refresh}
       testID="hours-screen"
     >
       <SegmentedControl<HoursMode>

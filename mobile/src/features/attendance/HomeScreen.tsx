@@ -146,10 +146,12 @@ export function HomeScreen() {
     day: (day, value) => t('week.a11yDay', { day, value }),
   });
 
-  // The first status on this phone (just signed in): placeholders rather than a "Not working · 0:00" that may
-  // be wrong, or a week card that appears a moment later. Anything saved on the phone shows at once.
+  // While the first status of this app start loads and nothing saved describes today (just signed in, or the
+  // saved status is from an earlier day): placeholders rather than a "Not working · 0:00" that may be wrong,
+  // or a week card that appears a moment later. Offline the request waits (not fetching), so what is saved
+  // shows at once; so does anything recorded on the phone today (the hero is then not "not working").
   const weekQuery = useTimesheetWeek(weekStartOf(parseLocalDate(derived.today)));
-  const firstStatusLoading = !model.statusLoaded && statusQuery.isPending && statusQuery.isFetching;
+  const firstStatusLoading = !model.statusToday && statusQuery.isPending && statusQuery.isFetching;
   const heroLoading = firstStatusLoading && phase === 'notWorking' && !flow.starting;
   const weekLoading = !week && (firstStatusLoading || (weekQuery.isPending && weekQuery.isFetching));
 

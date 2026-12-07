@@ -202,6 +202,25 @@ describe('Home loading', () => {
     expect(screen.getByText('25:19')).toBeTruthy();
   });
 
+  it('a saved status from an earlier day is no guess for today: placeholders while the first request runs', async () => {
+    at('2026-11-28T06:10:00Z'); // the fixture's status is from 27 Nov
+    mockStatusQuery = { isError: false, isPending: true, isFetching: true };
+    setup(snapshotFixture());
+    await renderHome();
+    expect(screen.getByTestId('home-hero-loading')).toBeTruthy();
+    expect(screen.queryByText('Not working')).toBeNull();
+  });
+
+  it('offline, a saved status from an earlier day shows at once', async () => {
+    at('2026-11-28T06:10:00Z');
+    mockStatusQuery = { isError: false, isPending: true, isFetching: false };
+    setOnline(false);
+    setup(snapshotFixture());
+    await renderHome();
+    expect(screen.queryByTestId('home-hero-loading')).toBeNull();
+    expect(screen.getByText('Not working')).toBeTruthy();
+  });
+
   it('offline with nothing saved: the offline banner and the real hero, not an endless placeholder', async () => {
     at('2026-11-27T06:10:00Z');
     // Offline, TanStack Query pauses the request: pending but not fetching.
