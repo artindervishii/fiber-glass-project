@@ -1,28 +1,22 @@
 import { type APIRequestContext, type Browser, expect, type Page, test as base } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import auth from '../src/i18n/messages/en/auth.json' with { type: 'json' };
 import employees from '../src/i18n/messages/en/employees.json' with { type: 'json' };
 import shell from '../src/i18n/messages/en/shell.json' with { type: 'json' };
-import { currentStep, totp } from './totp';
+import { signIn } from './session';
 
 /**
  * Onboarding and passwords against the real backend and the local Mailpit inbox: an emailed activation link, a
  * temporary password with the forced change, a reset through "Forgot password" and a copied activation link.
  *
- * The administrator is FG-9004 (dev seed) with its two-step secret in e2e/.auth, as in the other specs, unless
- * E2E_ADMIN_LOGIN, E2E_ADMIN_PASSWORD and E2E_ADMIN_TOTP_FILE name another administrator. Every employee this file
- * adds has a `Y2-` number and a `@y2-check.test` address and is deactivated at the end. A failed welcome email
- * can't be caused against a working Mailpit, so resending after a failure is left to the unit tests.
+ * The administrator is FG-9004, signed in through the shared helper (its two-step secret stays in e2e/.auth). Every
+ * employee this file adds has a `Y2-` number and a `@y2-check.test` address and is deactivated at the end. A failed
+ * welcome email can't be caused against a working Mailpit, so resending after a failure is left to the unit tests.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ADMIN_LOGIN = process.env.E2E_ADMIN_LOGIN ?? 'FG-9004';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'fiberglass-dev';
-const TOTP_FILE =
-  process.env.E2E_ADMIN_TOTP_FILE ?? join(HERE, '.auth', `${ADMIN_LOGIN.toLowerCase()}-totp.json`);
 const SESSION_FILE = join(HERE, '.auth', 'y2-admin-session.json');
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025';
 
@@ -33,33 +27,14 @@ const SUBJECTS = {
   changed: /Your password was changed|Dein Passwort wurde geändert|Fjalëkalimi yt u ndryshua/,
 };
 
-interface TotpState {
-  secret: string;
-  lastStep: number;
-}
-
-function readTotp(): TotpState | undefined {
-  return existsSync(TOTP_FILE) ? (JSON.parse(readFileSync(TOTP_FILE, 'utf8')) as TotpState) : undefined;
-}
-
-function writeTotp(state: TotpState) {
-  mkdirSync(dirname(TOTP_FILE), { recursive: true });
-  writeFileSync(TOTP_FILE, JSON.stringify(state));
-}
-
-/** A code the backend has not seen yet: each step works once, one step either side of now is accepted. */
-async function freshCode(page: Page, state: TotpState) {
-  let step = Math.max(currentStep(), state.lastStep + 1);
-  while (step > currentStep() + 1) {
-    await page.waitForTimeout(1000);
-    step = Math.max(currentStep(), state.lastStep + 1);
-  }
-  return { code: totp(state.secret, step), step };
-}
-
 /** A page in a new browser context without a session, in English. */
 async function signedOutPage(browser: Browser, baseURL: string) {
-  const context = await browser.newContext({ baseURL, locale: 'en-GB' });
+  // Inside a test, new contexts start from the test's storage state (the administrator's session) unless told not to.
+  const context = await browser.newContext({
+    baseURL,
+    locale: 'en-GB',
+    storageState: { cookies: [], origins: [] },
+  });
   await context.addCookies([{ name: 'fg_locale', value: 'en', url: baseURL }]);
   return context.newPage();
 }
@@ -74,27 +49,7 @@ async function submitSignIn(page: Page, login: string, password: string) {
 
 async function signInAdmin(browser: Browser, baseURL: string) {
   const page = await signedOutPage(browser, baseURL);
-  await submitSignIn(page, ADMIN_LOGIN, ADMIN_PASSWORD);
-  if (new URL(page.url()).pathname === '/two-step-setup') {
-    const secretText = page.getByText(/^([A-Z2-7]{4} ?)+[A-Z2-7]{0,4}$/);
-    await expect(secretText).toBeVisible();
-    const state = { secret: (await secretText.innerText()).replace(/\s/g, ''), lastStep: 0 };
-    const { code, step } = await freshCode(page, state);
-    await page.getByLabel(auth.twoStepSetup.step2).fill(code);
-    await page.getByRole('button', { name: auth.twoStepSetup.confirm }).click();
-    await expect(page.getByRole('list', { name: auth.twoStepSetup.recoveryListLabel })).toBeVisible();
-    writeTotp({ ...state, lastStep: step });
-    await page.getByRole('checkbox', { name: auth.twoStepSetup.savedConfirm }).click();
-    await page.getByRole('button', { name: auth.twoStepSetup.continue, exact: true }).click();
-  } else if (new URL(page.url()).pathname === '/two-step') {
-    const state = readTotp();
-    if (!state) throw new Error(`${ADMIN_LOGIN} uses two-step sign-in but ${TOTP_FILE} is missing.`);
-    const { code, step } = await freshCode(page, state);
-    await page.getByLabel(auth.twoStep.codeLabel).fill(code);
-    await page.getByRole('button', { name: auth.twoStep.submit }).click();
-    writeTotp({ ...state, lastStep: step });
-  }
-  await page.waitForURL((url) => url.pathname === '/');
+  await signIn(page);
   await page.context().storageState({ path: SESSION_FILE });
   await page.context().close();
 }
@@ -178,6 +133,9 @@ const people = {
 type Person = (typeof people)[keyof typeof people];
 const nameOf = (person: Person) => `${person.firstName} ${person.lastName}`;
 
+/** Matches an accessible name that starts with the text (a radio's or checkbox's name includes its description). */
+const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+
 /** Employees this file added, deactivated at the end. */
 const added: string[] = [];
 let invitedPassword = '';
@@ -189,22 +147,25 @@ async function addEmployee(page: Page, person: Person, temporary?: 'GENERATE' | 
   await page.goto('/employees/new');
   await page.getByLabel(t.firstName).fill(person.firstName);
   await page.getByLabel(t.lastName).fill(person.lastName);
+  // The pages the person sees after signing in follow their own language, not the company default.
+  await page.getByRole('combobox', { name: t.language }).click();
+  await page.getByRole('option', { name: shell.languages.en }).click();
   if (person.email) {
     await page.getByRole('textbox', { name: new RegExp(`^${t.email}\\b`) }).fill(person.email);
   }
   await page.getByLabel(t.employeeNumber).fill(person.number);
   if (person.role !== 'EMPLOYEE') {
-    await page.getByRole('checkbox', { name: new RegExp(`^${shell.roles[person.role]}`) }).check();
+    await page.getByRole('checkbox', { name: startsWith(shell.roles[person.role]) }).check();
   }
   if (temporary) {
-    await page.getByRole('radio', { name: new RegExp(`^${t.onboardingPassword}`) }).check();
+    await page.getByRole('radio', { name: startsWith(t.onboardingPassword) }).check();
     if (temporary === 'MANUAL') {
-      await page.getByRole('radio', { name: new RegExp(`^${employees.temporaryPassword.manual}`) }).check();
+      await page.getByRole('radio', { name: startsWith(employees.temporaryPassword.manual) }).check();
       await page.getByLabel(employees.temporaryPassword.label, { exact: true }).fill(chosen ?? '');
     }
     await page.getByRole('button', { name: t.submitPassword }).click();
   } else {
-    await expect(page.getByRole('radio', { name: new RegExp(`^${t.onboardingInvite}`) })).toBeChecked();
+    await expect(page.getByRole('radio', { name: startsWith(t.onboardingInvite) })).toBeChecked();
     await page.getByRole('button', { name: t.submitInvite }).click();
   }
   await expect(
@@ -215,6 +176,13 @@ async function addEmployee(page: Page, person: Person, temporary?: 'GENERATE' | 
   if (!id) throw new Error('no profile link after adding');
   added.push(id);
   return id;
+}
+
+/** Switches a public page's language with its menu; the page refreshes in place. */
+async function switchLanguage(page: Page, code: keyof typeof shell.languages) {
+  await page.getByRole('button', { name: /^(Language|Sprache|Gjuha): / }).click();
+  await page.getByRole('menuitemradio', { name: shell.languages[code] }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', code);
 }
 
 /** Chooses a password on an activation or reset page and saves it. */
@@ -254,13 +222,19 @@ test('emails an activation link; the employee activates the account and signs in
       name: auth.setPassword.invitationTitle.replace('{name}', nameOf(person)),
     }),
   ).toBeVisible();
-  // The token leaves the address bar as soon as the page has read it.
-  await expect.poll(() => new URL(visitor.url()).hash).toBe('');
+  // The token leaves the address bar as soon as the page has read it, and a refresh doesn't bring it back.
+  // (Checked as yes/no so a failure doesn't print the token.)
+  const tokenInAddress = () => new URL(visitor.url()).hash.includes('token=');
+  await expect.poll(tokenInAddress).toBe(false);
+  await switchLanguage(visitor, 'de');
+  await switchLanguage(visitor, 'en');
+  expect(tokenInAddress()).toBe(false);
 
   invitedPassword = newPassword();
   await choosePassword(visitor, invitedPassword, auth.setPassword.invitationSubmit);
   await expect(visitor.getByRole('heading', { name: auth.setPassword.invitationDoneTitle })).toBeVisible();
   await visitor.getByRole('link', { name: auth.setPassword.goToSignIn }).click();
+  await visitor.waitForURL((url) => url.pathname === '/sign-in');
 
   await submitSignIn(visitor, person.number, invitedPassword);
   await visitor.waitForURL((url) => url.pathname === '/');
@@ -280,7 +254,10 @@ test('hands over a generated temporary password; the employee must change it at 
   const shown = page.getByLabel(employees.oneTimePassword.label, { exact: true });
   const temporary = (await shown.innerText()).trim();
   expect(temporary.length).toBeGreaterThan(7);
-  await expect(page.getByText(employees.setupState.TEMPORARY_PASSWORD, { exact: true })).toBeVisible();
+  // The setup chip beside the title; the password card below has a heading with the same words.
+  await expect(
+    page.getByText(employees.setupState.TEMPORARY_PASSWORD, { exact: true }).and(page.locator('span')),
+  ).toBeVisible();
 
   const visitor = await signedOutPage(browser, String(baseURL));
   await submitSignIn(visitor, person.number, temporary);
@@ -357,6 +334,7 @@ test('copies an activation link that replaces the emailed one', async ({ page, b
   await visitor.goto(linkIn(emailed.text, '/accept-invitation'));
   await expect(visitor.getByRole('heading', { name: auth.setPassword.invalidTitle })).toBeVisible();
 
+  // Opened in the same tab, the copied link changes only the fragment: the page reads it without a reload.
   const link = new URL(copied);
   await visitor.goto(`${link.pathname}${link.hash}`);
   await choosePassword(visitor, newPassword(), auth.setPassword.invitationSubmit);

@@ -668,4 +668,21 @@ describe('SetPasswordForm', () => {
     expect(screen.queryByRole('link', { name: 'Request a new link' })).not.toBeInTheDocument();
     expect(calls).toHaveLength(0);
   });
+
+  it('reads a newer link opened in the same tab, where only the fragment changes', async () => {
+    openLink('/accept-invitation#token=emailed');
+    const calls = stubAuthRoutes({
+      '/api/auth/password/token-info': [
+        { status: 400, body: { status: 400, code: 'AUTH_RESET_TOKEN_INVALID' } },
+        { status: 200, body: info },
+      ],
+    });
+    renderAuth(<SetPasswordForm purpose="INVITATION" />);
+    expect(await screen.findByRole('heading', { name: 'This link no longer works' })).toBeInTheDocument();
+
+    window.location.hash = '#token=copied';
+    expect(await screen.findByRole('heading', { name: 'Welcome, Arben Krasniqi' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('');
+    expect(calls.map((call) => call.body)).toEqual([{ token: 'emailed' }, { token: 'copied' }]);
+  });
 });

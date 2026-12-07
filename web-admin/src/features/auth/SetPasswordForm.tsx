@@ -31,24 +31,40 @@ export function tokenFromHash(hash: string): string | undefined {
 }
 
 /**
- * Reads the link's token once and removes it from the address bar and history, so it isn't bookmarked, shared
- * or kept in the browser history. `null` while reading, `undefined` when the address had none.
+ * Removes the fragment from the address. Without state of our own, Next.js's history integration adopts the new
+ * address too, so a later refresh (a language switch) doesn't write the token back.
+ */
+function clearAddressFragment() {
+  if (!window.location.hash) return;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+/**
+ * Reads the link's token and removes it from the address bar and history, so it isn't bookmarked, shared or kept
+ * in the browser history. A newer link opened in the same tab changes only the fragment and doesn't reload the
+ * page, so it is read when it arrives. `null` while reading, `undefined` when the address had none.
  */
 function useLinkToken(): string | undefined | null {
   const [token, setToken] = useState<string | undefined | null>(null);
   const read = useRef(false);
   useEffect(() => {
-    if (read.current) return;
-    read.current = true;
-    const value = tokenFromHash(window.location.hash);
-    if (window.location.hash) {
-      window.history.replaceState(
-        window.history.state,
-        '',
-        window.location.pathname + window.location.search,
-      );
+    if (!read.current) {
+      read.current = true;
+      setToken(tokenFromHash(window.location.hash));
     }
-    setToken(value);
+    // Next.js hooks into the history in an effect of its own, which runs after this one on the first render: the
+    // address is cleared once that has happened.
+    const clearing = window.setTimeout(clearAddressFragment, 0);
+    const onHashChange = () => {
+      const value = tokenFromHash(window.location.hash);
+      clearAddressFragment();
+      if (value) setToken(value);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.clearTimeout(clearing);
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, []);
   return token;
 }
@@ -115,7 +131,8 @@ export function SetPasswordForm({ purpose }: { purpose: LinkPurpose }) {
       </AuthCard>
     );
   }
-  return <ChoosePassword token={token} info={info.data} />;
+  // Keyed by the token: a newer link starts with an empty form.
+  return <ChoosePassword key={token} token={token} info={info.data} />;
 }
 
 function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
