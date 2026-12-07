@@ -65,3 +65,54 @@
     background-color: var(--fg-color-accent-subtle);
   }
 }
+
+/*
+ * Leaflet's own controls (the zoom buttons) in the theme, matching the map's full-screen button: 32 px buttons on a
+ * raised surface with a strong border, the control radius, the overlay shadow (they float over the map) and the
+ * focus ring, in light and dark mode. Selectors are one step more specific than leaflet.css, whatever the CSS order.
+ */
+.leaflet-container .leaflet-control-container .leaflet-top .leaflet-control {
+  margin-top: var(--spacing-12);
+}
+.leaflet-container .leaflet-control-container .leaflet-left .leaflet-control {
+  margin-left: var(--spacing-12);
+}
+.leaflet-container .leaflet-control-container .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--fg-color-admin-border-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--fg-color-surface-raised);
+  box-shadow: var(--fg-shadow-overlay);
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a,
+.leaflet-container .leaflet-control-container .leaflet-bar a:focus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-control-default);
+  height: var(--spacing-control-default);
+  border-radius: 0;
+  border-bottom: 1px solid var(--fg-color-admin-border-default);
+  background-color: var(--fg-color-surface-raised);
+  color: var(--fg-color-text-primary);
+  transition: background-color 150ms;
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a:last-child {
+  border-bottom: 0;
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a:hover {
+  background-color: var(--fg-color-admin-surface-subtle);
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a:focus-visible {
+  outline: 2px solid var(--fg-color-border-focus);
+  outline-offset: -2px;
+}
+.leaflet-container .leaflet-control-container .leaflet-bar a.leaflet-disabled {
+  background-color: var(--fg-color-surface-raised);
+  color: var(--fg-color-text-disabled);
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-container .leaflet-control-container .leaflet-bar a {
+    transition: none;
+  }
+}

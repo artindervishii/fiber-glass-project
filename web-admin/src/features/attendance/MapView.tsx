@@ -148,15 +148,15 @@ export function AttendanceMapView({
         ) : query.isPending ? (
           <Skeleton className="h-(--container-dialog) rounded-none" />
         ) : (
-          <div className="relative">
-            <PointMap
-              label={t('mapLabel', { date: day.long(date) })}
-              points={points}
-              sites={sites}
-              selectedId={selected}
-              onSelect={setSelected}
-              className="h-(--container-dialog) tablet:h-(--container-dialog-wide)"
-            />
+          <PointMap
+            label={t('mapLabel', { date: day.long(date) })}
+            points={points}
+            sites={sites}
+            selectedId={selected}
+            onSelect={setSelected}
+            className="h-(--container-dialog) tablet:h-(--container-dialog-wide)"
+          >
+            {/* Inside the map, so the legend stays with it in full screen. */}
             <ul
               aria-label={t('legendLabel')}
               className="absolute bottom-12 left-12 z-10 flex flex-wrap gap-x-12 gap-y-4 rounded-control border border-admin-border-default bg-surface-raised px-8 py-4 shadow-overlay"
@@ -165,7 +165,7 @@ export function AttendanceMapView({
               <Legend className="bg-brand-navy" label={tLegend('clockOut')} />
               <Legend className="bg-status-danger" label={tLegend('review')} />
             </ul>
-          </div>
+          </PointMap>
         )}
       </Card>
       <Card

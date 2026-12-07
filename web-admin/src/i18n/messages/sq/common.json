@@ -160,5 +160,9 @@
     "subtitle": "Faqja që shihni nuk është më e përditësuar",
     "body": "Dikush ruajti një ndryshim pasi e hapët këtë faqe. Ndryshimet tuaja nuk u ruajtën, kështu që asgjë nuk u mbishkrua. Ringarkoni për të parë gjendjen aktuale.",
     "reload": "Ringarko"
+  },
+  "map": {
+    "enterFullScreen": "Ekran i plotë",
+    "exitFullScreen": "Dil nga ekrani i plotë"
   }
 }

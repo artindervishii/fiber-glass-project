@@ -160,5 +160,9 @@
     "subtitle": "Die angezeigte Seite ist nicht mehr aktuell",
     "body": "Jemand hat eine Änderung gespeichert, nachdem Sie diese Seite geöffnet haben. Ihre Änderungen wurden nicht gespeichert, es wurde also nichts überschrieben. Laden Sie neu, um den aktuellen Stand zu sehen.",
     "reload": "Neu laden"
+  },
+  "map": {
+    "enterFullScreen": "Vollbild",
+    "exitFullScreen": "Vollbild beenden"
   }
 }
