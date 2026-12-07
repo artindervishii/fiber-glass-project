@@ -17,10 +17,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useErrorMessage } from '@/api';
 import {
   AppButton,
-  BottomSheet,
   Icon,
   InlineBanner,
   Logo,
+  type BannerTone,
   MAX_CONTENT_WIDTH,
   Text,
   TextField,
@@ -29,10 +29,11 @@ import { currentLanguage } from '@/i18n';
 import { useTheme } from '@/theme';
 
 import { BiometricDialog } from './components/BiometricDialog';
+import { ForgotPasswordSheet } from './components/ForgotPasswordSheet';
 import { LanguageSheet } from './components/LanguageSheet';
 import { useSessionStore } from './session';
 import { useBiometricUnlock } from './useBiometricUnlock';
-import { useLoginForm, type LoginFieldError } from './useLoginForm';
+import { isValidLogin, useLoginForm, type LoginFieldError } from './useLoginForm';
 
 /** "3 attempts left" appears once 3 or fewer remain (CLAUDE.md, design decisions). */
 const MAX_ATTEMPTS_SHOWN = 3;
@@ -45,11 +46,11 @@ export interface LoginScreenProps {
 export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation(['auth', 'common']);
+  const { t } = useTranslation(['auth', 'common', 'errors']);
   const describeError = useErrorMessage();
   const sessionUser = useSessionStore((s) => s.user);
   const unlocking = mode === 'unlock';
-  const { control, errors, submitting, serverError, clearServerError, submit } = useLoginForm(
+  const { control, login, errors, submitting, serverError, clearServerError, submit } = useLoginForm(
     unlocking ? (sessionUser?.employeeNumber ?? '') : '',
   );
   const biometric = useBiometricUnlock(unlocking);
@@ -67,8 +68,8 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
   const banner = loginBanner();
   const invalidCredentials = serverError?.code === 'AUTH_INVALID_CREDENTIALS';
 
-  /** Error banner shown under the title (design/screens/login/invalid-credentials). */
-  function loginBanner(): { title: string; body: string } | null {
+  /** Banner under the title (design/screens/login/invalid-credentials); errors are red, notes neutral. */
+  function loginBanner(): { tone: BannerTone; title: string; body: string } | null {
     if (serverError) {
       switch (serverError.code) {
         case 'AUTH_INVALID_CREDENTIALS': {
@@ -77,23 +78,48 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
             attempts !== null && attempts <= MAX_ATTEMPTS_SHOWN
               ? ' ' + t('auth:login.attemptsLeft', { count: attempts })
               : '';
-          return { title: t('auth:login.invalidTitle'), body: t('auth:login.invalidBody') + attemptsText };
+          return {
+            tone: 'danger',
+            title: t('auth:login.invalidTitle'),
+            body: t('auth:login.invalidBody') + attemptsText,
+          };
         }
         case 'AUTH_ACCOUNT_LOCKED':
-          return { title: t('auth:login.lockedTitle'), body: describeError(serverError) };
+          return { tone: 'danger', title: t('auth:login.lockedTitle'), body: describeError(serverError) };
         case 'AUTH_ACCOUNT_DISABLED':
-          return { title: t('auth:login.disabledTitle'), body: describeError(serverError) };
+          return { tone: 'danger', title: t('auth:login.disabledTitle'), body: describeError(serverError) };
+        case 'AUTH_TEMPORARY_PASSWORD_EXPIRED':
+          return {
+            tone: 'danger',
+            title: t('auth:login.tempExpiredTitle'),
+            body: describeError(serverError),
+          };
         default:
-          return { title: t('auth:login.errorTitle'), body: describeError(serverError) };
+          return { tone: 'danger', title: t('auth:login.errorTitle'), body: describeError(serverError) };
       }
     }
     if (unlocking && biometric.failed) {
-      return { title: t('auth:unlock.failedTitle'), body: t('auth:unlock.failed') };
+      return { tone: 'danger', title: t('auth:unlock.failedTitle'), body: t('auth:unlock.failed') };
     }
-    if (!unlocking && signedOutReason === 'expired') {
-      return { title: t('auth:session.expiredTitle'), body: t('auth:session.expired') };
+    if (unlocking) return null;
+    switch (signedOutReason) {
+      case 'expired':
+        return { tone: 'danger', title: t('auth:session.expiredTitle'), body: t('auth:session.expired') };
+      case 'temporaryPasswordExpired':
+        return {
+          tone: 'danger',
+          title: t('auth:login.tempExpiredTitle'),
+          body: t('errors:code.AUTH_TEMPORARY_PASSWORD_EXPIRED'),
+        };
+      case 'passwordChanged':
+        return {
+          tone: 'success',
+          title: t('auth:session.passwordChangedTitle'),
+          body: t('auth:session.passwordChanged'),
+        };
+      default:
+        return null;
     }
-    return null;
   }
 
   return (
@@ -160,7 +186,7 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
             </View>
 
             {banner ? (
-              <InlineBanner tone="danger" title={banner.title} body={banner.body} testID="login-error" />
+              <InlineBanner tone={banner.tone} title={banner.title} body={banner.body} testID="login-error" />
             ) : null}
 
             <Controller
@@ -278,17 +304,11 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
         }}
         onCancel={biometric.cancel}
       />
-      <BottomSheet
+      <ForgotPasswordSheet
         visible={forgotOpen}
         onClose={() => setForgotOpen(false)}
-        title={t('auth:forgot.title')}
-        footer={<AppButton label={t('auth:forgot.done')} onPress={() => setForgotOpen(false)} />}
-        testID="forgot-sheet"
-      >
-        <Text variant="bodyDefault" color="textSecondary">
-          {t('auth:forgot.body')}
-        </Text>
-      </BottomSheet>
+        defaultLogin={isValidLogin(login) ? login.trim() : ''}
+      />
     </View>
   );
 }

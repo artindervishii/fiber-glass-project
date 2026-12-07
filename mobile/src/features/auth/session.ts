@@ -320,20 +320,36 @@ function adoptServerLanguage(language: SessionUser['language']): void {
 }
 
 /**
- * After the forced password change succeeded: the current access token still carries the
- * "change password" restriction, so fetch a fresh one before opening the app.
+ * - `signedIn`: the refresh gave a token without the forced change; the app opens;
+ * - `signedOut`: the server ended the session or still asks for a change; sign in with the new password;
+ * - `retry`: the server couldn't be reached; the new password is saved and the screen offers to try again.
  */
-export async function completePasswordChange(): Promise<void> {
+export type PasswordChangeOutcome = 'signedIn' | 'signedOut' | 'retry';
+
+/**
+ * After the forced password change succeeded: the current access token still carries the "change password"
+ * restriction, so fetch a fresh one. The app opens only when that refresh succeeded and the server no longer
+ * asks for a change.
+ */
+export async function completePasswordChange(): Promise<PasswordChangeOutcome> {
   useSessionStore.setState({ accessToken: null, accessTokenExpiresAt: null });
+  // Only a refresh answered now may clear the forced change.
+  lastRefreshRequiredPasswordChange = true;
+  let token: string | null;
   try {
-    await refreshAccessToken();
+    token = await refreshAccessToken();
   } catch (error) {
-    // Offline right after the change: requests refresh on their own once the connection is back.
     console.warn('Refresh after password change failed', toApiError(error).kind);
+    return 'retry';
   }
-  if (useSessionStore.getState().status === 'mustChangePassword') {
-    useSessionStore.setState({ status: 'signedIn' });
+  if (token && !lastRefreshRequiredPasswordChange) {
+    const { status } = useSessionStore.getState();
+    if (status === 'mustChangePassword') useSessionStore.setState({ status: 'signedIn' });
+    return status === 'signedOut' ? 'signedOut' : 'signedIn';
   }
+  // The refresh token was refused (null), or the server still asks for a change: start over with a sign-in.
+  await signOut({ reason: 'passwordChanged', revoke: token !== null });
+  return 'signedOut';
 }
 
 /** Biometric check passed: open the existing session. */

@@ -7,6 +7,7 @@ import {
   Fingerprint,
   Globe,
   Info,
+  KeyRound,
   Lock,
   LogOut,
   Moon,
@@ -163,6 +164,12 @@ export function ProfileScreen() {
             testID="profile-biometric"
           />
         ) : null}
+        <SettingsRow
+          icon={KeyRound}
+          label={t('profile:settings.password')}
+          onPress={() => router.push('/profile/password')}
+          testID="profile-password"
+        />
       </ListGroup>
 
       <ListGroup title={t('profile:sections.support')}>

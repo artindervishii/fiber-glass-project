@@ -22,7 +22,8 @@
     "biometricFingerprint": "Identifikohu me gjurmë",
     "on": "Aktiv",
     "off": "Joaktiv",
-    "biometricConfirm": "Konfirmo për të aktivizuar identifikimin e shpejtë"
+    "biometricConfirm": "Konfirmo për të aktivizuar identifikimin e shpejtë",
+    "password": "Ndrysho fjalëkalimin"
   },
   "support": {
     "help": "Ndihma dhe mbështetja",
@@ -98,7 +99,7 @@
     "callOffice": "Telefono zyrën",
     "emailSupport": "Shkruaj mbështetjes",
     "passwordTitle": "Ke harruar fjalëkalimin?",
-    "passwordBody": "Administratori e rivendos. Herën tjetër që identifikohesh zgjedh një të ri.",
+    "passwordBody": "Prek “Ke harruar fjalëkalimin?” te identifikimi dhe do të të dërgojmë me email një lidhje për të zgjedhur një të ri. Nuk ke adresë emaili? Pyet administratorin.",
     "noContact": "Pyet përgjegjësin ose zyrën drejtpërdrejt."
   },
   "loadFailed": "Profili nuk u ngarkua."

@@ -8,6 +8,8 @@
     "AUTH_TOKEN_INVALID": "Seanca jote ka skaduar. Të lutem identifikohu përsëri.",
     "AUTH_REFRESH_INVALID": "Seanca jote ka skaduar. Të lutem identifikohu përsëri.",
     "AUTH_PASSWORD_CHANGE_REQUIRED": "Të lutem zgjidh një fjalëkalim të ri për të vazhduar.",
+    "AUTH_TEMPORARY_PASSWORD_EXPIRED": "Fjalëkalimi yt i përkohshëm ka skaduar. Kërkoji administratorit një të ri.",
+    "AUTH_RESET_TOKEN_INVALID": "Kjo lidhje ka skaduar ose është përdorur tashmë. Kërko një të re.",
     "FORBIDDEN": "Nuk ke qasje në këtë.",
     "NOT_FOUND": "Ky element nuk ekziston më.",
     "CONFLICT": "Kjo u ndryshua ndërkohë. Rifresko dhe provo përsëri.",

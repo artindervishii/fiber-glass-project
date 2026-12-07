@@ -17,6 +17,7 @@ export {
   unlockSession,
   useBiometricPreference,
   useSessionStore,
+  type PasswordChangeOutcome,
   type SignInInput,
 } from './session';
 export { getDeviceId } from './secureStorage';
