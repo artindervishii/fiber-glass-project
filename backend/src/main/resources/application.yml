@@ -91,6 +91,8 @@ app:
     lock-duration: 15m
     remaining-attempts-shown-at: 3
     login-requests-per-minute: 20
+    # Forgot password, checking a link and setting a password with it, per client address (apart from logins).
+    password-link-requests-per-minute: 10
     # A phone can die between the server rotating the refresh token and the app saving the new one, and be
     # reopened hours later: the old token keeps working from the same device while its successor is unused.
     # It never outlives the successor's own lifetime, so WEB sessions stay within their inactivity window.
@@ -126,13 +128,22 @@ app:
   mail:
     from: ${MAIL_FROM:}
     web-admin-url: ${APP_WEB_ADMIN_URL:}
+    # Optional: where employees get the app (store or download page); the welcome email links to it when set.
+    mobile-app-url: ${APP_MOBILE_APP_URL:}
+    # A mail server that cannot be reached gets this many tries, 30 s and then 60 s apart.
+    max-attempts: 3
+    retry-backoff: 30s
+    # An invitation or reset email still unsent after this long (e.g. lost in a restart) is reported as failed.
+    pending-timeout: 15m
   # Emailed set-password links. The dashboard pages read the token from the link's #token= fragment.
+  # Invitation (activation) links last the company setting security.invitationValidityHours (default 7 days).
   password-tokens:
     reset-ttl: 1h
-    invitation-ttl: 7d
     reset-path: /reset-password
     invitation-path: /accept-invitation
+    forgot-path: /forgot-password
     max-resets-per-hour: 3
+    max-invitations-per-hour: 5
   # Dashboard alerts are a feed next to the review queues; older ones are deleted, open or not.
   alerts:
     retention: 90d

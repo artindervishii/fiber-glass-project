@@ -11,7 +11,7 @@ class LoginAttemptTrackerTest {
     private static final Instant T0 = Instant.parse("2026-11-30T07:00:00Z");
 
     private final LoginAttemptTracker tracker = new LoginAttemptTracker(
-            new AuthProperties(5, Duration.ofMinutes(15), Duration.ofMinutes(15), 3, 20, Duration.ofSeconds(30)));
+            new AuthProperties(5, Duration.ofMinutes(15), Duration.ofMinutes(15), 3, 20, 10, Duration.ofSeconds(30)));
 
     @Test
     void locksAfterTheFifthFailureAndCountsDown() {

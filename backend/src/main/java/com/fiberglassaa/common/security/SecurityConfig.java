@@ -46,6 +46,7 @@ public class SecurityConfig {
                             ApiPaths.V1 + "/auth/password/forgot",
                             ApiPaths.V1 + "/auth/password/token-info",
                             ApiPaths.V1 + "/auth/password/reset").permitAll();
+                    authorize.requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/auth/password/policy").permitAll();
                     authorize.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll();
                     if (properties.publicApiDocs()) {
                         authorize.requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html",

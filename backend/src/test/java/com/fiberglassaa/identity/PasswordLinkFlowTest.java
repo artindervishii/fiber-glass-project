@@ -17,6 +17,7 @@ import com.icegreen.greenmail.util.GreenMail;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -76,8 +77,9 @@ class PasswordLinkFlowTest {
         assertThat(mail.getFrom()[0].toString()).isEqualTo("no-reply@fiberglass-aa.test");
         String text = GreenMailConfiguration.part(mail, "text/plain");
         String html = GreenMailConfiguration.part(mail, "text/html");
-        assertThat(text).contains("Hello Test " + account.employeeNumber()).contains("60 minutes");
-        assertThat(html).contains("<a href=\"https://admin.fiberglass-aa.test/reset-password#token=");
+        // The email greets by first name and never names the account's other details in the subject.
+        assertThat(text).contains("Hello Test,").contains("60 minutes");
+        assertThat(html).contains("href=\"https://admin.fiberglass-aa.test/reset-password#token=");
         String token = token(RESET_LINK, text);
         assertThat(jdbc.queryForObject("select count(*) from password_tokens where token_hash like ?", Integer.class,
                 "%" + token + "%")).isZero();
@@ -112,8 +114,9 @@ class PasswordLinkFlowTest {
     @Test
     void aResetAlsoLiftsALockAndAForcedChange() throws Exception {
         Account account = data.account("EMPLOYEE");
-        jdbc.update("update users set must_change_password = true, locked_until = now() + interval '10 minutes' "
-                + "where id = ?", account.userId());
+        jdbc.update("update users set must_change_password = true, password_state = 'TEMPORARY', "
+                + "temporary_password_expires_at = now() + interval '1 day', "
+                + "locked_until = now() + interval '10 minutes' where id = ?", account.userId());
         forgot(account.employeeNumber(), null).andExpect(status().isAccepted());
         String token = token(RESET_LINK, GreenMailConfiguration.part(awaitMails(account.email(), 1).getFirst(),
                 "text/plain"));
@@ -180,9 +183,9 @@ class PasswordLinkFlowTest {
         String employeeId = (String) ((Map<?, ?>) created.get("employee")).get("id");
 
         MimeMessage mail = awaitMails(email, 1).getFirst();
-        assertThat(mail.getSubject()).isEqualTo("Llogaria jote është gati");
+        assertThat(mail.getSubject()).startsWith("Konfiguro llogarinë tënde te ");
         String text = GreenMailConfiguration.part(mail, "text/plain");
-        assertThat(text).contains("Përshëndetje Ana Invited").contains(email);
+        assertThat(text).contains("Mirë se erdhe, Ana").contains(email).contains(number);
         String token = token(INVITATION_LINK, text);
         awaitDelivery(UUID.fromString(userIdOf(employeeId)), "SENT");
         authed(get("/api/v1/employees/" + employeeId), token(hr))
@@ -214,9 +217,10 @@ class PasswordLinkFlowTest {
     }
 
     @Test
-    void anInvitationCanBeResentAndRevokedUntilTheFirstSignIn() throws Exception {
+    void anInvitationCanBeResentAndRevokedUntilTheEmployeeChoosesAPassword() throws Exception {
         Account hr = data.account("EMPLOYEE", "HR_MANAGER");
         Account fresh = data.account("EMPLOYEE");
+        data.temporaryPassword(fresh.userId(), Duration.ofDays(3));
         String path = "/api/v1/employees/" + fresh.employeeId() + "/invitation";
 
         mvc.perform(post(path)).andExpect(status().isUnauthorized());
@@ -238,7 +242,14 @@ class PasswordLinkFlowTest {
         assertThat(audits(fresh.employeeId(), "INVITATION_SENT")).isEqualTo(2);
         assertThat(audits(fresh.employeeId(), "INVITATION_REVOKED")).isEqualTo(1);
 
-        auth.login(fresh.email(), TestData.PASSWORD);
+        // The invitation ended the temporary password: one credential at a time.
+        auth.loginRaw(fresh.email(), TestData.PASSWORD, "d", AuthTestClient.randomIp())
+                .andExpect(status().isUnauthorized());
+        authed(post(path), token(hr)).andExpect(status().isOk());
+        String third = token(INVITATION_LINK, GreenMailConfiguration.part(awaitMails(fresh.email(), 3).get(2),
+                "text/plain"));
+        postJson("/api/v1/auth/password/reset", Map.of("token", third, "newPassword", NEW_PASSWORD))
+                .andExpect(status().isNoContent());
         authed(post(path), token(hr)).andExpect(status().isConflict());
     }
 
@@ -250,6 +261,7 @@ class PasswordLinkFlowTest {
                 .andExpect(status().isForbidden());
 
         Account fresh = data.account("EMPLOYEE");
+        data.temporaryPassword(fresh.userId(), Duration.ofDays(3));
         authed(post("/api/v1/employees/" + fresh.employeeId() + "/invitation"), token(hr)).andExpect(status().isOk());
         String link = token(INVITATION_LINK, GreenMailConfiguration.part(awaitMails(fresh.email(), 1).getFirst(),
                 "text/plain"));

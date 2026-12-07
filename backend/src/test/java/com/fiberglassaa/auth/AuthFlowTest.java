@@ -272,12 +272,12 @@ class AuthFlowTest {
 
         mvc.perform(post("/api/v1/auth/password").header(HttpHeaders.AUTHORIZATION, phone.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"currentPassword\":\"not-it\",\"newPassword\":\"new-password-1\"}"))
+                        .content("{\"currentPassword\":\"not-it\",\"newPassword\":\"lantern-quarry-58\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("currentPassword"));
         mvc.perform(post("/api/v1/auth/password").header(HttpHeaders.AUTHORIZATION, phone.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"currentPassword\":\"" + TestData.PASSWORD + "\",\"newPassword\":\"new-password-1\"}"))
+                        .content("{\"currentPassword\":\"" + TestData.PASSWORD + "\",\"newPassword\":\"lantern-quarry-58\"}"))
                 .andExpect(status().isNoContent());
 
         auth.refresh(phone);
@@ -285,7 +285,7 @@ class AuthFlowTest {
                 .andExpect(jsonPath("$.code").value("AUTH_REFRESH_INVALID"));
         auth.loginRaw(account.email(), TestData.PASSWORD, "d", AuthTestClient.randomIp())
                 .andExpect(jsonPath("$.code").value("AUTH_INVALID_CREDENTIALS"));
-        auth.login(account.email(), "new-password-1");
+        auth.login(account.email(), "lantern-quarry-58");
     }
 
     /** Moves the rotation of the token back in time, as if the app was reopened that much later. */

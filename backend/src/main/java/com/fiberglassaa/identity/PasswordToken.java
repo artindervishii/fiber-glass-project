@@ -1,5 +1,6 @@
 package com.fiberglassaa.identity;
 
+import com.fiberglassaa.identity.api.DeliveryStatus;
 import com.fiberglassaa.identity.api.InvitationStatus;
 import com.fiberglassaa.identity.api.PasswordTokenPurpose;
 import jakarta.persistence.Column;
@@ -19,14 +20,6 @@ import org.jspecify.annotations.Nullable;
 @Table(name = "password_tokens")
 class PasswordToken {
 
-    enum DeliveryStatus {
-        PENDING,
-        SENT,
-        FAILED,
-        /** Mail is not configured on the server: the link exists but no email left. */
-        NOT_SENT
-    }
-
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
@@ -41,8 +34,9 @@ class PasswordToken {
     @Column(name = "token_hash", nullable = false, length = 64)
     private String tokenHash;
 
-    @Column(name = "sent_to", nullable = false, length = 320)
-    private String sentTo;
+    /** The address the email went to; null for a link an administrator copied (MANUAL). */
+    @Column(name = "sent_to", length = 320)
+    private @Nullable String sentTo;
 
     @Column(nullable = false, length = 5)
     private String language;
@@ -75,7 +69,7 @@ class PasswordToken {
     protected PasswordToken() {
     }
 
-    PasswordToken(UUID userId, PasswordTokenPurpose purpose, String tokenHash, String sentTo, String language,
+    PasswordToken(UUID userId, PasswordTokenPurpose purpose, String tokenHash, @Nullable String sentTo, String language,
                   Instant createdAt, Instant expiresAt, DeliveryStatus deliveryStatus,
                   @Nullable UUID createdByUserId) {
         this.userId = userId;
@@ -125,8 +119,16 @@ class PasswordToken {
         return purpose;
     }
 
-    String getSentTo() {
+    @Nullable String getSentTo() {
         return sentTo;
+    }
+
+    @Nullable Instant getDeliveryUpdatedAt() {
+        return deliveryUpdatedAt;
+    }
+
+    String getLanguage() {
+        return language;
     }
 
     Instant getCreatedAt() {

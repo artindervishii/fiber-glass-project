@@ -69,7 +69,8 @@ final class OrganizationMapper {
 
     static SecurityPolicySettings security(SecurityPolicy policy) {
         return new SecurityPolicySettings(policy.mfaRequirement(), policy.passwordMinLength(),
-                policy.lockoutAttempts(), policy.lockoutMinutes(), policy.webIdleTimeoutMinutes());
+                policy.lockoutAttempts(), policy.lockoutMinutes(), policy.webIdleTimeoutMinutes(),
+                policy.temporaryPasswordHours(), policy.invitationValidityHours());
     }
 
     static CompanySettingsResponse settings(CompanySettings settings, @Nullable CompanyLogoResponse logo) {

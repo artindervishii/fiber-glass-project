@@ -23,5 +23,7 @@ public record EmployeeSummaryResponse(
         @Nullable EmployeeRef supervisor,
         @Schema(description = "Current state, as on the live attendance status (a session that crossed midnight "
                 + "still counts). Present only when the caller may read this employee's attendance.")
-        @Nullable AttendanceState attendanceState) {
+        @Nullable AttendanceState attendanceState,
+        @Schema(description = "How far the login account is set up; absent without an account.")
+        @Nullable AccountSetupState setupState) {
 }

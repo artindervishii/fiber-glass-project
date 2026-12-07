@@ -22,19 +22,23 @@ import com.fiberglassaa.common.security.CurrentUserProvider;
 import com.fiberglassaa.common.security.EmployeeFilter;
 import com.fiberglassaa.common.security.GlobalPermission;
 import com.fiberglassaa.common.security.ScopedPermission;
+import com.fiberglassaa.identity.api.AccountSetupState;
 import com.fiberglassaa.identity.api.AssignRolesRequest;
 import com.fiberglassaa.identity.api.CreateEmployeeRequest;
 import com.fiberglassaa.identity.api.EmployeeCreatedResponse;
 import com.fiberglassaa.identity.api.EmployeeResponse;
 import com.fiberglassaa.identity.api.EmployeeSummaryResponse;
+import com.fiberglassaa.identity.api.InvitationDelivery;
 import com.fiberglassaa.identity.api.InvitationFilter;
 import com.fiberglassaa.identity.api.InvitationResponse;
-import com.fiberglassaa.identity.api.InvitationStatus;
 import com.fiberglassaa.identity.api.OnboardingMethod;
 import com.fiberglassaa.identity.api.AccountStatus;
 import com.fiberglassaa.identity.api.PasswordResetResponse;
+import com.fiberglassaa.identity.api.ResetEmployeePasswordRequest;
+import com.fiberglassaa.identity.api.SendInvitationRequest;
 import com.fiberglassaa.identity.api.UpdateEmployeeRequest;
 import com.fiberglassaa.identity.api.WorkScheduleRef;
+import com.fiberglassaa.mail.MailTemplates.PasswordChange;
 import com.fiberglassaa.organization.CompanyProfile;
 import com.fiberglassaa.organization.CompanySettingsService;
 import com.fiberglassaa.organization.TeamDirectory;
@@ -42,6 +46,7 @@ import com.fiberglassaa.organization.TeamService;
 import com.fiberglassaa.scheduling.WorkCalendarService;
 import com.fiberglassaa.scheduling.WorkScheduleInfo;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Comparator;
@@ -72,6 +77,7 @@ public class EmployeeService {
     private static final Set<String> SORTABLE = Set.of("lastName", "firstName", "employeeNumber", "createdAt");
     private static final Sort DEFAULT_SORT = Sort.by("lastName", "firstName");
     private static final UUID NO_ID = new UUID(0, 0);
+    private static final int UNKNOWN_PASSWORD_LENGTH = 32;
 
     private final EmployeeRepository employees;
     private final UserRepository users;
@@ -88,6 +94,8 @@ public class EmployeeService {
     private final AuditService audit;
     private final MfaService mfa;
     private final PasswordTokenService passwordTokens;
+    private final UserAccountService accounts;
+    private final AccountMails accountMails;
     private final AttendanceStatusService attendance;
     private final Clock clock;
 
@@ -96,8 +104,8 @@ public class EmployeeService {
                            CurrentUserProvider currentUser, TeamDirectory teamDirectory, TeamService teamService,
                            WorkCalendarService calendar, CompanySettingsService companySettings,
                            PasswordEncoder passwordEncoder, ApplicationEventPublisher events, AuditService audit,
-                           MfaService mfa, PasswordTokenService passwordTokens, AttendanceStatusService attendance,
-                           Clock clock) {
+                           MfaService mfa, PasswordTokenService passwordTokens, UserAccountService accounts,
+                           AccountMails accountMails, AttendanceStatusService attendance, Clock clock) {
         this.employees = employees;
         this.users = users;
         this.roles = roles;
@@ -113,6 +121,8 @@ public class EmployeeService {
         this.audit = audit;
         this.mfa = mfa;
         this.passwordTokens = passwordTokens;
+        this.accounts = accounts;
+        this.accountMails = accountMails;
         this.attendance = attendance;
         this.clock = clock;
     }
@@ -140,11 +150,14 @@ public class EmployeeService {
                 .map(Employee::getWorkScheduleId).collect(Collectors.toSet()));
         Map<UUID, EmployeeRef> supervisors = firstSupervisors(ids);
         Map<UUID, AttendanceState> states = attendance.currentStates(ids);
+        Map<UUID, AccountSetupState> setupStates = passwordTokens.setupStates(result.stream()
+                .map(Employee::getUserId).filter(Objects::nonNull).collect(Collectors.toSet()));
         return PageResponse.of(result, employee -> {
             WorkScheduleInfo schedule = schedules.get(employee.getWorkScheduleId());
             return IdentityMapper.summary(employee, teams.get(employee.getId()), schedule == null ? null
                             : new WorkScheduleRef(schedule.id(), schedule.name(), schedule.weeklyMinutes()),
-                    supervisors.get(employee.getId()), states.get(employee.getId()));
+                    supervisors.get(employee.getId()), states.get(employee.getId()),
+                    employee.getUserId() == null ? null : setupStates.get(employee.getUserId()));
         });
     }
 
@@ -194,15 +207,30 @@ public class EmployeeService {
         List<Role> resolvedRoles = resolveRoles(roleCodes);
         requireMayGrant(Set.of(), roleCodes);
         boolean invite = request.onboarding() == OnboardingMethod.INVITATION;
+        String manualPassword = request.temporaryPassword();
         if (invite && email == null) {
             throw ApiException.invalidField("email", FieldErrorCode.REQUIRED);
         }
+        if (invite && manualPassword != null) {
+            throw ApiException.invalidField("temporaryPassword", FieldErrorCode.NOT_ALLOWED);
+        }
+        if (manualPassword != null) {
+            accounts.requireAllowedPassword("temporaryPassword", manualPassword, new PasswordRules.Personal(
+                    request.employeeNumber().strip(), email, request.firstName().strip(), request.lastName().strip()));
+        }
 
         // Invited employees choose their password through the emailed link; until then nobody knows this one.
-        int minLength = companySettings.securityPolicy().passwordMinLength();
-        String oneTimePassword = invite ? null : OneTimePasswords.generate(minLength);
-        String initialPassword = invite ? OneTimePasswords.generate(Math.max(minLength, 29)) : oneTimePassword;
-        User user = users.save(new User(email, passwordEncoder.encode(initialPassword), !invite, now));
+        String oneTimePassword = null;
+        Instant temporaryPasswordExpiresAt = null;
+        User user;
+        if (invite) {
+            user = users.save(User.awaitingActivation(email, unknownPasswordHash(), now));
+        } else {
+            oneTimePassword = manualPassword == null ? generatedPassword() : null;
+            temporaryPasswordExpiresAt = temporaryPasswordExpiry(now);
+            user = users.save(User.withTemporaryPassword(email, passwordEncoder.encode(
+                    manualPassword != null ? manualPassword : oneTimePassword), temporaryPasswordExpiresAt, now));
+        }
         user.replaceRoles(resolvedRoles, now);
         Employee employee = new Employee(request.employeeNumber().strip(), request.firstName().strip(),
                 request.lastName().strip(),
@@ -219,19 +247,27 @@ public class EmployeeService {
             teamService.placeMember(request.teamId(), employee.getId());
         }
         events.publishEvent(new EmployeeAccountCreated(employee.getId(), user.getId()));
-        audit.record("EMPLOYEE_CREATED", "EMPLOYEE", employee.getId(), employee.getId(),
-                Map.of("employeeNumber", employee.getEmployeeNumber(), "roles", roleCodes,
-                        "onboarding", invite ? OnboardingMethod.INVITATION : OnboardingMethod.ONE_TIME_PASSWORD));
-        InvitationResponse invitation = invite ? passwordTokens.invite(user, employee, email, language) : null;
-        return new EmployeeCreatedResponse(toResponse(employee), oneTimePassword, invitation);
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("employeeNumber", employee.getEmployeeNumber());
+        details.put("roles", roleCodes);
+        details.put("onboarding", invite ? OnboardingMethod.INVITATION : OnboardingMethod.ONE_TIME_PASSWORD);
+        if (!invite) {
+            details.put("temporaryPassword", manualPassword != null ? "MANUAL" : "GENERATED");
+        }
+        audit.record("EMPLOYEE_CREATED", "EMPLOYEE", employee.getId(), employee.getId(), details);
+        InvitationResponse invitation = invite
+                ? passwordTokens.invite(user, employee, language, InvitationDelivery.EMAIL) : null;
+        return new EmployeeCreatedResponse(toResponse(employee), oneTimePassword, temporaryPasswordExpiresAt,
+                invitation);
     }
 
     /**
-     * Emails a new set-password link to an employee who has not signed in yet; an open one stops working. Their
-     * current password (e.g. an unused one-time password) keeps working until the link is used.
+     * A new activation link for an employee who has not chosen a password yet; an open one stops working, and so
+     * does an unused temporary password (one credential at a time). EMAIL sends the welcome email; LINK returns the
+     * link once, for the administrator to hand over.
      */
     @Transactional
-    public InvitationResponse sendInvitation(UUID employeeId) {
+    public InvitationResponse sendInvitation(UUID employeeId, @Nullable SendInvitationRequest request) {
         accessScope.require(GlobalPermission.EMPLOYEES_MANAGE);
         Employee employee = load(employeeId);
         User user = userOf(employee);
@@ -239,19 +275,24 @@ public class EmployeeService {
         if (!employee.isActive() || user.getStatus() != AccountStatus.ACTIVE) {
             throw ApiException.conflict("The employee is deactivated.");
         }
-        boolean accepted = passwordTokens.latestInvitation(user.getId())
-                .filter(latest -> latest.status() == InvitationStatus.ACCEPTED).isPresent();
-        if (user.getLastLoginAt() != null || accepted) {
-            throw ApiException.conflict("The employee has signed in already; reset the password instead.");
+        if (user.getPasswordState() == PasswordState.SET) {
+            throw ApiException.conflict("The employee has chosen a password already; reset it instead.");
         }
-        String email = PasswordTokenService.emailOf(user, Optional.of(employee));
-        if (email == null) {
+        InvitationDelivery delivery = request == null ? InvitationDelivery.EMAIL : request.effectiveDelivery();
+        if (delivery == InvitationDelivery.EMAIL && PasswordTokenService.emailOf(user, Optional.of(employee)) == null) {
             throw ApiException.invalidField("email", FieldErrorCode.REQUIRED);
         }
-        String language = preferences.findById(user.getId()).map(UserPreferences::getLanguage)
-                .orElseGet(() -> companySettings.profile().defaultLanguage());
-        InvitationResponse invitation = passwordTokens.invite(user, employee, email, language);
-        audit.record("INVITATION_SENT", "EMPLOYEE", employeeId, employeeId, Map.of());
+        boolean resend = passwordTokens.latestInvitation(user.getId()).isPresent();
+        boolean endsTemporaryPassword = user.getPasswordState() == PasswordState.TEMPORARY;
+        if (endsTemporaryPassword) {
+            user.clearPassword(unknownPasswordHash(), clock.instant());
+            events.publishEvent(new UserSessionsRevoked(user.getId(), SessionRevocationReason.PASSWORD_RESET));
+        }
+        String language = accountMails.languageOf(user.getId());
+        InvitationResponse invitation = passwordTokens.invite(user, employee, language, delivery);
+        audit.record(delivery == InvitationDelivery.EMAIL ? "INVITATION_SENT" : "INVITATION_LINK_CREATED",
+                "EMPLOYEE", employeeId, employeeId,
+                Map.of("resend", resend, "temporaryPasswordEnded", endsTemporaryPassword));
         return invitation;
     }
 
@@ -283,6 +324,8 @@ public class EmployeeService {
             throw ApiException.invalidField("leftOn", FieldErrorCode.NOT_ALLOWED);
         }
         requireSchedule(request.workScheduleId(), "workScheduleId");
+        User user = employee.getUserId() == null ? null : users.findById(employee.getUserId()).orElse(null);
+        String addressBefore = user == null ? null : PasswordTokenService.emailOf(user, Optional.of(employee));
         Map<String, Object> changes = new LinkedHashMap<>();
         if (!employee.getWorkScheduleId().equals(request.workScheduleId())) {
             changes.put("workScheduleId", request.workScheduleId());
@@ -297,8 +340,13 @@ public class EmployeeService {
                 blankToNull(request.phone()), blankToNull(request.jobTitle()),
                 TimeZones.requireValid(request.timeZone(), "timeZone"), request.holidayRegion(),
                 request.workScheduleId(), request.hiredOn(), request.leftOn(), now);
-        if (employee.getUserId() != null) {
-            users.findById(employee.getUserId()).ifPresent(user -> user.changeEmail(email, now));
+        if (user != null) {
+            user.changeEmail(email, now);
+            if (!Objects.equals(normaliseEmail(addressBefore), email)) {
+                // A link must not keep working for an address that is no longer the employee's.
+                changes.put("email", "CHANGED");
+                passwordTokens.revokeAll(user.getId());
+            }
         }
         audit.record("EMPLOYEE_UPDATED", "EMPLOYEE", employeeId, employeeId, changes);
         return toResponse(employee);
@@ -328,17 +376,35 @@ public class EmployeeService {
         return toResponse(employee);
     }
 
+    /**
+     * Gives the employee a new temporary password (generated, or the administrator's own), which they must change
+     * at the next sign-in and which expires after {@code temporaryPasswordHours}. Open links stop working and every
+     * session ends. When the employee had chosen their own password, they get an email saying an administrator
+     * reset it (never the password).
+     */
     @Transactional
-    public PasswordResetResponse resetPassword(UUID employeeId) {
+    public PasswordResetResponse resetPassword(UUID employeeId, @Nullable ResetEmployeePasswordRequest request) {
         accessScope.require(GlobalPermission.EMPLOYEES_MANAGE);
         User user = userOf(load(employeeId));
         requireMayManageAccount(user);
-        String oneTimePassword = OneTimePasswords.generate(companySettings.securityPolicy().passwordMinLength());
-        user.changePassword(passwordEncoder.encode(oneTimePassword), true, clock.instant());
+        String manualPassword = request == null ? null : request.temporaryPassword();
+        if (manualPassword != null) {
+            accounts.requireAllowedPassword("temporaryPassword", manualPassword, accounts.personalWords(user.getId()));
+        }
+        Instant now = clock.instant();
+        PasswordState before = user.getPasswordState();
+        String oneTimePassword = manualPassword == null ? generatedPassword() : null;
+        Instant expiresAt = temporaryPasswordExpiry(now);
+        user.setTemporaryPassword(passwordEncoder.encode(manualPassword != null ? manualPassword : oneTimePassword),
+                expiresAt, now);
         passwordTokens.revokeAll(user.getId());
         events.publishEvent(new UserSessionsRevoked(user.getId(), SessionRevocationReason.PASSWORD_RESET));
-        audit.record("PASSWORD_RESET", "EMPLOYEE", employeeId, employeeId, Map.of());
-        return new PasswordResetResponse(oneTimePassword);
+        audit.record("PASSWORD_RESET", "EMPLOYEE", employeeId, employeeId,
+                Map.of("temporaryPassword", manualPassword != null ? "MANUAL" : "GENERATED"));
+        if (before == PasswordState.SET) {
+            accountMails.sendPasswordChanged(user, PasswordChange.ADMIN_RESET);
+        }
+        return new PasswordResetResponse(oneTimePassword, expiresAt);
     }
 
     /**
@@ -387,6 +453,7 @@ public class EmployeeService {
         return IdentityMapper.employee(employee, user,
                 new WorkScheduleRef(schedule.id(), schedule.name(), schedule.weeklyMinutes()), team,
                 teamDirectory.teamsSupervisedBy(employee.getId()), user != null && mfa.isEnabled(user.getId()),
+                user == null ? null : passwordTokens.setupState(user),
                 user == null ? null : passwordTokens.latestInvitation(user.getId()).orElse(null));
     }
 
@@ -434,6 +501,20 @@ public class EmployeeService {
         } catch (ApiException notFound) {
             throw ApiException.invalidField(field, FieldErrorCode.INVALID);
         }
+    }
+
+    /** A generated temporary password at the company's minimum length. */
+    private String generatedPassword() {
+        return OneTimePasswords.generate(companySettings.securityPolicy().passwordMinLength());
+    }
+
+    /** The hash of a long random password nobody is told: the account cannot be signed in to with it. */
+    private String unknownPasswordHash() {
+        return passwordEncoder.encode(OneTimePasswords.generate(UNKNOWN_PASSWORD_LENGTH));
+    }
+
+    private Instant temporaryPasswordExpiry(Instant now) {
+        return now.plus(Duration.ofHours(companySettings.securityPolicy().temporaryPasswordHours()));
     }
 
     private static ApiException duplicate(String field) {

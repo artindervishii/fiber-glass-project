@@ -11,7 +11,7 @@ public record MailDeliveryReported(UUID reference, Status status) {
     public enum Status {
         /** The mail server accepted the email. */
         SENT,
-        /** Sending failed; nothing is retried automatically. */
+        /** Sending failed, also after the automatic retries. */
         FAILED
     }
 }

@@ -47,6 +47,13 @@ public class User {
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "password_state", nullable = false, length = 20)
+    private PasswordState passwordState;
+
+    @Column(name = "temporary_password_expires_at")
+    private @Nullable Instant temporaryPasswordExpiresAt;
+
     @Column(name = "password_changed_at")
     private @Nullable Instant passwordChangedAt;
 
@@ -71,19 +78,63 @@ public class User {
     protected User() {
     }
 
-    public User(@Nullable String email, String passwordHash, boolean mustChangePassword, Instant now) {
+    /** A new account that waits for its activation link (password {@link PasswordState#UNSET}). */
+    public static User awaitingActivation(@Nullable String email, String unknownPasswordHash, Instant now) {
+        User user = new User(email, unknownPasswordHash, now);
+        user.applyPassword(unknownPasswordHash, PasswordState.UNSET, null);
+        return user;
+    }
+
+    /** A new account with a temporary password that must be changed at the first sign-in. */
+    public static User withTemporaryPassword(@Nullable String email, String passwordHash, Instant expiresAt,
+                                             Instant now) {
+        User user = new User(email, passwordHash, now);
+        user.applyPassword(passwordHash, PasswordState.TEMPORARY, expiresAt);
+        return user;
+    }
+
+    private User(@Nullable String email, String passwordHash, Instant now) {
         this.email = email;
         this.passwordHash = passwordHash;
-        this.mustChangePassword = mustChangePassword;
         this.status = AccountStatus.ACTIVE;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
-    public void changePassword(String newHash, boolean mustChangeNext, Instant now) {
-        this.passwordHash = newHash;
-        this.mustChangePassword = mustChangeNext;
+    /** A password the person chose: lifts a forced change and a temporary lock. */
+    public void setOwnPassword(String newHash, Instant now) {
+        applyPassword(newHash, PasswordState.SET, null);
         this.passwordChangedAt = now;
+        unlock(now);
+    }
+
+    /** A password an administrator issued: it must be changed at the next sign-in and works until expiresAt. */
+    public void setTemporaryPassword(String newHash, Instant expiresAt, Instant now) {
+        applyPassword(newHash, PasswordState.TEMPORARY, expiresAt);
+        this.passwordChangedAt = now;
+        unlock(now);
+    }
+
+    /** Replaces the password with a value nobody knows; only an activation link opens the account then. */
+    public void clearPassword(String unknownPasswordHash, Instant now) {
+        applyPassword(unknownPasswordHash, PasswordState.UNSET, null);
+        this.updatedAt = now;
+    }
+
+    /** True for a temporary password whose time is up. */
+    public boolean temporaryPasswordExpired(Instant now) {
+        return passwordState == PasswordState.TEMPORARY && temporaryPasswordExpiresAt != null
+                && !temporaryPasswordExpiresAt.isAfter(now);
+    }
+
+    private void applyPassword(String hash, PasswordState state, @Nullable Instant temporaryExpiry) {
+        this.passwordHash = hash;
+        this.passwordState = state;
+        this.mustChangePassword = state == PasswordState.TEMPORARY;
+        this.temporaryPasswordExpiresAt = state == PasswordState.TEMPORARY ? temporaryExpiry : null;
+    }
+
+    private void unlock(Instant now) {
         this.failedLoginAttempts = 0;
         this.lockedUntil = null;
         this.updatedAt = now;
@@ -155,6 +206,14 @@ public class User {
 
     public boolean isMustChangePassword() {
         return mustChangePassword;
+    }
+
+    public PasswordState getPasswordState() {
+        return passwordState;
+    }
+
+    public @Nullable Instant getTemporaryPasswordExpiresAt() {
+        return temporaryPasswordExpiresAt;
     }
 
     public @Nullable Instant getPasswordChangedAt() {

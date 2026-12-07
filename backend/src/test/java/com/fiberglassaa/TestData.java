@@ -1,5 +1,6 @@
 package com.fiberglassaa;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -62,6 +63,17 @@ public class TestData {
                 values (?, ?, ?, 'Test', ?, ?, 'Europe/Berlin', 'DE-SN', ?, ?, %s, %s)""".formatted(CREATED, DEACTIVATED),
                 employeeId, userId, number, number, email, DEFAULT_SCHEDULE, active, active);
         return new Account(userId, employeeId, number, email);
+    }
+
+    /**
+     * Turns {@link #PASSWORD} into a temporary password from an administrator, as after creating the account with
+     * one: it must be changed at the next sign-in and stops working after {@code validFor} (negative: expired).
+     */
+    public void temporaryPassword(UUID userId, Duration validFor) {
+        jdbc.update("""
+                update users set password_state = 'TEMPORARY', must_change_password = true,
+                                 temporary_password_expires_at = now() + make_interval(secs => ?)
+                where id = ?""", (double) validFor.toSeconds(), userId);
     }
 
     /** A login account without an employee record. */

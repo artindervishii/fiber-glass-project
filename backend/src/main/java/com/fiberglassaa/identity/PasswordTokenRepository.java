@@ -1,8 +1,11 @@
 package com.fiberglassaa.identity;
 
+import com.fiberglassaa.identity.api.DeliveryStatus;
 import com.fiberglassaa.identity.api.PasswordTokenPurpose;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,6 +27,28 @@ interface PasswordTokenRepository extends JpaRepository<PasswordToken, UUID> {
 
     long countByUserIdAndPurposeAndCreatedAtAfter(UUID userId, PasswordTokenPurpose purpose, Instant after);
 
+    /** The oldest link of a kind created after {@code after}: when it leaves the window, another one is allowed. */
+    Optional<PasswordToken> findFirstByUserIdAndPurposeAndCreatedAtAfterOrderByCreatedAtAsc(UUID userId,
+                                                                                          PasswordTokenPurpose purpose,
+                                                                                          Instant after);
+
+    /** The newest invitation of each of the given accounts (one query for a page of employees). */
+    @Query("""
+            select t from PasswordToken t
+            where t.userId in :userIds and t.purpose = com.fiberglassaa.identity.api.PasswordTokenPurpose.INVITATION
+              and t.createdAt = (select max(o.createdAt) from PasswordToken o
+                                 where o.userId = t.userId
+                                   and o.purpose = com.fiberglassaa.identity.api.PasswordTokenPurpose.INVITATION)""")
+    List<PasswordToken> findLatestInvitations(@Param("userIds") Collection<UUID> userIds);
+
+    /** Emails still unsent long after their link was made (e.g. lost in a restart) count as failed. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update PasswordToken t
+            set t.deliveryStatus = com.fiberglassaa.identity.api.DeliveryStatus.FAILED, t.deliveryUpdatedAt = :now
+            where t.deliveryStatus = com.fiberglassaa.identity.api.DeliveryStatus.PENDING and t.createdAt < :cutoff""")
+    int failPendingCreatedBefore(@Param("cutoff") Instant cutoff, @Param("now") Instant now);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update PasswordToken t set t.revokedAt = :now, t.version = t.version + 1
@@ -41,7 +66,7 @@ interface PasswordTokenRepository extends JpaRepository<PasswordToken, UUID> {
     /** Delivery is informational and arrives from another thread: no version check, no version bump. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update PasswordToken t set t.deliveryStatus = :status, t.deliveryUpdatedAt = :now where t.id = :id")
-    int reportDelivery(@Param("id") UUID id, @Param("status") PasswordToken.DeliveryStatus status,
+    int reportDelivery(@Param("id") UUID id, @Param("status") DeliveryStatus status,
                        @Param("now") Instant now);
 
     /** Old reset links; invitations stay so the employee page can show what happened to them. */

@@ -4,6 +4,7 @@ import com.fiberglassaa.attendance.api.AttendanceState;
 import com.fiberglassaa.common.api.EmployeeRef;
 import com.fiberglassaa.common.api.IdName;
 import com.fiberglassaa.identity.api.AccountInfo;
+import com.fiberglassaa.identity.api.AccountSetupState;
 import com.fiberglassaa.identity.api.InvitationResponse;
 import com.fiberglassaa.identity.api.EmployeeResponse;
 import com.fiberglassaa.identity.api.EmployeeSummaryResponse;
@@ -27,18 +28,21 @@ final class IdentityMapper {
 
     static EmployeeSummaryResponse summary(Employee employee, @Nullable IdName team,
                                            @Nullable WorkScheduleRef schedule, @Nullable EmployeeRef supervisor,
-                                           @Nullable AttendanceState attendanceState) {
+                                           @Nullable AttendanceState attendanceState,
+                                           @Nullable AccountSetupState setupState) {
         return new EmployeeSummaryResponse(employee.getId(), employee.getEmployeeNumber(), employee.getFirstName(),
                 employee.getLastName(), employee.displayName(), employee.getEmail(), employee.getJobTitle(), team,
-                employee.isActive(), schedule, supervisor, attendanceState);
+                employee.isActive(), schedule, supervisor, attendanceState, setupState);
     }
 
     static EmployeeResponse employee(Employee employee, @Nullable User user, WorkScheduleRef schedule,
                                      @Nullable IdName team, List<IdName> supervisedTeams, boolean mfaEnabled,
-                                     @Nullable InvitationResponse invitation) {
+                                     @Nullable AccountSetupState setupState, @Nullable InvitationResponse invitation) {
         List<String> roles = user == null ? List.of() : roleCodes(user);
-        AccountInfo account = user == null ? null : new AccountInfo(user.getId(), user.getEmail(), user.getStatus(),
-                user.getLockedUntil(), user.isMustChangePassword(), user.getLastLoginAt(), mfaEnabled, invitation);
+        AccountInfo account = user == null || setupState == null ? null : new AccountInfo(user.getId(),
+                user.getEmail(), user.getStatus(), user.getLockedUntil(), user.isMustChangePassword(), setupState,
+                user.getPasswordState() == PasswordState.TEMPORARY ? user.getTemporaryPasswordExpiresAt() : null,
+                user.getLastLoginAt(), mfaEnabled, invitation);
         return new EmployeeResponse(employee.getId(), employee.getEmployeeNumber(), employee.getFirstName(),
                 employee.getLastName(), employee.displayName(), employee.getEmail(), employee.getPhone(),
                 employee.getJobTitle(), employee.getTimeZone(), employee.getHolidayRegion(), schedule, team,

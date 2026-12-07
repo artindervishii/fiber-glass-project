@@ -6,6 +6,7 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -43,6 +44,12 @@ import tools.jackson.core.JacksonException;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    /**
+     * Unique indexes whose violation names a request field. Services check these first; the index only catches two
+     * requests racing each other.
+     */
+    private static final Map<String, String> UNIQUE_FIELDS = Map.of("ux_users_email", "email",
+            "ux_employees_email", "email", "ux_employees_number_ci", "employeeNumber");
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiProblem> handleApi(ApiException ex, HttpServletRequest request) {
@@ -162,8 +169,24 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiProblem> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
-        log.warn("Data integrity violation: {}", ex.getClass().getSimpleName());
-        return ProblemResponses.entity(ErrorCode.CONFLICT, "The change conflicts with existing data.", List.of(), request);
+        String constraint = constraintName(ex);
+        log.warn("Data integrity violation: {} ({})", ex.getClass().getSimpleName(), constraint);
+        String field = constraint == null ? null : UNIQUE_FIELDS.get(constraint);
+        List<ApiFieldError> fieldErrors = field == null ? List.of()
+                : List.of(new ApiFieldError(field, FieldErrorCode.NOT_ALLOWED));
+        return ProblemResponses.entity(ErrorCode.CONFLICT, "The change conflicts with existing data.", fieldErrors,
+                request);
+    }
+
+    /** The violated constraint's name, when the database reported one. */
+    private static @Nullable String constraintName(Throwable ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof org.hibernate.exception.ConstraintViolationException violation) {
+                String name = violation.getConstraintName();
+                return name == null ? null : name.toLowerCase(Locale.ROOT);
+            }
+        }
+        return null;
     }
 
     @ExceptionHandler(Exception.class)

@@ -4,9 +4,10 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-/** Fixed one-minute windows of login requests per client IP (in memory, single instance). */
+/** Fixed one-minute windows of requests per client IP (in memory, single instance). The bean counts logins. */
 @Component
 public class RequestThrottle {
 
@@ -15,8 +16,14 @@ public class RequestThrottle {
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
     private final int limitPerMinute;
 
+    @Autowired
     public RequestThrottle(AuthProperties properties) {
-        this.limitPerMinute = properties.loginRequestsPerMinute();
+        this(properties.loginRequestsPerMinute());
+    }
+
+    /** A throttle with its own limit (e.g. for the emailed-link endpoints). */
+    RequestThrottle(int limitPerMinute) {
+        this.limitPerMinute = limitPerMinute;
     }
 
     /** Counts the request; returns the seconds to wait when the limit is exceeded. */

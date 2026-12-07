@@ -13,6 +13,8 @@ public record LoginAccount(
         AccountStatus status,
         @Nullable Instant lockedUntil,
         boolean mustChangePassword,
+        PasswordState passwordState,
+        @Nullable Instant temporaryPasswordExpiresAt,
         @Nullable UUID employeeId,
         boolean employeeActive,
         String displayName,
@@ -22,6 +24,12 @@ public record LoginAccount(
     /** Active account and, for employees, an active employee record. */
     public boolean enabled() {
         return status == AccountStatus.ACTIVE && (employeeId == null || employeeActive);
+    }
+
+    /** A temporary password whose time is up: it no longer signs in, refreshes or changes anything. */
+    public boolean temporaryPasswordExpired(Instant now) {
+        return passwordState == PasswordState.TEMPORARY && temporaryPasswordExpiresAt != null
+                && !temporaryPasswordExpiresAt.isAfter(now);
     }
 
     public boolean lockedAt(Instant now) {

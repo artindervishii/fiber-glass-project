@@ -12,14 +12,18 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * While the access token says the password must be changed (after an admin reset), only the auth
- * endpoints work; everything else answers 403 AUTH_PASSWORD_CHANGE_REQUIRED. Likewise a dashboard session
- * that must still set up two-step sign-in gets 403 AUTH_MFA_SETUP_REQUIRED outside /auth.
+ * While the access token says the password must be changed (a temporary password), only the auth endpoints work,
+ * except managing two-step sign-in, which waits until the password is changed; everything else answers 403
+ * AUTH_PASSWORD_CHANGE_REQUIRED. Likewise a dashboard session that must still set up two-step sign-in gets 403
+ * AUTH_MFA_SETUP_REQUIRED outside /auth.
  * Registered inside the security chain only (not a bean, so not a servlet filter as well).
  */
 public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
 
     private static final String AUTH_PATH = ApiPaths.V1 + "/auth/";
+    private static final String MFA_PATH = AUTH_PATH + "mfa/";
+    /** Public: it finishes a sign-in with a challenge token, before there is a session. */
+    private static final String MFA_VERIFY_PATH = MFA_PATH + "verify";
 
     private final ProblemWriter writer;
 
@@ -31,13 +35,17 @@ public class PasswordChangeRequiredFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication instanceof CurrentUserAuthentication current
-                && !request.getRequestURI().startsWith(request.getContextPath() + AUTH_PATH)) {
-            if (Boolean.TRUE.equals(current.getCredentials().getClaimAsBoolean(JwtClaims.PASSWORD_CHANGE_REQUIRED))) {
+        if (authentication instanceof CurrentUserAuthentication current) {
+            String path = request.getRequestURI().substring(request.getContextPath().length());
+            boolean authPath = path.startsWith(AUTH_PATH);
+            boolean mfaManagement = path.startsWith(MFA_PATH) && !path.equals(MFA_VERIFY_PATH);
+            if ((!authPath || mfaManagement) && Boolean.TRUE.equals(
+                    current.getCredentials().getClaimAsBoolean(JwtClaims.PASSWORD_CHANGE_REQUIRED))) {
                 writer.write(request, response, ErrorCode.AUTH_PASSWORD_CHANGE_REQUIRED);
                 return;
             }
-            if (Boolean.TRUE.equals(current.getCredentials().getClaimAsBoolean(JwtClaims.MFA_SETUP_REQUIRED))) {
+            if (!authPath && Boolean.TRUE.equals(
+                    current.getCredentials().getClaimAsBoolean(JwtClaims.MFA_SETUP_REQUIRED))) {
                 writer.write(request, response, ErrorCode.AUTH_MFA_SETUP_REQUIRED);
                 return;
             }

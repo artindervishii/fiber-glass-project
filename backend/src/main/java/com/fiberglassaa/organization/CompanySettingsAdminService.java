@@ -89,7 +89,9 @@ public class CompanySettingsAdminService {
                     orElse(security.passwordMinLength(), before.passwordMinLength()),
                     orElse(security.lockoutAttempts(), before.lockoutAttempts()),
                     orElse(security.lockoutMinutes(), before.lockoutMinutes()),
-                    orElse(security.webIdleTimeoutMinutes(), before.webIdleTimeoutMinutes())), now);
+                    orElse(security.webIdleTimeoutMinutes(), before.webIdleTimeoutMinutes()),
+                    orElse(security.temporaryPasswordHours(), before.temporaryPasswordHours()),
+                    orElse(security.invitationValidityHours(), before.invitationValidityHours())), now);
             details.put("security", request.security());
         }
         audit.record("COMPANY_SETTINGS_UPDATED", "COMPANY_SETTINGS", null, null, details);

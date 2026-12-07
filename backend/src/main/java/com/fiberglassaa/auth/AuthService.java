@@ -8,6 +8,7 @@ import com.fiberglassaa.auth.api.ClientType;
 import com.fiberglassaa.auth.api.ForgotPasswordRequest;
 import com.fiberglassaa.auth.api.LoginRequest;
 import com.fiberglassaa.auth.api.MfaVerifyRequest;
+import com.fiberglassaa.auth.api.PasswordPolicyResponse;
 import com.fiberglassaa.auth.api.PasswordTokenRequest;
 import com.fiberglassaa.auth.api.RefreshRequest;
 import com.fiberglassaa.auth.api.ResetPasswordRequest;
@@ -22,6 +23,7 @@ import com.fiberglassaa.common.security.JwtClaims;
 import com.fiberglassaa.identity.LoginAccount;
 import com.fiberglassaa.identity.MfaProperties;
 import com.fiberglassaa.identity.MfaService;
+import com.fiberglassaa.identity.PasswordRules;
 import com.fiberglassaa.identity.PasswordTokenService;
 import com.fiberglassaa.identity.api.PasswordTokenInfoResponse;
 import com.fiberglassaa.identity.UserAccountService;
@@ -56,6 +58,8 @@ public class AuthService {
     private final AccessTokenIssuer accessTokens;
     private final LoginAttemptTracker attempts;
     private final RequestThrottle throttle;
+    /** The emailed-link endpoints have a per-client budget of their own, apart from logins. */
+    private final RequestThrottle passwordLinkThrottle;
     private final PasswordEncoder passwordEncoder;
     private final CurrentUserProvider currentUser;
     private final AuthProperties properties;
@@ -81,6 +85,7 @@ public class AuthService {
         this.accessTokens = accessTokens;
         this.attempts = attempts;
         this.throttle = throttle;
+        this.passwordLinkThrottle = new RequestThrottle(properties.passwordLinkRequestsPerMinute());
         this.passwordEncoder = passwordEncoder;
         this.currentUser = currentUser;
         this.properties = properties;
@@ -130,6 +135,11 @@ public class AuthService {
             throw new ApiException(ErrorCode.AUTH_ACCOUNT_DISABLED);
         }
         attempts.reset(login);
+        if (found.temporaryPasswordExpired(now)) {
+            // Told only after the right password, so it reveals nothing about the account to anyone else.
+            log.info("Expired temporary password presented for user {}", found.userId());
+            throw new ApiException(ErrorCode.AUTH_TEMPORARY_PASSWORD_EXPIRED);
+        }
         ClientType clientType = request.effectiveClientType();
         if (clientType == ClientType.WEB && mfa.isEnabled(found.userId())) {
             throw challenge(found, request, now);
@@ -188,6 +198,9 @@ public class AuthService {
         if (account.lockedAt(now)) {
             throw locked(account.lockedUntil(), now);
         }
+        if (account.temporaryPasswordExpired(now)) {
+            throw new ApiException(ErrorCode.AUTH_TEMPORARY_PASSWORD_EXPIRED);
+        }
         boolean accepted = withCode
                 ? mfa.verifyLoginCode(userId, request.code())
                 : mfa.useRecoveryCode(userId, request.recoveryCode());
@@ -239,6 +252,13 @@ public class AuthService {
         if (!account.enabled()) {
             refreshTokens.revokeFamily(current.getFamilyId(), RevocationReason.ACCOUNT_DISABLED);
             throw new ApiException(ErrorCode.AUTH_ACCOUNT_DISABLED);
+        }
+        if (account.temporaryPasswordExpired(now)) {
+            // A session that still has to replace its temporary password ends with it.
+            log.info("Temporary password of user {} expired; ending session family {}", account.userId(),
+                    current.getFamilyId());
+            refreshTokens.revokeFamily(current.getFamilyId(), RevocationReason.PASSWORD_RESET);
+            throw new ApiException(ErrorCode.AUTH_REFRESH_INVALID);
         }
         Issued issued = issue(account, current.getFamilyId(), current.getDeviceId(), current.getDeviceName(),
                 current.getClientType(), current.getSessionStartedAt(), now);
@@ -310,14 +330,23 @@ public class AuthService {
         passwordTokens.setPassword(request.token(), request.newPassword());
     }
 
-    /** The emailed-link endpoints share a per-client budget, apart from logins. */
+    /** What a new password must meet, for the forms that ask for one (public: it reveals nothing). */
+    public PasswordPolicyResponse passwordPolicy() {
+        return new PasswordPolicyResponse(accounts.passwordMinLength(), PasswordRules.MAX_LENGTH,
+                passwordTokens.resetLinkValidity().toMinutes());
+    }
+
     private void throttlePasswordLinks(String clientKey) {
-        OptionalLong wait = throttle.tryAcquire("password-link:" + clientKey, clock.instant());
+        OptionalLong wait = passwordLinkThrottle.tryAcquire(clientKey, clock.instant());
         if (wait.isPresent()) {
             throw ApiException.retryAfter(ErrorCode.RATE_LIMITED, wait.getAsLong());
         }
     }
 
+    /**
+     * Changes the own password (also the forced change of a temporary one). Other sessions end; the account's email
+     * address gets a confirmation.
+     */
     @Transactional
     public void changePassword(ChangePasswordRequest request) {
         CurrentUser user = currentUser.current();
@@ -328,11 +357,14 @@ public class AuthService {
         if (!passwordEncoder.matches(request.currentPassword(), account.passwordHash())) {
             throw ApiException.invalidField("currentPassword", FieldErrorCode.INVALID);
         }
+        if (account.temporaryPasswordExpired(clock.instant())) {
+            throw new ApiException(ErrorCode.AUTH_TEMPORARY_PASSWORD_EXPIRED);
+        }
         if (request.newPassword().equals(request.currentPassword())) {
             throw ApiException.invalidField("newPassword", FieldErrorCode.NOT_ALLOWED);
         }
-        accounts.requireAllowedPassword("newPassword", request.newPassword());
-        accounts.changePassword(user.userId(), passwordEncoder.encode(request.newPassword()));
+        accounts.requireAllowedPassword("newPassword", request.newPassword(), user.userId());
+        accounts.changeOwnPassword(user.userId(), passwordEncoder.encode(request.newPassword()));
         refreshTokens.revokeAllOfUser(user.userId(), currentSessionFamily(), RevocationReason.PASSWORD_CHANGED);
         log.info("Password changed for user {}", user.userId());
     }

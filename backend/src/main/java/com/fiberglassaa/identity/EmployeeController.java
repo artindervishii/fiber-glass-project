@@ -10,6 +10,8 @@ import com.fiberglassaa.identity.api.EmployeeSummaryResponse;
 import com.fiberglassaa.identity.api.InvitationFilter;
 import com.fiberglassaa.identity.api.InvitationResponse;
 import com.fiberglassaa.identity.api.PasswordResetResponse;
+import com.fiberglassaa.identity.api.ResetEmployeePasswordRequest;
+import com.fiberglassaa.identity.api.SendInvitationRequest;
 import com.fiberglassaa.identity.api.UpdateEmployeeRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -63,9 +65,14 @@ public class EmployeeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create an employee and login account",
-            description = "onboarding ONE_TIME_PASSWORD (default) returns a one-time password once; INVITATION emails a "
-                    + "set-password link instead (email required). Publishes EmployeeAccountCreated. Requires "
-                    + "employees.manage.")
+            description = "onboarding ONE_TIME_PASSWORD (default) gives the account a temporary password: generated "
+                    + "and returned once as oneTimePassword, or the administrator's own temporaryPassword (never "
+                    + "returned). It expires after the company's temporaryPasswordHours (temporaryPasswordExpiresAt) "
+                    + "and must be changed at the first sign-in. INVITATION emails an activation link instead (email "
+                    + "required; temporaryPassword NOT_ALLOWED). A temporaryPassword that breaks the rules (GET "
+                    + "/auth/password/policy) is VALIDATION_FAILED with fieldErrors[temporaryPassword]. A taken "
+                    + "employee number or email is CONFLICT with fieldErrors[employeeNumber|email] NOT_ALLOWED. "
+                    + "Publishes EmployeeAccountCreated. Requires employees.manage.")
     public EmployeeCreatedResponse createEmployee(@Valid @RequestBody CreateEmployeeRequest request) {
         return employees.create(request);
     }
@@ -95,9 +102,17 @@ public class EmployeeController {
     }
 
     @PostMapping("/{employeeId}/reset-password")
-    @Operation(summary = "Reset an employee's password", description = "Returns a one-time password; the employee must change it at next login.")
-    public PasswordResetResponse resetEmployeePassword(@PathVariable UUID employeeId) {
-        return employees.resetPassword(employeeId);
+    @Operation(summary = "Give an employee a new temporary password",
+            description = "Without a body (or without temporaryPassword) a password is generated and returned once "
+                    + "as oneTimePassword; with temporaryPassword the administrator's own is set and not returned. "
+                    + "Either expires at expiresAt and must be changed at the next sign-in. Open links stop working "
+                    + "and every session ends. If the employee had chosen their own password, their email address "
+                    + "is told that an administrator reset it (never the password). Only SUPER_ADMIN may reset an "
+                    + "administrator. Requires employees.manage.")
+    public PasswordResetResponse resetEmployeePassword(@PathVariable UUID employeeId,
+                                                       @Valid @RequestBody(required = false)
+                                                       @Nullable ResetEmployeePasswordRequest request) {
+        return employees.resetPassword(employeeId, request);
     }
 
     @PutMapping("/{employeeId}/roles")
@@ -107,12 +122,17 @@ public class EmployeeController {
     }
 
     @PostMapping("/{employeeId}/invitation")
-    @Operation(summary = "Send or resend the invitation email",
-            description = "A new set-password link replaces any earlier one. Only for accounts that have not signed in "
-                    + "yet (CONFLICT otherwise) and have an email (VALIDATION_FAILED otherwise). Requires "
+    @Operation(summary = "Send, resend or copy the activation link",
+            description = "A new activation (set-password) link replaces any earlier one, and an unused temporary "
+                    + "password stops working. delivery EMAIL (default; also without a body) sends the welcome email "
+                    + "(email required: VALIDATION_FAILED otherwise); LINK sends nothing and returns the link once as "
+                    + "activationUrl. Only while the employee has not chosen a password (CONFLICT otherwise; reset "
+                    + "it instead). RATE_LIMITED (Retry-After) after a few links within an hour. Requires "
                     + "employees.manage.")
-    public InvitationResponse sendEmployeeInvitation(@PathVariable UUID employeeId) {
-        return employees.sendInvitation(employeeId);
+    public InvitationResponse sendEmployeeInvitation(@PathVariable UUID employeeId,
+                                                     @Valid @RequestBody(required = false)
+                                                     @Nullable SendInvitationRequest request) {
+        return employees.sendInvitation(employeeId, request);
     }
 
     @DeleteMapping("/{employeeId}/invitation")

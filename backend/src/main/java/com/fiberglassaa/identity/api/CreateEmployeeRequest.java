@@ -27,7 +27,13 @@ public record CreateEmployeeRequest(
         @Nullable LocalDate hiredOn,
         @Schema(description = "Role codes; defaults to [EMPLOYEE].") @Nullable List<@NotBlank String> roles,
         @Schema(allowableValues = {"en", "de", "sq"}) @Nullable @Pattern(regexp = Languages.PATTERN) String language,
-        @Schema(description = "ONE_TIME_PASSWORD (default when absent) returns a one-time password; INVITATION emails "
-                + "a set-password link to `email` (then required) and returns no password.")
-        @Nullable OnboardingMethod onboarding) {
+        @Schema(description = "ONE_TIME_PASSWORD (default when absent): a temporary password, generated and returned "
+                + "once, or chosen in temporaryPassword; it expires (Settings › Security) and must be changed at the "
+                + "first sign-in. INVITATION emails the welcome email with an activation link to `email` (then "
+                + "required) and returns no password.")
+        @Nullable OnboardingMethod onboarding,
+        @Schema(format = "password", description = "ONE_TIME_PASSWORD only: the administrator's own choice instead of "
+                + "a generated one (never returned). The password rules apply: fieldErrors[temporaryPassword] "
+                + "TOO_SHORT, TOO_LONG or INVALID; with INVITATION it is NOT_ALLOWED.")
+        @Nullable @Size(max = 128) String temporaryPassword) {
 }

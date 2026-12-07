@@ -11,7 +11,7 @@ class RequestThrottleTest {
     private static final Instant MINUTE_START = Instant.parse("2026-12-01T07:00:00Z");
 
     private final RequestThrottle throttle = new RequestThrottle(
-            new AuthProperties(5, Duration.ofMinutes(15), Duration.ofMinutes(15), 3, 20, Duration.ofDays(7)));
+            new AuthProperties(5, Duration.ofMinutes(15), Duration.ofMinutes(15), 3, 20, 10, Duration.ofDays(7)));
 
     @Test
     void the21stRequestWithinAMinuteIsRefusedUntilTheNextMinute() {

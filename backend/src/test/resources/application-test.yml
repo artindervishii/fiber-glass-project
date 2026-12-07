@@ -26,3 +26,4 @@ app:
   mail:
     from: no-reply@fiberglass-aa.test
     web-admin-url: https://admin.fiberglass-aa.test/
+    retry-backoff: 50ms

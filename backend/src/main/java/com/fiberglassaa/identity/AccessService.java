@@ -3,12 +3,14 @@ package com.fiberglassaa.identity;
 import com.fiberglassaa.common.security.CurrentUser;
 import com.fiberglassaa.common.security.CurrentUserProvider;
 import com.fiberglassaa.common.security.GlobalPermission;
+import com.fiberglassaa.common.security.RolePermissionLookup;
 import com.fiberglassaa.common.security.Scope;
 import com.fiberglassaa.identity.api.AccessPolicies;
 import com.fiberglassaa.identity.api.AccessResponse;
 import com.fiberglassaa.identity.api.EffectivePermission;
 import com.fiberglassaa.organization.CompanySettingsService;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -35,10 +37,18 @@ public class AccessService {
 
     private final CurrentUserProvider currentUser;
     private final CompanySettingsService settings;
+    private final RolePermissionLookup rolePermissions;
 
-    public AccessService(CurrentUserProvider currentUser, CompanySettingsService settings) {
+    public AccessService(CurrentUserProvider currentUser, CompanySettingsService settings,
+                         RolePermissionLookup rolePermissions) {
         this.currentUser = currentUser;
         this.settings = settings;
+        this.rolePermissions = rolePermissions;
+    }
+
+    /** Whether an account with these roles may use the dashboard (same rule as {@code canUseDashboard}). */
+    public boolean opensDashboard(Collection<String> roleCodes) {
+        return canUseDashboard(effectivePermissions(rolePermissions.permissionsForRoles(roleCodes)));
     }
 
     /** With the company policies the dashboard labels by, for accounts that may use the dashboard. */

@@ -134,6 +134,12 @@ public class CompanySettings {
     @Column(name = "web_idle_timeout_minutes", nullable = false)
     private int webIdleTimeoutMinutes;
 
+    @Column(name = "temporary_password_hours", nullable = false)
+    private int temporaryPasswordHours;
+
+    @Column(name = "invitation_validity_hours", nullable = false)
+    private int invitationValidityHours;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -189,12 +195,14 @@ public class CompanySettings {
         this.lockoutAttempts = policy.lockoutAttempts();
         this.lockoutMinutes = policy.lockoutMinutes();
         this.webIdleTimeoutMinutes = policy.webIdleTimeoutMinutes();
+        this.temporaryPasswordHours = policy.temporaryPasswordHours();
+        this.invitationValidityHours = policy.invitationValidityHours();
         this.updatedAt = now;
     }
 
     public SecurityPolicy securityPolicy() {
         return new SecurityPolicy(mfaRequirement, passwordMinLength, lockoutAttempts, lockoutMinutes,
-                webIdleTimeoutMinutes);
+                webIdleTimeoutMinutes, temporaryPasswordHours, invitationValidityHours);
     }
 
     public AttendancePolicy attendancePolicy() {

@@ -5,6 +5,7 @@ import com.fiberglassaa.auth.api.ForgotPasswordRequest;
 import com.fiberglassaa.auth.api.LoginRequest;
 import com.fiberglassaa.auth.api.LogoutRequest;
 import com.fiberglassaa.auth.api.MfaVerifyRequest;
+import com.fiberglassaa.auth.api.PasswordPolicyResponse;
 import com.fiberglassaa.auth.api.PasswordTokenRequest;
 import com.fiberglassaa.auth.api.RefreshRequest;
 import com.fiberglassaa.auth.api.ResetPasswordRequest;
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,7 +40,10 @@ public class AuthController {
     @SecurityRequirements
     @Operation(summary = "Log in with employee number or email",
             description = "Errors: AUTH_INVALID_CREDENTIALS (with remainingAttempts when 3 or fewer remain), "
-                    + "AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After). "
+                    + "AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After), "
+                    + "403 AUTH_TEMPORARY_PASSWORD_EXPIRED (the right temporary password, but it ran out: the "
+                    + "employee asks the administrator for a new one). mustChangePassword true: only POST "
+                    + "/auth/password, /auth/refresh and /auth/logout work until the password is changed. "
                     + "clientType WEB with two-step sign-in on: 403 AUTH_MFA_REQUIRED with mfaChallengeToken and "
                     + "mfaChallengeExpiresAt; continue with POST /auth/mfa/verify. The app (MOBILE) never gets it.")
     public TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
@@ -51,7 +56,8 @@ public class AuthController {
             description = "Takes the challenge token from AUTH_MFA_REQUIRED and an authenticator code or a recovery "
                     + "code; returns the tokens of the login. Errors: AUTH_MFA_INVALID (remainingAttempts when 3 or "
                     + "fewer remain; 0 means the sign-in has to start again with POST /auth/login), "
-                    + "AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, VALIDATION_FAILED.")
+                    + "AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, AUTH_TEMPORARY_PASSWORD_EXPIRED, "
+                    + "VALIDATION_FAILED.")
     public TokenResponse verifyMfa(@Valid @RequestBody MfaVerifyRequest request, HttpServletRequest http) {
         return auth.verifyMfa(request, http.getRemoteAddr());
     }
@@ -61,10 +67,21 @@ public class AuthController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Email a password-reset link",
             description = "Always 202, whether or not the login exists or has an email, so nothing is revealed. The "
-                    + "link opens the dashboard's reset page and works once, for a short time. RATE_LIMITED "
-                    + "(Retry-After) when one client asks too often.")
+                    + "link opens the dashboard's reset page and works once, for resetLinkValidMinutes (GET "
+                    + "/auth/password/policy). RATE_LIMITED (Retry-After) when one client asks too often; an account "
+                    + "gets at most a few links an hour, silently.")
     public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {
         auth.forgotPassword(request, http.getRemoteAddr());
+    }
+
+    @GetMapping("/password/policy")
+    @SecurityRequirements
+    @Operation(summary = "What a new password must meet",
+            description = "For every form that sets a password. Besides the length, a password must not be easy to "
+                    + "guess (common passwords, one repeated character, keyboard runs, or the person's own name, "
+                    + "employee number or email): VALIDATION_FAILED with fieldErrors code INVALID.")
+    public PasswordPolicyResponse getPasswordPolicy() {
+        return auth.passwordPolicy();
     }
 
     @PostMapping("/password/token-info")
@@ -80,8 +97,11 @@ public class AuthController {
     @SecurityRequirements
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Set a new password with an emailed link",
-            description = "For password-reset and invitation links alike. Ends every session of the account and lifts "
-                    + "a temporary lock; sign in afterwards. Errors: AUTH_RESET_TOKEN_INVALID, VALIDATION_FAILED.")
+            description = "For password-reset and activation (invitation) links alike. Ends every session of the "
+                    + "account, spends its other links and lifts a temporary lock; sign in afterwards. After a reset, "
+                    + "the account's email address gets a confirmation. Errors: AUTH_RESET_TOKEN_INVALID, "
+                    + "VALIDATION_FAILED with fieldErrors[newPassword] TOO_SHORT, TOO_LONG or INVALID (see GET "
+                    + "/auth/password/policy).")
     public void resetPassword(@Valid @RequestBody ResetPasswordRequest request, HttpServletRequest http) {
         auth.resetPassword(request, http.getRemoteAddr());
     }
@@ -107,8 +127,11 @@ public class AuthController {
     @PostMapping("/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Change the own password",
-            description = "Wrong current password: VALIDATION_FAILED with fieldErrors[currentPassword]. Revokes the "
-                    + "user's other sessions. Call /auth/refresh afterwards for an access token without the forced change.")
+            description = "Wrong current password: VALIDATION_FAILED with fieldErrors[currentPassword]. A new "
+                    + "password that breaks the rules: fieldErrors[newPassword] TOO_SHORT, TOO_LONG, INVALID (easy "
+                    + "to guess) or NOT_ALLOWED (same as the current one). An expired temporary password: 403 "
+                    + "AUTH_TEMPORARY_PASSWORD_EXPIRED. Revokes the user's other sessions and emails a confirmation. "
+                    + "Call /auth/refresh afterwards for an access token without the forced change.")
     public void changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         auth.changePassword(request);
     }

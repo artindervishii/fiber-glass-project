@@ -15,6 +15,8 @@ public enum ErrorCode {
     AUTH_TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "Authentication is required."),
     AUTH_REFRESH_INVALID(HttpStatus.UNAUTHORIZED, "The refresh token is invalid."),
     AUTH_PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN, "The password must be changed first."),
+    /** The temporary password from an administrator was right but its time is up; an administrator issues a new one. */
+    AUTH_TEMPORARY_PASSWORD_EXPIRED(HttpStatus.FORBIDDEN, "The temporary password has expired."),
     /** Dashboard sign-in: the password was right; the second step goes with {@code mfaChallengeToken}. */
     AUTH_MFA_REQUIRED(HttpStatus.FORBIDDEN, "Two-step sign-in is required."),
     /** Dashboard session of an account that must set up two-step sign-in before anything outside /auth works. */

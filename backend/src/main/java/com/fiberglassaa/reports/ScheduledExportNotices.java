@@ -3,11 +3,11 @@ package com.fiberglassaa.reports;
 import com.fiberglassaa.common.events.ScheduledExportFinished;
 import com.fiberglassaa.identity.LoginAccount;
 import com.fiberglassaa.identity.UserAccountService;
+import com.fiberglassaa.mail.MailBranding;
 import com.fiberglassaa.mail.MailContent;
 import com.fiberglassaa.mail.MailService;
 import com.fiberglassaa.mail.MailTemplates;
 import com.fiberglassaa.mail.OutgoingMail;
-import com.fiberglassaa.organization.CompanySettingsService;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -27,18 +27,18 @@ class ScheduledExportNotices {
 
     private final ReportScheduleRepository schedules;
     private final UserAccountService accounts;
-    private final CompanySettingsService settings;
+    private final MailBranding branding;
     private final MailService mail;
     private final MailTemplates templates;
     private final ReportProperties properties;
     private final ApplicationEventPublisher events;
 
     ScheduledExportNotices(ReportScheduleRepository schedules, UserAccountService accounts,
-                           CompanySettingsService settings, MailService mail, MailTemplates templates,
+                           MailBranding branding, MailService mail, MailTemplates templates,
                            ReportProperties properties, ApplicationEventPublisher events) {
         this.schedules = schedules;
         this.accounts = accounts;
-        this.settings = settings;
+        this.branding = branding;
         this.mail = mail;
         this.templates = templates;
         this.properties = properties;
@@ -64,9 +64,8 @@ class ScheduledExportNotices {
         }
         String name = schedules.findById(scheduleId).map(ReportSchedule::getName)
                 .orElseGet(() -> ReportCatalog.title(export.getReport()));
-        MailContent content = templates.scheduledExport(owner.language(), owner.displayName(),
-                settings.profile().companyName(), name, ready, mail.webAdminLink(properties.historyPath()),
-                properties.retention().toDays());
+        MailContent content = templates.scheduledExport(branding.current(), owner.language(), owner.displayName(),
+                name, ready, mail.webAdminLink(properties.historyPath()), properties.retention().toDays());
         mail.sendAfterCommit(new OutgoingMail(address.get(), content, "SCHEDULED_EXPORT", export.getId()));
     }
 }
