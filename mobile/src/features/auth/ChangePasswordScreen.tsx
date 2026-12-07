@@ -6,7 +6,18 @@ import { useTranslation } from 'react-i18next';
 import { BackHandler, View, type TextInput } from 'react-native';
 
 import { errorMessage, fieldErrorMessage } from '@/api';
-import { AppButton, InlineBanner, Screen, ScreenHeader, showToast, Text, TextField } from '@/components';
+import {
+  AppButton,
+  InlineBanner,
+  KEEP_IN_VIEW_END,
+  Screen,
+  ScreenHeader,
+  showToast,
+  Text,
+  TextField,
+  useKeepFocusedInView,
+  useKeyboard,
+} from '@/components';
 import { useTheme } from '@/theme';
 
 import { signOut } from './session';
@@ -29,6 +40,7 @@ export interface ChangePasswordScreenProps {
  * - `forced`: after a temporary password or an administrator's reset. Only "Log out instead" leaves; the
  *   Android back button does nothing.
  * - `voluntary`: Profile › Change password. Other sessions end; this one stays.
+ * The buttons follow the fields, so the focused field and "Save" stay together above the keyboard.
  */
 export function ChangePasswordScreen({ mode = 'forced' }: ChangePasswordScreenProps) {
   const theme = useTheme();
@@ -53,6 +65,8 @@ export function ChangePasswordScreen({ mode = 'forced' }: ChangePasswordScreenPr
     router.back();
   });
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
+  const keyboard = useKeyboard();
+  const keep = useKeepFocusedInView({ ready: keyboard.shown, margin: theme.space[8] });
 
   useEffect(() => {
     if (voluntary) return undefined;
@@ -130,9 +144,10 @@ export function ChangePasswordScreen({ mode = 'forced' }: ChangePasswordScreenPr
   return (
     <Screen
       header={header}
-      footerMode="pinned"
+      scrollRef={keep.scrollRef}
+      onScroll={keep.onScroll}
       footer={
-        <>
+        <View ref={keep.anchor(KEEP_IN_VIEW_END)} collapsable={false} style={{ gap: theme.space[12] }}>
           <AppButton
             label={t('changePassword.submit')}
             loadingLabel={confirming ? t('changePassword.continuing') : t('changePassword.saving')}
@@ -150,7 +165,7 @@ export function ChangePasswordScreen({ mode = 'forced' }: ChangePasswordScreenPr
               testID="change-password-sign-out"
             />
           )}
-        </>
+        </View>
       }
     >
       <Text variant="bodyDefault" color="textSecondary">
@@ -171,36 +186,42 @@ export function ChangePasswordScreen({ mode = 'forced' }: ChangePasswordScreenPr
             control={control}
             name={f.name}
             render={({ field }) => (
-              <TextField
-                ref={(input) => {
-                  inputs.current[index] = input;
-                }}
-                returnKeyType={index < fields.length - 1 ? 'next' : 'go'}
-                submitBehavior={index < fields.length - 1 ? 'submit' : 'blurAndSubmit'}
-                onSubmitEditing={() =>
-                  index < fields.length - 1 ? inputs.current[index + 1]?.focus() : void submit()
-                }
-                label={f.label}
-                leftIcon={Lock}
-                secure
-                value={field.value}
-                onChangeText={(text) => {
-                  if (serverError) clearServerError();
-                  field.onChange(text);
-                }}
-                onBlur={field.onBlur}
-                autoComplete={f.autoComplete}
-                autoCapitalize="none"
-                autoCorrect={false}
-                disabled={submitting || confirming}
-                helper={
-                  f.name === 'newPassword'
-                    ? t('changePassword.hint', { min: rules.minLength, max: rules.maxLength })
-                    : undefined
-                }
-                error={fieldError(f.name)}
-                testID={`change-password-${f.name}`}
-              />
+              <View ref={keep.anchor(f.name)} collapsable={false}>
+                <TextField
+                  ref={(input) => {
+                    inputs.current[index] = input;
+                  }}
+                  returnKeyType={index < fields.length - 1 ? 'next' : 'go'}
+                  submitBehavior={index < fields.length - 1 ? 'submit' : 'blurAndSubmit'}
+                  onSubmitEditing={() =>
+                    index < fields.length - 1 ? inputs.current[index + 1]?.focus() : void submit()
+                  }
+                  label={f.label}
+                  leftIcon={Lock}
+                  secure
+                  value={field.value}
+                  onChangeText={(text) => {
+                    if (serverError) clearServerError();
+                    field.onChange(text);
+                  }}
+                  onFocus={() => keep.focus(f.name)}
+                  onBlur={() => {
+                    keep.blur(f.name);
+                    field.onBlur();
+                  }}
+                  autoComplete={f.autoComplete}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  disabled={submitting || confirming}
+                  helper={
+                    f.name === 'newPassword'
+                      ? t('changePassword.hint', { min: rules.minLength, max: rules.maxLength })
+                      : undefined
+                  }
+                  error={fieldError(f.name)}
+                  testID={`change-password-${f.name}`}
+                />
+              </View>
             )}
           />
         ))}

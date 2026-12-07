@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { DeviceEventEmitter, Keyboard } from 'react-native';
 
 import { ApiError } from '@/api';
 import { installFetch, jsonResponse } from '@/api/__tests__/testServer';
@@ -102,6 +103,34 @@ describe('LoginScreen', () => {
     expect(screen.getByText(title)).toBeTruthy();
   });
 
+  it('folds the logo away while the keyboard is open, for screen readers too', async () => {
+    await renderScreen(<LoginScreen />);
+    const hidden = () =>
+      screen.getByTestId('login-hero', { includeHiddenElements: true }).props.importantForAccessibility;
+    expect(hidden()).toBe('auto');
+
+    await act(async () => {
+      DeviceEventEmitter.emit('keyboardWillShow', { endCoordinates: { screenY: 341, height: 299 } });
+    });
+    expect(hidden()).toBe('no-hide-descendants');
+
+    await act(async () => {
+      DeviceEventEmitter.emit('keyboardWillHide', { endCoordinates: { screenY: 640, height: 0 } });
+    });
+    expect(hidden()).toBe('auto');
+  });
+
+  it('closes the keyboard on "Sign in" so the result shows, with one tap', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await renderScreen(<LoginScreen />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(dismiss).toHaveBeenCalled();
+    expect(await screen.findByText('Enter your employee ID or email.')).toBeTruthy();
+    dismiss.mockRestore();
+  });
+
   it('opens "Forgot password?" with the ID already typed', async () => {
     installFetch({
       'GET /api/v1/auth/password/policy': () =>
@@ -110,8 +139,12 @@ describe('LoginScreen', () => {
     await renderScreen(<LoginScreen />);
 
     await fireEvent.changeText(screen.getByLabelText('Employee ID or email'), ' FG-2041 ');
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
     await fireEvent.press(screen.getByRole('button', { name: 'Forgot password?' }));
 
+    // The keyboard closes first, so it doesn't cover the sheet.
+    expect(dismiss).toHaveBeenCalled();
+    dismiss.mockRestore();
     expect(await screen.findByText('Reset your password')).toBeTruthy();
     await waitFor(() =>
       expect(screen.getAllByLabelText('Employee ID or email').map((f) => f.props.value)).toContain('FG-2041'),

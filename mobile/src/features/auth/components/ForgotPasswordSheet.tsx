@@ -5,7 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useErrorMessage } from '@/api';
-import { AppButton, BottomSheet, InlineBanner, Text, TextField } from '@/components';
+import {
+  AppButton,
+  BottomSheet,
+  InlineBanner,
+  KEEP_IN_VIEW_END,
+  Text,
+  TextField,
+  useKeepFocusedInView,
+  useKeyboard,
+} from '@/components';
 import { useTheme } from '@/theme';
 
 import { usePasswordPolicy } from '../passwordApi';
@@ -20,7 +29,8 @@ export interface ForgotPasswordSheetProps {
 
 /**
  * "Forgot password?" (not drawn in the design; built from the sheet, field and buttons). The emailed link
- * opens the dashboard's reset page in the phone's browser; the app has no deep links.
+ * opens the dashboard's reset page in the phone's browser; the app has no deep links. With the keyboard open
+ * the sheet scrolls, keeping the field and its buttons above the keyboard.
  */
 export function ForgotPasswordSheet({ visible, onClose, defaultLogin }: ForgotPasswordSheetProps) {
   const theme = useTheme();
@@ -31,6 +41,8 @@ export function ForgotPasswordSheet({ visible, onClose, defaultLogin }: ForgotPa
   // Only for the link's validity in the "sent" step; not fetched while the sheet is closed.
   const policy = usePasswordPolicy({ enabled: visible });
   const minutes = policy.data?.resetLinkValidMinutes;
+  const keyboard = useKeyboard();
+  const keep = useKeepFocusedInView({ ready: visible && keyboard.shown, margin: theme.space[8] });
 
   useEffect(() => {
     // Each opening starts over; the sign-in field can't change while the sheet covers it.
@@ -51,27 +63,32 @@ export function ForgotPasswordSheet({ visible, onClose, defaultLogin }: ForgotPa
       title={sent ? t('forgot.sentTitle') : t('forgot.title')}
       subtitle={sent ? undefined : t('forgot.body')}
       dismissible={!submitting}
+      scrollable
+      scrollRef={keep.scrollRef}
+      onScroll={keep.onScroll}
       footer={
-        sent ? (
-          <AppButton label={t('forgot.done')} onPress={close} testID="forgot-done" />
-        ) : (
-          <>
-            <AppButton
-              label={t('forgot.submit')}
-              loadingLabel={t('forgot.sending')}
-              loading={submitting}
-              onPress={() => void submit()}
-              testID="forgot-submit"
-            />
-            <AppButton
-              label={t('forgot.cancel')}
-              variant="ghost"
-              disabled={submitting}
-              onPress={close}
-              testID="forgot-cancel"
-            />
-          </>
-        )
+        <View ref={keep.anchor(KEEP_IN_VIEW_END)} collapsable={false} style={{ gap: theme.space[12] }}>
+          {sent ? (
+            <AppButton label={t('forgot.done')} onPress={close} testID="forgot-done" />
+          ) : (
+            <>
+              <AppButton
+                label={t('forgot.submit')}
+                loadingLabel={t('forgot.sending')}
+                loading={submitting}
+                onPress={() => void submit()}
+                testID="forgot-submit"
+              />
+              <AppButton
+                label={t('forgot.cancel')}
+                variant="ghost"
+                disabled={submitting}
+                onPress={close}
+                testID="forgot-cancel"
+              />
+            </>
+          )}
+        </View>
       }
       testID="forgot-sheet"
     >
@@ -98,33 +115,39 @@ export function ForgotPasswordSheet({ visible, onClose, defaultLogin }: ForgotPa
               testID="forgot-error"
             />
           ) : null}
-          <Controller
-            control={control}
-            name="login"
-            render={({ field }) => (
-              <TextField
-                label={t('login.loginLabel')}
-                placeholder={t('login.loginPlaceholder')}
-                leftIcon={User}
-                value={field.value}
-                onChangeText={(text) => {
-                  clearServerError();
-                  field.onChange(text);
-                }}
-                onBlur={field.onBlur}
-                error={loginError ? t(`validation.${loginError}`) : undefined}
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="username"
-                textContentType="username"
-                keyboardType="email-address"
-                returnKeyType="send"
-                onSubmitEditing={() => void submit()}
-                disabled={submitting}
-                testID="forgot-login"
-              />
-            )}
-          />
+          <View ref={keep.anchor('login')} collapsable={false}>
+            <Controller
+              control={control}
+              name="login"
+              render={({ field }) => (
+                <TextField
+                  label={t('login.loginLabel')}
+                  placeholder={t('login.loginPlaceholder')}
+                  leftIcon={User}
+                  value={field.value}
+                  onChangeText={(text) => {
+                    clearServerError();
+                    field.onChange(text);
+                  }}
+                  onFocus={() => keep.focus('login')}
+                  onBlur={() => {
+                    keep.blur('login');
+                    field.onBlur();
+                  }}
+                  error={loginError ? t(`validation.${loginError}`) : undefined}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="username"
+                  textContentType="username"
+                  keyboardType="email-address"
+                  returnKeyType="send"
+                  onSubmitEditing={() => void submit()}
+                  disabled={submitting}
+                  testID="forgot-login"
+                />
+              )}
+            />
+          </View>
           <Text variant="bodyDefault" color="textSecondary">
             {t('forgot.noEmail')}
           </Text>
