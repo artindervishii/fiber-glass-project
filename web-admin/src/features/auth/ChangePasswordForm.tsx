@@ -18,22 +18,32 @@ import { AuthCard, AuthHeading, authLinkClasses } from './AuthCard';
 import { postAuthRoute } from './api';
 import { useContinueToNext } from './afterSignIn';
 import { type AuthNotice, NoticeBanner } from './NoticeBanner';
+import {
+  newPasswordSchema,
+  type PasswordLimits,
+  policyLimits,
+  usePasswordPolicy,
+  usePasswordText,
+} from './passwordPolicy';
 
-/** The backend's rule for new passwords (ChangePasswordRequest): 8 to 128 characters, not the current one. */
-export const PASSWORD_MIN = 8;
-export const PASSWORD_MAX = 128;
+/** The longest current password the backend reads (ChangePasswordRequest); the new one follows the policy. */
+const CURRENT_PASSWORD_MAX = 128;
 
-function changePasswordSchema(m: {
-  required: string;
-  tooShort: string;
-  tooLong: string;
-  same: string;
-  mismatch: string;
-}) {
+function changePasswordSchema(
+  limits: PasswordLimits,
+  m: {
+    required: string;
+    tooShort: string;
+    tooLong: string;
+    currentTooLong: string;
+    same: string;
+    mismatch: string;
+  },
+) {
   return z
     .object({
-      currentPassword: z.string().min(1, m.required).max(PASSWORD_MAX, m.tooLong),
-      newPassword: z.string().min(PASSWORD_MIN, m.tooShort).max(PASSWORD_MAX, m.tooLong),
+      currentPassword: z.string().min(1, m.required).max(CURRENT_PASSWORD_MAX, m.currentTooLong),
+      newPassword: newPasswordSchema(limits, m),
       repeatPassword: z.string().min(1, m.required),
     })
     .refine((v) => v.newPassword !== v.currentPassword, { path: ['newPassword'], message: m.same })
@@ -48,22 +58,25 @@ type ChangePasswordValues = z.infer<ReturnType<typeof changePasswordSchema>>;
  */
 export function ChangePasswordForm({ next }: { next?: string }) {
   const t = useTranslations('auth.changePassword');
+  const tExpired = useTranslations('auth.temporaryPasswordExpired');
   const errorMessage = useErrorMessage();
   const fieldMessage = useFieldErrorMessage();
   const continueToNext = useContinueToNext(next);
   const { signOut, pending: signingOut } = useSignOut();
   const [notice, setNotice] = useState<AuthNotice | null>(null);
+  const policy = usePasswordPolicy();
+  const limits = useMemo(() => policyLimits(policy.data), [policy.data]);
+  const password = usePasswordText(limits);
 
   const schema = useMemo(
     () =>
-      changePasswordSchema({
-        required: fieldMessage('REQUIRED'),
-        tooShort: t('tooShort', { min: PASSWORD_MIN }),
-        tooLong: fieldMessage('TOO_LONG'),
+      changePasswordSchema(limits, {
+        ...password.schemaMessages,
+        currentTooLong: fieldMessage('TOO_LONG'),
         same: t('same'),
         mismatch: t('mismatch'),
       }),
-    [t, fieldMessage],
+    [fieldMessage, limits, password.schemaMessages, t],
   );
   const form = useForm<ChangePasswordValues>({
     resolver: zodResolver(schema),
@@ -93,11 +106,15 @@ export function ChangePasswordForm({ next }: { next?: string }) {
           } else if (fieldError.field === 'newPassword') {
             form.setError('newPassword', {
               type: 'server',
-              message: fieldError.code === 'NOT_ALLOWED' ? t('notAllowed') : fieldMessage(fieldError.code),
+              message: password.forCode(fieldError.code, t('notAllowed')),
             });
           }
         }
         setNotice(null);
+        return;
+      }
+      if (error.code === 'AUTH_TEMPORARY_PASSWORD_EXPIRED') {
+        setNotice({ tone: 'danger', title: tExpired('title'), body: tExpired('body') });
         return;
       }
       setNotice({
@@ -125,11 +142,7 @@ export function ChangePasswordForm({ next }: { next?: string }) {
           <Field label={t('current')} hint={t('currentHint')} error={errors.currentPassword?.message}>
             <PasswordInput {...form.register('currentPassword')} autoComplete="current-password" autoFocus />
           </Field>
-          <Field
-            label={t('new')}
-            hint={t('newHint', { min: PASSWORD_MIN })}
-            error={errors.newPassword?.message}
-          >
+          <Field label={t('new')} hint={password.hint} error={errors.newPassword?.message}>
             <PasswordInput {...form.register('newPassword')} autoComplete="new-password" />
           </Field>
           <Field label={t('repeat')} error={errors.repeatPassword?.message}>

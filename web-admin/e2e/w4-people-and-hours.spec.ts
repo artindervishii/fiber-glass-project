@@ -151,7 +151,7 @@ test('adds an employee with an emailed invitation that arrives in the inbox', as
     page.getByRole('heading', { name: employees.created.title.replace('{name}', name) }),
   ).toBeVisible();
   // The page follows the invitation until the mail server has accepted it.
-  await expect(page.getByText(employees.created.invitationSent)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(employees.created.delivery.SENT)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(employees.created.passwordTitle)).toHaveCount(0);
 
   const mail = await invitationMail(page, newEmployee.email);

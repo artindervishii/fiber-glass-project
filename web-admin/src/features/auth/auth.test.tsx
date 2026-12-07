@@ -31,12 +31,20 @@ vi.mock('@/lib/api/client', async (importOriginal) => ({
 type Reply = { status: number; body?: unknown };
 type Call = { path: string; body: unknown };
 
-/** Answers the dashboard server's own routes (/api/auth/...) in order and records what was sent. */
+/** The company's password rules, as the public policy route gives them. */
+const policy = { minLength: 10, maxLength: 64, resetLinkValidMinutes: 45 };
+const POLICY_ROUTE = '/api/auth/password/policy';
+
+/**
+ * Answers the dashboard server's own routes (/api/auth/...) in order and records what was sent. Reads of the
+ * public password rules are answered with `policy` unless a test gives its own replies, and are not recorded.
+ */
 function stubAuthRoutes(replies: Record<string, Reply[]>): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (path: string, init?: RequestInit) => {
+      if (path === POLICY_ROUTE && !replies[path]) return Response.json(policy);
       calls.push({ path, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       const reply = replies[path]?.shift();
       if (!reply) throw new Error(`Unexpected request to ${path}`);
@@ -218,6 +226,17 @@ describe('SignInForm', () => {
     expect(document.cookie).toContain('fg_locale=de');
     expect(screen.getByRole('button', { name: /Signing in/ })).toBeDisabled();
     expect(screen.getByLabelText('Email or employee ID')).toBeDisabled();
+  });
+
+  it('explains an expired temporary password without treating it as signed out', async () => {
+    stubAuthRoutes({
+      '/api/auth/login': [{ status: 403, body: { status: 403, code: 'AUTH_TEMPORARY_PASSWORD_EXPIRED' } }],
+    });
+    renderAuth(<SignInForm />);
+    await fillAndSubmit();
+    expect(await screen.findByText('Temporary password expired')).toBeInTheDocument();
+    expect(screen.getByText(/Ask your administrator for a new temporary password/)).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it('continues with the code step when the account uses two-step sign-in', async () => {
@@ -408,10 +427,12 @@ describe('ChangePasswordForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
   }
 
-  it('checks the new password before sending it', async () => {
+  it('checks the new password against the company’s rules before sending it', async () => {
+    stubAuthRoutes({});
     renderAuth(<ChangePasswordForm />);
-    await fill('temporary-1', 'short', 'shorter');
-    expect(await screen.findByText('Use at least 8 characters.')).toBeInTheDocument();
+    expect(await screen.findByText(/^10 to 64 characters\./)).toBeInTheDocument();
+    await fill('temporary-1', 'too-short', 'shorter');
+    expect(await screen.findByText('Use at least 10 characters.')).toBeInTheDocument();
     expect(screen.getByText("The passwords don't match.")).toBeInTheDocument();
     expect(backendPost).not.toHaveBeenCalled();
   });
@@ -424,9 +445,35 @@ describe('ChangePasswordForm', () => {
         fieldErrors: [{ field: 'currentPassword', code: 'INVALID' }],
       }),
     );
+    stubAuthRoutes({});
     renderAuth(<ChangePasswordForm />);
     await fill('temporary-1', 'a-new-password');
     expect(await screen.findByText('The current password is not correct.')).toBeInTheDocument();
+  });
+
+  it('says why the backend refuses a new password that is easy to guess', async () => {
+    backendPost.mockResolvedValue(
+      backendReply(400, {
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        fieldErrors: [{ field: 'newPassword', code: 'INVALID' }],
+      }),
+    );
+    stubAuthRoutes({});
+    renderAuth(<ChangePasswordForm />);
+    await fill('temporary-1', 'password1234');
+    expect(await screen.findByText(/This password is too easy to guess/)).toBeInTheDocument();
+  });
+
+  it('explains an expired temporary password', async () => {
+    backendPost.mockResolvedValue(
+      backendReply(403, { status: 403, code: 'AUTH_TEMPORARY_PASSWORD_EXPIRED' }),
+    );
+    stubAuthRoutes({});
+    renderAuth(<ChangePasswordForm />);
+    await fill('temporary-1', 'a-new-password');
+    expect(await screen.findByText('Temporary password expired')).toBeInTheDocument();
+    expect(screen.getByText(/Ask your administrator for a new temporary password/)).toBeInTheDocument();
   });
 
   it('changes the password, refreshes the session and continues', async () => {
@@ -471,7 +518,7 @@ describe('ForgotPasswordForm', () => {
     await userEvent.type(screen.getByLabelText('Email or employee ID'), '  FG-0042 ');
     await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
     expect(await screen.findByRole('heading', { name: 'Check your inbox' })).toBeInTheDocument();
-    expect(screen.getByText(/If FG-0042 belongs to an account/)).toBeInTheDocument();
+    expect(screen.getByText(/If FG-0042 belongs to an account/)).toHaveTextContent('for 45 minutes.');
     expect(screen.getByText('Send again in 1:00')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Send again' })).not.toBeInTheDocument();
     expect(calls).toEqual([
@@ -495,8 +542,13 @@ describe('SetPasswordForm', () => {
   const info = {
     displayName: 'Arben Krasniqi',
     login: 'arben@example.test',
+    employeeNumber: 'FG-2041',
     purpose: 'INVITATION',
     expiresAt: '2026-12-10T12:00:00Z',
+    passwordMinLength: 10,
+    passwordMaxLength: 64,
+    companyName: 'Fiberglass AA',
+    dashboardAccess: true,
   };
 
   function openLink(path: string) {
@@ -515,6 +567,7 @@ describe('SetPasswordForm', () => {
     });
     renderAuth(<SetPasswordForm purpose="INVITATION" />);
     expect(await screen.findByRole('heading', { name: 'Welcome, Arben Krasniqi' })).toBeInTheDocument();
+    expect(screen.getByText(/Fiberglass AA set up an account for you/)).toBeInTheDocument();
     expect(window.location.hash).toBe('');
     expect(window.location.pathname).toBe('/accept-invitation');
 
@@ -535,10 +588,11 @@ describe('SetPasswordForm', () => {
       '/api/auth/password/token-info': [{ status: 200, body: { ...info, purpose: 'PASSWORD_RESET' } }],
     });
     renderAuth(<SetPasswordForm purpose="PASSWORD_RESET" />);
-    await userEvent.type(await screen.findByLabelText('New password'), 'short');
+    expect(await screen.findByText(/^10 to 64 characters\./)).toBeInTheDocument();
+    await userEvent.type(await screen.findByLabelText('New password'), 'too-short');
     await userEvent.type(screen.getByLabelText('Repeat new password'), 'shorter');
     await userEvent.click(screen.getByRole('button', { name: 'Save new password' }));
-    expect(await screen.findByText('Use at least 8 characters.')).toBeInTheDocument();
+    expect(await screen.findByText('Use at least 10 characters.')).toBeInTheDocument();
     expect(screen.getByText("The passwords don't match.")).toBeInTheDocument();
     expect(calls).toHaveLength(1);
   });
@@ -559,12 +613,36 @@ describe('SetPasswordForm', () => {
       ],
     });
     renderAuth(<SetPasswordForm purpose="PASSWORD_RESET" />);
-    await userEvent.type(await screen.findByLabelText('New password'), 'eight-ch');
-    await userEvent.type(screen.getByLabelText('Repeat new password'), 'eight-ch');
+    await userEvent.type(await screen.findByLabelText('New password'), 'ten-chars!');
+    await userEvent.type(screen.getByLabelText('Repeat new password'), 'ten-chars!');
     await userEvent.click(screen.getByRole('button', { name: 'Save new password' }));
+    expect(await screen.findByText('Use at least 10 characters.')).toBeInTheDocument();
+  });
+
+  it('sends an employee without dashboard access to the app once the password is set', async () => {
+    openLink('/accept-invitation#token=invite-2');
+    stubAuthRoutes({
+      '/api/auth/password/token-info': [{ status: 200, body: { ...info, dashboardAccess: false } }],
+      '/api/auth/password/reset': [{ status: 204 }],
+    });
+    renderAuth(<SetPasswordForm purpose="INVITATION" />);
+    await userEvent.type(await screen.findByLabelText('New password'), 'a-new-password');
+    await userEvent.type(screen.getByLabelText('Repeat new password'), 'a-new-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Set password' }));
+    expect(await screen.findByRole('heading', { name: 'Your account is ready' })).toBeInTheDocument();
     expect(
-      await screen.findByText("This password is too short for your company's rules. Choose a longer one."),
+      screen.getByText('Open the mobile app and sign in with FG-2041 and your new password.'),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Go to sign in' })).not.toBeInTheDocument();
+  });
+
+  it('explains too many attempts with the link', async () => {
+    openLink('/reset-password#token=reset-1');
+    stubAuthRoutes({
+      '/api/auth/password/token-info': [{ status: 429, body: { status: 429, code: 'RATE_LIMITED' } }],
+    });
+    renderAuth(<SetPasswordForm purpose="PASSWORD_RESET" />);
+    expect(await screen.findByText('Too many attempts')).toBeInTheDocument();
   });
 
   it('offers a new link when the reset link is spent', async () => {

@@ -17,6 +17,7 @@ const audit = JSON.parse(
   actions: Record<string, string>;
   entities: Record<string, string>;
   fields: Record<string, string>;
+  values: Record<string, string>;
 };
 
 /** Backend packages of qualifications, safety briefings and site reports. */
@@ -92,6 +93,28 @@ describe.skipIf(!existsSync(BACKEND))('audit log texts for what the backend reco
     );
     expect(keys).toEqual(expect.arrayContaining(['jobSiteId', 'recipientCount', 'issuedOn']));
     expect(keys.filter((key) => !(key in audit.fields))).toEqual([]);
+  });
+});
+
+describe.skipIf(!existsSync(BACKEND))('audit log texts for account setup', () => {
+  const identity = detailKeys(join(BACKEND, 'com', 'fiberglassaa', 'identity'));
+
+  it('labels the details that onboarding and passwords record', () => {
+    // `email` is recorded through the list of changed fields, which the source scan does not see.
+    const onboarding = ['temporaryPassword', 'resend', 'temporaryPasswordEnded'];
+    expect(identity).toEqual(expect.arrayContaining(onboarding));
+    expect([...onboarding, 'email'].filter((key) => !(key in audit.fields))).toEqual([]);
+  });
+
+  it('names how a temporary password was chosen and that an email changed, not the value', () => {
+    expect(['GENERATED', 'MANUAL', 'CHANGED'].filter((value) => !(value in audit.values))).toEqual([]);
+  });
+});
+
+describe('account setup action colours', () => {
+  it('colours a created link like other new records and a password change as neutral', () => {
+    expect(actionTone('INVITATION_LINK_CREATED')).toBe('info');
+    expect(actionTone('PASSWORD_CHANGED')).toBe('neutral');
   });
 });
 

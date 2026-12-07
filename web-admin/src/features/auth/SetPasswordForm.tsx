@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { CircleCheck, KeyRound, Link2Off, UserRound } from 'lucide-react';
+import { CircleCheck, KeyRound, Link2Off, Smartphone, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,12 +14,12 @@ import { Spinner } from '@/components/button/Spinner';
 import { Field } from '@/components/form/Field';
 import { PasswordInput } from '@/components/form/Input';
 import { ApiError } from '@/lib/api/errors';
-import { useErrorMessage, useFieldErrorMessage } from '@/lib/api/messages';
+import { useErrorMessage } from '@/lib/api/messages';
 import { AUTH_ROUTES } from '@/lib/auth/routes';
 import { AuthCard, AuthHeading } from './AuthCard';
 import { postAuthRoute } from './api';
-import { PASSWORD_MAX, PASSWORD_MIN } from './ChangePasswordForm';
 import { type AuthNotice, NoticeBanner } from './NoticeBanner';
+import { newPasswordSchema, type PasswordLimits, usePasswordText } from './passwordPolicy';
 
 type TokenInfo = components['schemas']['PasswordTokenInfoResponse'];
 export type LinkPurpose = TokenInfo['purpose'];
@@ -53,10 +53,13 @@ function useLinkToken(): string | undefined | null {
   return token;
 }
 
-function setPasswordSchema(m: { tooShort: string; tooLong: string; required: string; mismatch: string }) {
+function setPasswordSchema(
+  limits: PasswordLimits,
+  m: { required: string; tooShort: string; tooLong: string; mismatch: string },
+) {
   return z
     .object({
-      newPassword: z.string().min(PASSWORD_MIN, m.tooShort).max(PASSWORD_MAX, m.tooLong),
+      newPassword: newPasswordSchema(limits, m),
       repeatPassword: z.string().min(1, m.required),
     })
     .refine((v) => v.repeatPassword === v.newPassword, { path: ['repeatPassword'], message: m.mismatch });
@@ -99,7 +102,13 @@ export function SetPasswordForm({ purpose }: { purpose: LinkPurpose }) {
     return (
       <AuthCard>
         <AuthHeading title={t('checkFailedTitle')} />
-        <NoticeBanner notice={{ tone: 'danger', title: errorMessage(error), reference: error.reference }} />
+        <NoticeBanner
+          notice={
+            error.code === 'RATE_LIMITED'
+              ? { tone: 'danger', title: t('rateLimitedTitle'), body: t('rateLimitedBody') }
+              : { tone: 'danger', title: errorMessage(error), reference: error.reference }
+          }
+        />
         <Button variant="primary" size="large" fullWidth onClick={() => void info.refetch()}>
           {t('retry')}
         </Button>
@@ -113,20 +122,18 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
   const t = useTranslations('auth.setPassword');
   const format = useFormatter();
   const errorMessage = useErrorMessage();
-  const fieldMessage = useFieldErrorMessage();
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [linkSpent, setLinkSpent] = useState(false);
   const invitation = info.purpose === 'INVITATION';
+  const password = usePasswordText({ min: info.passwordMinLength, max: info.passwordMaxLength });
 
   const schema = useMemo(
     () =>
-      setPasswordSchema({
-        tooShort: t('tooShort', { min: PASSWORD_MIN }),
-        tooLong: fieldMessage('TOO_LONG'),
-        required: fieldMessage('REQUIRED'),
-        mismatch: t('mismatch'),
-      }),
-    [t, fieldMessage],
+      setPasswordSchema(
+        { min: info.passwordMinLength, max: info.passwordMaxLength },
+        { ...password.schemaMessages, mismatch: t('mismatch') },
+      ),
+    [info.passwordMinLength, info.passwordMaxLength, password.schemaMessages, t],
   );
   const form = useForm<SetPasswordValues>({
     resolver: zodResolver(schema),
@@ -147,27 +154,42 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
       if (error.code === 'VALIDATION_FAILED' && passwordError) {
         form.setError('newPassword', {
           type: 'server',
-          message:
-            passwordError.code === 'TOO_SHORT'
-              ? t('tooShortServer')
-              : passwordError.code === 'NOT_ALLOWED'
-                ? t('notAllowed')
-                : fieldMessage(passwordError.code),
+          message: password.forCode(passwordError.code, t('notAllowed')),
         });
         setNotice(null);
         return;
       }
-      setNotice({
-        tone: 'danger',
-        title: t('failedTitle'),
-        body: errorMessage(error),
-        reference: error.reference,
-      });
+      setNotice(
+        error.code === 'RATE_LIMITED'
+          ? { tone: 'danger', title: t('rateLimitedTitle'), body: t('rateLimitedBody') }
+          : {
+              tone: 'danger',
+              title: t('failedTitle'),
+              body: errorMessage(error),
+              reference: error.reference,
+            },
+      );
     },
   });
 
   if (linkSpent) return <LinkInvalid purpose={info.purpose} />;
   if (save.isSuccess) {
+    if (invitation && !info.dashboardAccess) {
+      return (
+        <AuthCard>
+          <AuthHeading
+            icon={<Smartphone strokeWidth={1.75} />}
+            tone="success"
+            title={t('invitationDoneTitle')}
+            subtitle={t('invitationDoneAppBody', {
+              company: info.companyName,
+              login: info.employeeNumber ?? info.login,
+            })}
+          />
+          <p className="fga-body-default text-admin-text-tertiary">{t('invitationDoneAppNote')}</p>
+        </AuthCard>
+      );
+    }
     return (
       <AuthCard>
         <AuthHeading
@@ -194,7 +216,7 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
         title={invitation ? t('invitationTitle', { name: info.displayName }) : t('resetTitle')}
         subtitle={
           invitation
-            ? t('invitationBody', { login: info.login })
+            ? t('invitationBody', { company: info.companyName, login: info.login })
             : t('resetBody', { name: info.displayName, login: info.login })
         }
       />
@@ -210,11 +232,7 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
         {/* Lets password managers file the new password under the right account. */}
         <input type="text" name="username" autoComplete="username" value={info.login} readOnly hidden />
         <fieldset disabled={save.isPending} className="flex min-w-0 flex-col gap-20">
-          <Field
-            label={t('new')}
-            hint={t('newHint', { min: PASSWORD_MIN })}
-            error={errors.newPassword?.message}
-          >
+          <Field label={t('new')} hint={password.hint} error={errors.newPassword?.message}>
             <PasswordInput {...form.register('newPassword')} autoComplete="new-password" autoFocus />
           </Field>
           <Field label={t('repeat')} error={errors.repeatPassword?.message}>

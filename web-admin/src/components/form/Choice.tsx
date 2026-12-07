@@ -81,6 +81,8 @@ export function Checkbox({
 export interface RadioOption<V extends string> {
   value: V;
   label: ReactNode;
+  /** One line under the label, in caption text. */
+  description?: ReactNode;
   disabled?: boolean;
 }
 
@@ -120,25 +122,48 @@ export function RadioGroup<V extends string>({
     >
       {options.map((option) => {
         const id = `${groupId}-${option.value}`;
+        const descriptionId = option.description ? `${id}-description` : undefined;
         return (
-          <div key={option.value} className="flex items-center gap-6">
+          <div
+            key={option.value}
+            className={cn('flex gap-6', option.description ? 'items-start' : 'items-center')}
+          >
             <RadioPrimitive.Item
               id={id}
               value={option.value}
               disabled={option.disabled}
+              aria-describedby={descriptionId}
               className={cn(
                 'peer flex size-16 shrink-0 items-center justify-center rounded-full border border-admin-border-input bg-surface-default outline-none',
                 'focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-action-primary',
+                option.description && 'mt-2',
               )}
             >
               <RadioPrimitive.Indicator className="size-8 rounded-full bg-action-primary" />
             </RadioPrimitive.Item>
-            <label
-              htmlFor={id}
-              className="fga-body-default text-text-primary peer-disabled:text-text-tertiary"
-            >
-              {option.label}
-            </label>
+            {option.description ? (
+              <span className="flex min-w-0 flex-col gap-2">
+                <label
+                  htmlFor={id}
+                  className={cn(
+                    'fga-body-default',
+                    option.disabled ? 'text-text-tertiary' : 'text-text-primary',
+                  )}
+                >
+                  {option.label}
+                </label>
+                <span id={descriptionId} className="fga-caption text-admin-text-tertiary">
+                  {option.description}
+                </span>
+              </span>
+            ) : (
+              <label
+                htmlFor={id}
+                className="fga-body-default text-text-primary peer-disabled:text-text-tertiary"
+              >
+                {option.label}
+              </label>
+            )}
           </div>
         );
       })}

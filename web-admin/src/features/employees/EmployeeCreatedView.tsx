@@ -1,24 +1,32 @@
 'use client';
 
-import { Check, Mail, RotateCw, UserPlus } from 'lucide-react';
+import { Check, Link2, RotateCw, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { Banner } from '@/components/feedback/Banner';
-import { StatusMark } from '@/components/feedback/StatusBadge';
 import { notify } from '@/components/feedback/Toaster';
 import { PageHeader } from '@/components/navigation/PageHeader';
+import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/api/messages';
 import { recordRoutes } from '@/lib/routes/records';
 import { useDayFormat } from '../working-hours/format';
-import { OneTimePassword } from './AccountDialogs';
-import { type EmployeeCreated, type Invitation, useInvitationDelivery, useSendInvitation } from './api';
+import { ActivationLinkDialog, OneTimePassword } from './AccountDialogs';
+import { deliveryFailed, SetupStateMark } from './AccountSetup';
+import { type EmployeeCreated, type Invitation, useEmployee, useSendInvitation } from './api';
+
+/** The newer of two readings of the employee's activation link (a resend or a copied link replaces it). */
+function latest(a: Invitation | undefined, b: Invitation | undefined): Invitation | undefined {
+  if (!a || !b) return a ?? b;
+  return new Date(b.sentAt).getTime() >= new Date(a.sentAt).getTime() ? b : a;
+}
 
 /**
- * After adding an employee (04 · Invitation sent): what happened and what comes next. A one-time password is
- * shown here once; leaving the page forgets it.
+ * After adding an employee (04 · Invitation sent): what happened and what comes next. The welcome email's
+ * delivery is followed live (sending, sent, couldn't send); "Copy activation link" is the drawn second action. A
+ * generated temporary password is shown here once; leaving the page forgets it.
  */
 export function EmployeeCreatedView({
   created,
@@ -32,12 +40,13 @@ export function EmployeeCreatedView({
   const day = useDayFormat();
   const errorMessage = useErrorMessage();
   const resend = useSendInvitation();
-  const [sent, setInvitation] = useState<Invitation | undefined>(created.invitation);
-  const delivery = useInvitationDelivery(created.employee.id, sent?.sentAt, Boolean(sent && !sent.delivered));
-  // The backend's newer reading of this send (the follow-up starts afresh for each send), once there is one.
-  const invitation = sent && delivery.invitation ? delivery.invitation : sent;
-  const checking = Boolean(invitation && !invitation.delivered && delivery.checking);
-  const { employee, oneTimePassword } = created;
+  const live = useEmployee(created.employee.id);
+  const [sent, setSent] = useState<Invitation | undefined>(created.invitation);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const employee = live.data ?? created.employee;
+  const invitation = sent ? latest(sent, live.data?.account?.invitation) : undefined;
+  const { oneTimePassword, temporaryPasswordExpiresAt } = created;
+  const setupState = employee.account?.setupState;
   const time = (instant: string) =>
     format.dateTime(new Date(instant), { dateStyle: 'medium', timeStyle: 'short' });
   const profileLine = [
@@ -48,16 +57,25 @@ export function EmployeeCreatedView({
     .filter(Boolean)
     .join(' · ');
 
+  const delivery = invitation?.deliveryStatus;
+  const subtitle = invitation
+    ? deliveryFailed(delivery)
+      ? t('subtitleNotDelivered')
+      : delivery === 'MANUAL'
+        ? t('subtitleLink', { name: employee.firstName })
+        : delivery === 'SENT'
+          ? t('subtitleSent')
+          : t('subtitleInvite')
+    : oneTimePassword
+      ? t('subtitlePassword')
+      : t('subtitleOwnPassword');
+
   return (
     <div className="flex flex-col gap-24">
       <PageHeader
         title={t('title', { name: employee.displayName })}
-        description={invitation ? t('subtitleInvite') : t('subtitlePassword')}
-        titleExtra={
-          <StatusMark tone={invitation ? 'info' : 'success'} icon={invitation ? Mail : Check}>
-            {invitation ? t('invited') : t('active')}
-          </StatusMark>
-        }
+        description={subtitle}
+        titleExtra={setupState ? <SetupStateMark state={setupState} /> : null}
       />
       <Card>
         <ol className="flex flex-col">
@@ -65,19 +83,15 @@ export function EmployeeCreatedView({
           {invitation ? (
             <>
               <Step
-                done={invitation.delivered}
-                title={
-                  invitation.delivered
-                    ? t('invitationSent')
-                    : checking
-                      ? t('invitationInProgress')
-                      : t('invitationSending')
+                done={delivery === 'SENT' || delivery === 'MANUAL'}
+                index={2}
+                title={t(`delivery.${invitation.deliveryStatus}`)}
+                detail={
+                  invitation.sentTo
+                    ? t('invitationDetail', { email: invitation.sentTo, until: time(invitation.expiresAt) })
+                    : t('linkDetail', { until: time(invitation.expiresAt) })
                 }
-                detail={t('invitationDetail', {
-                  email: invitation.sentTo,
-                  until: time(invitation.expiresAt),
-                })}
-                at={time(invitation.sentAt)}
+                at={time(invitation.deliveryUpdatedAt ?? invitation.sentAt)}
               />
               <Step
                 index={3}
@@ -91,7 +105,14 @@ export function EmployeeCreatedView({
               <Step
                 index={2}
                 title={t('handOver')}
-                detail={t('handOverDetail', { name: employee.firstName })}
+                detail={
+                  temporaryPasswordExpiresAt
+                    ? t('handOverDetail', {
+                        name: employee.firstName,
+                        until: time(temporaryPasswordExpiresAt),
+                      })
+                    : t('handOverDetailNoExpiry', { name: employee.firstName })
+                }
               />
               <Step index={3} title={t('firstSignIn')} detail={t('changePasswordDetail')} last />
             </>
@@ -106,40 +127,65 @@ export function EmployeeCreatedView({
           />
         </Card>
       ) : null}
-      {invitation && !invitation.delivered && !checking ? (
-        <Banner tone="info" title={t('notDeliveredTitle')}>
-          {t('notDeliveredBody')}
+      {invitation && deliveryFailed(delivery) ? (
+        <Banner
+          tone={delivery === 'FAILED' ? 'danger' : 'warning'}
+          title={delivery === 'FAILED' ? t('failedTitle') : t('notSentTitle')}
+        >
+          {delivery === 'FAILED' ? t('failedBody') : t('notSentBody')}
         </Banner>
       ) : null}
       {resend.isError ? (
         <Banner tone="danger" title={t('resendFailed')}>
-          {errorMessage(resend.error)}
+          {resend.error instanceof ApiError && resend.error.code === 'RATE_LIMITED'
+            ? t('rateLimited')
+            : errorMessage(resend.error)}
         </Banner>
       ) : null}
       <div className="flex flex-wrap items-center gap-8">
-        {invitation ? (
+        {invitation && employee.email ? (
           <Button
             icon={<RotateCw strokeWidth={1.75} />}
             loading={resend.isPending}
             onClick={() =>
-              resend.mutate(employee.id, {
-                onSuccess: (next) => {
-                  setInvitation(next);
-                  notify.success(t('resent', { email: next.sentTo }));
+              resend.mutate(
+                { employeeId: employee.id, delivery: 'EMAIL' },
+                {
+                  onSuccess: (next) => {
+                    setSent(next);
+                    notify.success(t('resent', { email: next.sentTo ?? employee.email ?? '' }));
+                  },
                 },
-              })
+              )
             }
           >
             {t('resend')}
           </Button>
         ) : null}
-        <Button icon={<UserPlus strokeWidth={1.75} />} onClick={onAddAnother}>
+        {invitation ? (
+          <Button icon={<Link2 strokeWidth={1.75} />} onClick={() => setLinkOpen(true)}>
+            {t('copyLink')}
+          </Button>
+        ) : null}
+        <span className="hidden flex-1 tablet:block" />
+        <Button variant="ghost" icon={<UserPlus strokeWidth={1.75} />} onClick={onAddAnother}>
           {t('addAnother')}
         </Button>
         <Button asChild variant="primary">
           <Link href={recordRoutes.employee(employee.id)}>{t('openProfile')}</Link>
         </Button>
       </div>
+      {invitation ? (
+        <ActivationLinkDialog
+          employee={employee}
+          open={linkOpen}
+          onOpenChange={(open) => {
+            setLinkOpen(open);
+            // A copied link replaces the emailed one; read the employee again to show it.
+            if (!open) void live.refetch();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

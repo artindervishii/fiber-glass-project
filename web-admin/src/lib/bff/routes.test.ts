@@ -2,7 +2,7 @@
 import { POST as login } from '@/app/api/auth/login/route';
 import { POST as logout } from '@/app/api/auth/logout/route';
 import { POST as verify } from '@/app/api/auth/mfa/verify/route';
-import { POST as password } from '@/app/api/auth/password/[action]/route';
+import { GET as passwordRules, POST as password } from '@/app/api/auth/password/[action]/route';
 import { POST as refreshNow } from '@/app/api/auth/session/refresh/route';
 import { accessToken, browserRequest, json, setCookies, stubBackend, tokenResponse } from '@/test/bff';
 import { resetRefreshStore } from './refresh';
@@ -304,6 +304,29 @@ describe('POST /api/auth/password/[action]', () => {
     );
     expect(response.status).toBe(429);
     expect(response.headers.get('retry-after')).toBe('120');
+  });
+
+  it('reads the password rules without a session, uncached', async () => {
+    const policy = { minLength: 10, maxLength: 64, resetLinkValidMinutes: 60 };
+    const calls = stubBackend({ 'GET /api/v1/auth/password/policy': () => json(200, policy) });
+    const response = await passwordRules(
+      browserRequest('/api/auth/password/policy', { method: 'GET' }),
+      action('policy'),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual(policy);
+    expect(calls[0]?.headers.get('authorization')).toBeNull();
+  });
+
+  it('reads nothing else without a session', async () => {
+    const calls = stubBackend({});
+    const response = await passwordRules(
+      browserRequest('/api/auth/password/token-info', { method: 'GET' }),
+      action('token-info'),
+    );
+    expect(response.status).toBe(404);
+    expect(calls).toHaveLength(0);
   });
 
   it('refuses other sites, unknown actions and bodies it cannot use', async () => {

@@ -119,6 +119,13 @@ export function SignInForm({ next, sessionExpired = false, idleMinutes }: SignIn
       case 'AUTH_ACCOUNT_DISABLED':
         setNotice({ tone: 'danger', title: t('signIn.disabledTitle'), body: t('signIn.disabledBody') });
         return;
+      case 'AUTH_TEMPORARY_PASSWORD_EXPIRED':
+        setNotice({
+          tone: 'danger',
+          title: t('temporaryPasswordExpired.title'),
+          body: t('temporaryPasswordExpired.body'),
+        });
+        return;
       case 'RATE_LIMITED':
         setNotice({ tone: 'danger', title: t('signIn.rateLimitedTitle'), body: t('signIn.rateLimitedBody') });
         return;

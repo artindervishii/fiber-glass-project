@@ -26,6 +26,7 @@ import { breakpoints } from '@/theme/tokens';
 import { useTeamOptions } from '../teams/api';
 import { useDurationFormat } from '../working-hours/format';
 import { ActivateDialog, DeactivateDialog } from './AccountDialogs';
+import { SetupStateMark } from './AccountSetup';
 import {
   EMPLOYEE_SORT_FIELDS,
   type EmployeeSortField,
@@ -213,7 +214,12 @@ function Directory() {
       helper.display({
         id: 'status',
         header: t('columns.status'),
-        cell: ({ row }) => <StatusBadge status={row.original.active ? 'ACTIVE' : 'INACTIVE'} />,
+        cell: ({ row }) => {
+          const { active, setupState } = row.original;
+          // An active employee who has not chosen a password yet shows how far their account is set up.
+          if (active && setupState && setupState !== 'ACTIVE') return <SetupStateMark state={setupState} />;
+          return <StatusBadge status={active ? 'ACTIVE' : 'INACTIVE'} />;
+        },
       }),
       ...(canSeeAttendance
         ? [

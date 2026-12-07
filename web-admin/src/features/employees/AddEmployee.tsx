@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Button } from '@/components/button/Button';
 import { Avatar } from '@/components/data/Avatar';
@@ -23,13 +23,17 @@ import { useCan } from '@/lib/auth/AccessProvider';
 import { useTeamOptions } from '../teams/api';
 import { hoursMinutes, useDayFormat } from '../working-hours/format';
 import { type EmployeeCreated, useCreateEmployee, useRoles, useWorkSchedules } from './api';
+import { policyLimits, usePasswordPolicy, usePasswordText } from '@/features/auth/passwordPolicy';
+import { TemporaryPasswordChoice } from './AccountSetup';
 import {
+  addEmployeeSchema,
   createBody,
   EMPLOYEE_FORM_FIELDS,
   EMPTY_EMPLOYEE_FORM,
   type EmployeeFormValues,
-  employeeFormSchema,
   LANGUAGES,
+  onboardingOf,
+  setsOwnPassword,
 } from './employeeForm';
 import { EmployeeCreatedView } from './EmployeeCreatedView';
 import { useRoleDescription, useRoleName } from './useEmployeeText';
@@ -81,17 +85,28 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
   const teams = useTeamOptions();
   const schedules = useWorkSchedules();
   const roles = useRoles();
+  const policy = usePasswordPolicy();
+  const limits = useMemo(() => policyLimits(policy.data), [policy.data]);
+  const password = usePasswordText(limits);
   const [failure, setFailure] = useState<unknown>();
 
+  const schema = useMemo(() => addEmployeeSchema(limits), [limits]);
   const form = useForm<EmployeeFormValues>({
-    resolver: zodResolver(employeeFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: EMPTY_EMPLOYEE_FORM,
     mode: 'onTouched',
   });
-  const { register, control, handleSubmit, setError, formState } = form;
+  const { register, control, handleSubmit, setError, clearErrors, formState } = form;
   const values = useWatch({ control });
   const hasEmail = Boolean(values.email?.trim());
-  const invite = hasEmail && values.onboarding === 'INVITATION';
+  const invite =
+    onboardingOf({ email: values.email ?? '', onboarding: values.onboarding ?? 'INVITATION' }) ===
+    'INVITATION';
+  const ownPassword = setsOwnPassword({
+    email: values.email ?? '',
+    onboarding: values.onboarding ?? 'INVITATION',
+    passwordMode: values.passwordMode ?? 'GENERATE',
+  });
 
   const message = (field: keyof EmployeeFormValues) => {
     const error = formState.errors[field];
@@ -100,23 +115,37 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
     if ((field === 'employeeNumber' || field === 'email') && error.message === 'NOT_ALLOWED') {
       return t(`taken.${field}`);
     }
-    return fieldMessage((error.message as FieldErrorCode | undefined) ?? undefined);
+    const code = (error.message as FieldErrorCode | undefined) ?? undefined;
+    if (field === 'temporaryPassword' && code) return password.forCode(code);
+    return fieldMessage(code);
   };
 
   const submit = handleSubmit((form) => {
     setFailure(undefined);
     create.mutate(createBody(form), {
-      onSuccess: onCreated,
+      onSuccess: (created) => {
+        // The answer may hold the generated password: keep it only in the next view's state.
+        create.reset();
+        onCreated(created);
+      },
       onError: (error) => {
-        const taken = (field: string) =>
-          error instanceof ApiError &&
-          error.fieldErrors.some((f) => f.field === field && f.code === 'NOT_ALLOWED');
-        if (taken('employeeNumber'))
-          setError('employeeNumber', { type: 'server', message: t('taken.employeeNumber') });
-        if (taken('email')) setError('email', { type: 'server', message: t('taken.email') });
+        const fieldError = (field: string, code?: FieldErrorCode) =>
+          error instanceof ApiError
+            ? error.fieldErrors.find((f) => f.field === field && (code === undefined || f.code === code))
+            : undefined;
+        // A taken employee number or email (CONFLICT, or VALIDATION_FAILED) lands on its field.
+        const takenNumber = Boolean(fieldError('employeeNumber', 'NOT_ALLOWED'));
+        const takenEmail = Boolean(fieldError('email', 'NOT_ALLOWED'));
+        if (takenNumber) setError('employeeNumber', { type: 'server', message: t('taken.employeeNumber') });
+        if (takenEmail) setError('email', { type: 'server', message: t('taken.email') });
+        const passwordError = fieldError('temporaryPassword');
+        if (passwordError) {
+          setError('temporaryPassword', { type: 'server', message: password.forCode(passwordError.code) });
+        }
         const matched =
-          taken('employeeNumber') ||
-          taken('email') ||
+          takenNumber ||
+          takenEmail ||
+          Boolean(passwordError) ||
           applyFieldErrors(error, setError, fieldMessage, EMPLOYEE_FORM_FIELDS);
         if (!matched) setFailure(error);
       },
@@ -322,17 +351,53 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
                     render={({ field }) => (
                       <RadioGroup
                         value={hasEmail ? field.value : 'ONE_TIME_PASSWORD'}
-                        onValueChange={field.onChange}
+                        onValueChange={(next) => {
+                          field.onChange(next);
+                          clearErrors('temporaryPassword');
+                        }}
                         options={[
-                          { value: 'INVITATION', label: t('onboardingInvite'), disabled: !hasEmail },
-                          { value: 'ONE_TIME_PASSWORD', label: t('onboardingPassword') },
+                          {
+                            value: 'INVITATION',
+                            label: t('onboardingInvite'),
+                            description: hasEmail ? t('onboardingInviteHint') : t('onboardingInviteNoEmail'),
+                            disabled: !hasEmail,
+                          },
+                          {
+                            value: 'ONE_TIME_PASSWORD',
+                            label: t('onboardingPassword'),
+                            description: t('onboardingPasswordHint'),
+                          },
                         ]}
                       />
                     )}
                   />
-                  <p className="fga-caption text-admin-text-tertiary">
-                    {hasEmail ? t('onboardingHint') : t('onboardingNoEmail')}
-                  </p>
+                  {invite ? null : (
+                    <div className="mt-4 ml-8 border-l border-admin-border-default py-4 pl-16">
+                      <Controller
+                        control={control}
+                        name="passwordMode"
+                        render={({ field: mode }) => (
+                          <Controller
+                            control={control}
+                            name="temporaryPassword"
+                            render={({ field: chosen }) => (
+                              <TemporaryPasswordChoice
+                                mode={mode.value}
+                                onModeChange={(next) => {
+                                  mode.onChange(next);
+                                  clearErrors('temporaryPassword');
+                                }}
+                                password={chosen.value}
+                                onPasswordChange={chosen.onChange}
+                                hint={password.hint}
+                                error={message('temporaryPassword')}
+                              />
+                            )}
+                          />
+                        )}
+                      />
+                    </div>
+                  )}
                 </fieldset>
               </div>
             </FormSection>
@@ -378,7 +443,9 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
               <ol className="flex flex-col gap-12">
                 {(invite
                   ? (['invite1', 'invite2', 'invite3'] as const)
-                  : (['password1', 'password2', 'password3'] as const)
+                  : ownPassword
+                    ? (['passwordOwn1', 'password2', 'password3'] as const)
+                    : (['password1', 'password2', 'password3'] as const)
                 ).map((step, index) => (
                   <li key={step} className="flex gap-12">
                     <span

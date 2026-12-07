@@ -26,6 +26,7 @@ type Mode = 'code' | 'recovery';
  */
 export function TwoStepForm({ next }: { next?: string }) {
   const t = useTranslations('auth.twoStep');
+  const tExpired = useTranslations('auth.temporaryPasswordExpired');
   const errorMessage = useErrorMessage();
   const fieldMessage = useFieldErrorMessage();
   const finish = useFinishSignIn(next);
@@ -67,6 +68,9 @@ export function TwoStepForm({ next }: { next?: string }) {
         return;
       case 'AUTH_ACCOUNT_DISABLED':
         setRestart({ tone: 'danger', title: t('disabledTitle'), body: t('disabledBody') });
+        return;
+      case 'AUTH_TEMPORARY_PASSWORD_EXPIRED':
+        setRestart({ tone: 'danger', title: tExpired('title'), body: tExpired('body') });
         return;
       case 'RATE_LIMITED':
         setNotice({ tone: 'danger', title: t('rateLimitedTitle'), body: t('rateLimitedBody') });

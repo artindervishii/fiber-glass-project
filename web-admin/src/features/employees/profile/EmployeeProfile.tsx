@@ -28,13 +28,12 @@ import { EditEmployeeDrawer } from './EditEmployeeDrawer';
 import { ProfileProvider } from './ProfileContext';
 import { activeProfileTab, PROFILE_TABS, type ProfileTab, profileTabHref, TAB_PERMISSIONS } from './tabs';
 
-/** The status shown next to an employee's name: inactive, invited (never signed in) or active. */
+/** The status shown next to an employee's name: inactive, invited (waiting for activation) or active. */
 export function employeeStatus(
   employee: Pick<Employee, 'active' | 'account'>,
 ): 'ACTIVE' | 'INACTIVE' | 'INVITED' {
   if (!employee.active) return 'INACTIVE';
-  const account = employee.account;
-  if (account && !account.lastLoginAt && account.invitation?.status === 'PENDING') return 'INVITED';
+  if (employee.account?.setupState === 'INVITATION_PENDING') return 'INVITED';
   return 'ACTIVE';
 }
 
@@ -190,7 +189,8 @@ function ProfileHeader({ employee, onEdit }: { employee: Employee; onEdit: () =>
               <Button size="large" icon={<Pencil strokeWidth={1.75} />} onClick={onEdit}>
                 {t('edit')}
               </Button>
-              {employee.active && employee.account ? (
+              {/* Before the employee has their own password, the account card offers a new temporary one. */}
+              {employee.active && employee.account?.setupState === 'ACTIVE' ? (
                 <Button
                   size="large"
                   icon={<KeyRound strokeWidth={1.75} />}

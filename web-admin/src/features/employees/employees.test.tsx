@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/render';
-import type { Employee, EmployeeCreated } from './api';
+import type { Employee, EmployeeCreated, Invitation } from './api';
 import { EmployeeCreatedView } from './EmployeeCreatedView';
 import { employeeStatus } from './profile/EmployeeProfile';
 
@@ -21,6 +21,14 @@ vi.mock('@/components/feedback/Toaster', async (importOriginal) => ({
 
 function reply(data: unknown, status = 200) {
   return { data, error: undefined, response: new Response(null, { status }) };
+}
+
+function problem(status: number, code: string) {
+  return {
+    data: undefined,
+    error: { type: 'about:blank', title: code, status, code, reference: 'ref-1' },
+    response: new Response(null, { status }),
+  };
 }
 
 const employee: Employee = {
@@ -42,13 +50,29 @@ const employee: Employee = {
   version: 0,
 };
 
-const invitation = {
-  status: 'PENDING' as const,
+const invitation: Invitation = {
+  status: 'PENDING',
   sentTo: 'ilir.berisha@example.com',
   sentAt: '2026-12-04T09:00:05Z',
   expiresAt: '2026-12-11T09:00:05Z',
   delivered: true,
+  deliveryStatus: 'SENT',
+  deliveryUpdatedAt: '2026-12-04T09:00:07Z',
 };
+
+const account = {
+  userId: 'u-31',
+  status: 'ACTIVE',
+  mfaEnabled: false,
+  mustChangePassword: true,
+  setupState: 'INVITATION_PENDING',
+} as const;
+
+/** The employee as the backend reads it back, with the given invitation. */
+const withInvitation = (next: Invitation): Employee => ({
+  ...employee,
+  account: { ...account, invitation: next },
+});
 
 function renderCreated(created: EmployeeCreated) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -62,42 +86,35 @@ function renderCreated(created: EmployeeCreated) {
 beforeEach(() => {
   backend.GET.mockReset();
   backend.POST.mockReset();
+  toasts.success.mockReset();
 });
 
 describe('the status next to an employee’s name', () => {
-  const account = { userId: 'u-31', status: 'ACTIVE', mfaEnabled: false, mustChangePassword: true } as const;
-
-  it('is invited until the invitation is accepted and they sign in', () => {
+  it('is invited while the activation link waits, whatever else the account says', () => {
     expect(employeeStatus({ active: true, account: { ...account, invitation } })).toBe('INVITED');
     expect(
-      employeeStatus({
-        active: true,
-        account: { ...account, invitation, lastLoginAt: '2026-12-05T06:00:00Z' },
-      }),
+      employeeStatus({ active: true, account: { ...account, setupState: 'INVITATION_EXPIRED', invitation } }),
     ).toBe('ACTIVE');
-    expect(
-      employeeStatus({
-        active: true,
-        account: { ...account, invitation: { ...invitation, status: 'EXPIRED' } },
-      }),
-    ).toBe('ACTIVE');
+    expect(employeeStatus({ active: true, account: { ...account, setupState: 'ACTIVE' } })).toBe('ACTIVE');
   });
 
-  it('is inactive once deactivated, whatever the account says', () => {
+  it('is inactive once deactivated', () => {
     expect(employeeStatus({ active: false, account: { ...account, invitation } })).toBe('INACTIVE');
   });
 });
 
 describe('after adding an employee', () => {
-  it('reports the emailed invitation and can send it again', async () => {
-    backend.POST.mockResolvedValue(reply({ ...invitation, sentAt: '2026-12-04T10:00:00Z' }));
+  it('reports the sent welcome email and can send it again', async () => {
+    backend.GET.mockResolvedValue(reply(withInvitation(invitation)));
+    const resent = { ...invitation, sentAt: '2026-12-04T10:00:00Z', deliveryStatus: 'PENDING' as const };
+    backend.POST.mockResolvedValue(reply(resent));
     const user = userEvent.setup();
     renderCreated({ employee, invitation });
 
     expect(screen.getByRole('heading', { name: 'Ilir Berisha was added' })).toBeInTheDocument();
-    expect(screen.getByText('Invitation sent')).toBeInTheDocument();
+    expect(screen.getByText('Welcome email sent')).toBeInTheDocument();
     expect(screen.getByText(/To ilir\.berisha@example\.com/)).toBeInTheDocument();
-    expect(screen.queryByText('One-time password')).not.toBeInTheDocument();
+    expect(screen.queryByText('Temporary password')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Resend invitation' }));
     await waitFor(() =>
@@ -105,36 +122,117 @@ describe('after adding an employee', () => {
     );
     expect(backend.POST).toHaveBeenCalledWith('/api/v1/employees/{employeeId}/invitation', {
       params: { path: { employeeId: 'e-31' } },
+      body: { delivery: 'EMAIL' },
     });
+    // The resend is newer than the employee read before it, so it is what the page shows now.
+    expect(await screen.findByText('Sending the welcome email…')).toBeInTheDocument();
   });
 
-  it('follows an invitation still on its way until the mail server has it', async () => {
-    const account = {
-      userId: 'u-31',
-      status: 'ACTIVE',
-      mfaEnabled: false,
-      mustChangePassword: true,
-    } as const;
-    backend.GET.mockResolvedValue(reply({ ...employee, account: { ...account, invitation } }));
-    renderCreated({ employee, invitation: { ...invitation, delivered: false } });
+  it('follows the welcome email while the server is still sending it', async () => {
+    backend.GET.mockResolvedValue(reply(withInvitation(invitation)));
+    renderCreated({ employee, invitation: { ...invitation, deliveryStatus: 'PENDING', delivered: false } });
 
-    expect(screen.getByText('Sending the invitation…')).toBeInTheDocument();
-    expect(screen.queryByText('The email has not left the server yet')).not.toBeInTheDocument();
-    expect(await screen.findByText('Invitation sent')).toBeInTheDocument();
+    expect(screen.getByText('Sending the welcome email…')).toBeInTheDocument();
+    expect(screen.getByText('The welcome email is on its way.')).toBeInTheDocument();
+    expect(await screen.findByText('Welcome email sent')).toBeInTheDocument();
     expect(backend.GET).toHaveBeenCalledWith('/api/v1/employees/{employeeId}', expect.anything());
   });
 
-  it('shows a one-time password once, with copy, when there is no email', async () => {
+  it('says when the welcome email could not be sent and offers a resend and a link', async () => {
+    const failed = { ...invitation, deliveryStatus: 'FAILED' as const, delivered: false };
+    backend.GET.mockResolvedValue(reply(withInvitation(failed)));
+    renderCreated({ employee, invitation: failed });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/The mail server didn't accept it/);
+    expect(
+      screen.getByText("The welcome email couldn't be sent. Resend it or copy the activation link."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Resend invitation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy activation link' })).toBeInTheDocument();
+  });
+
+  it('says when email is not set up on the server', async () => {
+    const notSent = { ...invitation, deliveryStatus: 'NOT_SENT' as const, delivered: false };
+    backend.GET.mockResolvedValue(reply(withInvitation(notSent)));
+    renderCreated({ employee, invitation: notSent });
+
+    expect(await screen.findAllByText("Email isn't set up on the server")).not.toHaveLength(0);
+    expect(screen.getByText(/Nothing was emailed/)).toBeInTheDocument();
+  });
+
+  it('shows a generated temporary password once, with copy and when it stops working', async () => {
+    backend.GET.mockResolvedValue(
+      reply({ ...employee, email: undefined, account: { ...account, setupState: 'TEMPORARY_PASSWORD' } }),
+    );
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, 'writeText');
-    renderCreated({ employee: { ...employee, email: undefined }, oneTimePassword: 'tide-lamp-92-fern' });
+    renderCreated({
+      employee: { ...employee, email: undefined },
+      oneTimePassword: 'tide-lamp-92-fern',
+      temporaryPasswordExpiresAt: '2026-12-07T09:00:00Z',
+    });
 
     expect(screen.getByText('Hand over the password')).toBeInTheDocument();
-    expect(screen.getByLabelText('One-time password')).toHaveTextContent('tide-lamp-92-fern');
+    expect(screen.getByText(/It works until 7 Dec 2026/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Temporary password')).toHaveTextContent('tide-lamp-92-fern');
     expect(screen.queryByRole('button', { name: 'Resend invitation' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy activation link' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Copy' }));
     expect(writeText).toHaveBeenCalledWith('tide-lamp-92-fern');
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+  });
+
+  it('says the own temporary password is to be handed over, without showing it', () => {
+    backend.GET.mockResolvedValue(reply(employee));
+    renderCreated({ employee, temporaryPasswordExpiresAt: '2026-12-07T09:00:00Z' });
+
+    expect(screen.getByText('Hand over the temporary password you set.')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Temporary password')).not.toBeInTheDocument();
+  });
+
+  it('creates an activation link on request and forgets it once closed', async () => {
+    backend.GET.mockResolvedValue(reply(withInvitation(invitation)));
+    const url = 'http://localhost:3100/invitation#token=abc123';
+    backend.POST.mockResolvedValue(
+      reply({ ...invitation, deliveryStatus: 'MANUAL', sentAt: '2026-12-04T11:00:00Z', activationUrl: url }),
+    );
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+    renderCreated({ employee, invitation });
+
+    await user.click(screen.getByRole('button', { name: 'Copy activation link' }));
+    const confirm = await screen.findByRole('dialog', {
+      name: 'Create an activation link for Ilir Berisha?',
+    });
+    expect(within(confirm).getByText('Any earlier activation link stops working.')).toBeInTheDocument();
+    await user.click(within(confirm).getByRole('button', { name: 'Create link' }));
+
+    expect(backend.POST).toHaveBeenCalledWith('/api/v1/employees/{employeeId}/invitation', {
+      params: { path: { employeeId: 'e-31' } },
+      body: { delivery: 'LINK' },
+    });
+    const done = await screen.findByRole('dialog', { name: 'Activation link' });
+    expect(within(done).getByLabelText('Activation link')).toHaveTextContent(url);
+    await user.click(within(done).getByRole('button', { name: 'Copy' }));
+    expect(writeText).toHaveBeenCalledWith(url);
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.queryByText(url)).not.toBeInTheDocument();
+  });
+
+  it('says when too many links were asked for', async () => {
+    backend.GET.mockResolvedValue(reply(withInvitation(invitation)));
+    backend.POST.mockResolvedValue(problem(429, 'RATE_LIMITED'));
+    const user = userEvent.setup();
+    renderCreated({ employee, invitation });
+
+    await user.click(screen.getByRole('button', { name: 'Copy activation link' }));
+    const confirm = await screen.findByRole('dialog');
+    await user.click(within(confirm).getByRole('button', { name: 'Create link' }));
+    expect(
+      await within(confirm).findByText('Too many links for this account in the last hour. Try again later.'),
+    ).toBeInTheDocument();
   });
 });
