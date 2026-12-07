@@ -76,6 +76,12 @@
     "body": "Miratimet dhe kujtesat të arrijnë edhe kur aplikacioni është i mbyllur.",
     "action": "Aktivizo"
   },
+  "firstOpen": {
+    "title": "Të aktivizohen njoftimet?",
+    "body": "Mëso menjëherë kur vendoset për lejen ose për një korrigjim të orarit, lexo njoftimet nga zyra dhe merr kujtesa për pushimet.",
+    "allow": "Aktivizo",
+    "notNow": "Jo tani"
+  },
   "priority": {
     "IMPORTANT": "E rëndësishme",
     "URGENT": "Urgjente"

@@ -121,6 +121,8 @@ Where the drawings and the rules disagree, this is what we build. Policy values 
 - **Login attempts.** `AUTH_INVALID_CREDENTIALS` may carry an optional `remainingAttempts` (shown as "3 attempts left" when 3 or fewer remain). Failures are counted per normalised login whether or not the account exists, so responses don't reveal which accounts exist.
 - **Sick certificate deadline.** `certificateDueOn` = the Nth working day after the sick leave ends (policy `sickCertificateDueWorkingDays`, default 1). It is shown in the app; nothing changes automatically when it passes.
 - **Notification Undo.** `POST /me/notifications/{id}/unread` → 204 undoes "mark as read".
+- **Notification question at first sign-in** (user decision 2026-12-07). Right after a user's first sign-in on a device, the app explains once what notifications bring and, on "Turn on", shows the system dialog. "Not now" is respected: the question isn't repeated, and the soft prompts after sending a request remain the way back.
+- **Tab transitions** (user decision 2026-12-07). Tabs fade with a small shift in 200 ms instead of switching instantly, and the tab indicator slides along; screens opened on top slide in 250 ms. With reduce motion they only dissolve.
 - **Announcements in the app** (user decision 2026-12-04). The mobile design draws none of these, so they are built from existing components and tokens:
   - the priority chip;
   - Important announcements pinned for 24 h;

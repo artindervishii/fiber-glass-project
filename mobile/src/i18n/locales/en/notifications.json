@@ -76,6 +76,12 @@
     "body": "Approvals and reminders reach you even when the app is closed.",
     "action": "Turn on"
   },
+  "firstOpen": {
+    "title": "Turn on notifications?",
+    "body": "Find out as soon as your leave or a time correction is decided, read announcements from the office and get break reminders.",
+    "allow": "Turn on",
+    "notNow": "Not now"
+  },
   "priority": {
     "IMPORTANT": "Important",
     "URGENT": "Urgent"

@@ -1,10 +1,10 @@
 import { Stack } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { useTheme } from '@/theme';
+import { motion, useTheme } from '@/theme';
 
 /**
- * Stack for a feature's route folder (`app/hours`, `app/leave`, `app/notifications`): no native header,
+ * Stack for a feature's route folder (`app/hours`, `app/leave`, `app/profile`, …): no native header,
  * app background, push left/right in 250 ms, a dissolve with reduce motion (handoff 4 "Motion").
  * Having a layout makes the folder one route the root layout can guard while signed out.
  */
@@ -17,7 +17,7 @@ export function FeatureStack() {
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.backgroundApp },
         animation: reduceMotion ? 'fade' : 'slide_from_right',
-        animationDuration: 250,
+        animationDuration: motion.push,
       }}
     />
   );

@@ -34,6 +34,7 @@ export {
   type TextVariant,
 } from './typography';
 export { fontAssets } from './fonts';
+export { motion, MOTION_CURVE } from './motion';
 
 /** Adds an alpha channel to a 6-digit token colour (e.g. a cyan halo at 18 %). */
 export function withAlpha(color: string, alpha: number): string {

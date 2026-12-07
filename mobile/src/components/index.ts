@@ -60,7 +60,8 @@ export {
 } from './States';
 export { StatusChip, type StatusChipProps, type StatusChipTone } from './StatusChip';
 export { StrandProgress, type StrandProgressProps } from './StrandProgress';
-export { TabBar, type TabKey } from './TabBar';
+export { TabBar, indicatorOffset, type TabKey } from './TabBar';
+export { tabTransition } from './tabTransition';
 export { Text, type TextProps } from './Text';
 export { TextField, type TextFieldProps } from './TextField';
 export {

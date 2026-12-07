@@ -1,12 +1,3 @@
-import { Stack } from 'expo-router';
+import { FeatureStack } from '@/features/hours/components/FeatureStack';
 
-import { useTheme } from '@/theme';
-
-export default function ProfileStackLayout() {
-  const theme = useTheme();
-  return (
-    <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.backgroundApp } }}
-    />
-  );
-}
+export default FeatureStack;

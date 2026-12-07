@@ -76,6 +76,12 @@
     "body": "Genehmigungen und Erinnerungen erreichen dich auch bei geschlossener App.",
     "action": "Einschalten"
   },
+  "firstOpen": {
+    "title": "Benachrichtigungen einschalten?",
+    "body": "Erfahre sofort, wenn über deinen Urlaub oder eine Zeitkorrektur entschieden ist, lies Mitteilungen aus dem Büro und erhalte Pausen-Erinnerungen.",
+    "allow": "Einschalten",
+    "notNow": "Nicht jetzt"
+  },
   "priority": {
     "IMPORTANT": "Wichtig",
     "URGENT": "Dringend"

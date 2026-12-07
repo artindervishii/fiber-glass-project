@@ -4,7 +4,6 @@ import { t } from 'i18next';
 import { Platform } from 'react-native';
 
 import { formatDuration, formatTime } from '@/i18n/format';
-import { readUserValue, writeUserValue } from '@/offline/snapshot';
 
 import type { DerivedAttendance, LiveTotals } from './derive';
 import type { Reminder, ReminderKind } from './flags';
@@ -26,7 +25,6 @@ export const ACTION_BREAK = 'ATTENDANCE_BREAK';
 export const ACTION_RESUME = 'ATTENDANCE_RESUME';
 export const ACTION_STOP = 'ATTENDANCE_STOP';
 const REMINDER_KINDS: ReminderKind[] = ['breakDue', 'longBreakDue', 'nearLimit', 'limitCheck'];
-const ASKED_KEY = 'notifications.askedAtFirstStart';
 
 /**
  * Data on every local notification of this feature. `source` and `presentation` are the contract with
@@ -110,23 +108,11 @@ async function notificationsAllowed(): Promise<boolean> {
   return granted;
 }
 
-/**
- * At the first Start Work: true when the app should explain and ask (never asked, system still
- * allows asking). Marks the question as asked so it comes once.
- */
-export async function shouldAskForNotifications(userId: string): Promise<boolean> {
-  if (readUserValue(userId, ASKED_KEY)) return false;
-  const permission = await Notifications.getPermissionsAsync();
-  if (permission.granted || !permission.canAskAgain) {
-    writeUserValue(userId, ASKED_KEY, '1');
-    return false;
-  }
-  return true;
-}
-
-export function markNotificationQuestionAnswered(userId: string): void {
-  writeUserValue(userId, ASKED_KEY, '1');
-}
+/** At the first Start Work the same once-per-user question as right after the first sign-in. */
+export {
+  markNotificationQuestionAnswered,
+  shouldAskForNotifications,
+} from '@/features/notifications/askOnce';
 
 function reminderContent(reminder: Reminder, userId: string): Notifications.NotificationContentInput {
   const data: AttendanceNotificationData = {

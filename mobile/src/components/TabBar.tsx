@@ -1,10 +1,18 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Calendar, Clock, House, User } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme, withWeight } from '@/theme';
+import { motion, MOTION_CURVE, useTheme, withWeight } from '@/theme';
 
 import { haptics } from './haptics';
 import { Icon, type LucideIcon } from './icons';
@@ -31,14 +39,47 @@ function isTabKey(name: string): name is TabKey {
 }
 
 /**
+ * Left edge of the indicator under tab `index` of `count` equal tabs, centred in the tab. `width` is the
+ * bar's width and `padding` its horizontal padding on each side.
+ */
+export function indicatorOffset(width: number, padding: number, count: number, index: number): number {
+  const tabWidth = (width - 2 * padding) / count;
+  return padding + index * tabWidth + (tabWidth - INDICATOR_WIDTH) / 2;
+}
+
+/**
  * Bottom navigation: 56 px plus the bottom inset on the card surface. The active tab shows its icon and
  * label in the ink colour, the label at 600, and a short accent indicator on the top edge, so the state
- * never rests on colour alone. Tabs switch instantly.
+ * never rests on colour alone. The indicator slides to the new tab in 200 ms; with reduce motion it moves
+ * at once. It is one view that only moves (never recoloured): on Android, recolouring a rounded view on a
+ * tab switch drew it with square corners.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const [width, setWidth] = useState(0);
+
+  const tabs = state.routes.filter((route) => isTabKey(route.name));
+  const focusedKey = state.routes[state.index]?.key;
+  const focusedIndex = tabs.findIndex((route) => route.key === focusedKey);
+  const target =
+    width > 0 && focusedIndex >= 0 ? indicatorOffset(width, theme.space[8], tabs.length, focusedIndex) : null;
+
+  const indicatorX = useSharedValue(target ?? 0);
+  const placed = useRef(false);
+  useEffect(() => {
+    if (target === null) return;
+    if (!placed.current || reduceMotion) {
+      // First placement (and reduce motion): no slide in from the left edge.
+      placed.current = true;
+      indicatorX.set(target);
+      return;
+    }
+    indicatorX.set(withTiming(target, { duration: motion.standard, easing: Easing.bezier(...MOTION_CURVE) }));
+  }, [target, reduceMotion, indicatorX]);
+  const indicatorStyle = useAnimatedStyle(() => ({ transform: [{ translateX: indicatorX.get() }] }));
 
   return (
     <View
@@ -53,7 +94,20 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
         },
       ]}
       accessibilityRole="tablist"
+      testID="tab-bar"
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
+      {target !== null ? (
+        <Animated.View
+          testID="tab-indicator"
+          pointerEvents="none"
+          style={[
+            styles.indicator,
+            { backgroundColor: theme.colors.accentDefault, borderRadius: INDICATOR_HEIGHT / 2 },
+            indicatorStyle,
+          ]}
+        />
+      ) : null}
       {state.routes.map((route, index) => {
         if (!isTabKey(route.name)) return null;
         const tab = TABS[route.name];
@@ -77,17 +131,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
             style={[styles.tab, { gap: theme.space[2], minHeight: theme.size.tabBar }]}
           >
-            {focused ? (
-              // Mounted only on the focused tab: on Android, recolouring a rounded view on a tab switch
-              // drew it with square corners.
-              <View
-                testID={`tab-${route.name}-indicator`}
-                style={[
-                  styles.indicator,
-                  { backgroundColor: theme.colors.accentDefault, borderRadius: INDICATOR_HEIGHT / 2 },
-                ]}
-              />
-            ) : null}
             <View>
               <Icon
                 icon={tab.icon}
@@ -133,7 +176,7 @@ const styles = StyleSheet.create({
   indicator: {
     position: 'absolute',
     top: -1,
-    alignSelf: 'center',
+    left: 0,
     width: INDICATOR_WIDTH,
     height: INDICATOR_HEIGHT,
   },

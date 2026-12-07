@@ -7,7 +7,8 @@ import { usePushPermission } from './usePushPermission';
 
 /**
  * Soft prompt before the system dialog, shown where a notification is clearly useful (after sending a
- * request) and only while the system would still ask. Never shown on app open.
+ * request) and only while the system would still ask. The one question on app open is
+ * `NotificationFirstOpenPrompt`; this banner is the way back after "Not now".
  */
 export function PushSoftPrompt({ context }: { context: 'leave' | 'correction' | 'centre' }) {
   const { t } = useTranslation('notifications');

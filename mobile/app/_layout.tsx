@@ -17,7 +17,7 @@ import { registerProfileCleanup } from '@/features/profile/api';
 import { registerWorkRecordsCleanup } from '@/features/site-reports/cleanup';
 import { i18next, initI18n } from '@/i18n';
 import { SyncBoundary } from '@/offline/SyncBoundary';
-import { fontAssets, hydrateThemePreference, ThemeProvider, useTheme } from '@/theme';
+import { fontAssets, hydrateThemePreference, motion, ThemeProvider, useTheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -75,7 +75,7 @@ function RootNavigator() {
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.backgroundApp },
         animation: reduceMotion ? 'fade' : 'slide_from_right',
-        animationDuration: 250,
+        animationDuration: motion.push,
       }}
     >
       <Stack.Protected guard={signedIn}>

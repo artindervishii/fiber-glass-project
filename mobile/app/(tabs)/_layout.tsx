@@ -1,16 +1,18 @@
 import { Tabs } from 'expo-router/js-tabs';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import { TabBar } from '@/components';
+import { TabBar, tabTransition } from '@/components';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const theme = useTheme();
+  const reduceMotion = useReducedMotion();
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        animation: 'none',
+        ...tabTransition(reduceMotion),
         sceneStyle: { backgroundColor: theme.colors.backgroundApp },
       }}
     >
