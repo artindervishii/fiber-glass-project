@@ -15,6 +15,7 @@ import { UnlockOverlay } from '@/features/auth/UnlockOverlay';
 import { NotificationsBoundary } from '@/features/notifications/NotificationsBoundary';
 import { registerProfileCleanup } from '@/features/profile/api';
 import { registerWorkRecordsCleanup } from '@/features/site-reports/cleanup';
+import { prepareSplash, SplashA11yGate, SplashHost } from '@/features/splash';
 import { i18next, initI18n } from '@/i18n';
 import { SyncBoundary } from '@/offline/SyncBoundary';
 import { fontAssets, hydrateThemePreference, motion, ThemeProvider, useTheme } from '@/theme';
@@ -25,6 +26,7 @@ void SplashScreen.preventAutoHideAsync();
 hydrateThemePreference();
 initI18n();
 wireQueryManagers();
+prepareSplash();
 
 registerProfileCleanup();
 registerWorkRecordsCleanup();
@@ -114,26 +116,27 @@ export default function RootLayout() {
 
   const ready = (fontsLoaded || Boolean(fontError)) && status !== 'booting';
 
-  useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
-
-  if (!ready) return null;
-
+  // The splash plays from the first frame; the app mounts underneath once fonts and session are known, and
+  // the splash hides the launch frame and hands off to the first screen.
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <I18nextProvider i18n={i18next}>
           <ThemeProvider>
-            <QueryClientProvider client={queryClient}>
-              <SyncBoundary>
-                <NotificationsBoundary>
-                  <RootNavigator />
-                  <UnlockOverlay />
-                  <ToastHost />
-                </NotificationsBoundary>
-              </SyncBoundary>
-            </QueryClientProvider>
+            {ready ? (
+              <SplashA11yGate>
+                <QueryClientProvider client={queryClient}>
+                  <SyncBoundary>
+                    <NotificationsBoundary>
+                      <RootNavigator />
+                      <UnlockOverlay />
+                      <ToastHost />
+                    </NotificationsBoundary>
+                  </SyncBoundary>
+                </QueryClientProvider>
+              </SplashA11yGate>
+            ) : null}
+            <SplashHost appReady={ready} />
           </ThemeProvider>
         </I18nextProvider>
       </SafeAreaProvider>

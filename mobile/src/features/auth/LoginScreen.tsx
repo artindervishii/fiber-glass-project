@@ -37,6 +37,7 @@ import {
   useKeepFocusedInView,
   useKeyboard,
 } from '@/components';
+import { SIGN_IN_LOGO_SIZE, SplashReveal, SplashTarget, useSplashFinished } from '@/features/splash';
 import { currentLanguage } from '@/i18n';
 import { MOTION_CURVE, useTheme } from '@/theme';
 
@@ -67,7 +68,9 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
   const { control, login, errors, submitting, serverError, clearServerError, submit } = useLoginForm(
     unlocking ? (sessionUser?.employeeNumber ?? '') : '',
   );
-  const biometric = useBiometricUnlock(unlocking);
+  // The start splash hands off to this screen; the biometric prompt and status bar wait until it has left.
+  const splashFinished = useSplashFinished();
+  const biometric = useBiometricUnlock(unlocking, splashFinished);
   const signedOutReason = useSessionStore((s) => s.signedOutReason);
   const who = sessionUser
     ? sessionUser.employeeNumber
@@ -181,7 +184,7 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.backgroundApp }]}>
-      <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
+      {splashFinished ? <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} /> : null}
       {/* keyboardVerticalOffset 0: this screen has no navigation header, so the view starts at the window's top. */}
       <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0} style={styles.root}>
         <ScrollView
@@ -201,29 +204,31 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
           bounces={false}
         >
           <View style={[styles.column, styles.grow, { paddingHorizontal: theme.size.screenMargin, gap }]}>
-            <Pressable
-              onPress={() => setLanguageOpen(true)}
-              disabled={submitting}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('common:language.title')}: ${t(`common:language.${currentLanguage()}`)}`}
-              testID="login-language"
-              style={({ pressed }) => [
-                styles.languageButton,
-                {
-                  minHeight: theme.size.touchMinimum,
-                  borderRadius: theme.radius.control,
-                  gap: theme.space[8],
-                  paddingHorizontal: theme.space[12],
-                  borderColor: theme.colors.borderDefault,
-                  backgroundColor: pressed ? theme.colors.surfacePressed : theme.colors.surfaceDefault,
-                  opacity: submitting ? 0 : 1,
-                },
-              ]}
-            >
-              <Icon icon={Globe} size={theme.size.iconMd} color={theme.colors.textSecondary} />
-              <Text variant="labelField">{t(`common:language.${currentLanguage()}`)}</Text>
-              <Icon icon={ChevronDown} size={theme.size.iconSm} color={theme.colors.textSecondary} />
-            </Pressable>
+            <SplashReveal track="signInHeader" style={styles.languageSlot}>
+              <Pressable
+                onPress={() => setLanguageOpen(true)}
+                disabled={submitting}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('common:language.title')}: ${t(`common:language.${currentLanguage()}`)}`}
+                testID="login-language"
+                style={({ pressed }) => [
+                  styles.languageButton,
+                  {
+                    minHeight: theme.size.touchMinimum,
+                    borderRadius: theme.radius.control,
+                    gap: theme.space[8],
+                    paddingHorizontal: theme.space[12],
+                    borderColor: theme.colors.borderDefault,
+                    backgroundColor: pressed ? theme.colors.surfacePressed : theme.colors.surfaceDefault,
+                    opacity: submitting ? 0 : 1,
+                  },
+                ]}
+              >
+                <Icon icon={Globe} size={theme.size.iconMd} color={theme.colors.textSecondary} />
+                <Text variant="labelField">{t(`common:language.${currentLanguage()}`)}</Text>
+                <Icon icon={ChevronDown} size={theme.size.iconSm} color={theme.colors.textSecondary} />
+              </Pressable>
+            </SplashReveal>
 
             <Animated.View
               style={[styles.hero, heroStyle]}
@@ -239,148 +244,159 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
                   if (height > 0 && (compact.get() === 0 || heroHeight.get() === 0)) heroHeight.set(height);
                 }}
               >
-                <Logo variant={theme.scheme === 'dark' ? 'onBrand' : 'onLight'} size={40} />
+                <SplashTarget id="signInLogo" style={styles.logo}>
+                  <Logo variant={theme.scheme === 'dark' ? 'onBrand' : 'onLight'} size={SIGN_IN_LOGO_SIZE} />
+                </SplashTarget>
+                <SplashReveal track="signInHeader">
+                  <Text variant="bodyDefault" color="textSecondary">
+                    {t('auth:tagline')}
+                  </Text>
+                </SplashReveal>
+              </View>
+            </Animated.View>
+
+            <SplashReveal track="signInContent" style={[styles.grow, { gap }]}>
+              <View style={{ gap: theme.space[4], marginTop: theme.space[24] }}>
+                <Text variant="headingH1" accessibilityRole="header">
+                  {t('auth:login.title')}
+                </Text>
                 <Text variant="bodyDefault" color="textSecondary">
-                  {t('auth:tagline')}
+                  {t('auth:login.subtitle')}
                 </Text>
               </View>
-            </Animated.View>
 
-            <View style={{ gap: theme.space[4], marginTop: theme.space[24] }}>
-              <Text variant="headingH1" accessibilityRole="header">
-                {t('auth:login.title')}
-              </Text>
-              <Text variant="bodyDefault" color="textSecondary">
-                {t('auth:login.subtitle')}
-              </Text>
-            </View>
+              {banner ? (
+                <InlineBanner
+                  tone={banner.tone}
+                  title={banner.title}
+                  body={banner.body}
+                  testID="login-error"
+                />
+              ) : null}
 
-            {banner ? (
-              <InlineBanner tone={banner.tone} title={banner.title} body={banner.body} testID="login-error" />
-            ) : null}
+              <View ref={keep.anchor('login')} collapsable={false}>
+                <Controller
+                  control={control}
+                  name="login"
+                  render={({ field }) => (
+                    <TextField
+                      label={t('auth:login.loginLabel')}
+                      placeholder={t('auth:login.loginPlaceholder')}
+                      leftIcon={User}
+                      value={field.value}
+                      onChangeText={(text) => {
+                        clearServerError();
+                        field.onChange(text);
+                      }}
+                      onFocus={() => keep.focus('login')}
+                      onBlur={() => {
+                        keep.blur('login');
+                        field.onBlur();
+                      }}
+                      error={fieldError(errors.login?.message as LoginFieldError | undefined)}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="username"
+                      textContentType="username"
+                      keyboardType="email-address"
+                      returnKeyType="next"
+                      submitBehavior="submit"
+                      onSubmitEditing={() => passwordRef.current?.focus()}
+                      disabled={submitting}
+                      testID="login-id"
+                    />
+                  )}
+                />
+              </View>
+              <View ref={keep.anchor('password')} collapsable={false}>
+                <Controller
+                  control={control}
+                  name="password"
+                  render={({ field }) => (
+                    <TextField
+                      ref={passwordRef}
+                      label={t('auth:login.passwordLabel')}
+                      placeholder={t('auth:login.passwordPlaceholder')}
+                      leftIcon={Lock}
+                      secure
+                      value={field.value}
+                      onChangeText={(text) => {
+                        clearServerError();
+                        field.onChange(text);
+                      }}
+                      onFocus={() => keep.focus('password')}
+                      onBlur={() => {
+                        keep.blur('password');
+                        field.onBlur();
+                      }}
+                      error={fieldError(errors.password?.message as LoginFieldError | undefined)}
+                      invalid={invalidCredentials}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="current-password"
+                      textContentType="password"
+                      returnKeyType="go"
+                      onSubmitEditing={() => void submit()}
+                      disabled={submitting}
+                      testID="login-password"
+                    />
+                  )}
+                />
+              </View>
 
-            <View ref={keep.anchor('login')} collapsable={false}>
-              <Controller
-                control={control}
-                name="login"
-                render={({ field }) => (
-                  <TextField
-                    label={t('auth:login.loginLabel')}
-                    placeholder={t('auth:login.loginPlaceholder')}
-                    leftIcon={User}
-                    value={field.value}
-                    onChangeText={(text) => {
-                      clearServerError();
-                      field.onChange(text);
-                    }}
-                    onFocus={() => keep.focus('login')}
-                    onBlur={() => {
-                      keep.blur('login');
-                      field.onBlur();
-                    }}
-                    error={fieldError(errors.login?.message as LoginFieldError | undefined)}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="username"
-                    textContentType="username"
-                    keyboardType="email-address"
-                    returnKeyType="next"
-                    submitBehavior="submit"
-                    onSubmitEditing={() => passwordRef.current?.focus()}
-                    disabled={submitting}
-                    testID="login-id"
-                  />
-                )}
-              />
-            </View>
-            <View ref={keep.anchor('password')} collapsable={false}>
-              <Controller
-                control={control}
-                name="password"
-                render={({ field }) => (
-                  <TextField
-                    ref={passwordRef}
-                    label={t('auth:login.passwordLabel')}
-                    placeholder={t('auth:login.passwordPlaceholder')}
-                    leftIcon={Lock}
-                    secure
-                    value={field.value}
-                    onChangeText={(text) => {
-                      clearServerError();
-                      field.onChange(text);
-                    }}
-                    onFocus={() => keep.focus('password')}
-                    onBlur={() => {
-                      keep.blur('password');
-                      field.onBlur();
-                    }}
-                    error={fieldError(errors.password?.message as LoginFieldError | undefined)}
-                    invalid={invalidCredentials}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="current-password"
-                    textContentType="password"
-                    returnKeyType="go"
-                    onSubmitEditing={() => void submit()}
-                    disabled={submitting}
-                    testID="login-password"
-                  />
-                )}
-              />
-            </View>
+              <Animated.View style={submitStyle}>
+                <AppButton
+                  label={t('auth:login.submit')}
+                  loadingLabel={t('auth:login.signingIn')}
+                  loading={submitting}
+                  onPress={() => {
+                    // The result (a banner at the top, or "Checking…") shows with the keyboard closed.
+                    Keyboard.dismiss();
+                    void submit();
+                  }}
+                  testID="login-submit"
+                />
+              </Animated.View>
+              {unlocking && biometric.kind !== 'none' ? (
+                <AppButton
+                  label={biometric.kind === 'face' ? t('auth:login.faceId') : t('auth:login.fingerprint')}
+                  icon={biometric.kind === 'face' ? ScanFace : Fingerprint}
+                  variant="secondary"
+                  disabled={submitting}
+                  onPress={biometric.start}
+                  testID="login-biometric"
+                />
+              ) : null}
 
-            <Animated.View style={submitStyle}>
-              <AppButton
-                label={t('auth:login.submit')}
-                loadingLabel={t('auth:login.signingIn')}
-                loading={submitting}
-                onPress={() => {
-                  // The result (a banner at the top, or "Checking…") shows with the keyboard closed.
-                  Keyboard.dismiss();
-                  void submit();
-                }}
-                testID="login-submit"
-              />
-            </Animated.View>
-            {unlocking && biometric.kind !== 'none' ? (
-              <AppButton
-                label={biometric.kind === 'face' ? t('auth:login.faceId') : t('auth:login.fingerprint')}
-                icon={biometric.kind === 'face' ? ScanFace : Fingerprint}
-                variant="secondary"
-                disabled={submitting}
-                onPress={biometric.start}
-                testID="login-biometric"
-              />
-            ) : null}
-
-            {submitting ? (
-              <Text
-                variant="labelCaption"
-                color="textTertiary"
-                align="center"
-                accessibilityLiveRegion="polite"
-                style={styles.bottom}
-              >
-                {t('auth:login.checking')}
-              </Text>
-            ) : (
-              <View style={[styles.bottom, { gap: theme.space[4] }]}>
-                <View ref={keep.anchor(KEEP_IN_VIEW_END)} collapsable={false}>
-                  <AppButton
-                    label={t('auth:login.forgotPassword')}
-                    variant="ghost"
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      setForgotOpen(true);
-                    }}
-                    testID="login-forgot"
-                  />
+              {submitting ? (
+                <Text
+                  variant="labelCaption"
+                  color="textTertiary"
+                  align="center"
+                  accessibilityLiveRegion="polite"
+                  style={styles.bottom}
+                >
+                  {t('auth:login.checking')}
+                </Text>
+              ) : (
+                <View style={[styles.bottom, { gap: theme.space[4] }]}>
+                  <View ref={keep.anchor(KEEP_IN_VIEW_END)} collapsable={false}>
+                    <AppButton
+                      label={t('auth:login.forgotPassword')}
+                      variant="ghost"
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        setForgotOpen(true);
+                      }}
+                      testID="login-forgot"
+                    />
+                  </View>
+                  <Text variant="labelCaption" color="textTertiary" align="center">
+                    {t('auth:login.accountsNote')}
+                  </Text>
                 </View>
-                <Text variant="labelCaption" color="textTertiary" align="center">
-                  {t('auth:login.accountsNote')}
-                </Text>
-              </View>
-            )}
+              )}
+            </SplashReveal>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -414,7 +430,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1 },
   column: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
+  languageSlot: { alignSelf: 'flex-end' },
   languageButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', borderWidth: 1 },
+  logo: { alignSelf: 'flex-start' },
   grow: { flexGrow: 1 },
   hero: { overflow: 'hidden' },
   statusBar: { position: 'absolute', top: 0, left: 0, right: 0 },

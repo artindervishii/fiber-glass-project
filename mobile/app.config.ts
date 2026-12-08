@@ -1,9 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-// Brand colours used by native resources (splash, notification accent). They mirror
-// design/tokens.json (Background/App, Brand/Navy, Brand/Fiber Cyan); app code reads tokens instead.
-const SPLASH_LIGHT = '#0B1426';
-const SPLASH_DARK = '#0B1120';
+// Brand colours used by native resources (launch frame, icon, notification accent). They mirror
+// src/theme/tokens.ts (brandNavy, brandFiberCyan); app code reads tokens instead.
+const BRAND_NAVY = '#0B1426';
 const NOTIFICATION_ACCENT = '#00C2E8';
 
 const APP_ID = 'com.fiberglassaa.app';
@@ -27,7 +26,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: APP_ID,
     adaptiveIcon: {
-      backgroundColor: SPLASH_LIGHT,
+      backgroundColor: BRAND_NAVY,
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -59,14 +58,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // timeout (src/api/client.ts). Generous enough for a weak signal on site: a lost handshake packet
     // is resent after 1 s and 3 s, and the query layer tries a failed connection once more.
     ['./plugins/withConnectTimeout', { connectTimeoutMs: 6_000 }],
+    // The OS launch frame: navy with the splash's cyan centre light at the window's centre, the same in
+    // light and dark, so the animated splash (src/features/splash) starts on an identical first frame.
+    // The image is a 100 pt square; its dot has the centre light's radius (assets/splash/launch-dot.png).
     [
       'expo-splash-screen',
       {
-        image: './assets/splash-icon.png',
-        imageWidth: 160,
+        image: './assets/splash/launch-dot.png',
+        imageWidth: 100,
         resizeMode: 'contain',
-        backgroundColor: SPLASH_LIGHT,
-        dark: { image: './assets/splash-icon.png', backgroundColor: SPLASH_DARK },
+        backgroundColor: BRAND_NAVY,
+        dark: { image: './assets/splash/launch-dot.png', backgroundColor: BRAND_NAVY },
       },
     ],
     [

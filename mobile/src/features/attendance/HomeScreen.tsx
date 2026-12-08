@@ -23,6 +23,7 @@ import { weekStartOf } from '@/features/hours/period';
 import { notificationKeys, UrgentAnnouncementBanner, useUnreadCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile/api';
 import { SiteReportHomeCard } from '@/features/site-reports/SiteReportHomeCard';
+import { SplashReveal, SplashTarget } from '@/features/splash';
 import {
   formatDuration,
   formatTime,
@@ -326,26 +327,36 @@ export function HomeScreen() {
         edges={['top']}
         testID="home-screen"
         header={
-          <View onLayout={fit.onHeaderLayout} testID="home-header">
+          <SplashReveal track="homeGreeting" onLayout={fit.onHeaderLayout} testID="home-header">
             <HomeHeader
               date={formatWeekdayDate(nowMs)}
               greeting={greeting}
               unreadCount={unread.data ?? 0}
               onBellPress={() => router.push('/notifications')}
             />
-          </View>
+          </SplashReveal>
         }
         footer={
           footer ? (
-            <View onLayout={fit.onFooterLayout} style={{ gap: fit.footerGap }} testID="home-footer">
+            <SplashReveal
+              track="homeFooter"
+              onLayout={fit.onFooterLayout}
+              style={{ gap: fit.footerGap }}
+              testID="home-footer"
+            >
               {footer}
-            </View>
+            </SplashReveal>
           ) : undefined
         }
         footerMode={fit.pinned ? 'pinned' : 'inline'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View onLayout={fit.onContentLayout} style={{ gap: theme.space[16] }} testID="home-content">
+        <SplashReveal
+          track="homeContent"
+          onLayout={fit.onContentLayout}
+          style={{ gap: theme.space[16] }}
+          testID="home-content"
+        >
           <UrgentAnnouncementBanner />
           {issue ? (
             <MissedClockOutCard
@@ -373,18 +384,21 @@ export function HomeScreen() {
               action={{ label: t('statusError.retry'), onPress: () => void statusQuery.refetch() }}
             />
           ) : null}
-          {heroLoading ? (
-            <HomeHeroSkeleton />
-          ) : (
-            <HomeHero
-              model={model}
-              starting={flow.starting}
-              jobSite={jobSite}
-              jobSiteFromCache={!model.online}
-              onChangeJobSite={() => flow.setSheet({ kind: 'sites' })}
-              onOpenSync={() => router.push('/sync')}
-            />
-          )}
+          {/* The start splash's navy surface contracts onto the hero card. */}
+          <SplashTarget id="homeHero">
+            {heroLoading ? (
+              <HomeHeroSkeleton />
+            ) : (
+              <HomeHero
+                model={model}
+                starting={flow.starting}
+                jobSite={jobSite}
+                jobSiteFromCache={!model.online}
+                onChangeJobSite={() => flow.setSheet({ kind: 'sites' })}
+                onOpenSync={() => router.push('/sync')}
+              />
+            )}
+          </SplashTarget>
           {flags.flags.has('BREAK_DUE') && rules ? (
             <InlineBanner
               tone="warning"
@@ -429,7 +443,7 @@ export function HomeScreen() {
           ) : null}
           <SiteReportHomeCard sessionJobSite={derived.session?.jobSite} timeZone={timeZone} />
           {completedActions}
-        </View>
+        </SplashReveal>
 
         <WorkStartedSheet
           visible={sheet?.kind === 'started'}
