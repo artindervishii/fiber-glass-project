@@ -536,6 +536,92 @@ describe('Home states', () => {
   });
 });
 
+describe('Home week after midnight', () => {
+  /** Week of Monday 7 December as the server reports it while a session from Monday evening is still open. */
+  function overnightWeek(mondayMinutes: number): AttendanceStatus['week'] {
+    return {
+      isoWeek: 50,
+      isoYear: 2026,
+      targetMinutes: 2400,
+      workedMinutes: mondayMinutes,
+      creditedMinutes: 0,
+      days: [
+        { date: '2026-12-07', kind: 'RECORDED', workedMinutes: mondayMinutes, creditedMinutes: 0 },
+        { date: '2026-12-08', kind: 'TODAY', workedMinutes: 0, creditedMinutes: 0 },
+        { date: '2026-12-09', kind: 'FUTURE', workedMinutes: 0, creditedMinutes: 0 },
+        { date: '2026-12-10', kind: 'FUTURE', workedMinutes: 0, creditedMinutes: 0 },
+        { date: '2026-12-11', kind: 'FUTURE', workedMinutes: 0, creditedMinutes: 0 },
+        { date: '2026-12-12', kind: 'OFF', workedMinutes: 0, creditedMinutes: 0 },
+        { date: '2026-12-13', kind: 'OFF', workedMinutes: 0, creditedMinutes: 0 },
+      ],
+    };
+  }
+
+  /** Started Monday 20:33 Berlin with a break from 21:00 to 23:00 (the case seen on the emulator). */
+  const NIGHT_SESSION: AttendanceStatus['session'] = {
+    id: 'night',
+    startedAt: '2026-12-07T19:33:00Z',
+    breaks: [{ startedAt: '2026-12-07T20:00:00Z', endedAt: '2026-12-07T22:00:00Z' }],
+  };
+
+  it('an open session from Monday evening counts on Monday only, not again on Tuesday', async () => {
+    // Now Tuesday 00:51 Berlin: 2:18 worked, all of it Monday's.
+    at('2026-12-07T23:51:00Z');
+    setup(
+      workingSnapshot('2026-12-07T23:51:00Z', {
+        session: NIGHT_SESSION,
+        today: { date: '2026-12-07', workedMinutes: 138, breakMinutes: 120, targetMinutes: 480 },
+        week: overnightWeek(138),
+      }),
+    );
+    await renderHome();
+    const week = within(screen.getByTestId('home-week'));
+    expect(week.getByLabelText('Mo, 2:18 hours')).toBeTruthy();
+    expect(week.getByLabelText('Tu, Today')).toBeTruthy();
+    expect(week.getAllByText('2:18')).toHaveLength(2); // Monday and the week total, not 4:36
+
+    // The live minutes keep going to Monday.
+    await act(async () => {
+      jest.advanceTimersByTime(60_010);
+    });
+    expect(week.getByLabelText('Mo, 2:19 hours')).toBeTruthy();
+    expect(week.getByLabelText('Tu, Today')).toBeTruthy();
+  });
+
+  it('a session stopped after midnight on this phone (not sent yet) stays on Monday', async () => {
+    at('2026-12-08T00:10:00Z');
+    setOnline(false);
+    setup(
+      workingSnapshot('2026-12-07T23:51:00Z', {
+        session: NIGHT_SESSION,
+        today: { date: '2026-12-07', workedMinutes: 138, breakMinutes: 120, targetMinutes: 480 },
+        week: overnightWeek(138),
+      }),
+      [add('WORK_STOP', '2026-12-08T00:00:00Z')], // 01:00 Berlin
+    );
+    await renderHome();
+    const week = within(screen.getByTestId('home-week'));
+    expect(week.getByLabelText('Mo, 2:27 hours')).toBeTruthy();
+    expect(week.getByLabelText('Tu, Today')).toBeTruthy();
+  });
+
+  it('once the server has the stop, Monday keeps the whole session and Tuesday starts empty', async () => {
+    at('2026-12-08T06:10:00Z');
+    setup(
+      snapshotFixture({
+        serverTime: '2026-12-08T06:10:00Z',
+        today: { date: '2026-12-08', workedMinutes: 0, breakMinutes: 0, targetMinutes: 480 },
+        week: overnightWeek(147),
+      }),
+    );
+    await renderHome();
+    const week = within(screen.getByTestId('home-week'));
+    expect(week.getByLabelText('Mo, 2:27 hours')).toBeTruthy();
+    expect(week.getByLabelText('Tu, Today')).toBeTruthy();
+    expect(week.getAllByText('2:27')).toHaveLength(2);
+  });
+});
+
 describe('Home buttons on short screens', () => {
   async function layout(testID: string, height: number) {
     await fireEvent(screen.getByTestId(testID), 'layout', {

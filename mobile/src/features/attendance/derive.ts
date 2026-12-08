@@ -60,7 +60,10 @@ export interface DerivedAttendance {
   offsetMs: number;
   /** Today in the employee's time zone. */
   today: string;
-  /** The day the totals belong to: an open session's start day, otherwise today. */
+  /**
+   * The day the totals belong to: the open session's start day (also when the start is only on this phone),
+   * or the start day of a session this phone stopped after midnight; otherwise today.
+   */
   totalsDay: string;
   /** Events on this phone the server has not acknowledged. */
   unsentCount: number;
@@ -128,8 +131,32 @@ export interface DeriveInput {
 /**
  * What Home shows: the last server snapshot with this phone's unacknowledged events applied on top,
  * in `occurredAt` order. Invalid transitions are skipped here exactly as the server would reject them.
+ *
+ * A session counts toward the day it started, so the totals belong to the work day of the session that
+ * reached today: the open session's start day, or the start day of a session stopped on this phone after
+ * midnight (the server does not have the stop yet). Otherwise they are today's. The first pass assumes the
+ * server's day; when this phone's events say otherwise (a start that is only on this phone and ran past
+ * midnight), the events are applied again on top of that day.
  */
-export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveInput): DerivedAttendance {
+export function deriveAttendance(input: DeriveInput): DerivedAttendance {
+  const first = replay(input);
+  const workDay = workDayOf(first, input.timeZone);
+  return workDay === first.derived.totalsDay ? first.derived : replay(input, workDay).derived;
+}
+
+interface Replay {
+  derived: DerivedAttendance;
+  /** The last session this phone stopped (not acknowledged yet): its start day and its end. */
+  lastStop?: { date: string; endMs: number };
+}
+
+function workDayOf({ derived, lastStop }: Replay, timeZone: string): string {
+  if (derived.session) return derived.session.date;
+  if (lastStop && isoDateInZone(lastStop.endMs, timeZone) === derived.today) return lastStop.date;
+  return derived.today;
+}
+
+function replay({ snapshot, events, nowMs, timeZone }: DeriveInput, workDay?: string): Replay {
   const offsetMs = snapshot ? clockOffsetMs(snapshot) : 0;
   const status = snapshot?.status;
   const rules = status?.policy;
@@ -160,8 +187,9 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
   }
 
   // The server reports totals for the day an open session started (it may have crossed midnight).
-  const totalsDay = session?.date ?? today;
+  const totalsDay = workDay ?? session?.date ?? today;
   const snapshotIsToday = status?.today.date === totalsDay;
+  let lastStop: Replay['lastStop'];
 
   // Today's finished work as of the snapshot. `today.workedMinutes` includes the running session up
   // to `serverTime`; take that part out so the live timer is computed from timestamps.
@@ -254,7 +282,9 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
           if (open) open.endMs = Math.max(open.startMs, at);
           const kept = { ...session, breaks: session.breaks.filter((b) => keepBreak(b, minBreakSeconds)) };
           const totals = sessionTotals(kept, at);
-          if (kept.date === today || kept.date === totalsDay) {
+          lastStop = { date: kept.date, endMs: at };
+          // Only the totals day's sessions add up here; an earlier day's work is on that day.
+          if (kept.date === totalsDay) {
             completedWorkedSec += totals.workedSec;
             completedBreakSec += totals.breakSec;
             lastCompleted = {
@@ -310,7 +340,7 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     session.limitConfirmed = confirmedLocally || confirmedOnServer;
   }
 
-  return {
+  const derived: DerivedAttendance = {
     state,
     ...(session ? { session } : {}),
     completedWorkedSec,
@@ -326,12 +356,16 @@ export function deriveAttendance({ snapshot, events, nowMs, timeZone }: DeriveIn
     openIssues: status?.openIssues ?? [],
     ...(status?.suggestedJobSite ? { suggestedJobSite: status.suggestedJobSite } : {}),
   };
+  return { derived, ...(lastStop ? { lastStop } : {}) };
 }
 
 export interface LiveTotals {
   /** Server clock now (device clock + offset). */
   serverNowMs: number;
-  /** Today's work including the running session, seconds. */
+  /**
+   * Work of the totals day (`DerivedAttendance.totalsDay`) including the running session, seconds. After
+   * midnight that is still the open session's start day, not the calendar day.
+   */
   workedTodaySec: number;
   breakTodaySec: number;
   /**

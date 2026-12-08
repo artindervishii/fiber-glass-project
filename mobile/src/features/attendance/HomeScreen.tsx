@@ -308,7 +308,7 @@ export function HomeScreen() {
         <AppButton
           label={t('completed.viewDetails')}
           variant="ghost"
-          onPress={() => router.push({ pathname: '/hours/day/[date]', params: { date: derived.today } })}
+          onPress={() => router.push({ pathname: '/hours/day/[date]', params: { date: derived.totalsDay } })}
           testID="home-view-day"
         />
       )}

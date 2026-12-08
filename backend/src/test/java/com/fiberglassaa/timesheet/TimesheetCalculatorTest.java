@@ -224,6 +224,41 @@ class TimesheetCalculatorTest {
     }
 
     @Test
+    void anOpenSessionFromTheEveningCountsOnlyTowardItsStartDayAfterMidnight() {
+        // Started Monday 20:33 with a break from 21:00 to 23:00, still running on Tuesday at 00:51.
+        fullTimeWeek(LocalDate.of(2026, 12, 7));
+        open("2026-12-07T20:33", brk("2026-12-07T21:00", "2026-12-07T23:00"));
+
+        List<TimesheetCalculator.Day> days = TimesheetCalculator.days(input(LocalDate.of(2026, 12, 7),
+                LocalDate.of(2026, 12, 13), "2026-12-08", "2026-12-08T00:51", WEEKLY));
+
+        assertThat(days.get(0).workedMinutes()).isEqualTo(138);
+        assertThat(days.get(0).kind()).isEqualTo(DayKind.RECORDED);
+        assertThat(days.get(0).inProgress()).isTrue();
+        assertThat(days.get(0).sessions().getFirst().flags()).contains(SessionFlag.CROSSES_MIDNIGHT);
+        assertThat(days.get(1).workedMinutes()).isZero();
+        assertThat(days.get(1).kind()).isEqualTo(DayKind.TODAY);
+        assertThat(days.get(1).inProgress()).isFalse();
+        assertThat(days.get(1).sessions()).isEmpty();
+        assertThat(TimesheetCalculator.totals(days).workedMinutes()).isEqualTo(138);
+    }
+
+    @Test
+    void aSessionStoppedAfterMidnightCountsOnlyTowardItsStartDay() {
+        fullTimeWeek(LocalDate.of(2026, 12, 7));
+        stopped("2026-12-07T20:33", "2026-12-08T01:00", brk("2026-12-07T21:00", "2026-12-07T23:00"));
+
+        List<TimesheetCalculator.Day> days = TimesheetCalculator.days(input(LocalDate.of(2026, 12, 7),
+                LocalDate.of(2026, 12, 13), "2026-12-08", "2026-12-08T09:00", WEEKLY));
+
+        assertThat(days.get(0).workedMinutes()).isEqualTo(147);
+        assertThat(days.get(0).lastEndAt()).isEqualTo(at("2026-12-08T01:00"));
+        assertThat(days.get(1).workedMinutes()).isZero();
+        assertThat(days.get(1).firstStartAt()).isNull();
+        assertThat(TimesheetCalculator.totals(days).workedMinutes()).isEqualTo(147);
+    }
+
+    @Test
     void holidaysHaveNoTargetAndWorkOnThemIsOvertime() {
         LocalDate repentance = LocalDate.of(2026, 11, 18);
         targets.put(repentance, 0);
