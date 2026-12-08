@@ -10,7 +10,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
+  type LayoutChangeEvent,
   type TextInput,
 } from 'react-native';
 import Animated, {
@@ -44,6 +46,7 @@ import { MOTION_CURVE, useTheme } from '@/theme';
 import { BiometricDialog } from './components/BiometricDialog';
 import { ForgotPasswordSheet } from './components/ForgotPasswordSheet';
 import { LanguageSheet } from './components/LanguageSheet';
+import { SignInStrands } from './components/SignInStrands';
 import { useSessionStore } from './session';
 import { useBiometricUnlock } from './useBiometricUnlock';
 import { isValidLogin, useLoginForm, type LoginFieldError } from './useLoginForm';
@@ -124,6 +127,19 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
   });
   const submitStyle = useAnimatedStyle(() => ({ marginTop: submitMargin * (1 - compact.value) }));
 
+  // The fibre strands sit behind the logo and tagline, from the open layout: the logo's top and the form's top
+  // in the column. While the hero folds they fade out where they are.
+  const { width: windowWidth } = useWindowDimensions();
+  const [strandAnchors, setStrandAnchors] = useState({ logo: -1, form: -1 });
+  const anchorStrands = (key: 'logo' | 'form') => (event: LayoutChangeEvent) => {
+    if (keyboard.visible || compact.get() !== 0) return;
+    const { y } = event.nativeEvent.layout;
+    setStrandAnchors((anchors) => (anchors[key] === y ? anchors : { ...anchors, [key]: y }));
+  };
+  const strandFade = useAnimatedStyle(() => ({ opacity: 1 - compact.value }));
+  const columnTop = insets.top + theme.space[8];
+  const strandsPlaced = strandAnchors.logo >= 0 && strandAnchors.form > strandAnchors.logo;
+
   const fieldError = (key: LoginFieldError | undefined) => (key ? t(`auth:validation.${key}`) : undefined);
   const banner = loginBanner();
   const invalidCredentials = serverError?.code === 'AUTH_INVALID_CREDENTIALS';
@@ -203,6 +219,17 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
           showsVerticalScrollIndicator={false}
           bounces={false}
         >
+          {strandsPlaced ? (
+            <SplashReveal track="signInHeader" pointerEvents="none" style={styles.strands}>
+              <Animated.View style={strandFade}>
+                <SignInStrands
+                  width={windowWidth}
+                  logoTop={columnTop + strandAnchors.logo}
+                  bottom={columnTop + strandAnchors.form}
+                />
+              </Animated.View>
+            </SplashReveal>
+          ) : null}
           <View style={[styles.column, styles.grow, { paddingHorizontal: theme.size.screenMargin, gap }]}>
             <SplashReveal track="signInHeader" style={styles.languageSlot}>
               <Pressable
@@ -234,6 +261,7 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
               style={[styles.hero, heroStyle]}
               accessibilityElementsHidden={keyboard.visible}
               importantForAccessibility={keyboard.visible ? 'no-hide-descendants' : 'auto'}
+              onLayout={anchorStrands('logo')}
               testID="login-hero"
             >
               <View
@@ -255,7 +283,12 @@ export function LoginScreen({ mode = 'login' }: LoginScreenProps) {
               </View>
             </Animated.View>
 
-            <SplashReveal track="signInContent" style={[styles.grow, { gap }]}>
+            <SplashReveal
+              track="signInContent"
+              style={[styles.grow, { gap }]}
+              onLayout={anchorStrands('form')}
+              testID="login-form"
+            >
               <View style={{ gap: theme.space[4], marginTop: theme.space[24] }}>
                 <Text variant="headingH1" accessibilityRole="header">
                   {t('auth:login.title')}
@@ -435,6 +468,7 @@ const styles = StyleSheet.create({
   logo: { alignSelf: 'flex-start' },
   grow: { flexGrow: 1 },
   hero: { overflow: 'hidden' },
+  strands: { position: 'absolute', top: 0, left: 0 },
   statusBar: { position: 'absolute', top: 0, left: 0, right: 0 },
   // Spare height goes above the bottom block, so it rests at the bottom of a tall screen.
   bottom: { marginTop: 'auto' },

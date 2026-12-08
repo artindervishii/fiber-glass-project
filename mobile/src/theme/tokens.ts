@@ -93,6 +93,14 @@ export const palettes = {
     /** White of the logo on the splash's navy: the same in both themes (unlike textOnBrand). */
     brandWhite: '#FFFFFF',
 
+    // ---- Fibre strands behind the sign-in logo (design/assets/strand-login-header.svg). Drawn on navy as
+    // cyan 45 %, white 12 % and white 8 %; on the light screen navy and cyan take their place, as faint.
+    signInStrandLit: '#00C2E866',
+    signInStrandLine: '#0B14261A',
+    signInStrandFaint: '#0B142612',
+    /** The light resting on the lit strand. */
+    signInStrandDot: '#00C2E8',
+
     // ---- Text and details on a navy brand surface (sign-in screen, avatars)
     textOnBrand: '#FFFFFF',
     textOnBrandSecondary: '#C7D0DE',
@@ -169,6 +177,12 @@ export const palettes = {
     brandFiberCyan: '#00C2E8',
     brandSafetyOrange: '#FF8A00',
     brandWhite: '#FFFFFF',
+
+    // As drawn on the navy header.
+    signInStrandLit: '#00C2E873',
+    signInStrandLine: '#FFFFFF1F',
+    signInStrandFaint: '#FFFFFF14',
+    signInStrandDot: '#00C2E8',
 
     textOnBrand: '#E8EDF4',
     textOnBrandSecondary: '#C7D0DE',

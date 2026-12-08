@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { DeviceEventEmitter, Keyboard } from 'react-native';
+import { DeviceEventEmitter, Dimensions, Keyboard } from 'react-native';
 
 import { ApiError } from '@/api';
 import { installFetch, jsonResponse } from '@/api/__tests__/testServer';
@@ -118,6 +118,34 @@ describe('LoginScreen', () => {
       DeviceEventEmitter.emit('keyboardWillHide', { endCoordinates: { screenY: 640, height: 0 } });
     });
     expect(hidden()).toBe('auto');
+  });
+
+  it('draws the fibre strands behind the logo, untouchable and silent, and keeps them put while folded', async () => {
+    await renderScreen(<LoginScreen />);
+    const layout = (testID: string, y: number) =>
+      fireEvent(screen.getByTestId(testID, { includeHiddenElements: true }), 'layout', {
+        nativeEvent: { layout: { x: 0, y, width: 350, height: 100 } },
+      });
+    expect(screen.queryByTestId('sign-in-strands', { includeHiddenElements: true })).toBeNull();
+
+    await layout('login-hero', 88);
+    await layout('login-form', 182);
+    const strands = () => screen.getByTestId('sign-in-strands', { includeHiddenElements: true });
+    expect(strands().props).toMatchObject({
+      pointerEvents: 'none',
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+    });
+    // Test safe area top 50, plus the 8 px above the column: they end where the form begins.
+    const width = Dimensions.get('window').width;
+    expect(strands().props.style).toContainEqual({ width, height: 50 + 8 + 182 });
+
+    // With the keyboard open the form moves up; the strands fade where they are instead of following it.
+    await act(async () => {
+      DeviceEventEmitter.emit('keyboardWillShow', { endCoordinates: { screenY: 341, height: 299 } });
+    });
+    await layout('login-form', 120);
+    expect(strands().props.style).toContainEqual({ width, height: 50 + 8 + 182 });
   });
 
   it('closes the keyboard on "Sign in" so the result shows, with one tap', async () => {

@@ -5,11 +5,12 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@/components/__tests__/renderWithProviders';
-import { palettes } from '@/theme';
+import { buildTheme, palettes } from '@/theme';
 
 import { CLOCK_START } from '../clock';
 import { HOLD_OPEN, splashFrame } from '../frame';
 import { splashGeometry } from '../geometry';
+import { splashColors } from '../SplashHost';
 import { splashClock, splashTarget } from '../store';
 import { SplashOverlay, strandLayer, type SplashColors, type StrandLayer } from '../SplashOverlay';
 import { splashTimeline } from '../timeline';
@@ -30,7 +31,7 @@ const COLORS: SplashColors = {
   card: c.surfaceDefault,
   logoInk: c.brandNavy,
   logoCentre: c.accentDefault,
-  logoAccent: c.brandNavy,
+  logoAccent: c.brandSafetyOrange,
 };
 const LAYERS: StrandLayer[] = ['rest', 'lit', 'tail', 'tip'];
 const G = splashGeometry(390, 844);
@@ -67,13 +68,13 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-function renderOverlay() {
+function renderOverlay(colors: SplashColors = COLORS) {
   return renderWithProviders(
     <SplashOverlay
       G={G}
       T={T}
       dest="signIn"
-      colors={COLORS}
+      colors={colors}
       heroRadius={12}
       freezeAt={470}
       freezeInHandoff={-1}
@@ -122,3 +123,46 @@ it('starts the skip when the splash is tapped', async () => {
   expect(splashClock.value.skipping).toBe(true);
   expect(splashClock.value.t).toBe(300);
 });
+
+/** The six fibre cores in render order: animated circles with a radius and a fill (blooms have no fill). */
+function corePaints(): Props[] {
+  return screen.container
+    .queryAll((node) => node.type === 'RNSVGCircle')
+    .map((node) => animatedProps(node.unstable_fiber as Fiber | null))
+    .filter((props): props is Props => !!props && 'r' in props && 'fill' in props);
+}
+
+/** `#RRGGBB` or `rgba(r, g, b, a)` as [r, g, b]. */
+function rgb(color: unknown): number[] {
+  const text = String(color);
+  if (text.startsWith('#')) return (text.slice(1, 7).match(/../g) ?? []).map((pair) => parseInt(pair, 16));
+  return (text.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+}
+
+it.each(['light', 'dark'] as const)(
+  'keeps the accent core orange as it lands on the %s sign-in logo',
+  async (scheme) => {
+    const colors = splashColors(buildTheme(scheme));
+    const orange = rgb(palettes[scheme].brandSafetyOrange);
+    const accent = G.cores.findIndex((core) => core.accent);
+    // The sign-in logo, measured (without a target the splash dissolves instead of landing).
+    splashTarget.value = { x: 20, y: 112, w: 241, h: 44 };
+    const { exit0, exit1 } = splashFrame(
+      { G, T, dest: 'signIn', target: splashTarget.value, heroRadius: 12 },
+      { t: T.settle1, hold: 0, fallbackAt: -1 },
+    );
+    await renderOverlay(colors);
+
+    for (const t of [exit0, (exit0 + exit1) / 2, exit1]) {
+      await act(async () => {
+        splashClock.value = { ...CLOCK_START, started: true, t, hold: 0 };
+        jest.advanceTimersByTime(50);
+      });
+      const cores = corePaints();
+      expect(cores).toHaveLength(G.cores.length);
+      expect({ t, fill: rgb(cores[accent]!.fill) }).toEqual({ t, fill: orange });
+    }
+    // Landed: the other cores have taken the logo's ink, so the hand-off did recolour.
+    expect(rgb(corePaints()[accent === 0 ? 1 : 0]!.fill)).toEqual(rgb(colors.logoInk));
+  },
+);
