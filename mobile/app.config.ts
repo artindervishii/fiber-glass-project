@@ -54,6 +54,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-font',
     'expo-background-task',
     './plugins/withAndroidShortObjectPaths',
+    // Release builds shrink code with R8: keeps the constructor Room calls by reflection when WorkManager
+    // (expo-background-task) opens its database at app start. Without it the release app crashes at launch.
+    './plugins/withWorkManagerKeepRules',
     // A server that never answers the connection fails after this instead of the whole request
     // timeout (src/api/client.ts). Generous enough for a weak signal on site: a lost handshake packet
     // is resent after 1 s and 3 s, and the query layer tries a failed connection once more.
