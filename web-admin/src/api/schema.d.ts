@@ -381,7 +381,7 @@ export interface paths {
         put?: never;
         /**
          * Log in with employee number or email
-         * @description Errors: AUTH_INVALID_CREDENTIALS (with remainingAttempts when 3 or fewer remain), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After). clientType WEB with two-step sign-in on: 403 AUTH_MFA_REQUIRED with mfaChallengeToken and mfaChallengeExpiresAt; continue with POST /auth/mfa/verify. The app (MOBILE) never gets it.
+         * @description Errors: AUTH_INVALID_CREDENTIALS (with remainingAttempts when 3 or fewer remain), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, RATE_LIMITED (Retry-After), 403 AUTH_TEMPORARY_PASSWORD_EXPIRED (the right temporary password, but it ran out: the employee asks the administrator for a new one). mustChangePassword true: only POST /auth/password, /auth/refresh and /auth/logout work until the password is changed. clientType WEB with two-step sign-in on: 403 AUTH_MFA_REQUIRED with mfaChallengeToken and mfaChallengeExpiresAt; continue with POST /auth/mfa/verify. The app (MOBILE) never gets it.
          */
         post: operations["login"];
         delete?: never;
@@ -518,7 +518,7 @@ export interface paths {
         put?: never;
         /**
          * Finish a dashboard sign-in with the second step
-         * @description Takes the challenge token from AUTH_MFA_REQUIRED and an authenticator code or a recovery code; returns the tokens of the login. Errors: AUTH_MFA_INVALID (remainingAttempts when 3 or fewer remain; 0 means the sign-in has to start again with POST /auth/login), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, VALIDATION_FAILED.
+         * @description Takes the challenge token from AUTH_MFA_REQUIRED and an authenticator code or a recovery code; returns the tokens of the login. Errors: AUTH_MFA_INVALID (remainingAttempts when 3 or fewer remain; 0 means the sign-in has to start again with POST /auth/login), AUTH_ACCOUNT_LOCKED (Retry-After), AUTH_ACCOUNT_DISABLED, AUTH_TEMPORARY_PASSWORD_EXPIRED, VALIDATION_FAILED.
          */
         post: operations["verifyMfa"];
         delete?: never;
@@ -538,7 +538,7 @@ export interface paths {
         put?: never;
         /**
          * Change the own password
-         * @description Wrong current password: VALIDATION_FAILED with fieldErrors[currentPassword]. Revokes the user's other sessions. Call /auth/refresh afterwards for an access token without the forced change.
+         * @description Wrong current password: VALIDATION_FAILED with fieldErrors[currentPassword]. A new password that breaks the rules: fieldErrors[newPassword] TOO_SHORT, TOO_LONG, INVALID (easy to guess) or NOT_ALLOWED (same as the current one). An expired temporary password: 403 AUTH_TEMPORARY_PASSWORD_EXPIRED. Revokes the user's other sessions and emails a confirmation. Call /auth/refresh afterwards for an access token without the forced change.
          */
         post: operations["changePassword"];
         delete?: never;
@@ -558,9 +558,29 @@ export interface paths {
         put?: never;
         /**
          * Email a password-reset link
-         * @description Always 202, whether or not the login exists or has an email, so nothing is revealed. The link opens the dashboard's reset page and works once, for a short time. RATE_LIMITED (Retry-After) when one client asks too often.
+         * @description Always 202, whether or not the login exists or has an email, so nothing is revealed. The link opens the dashboard's reset page and works once, for resetLinkValidMinutes (GET /auth/password/policy). RATE_LIMITED (Retry-After) when one client asks too often; an account gets at most a few links an hour, silently.
          */
         post: operations["forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a new password must meet
+         * @description For every form that sets a password. Besides the length, a password must not be easy to guess (common passwords, one repeated character, keyboard runs, or the person's own name, employee number or email): VALIDATION_FAILED with fieldErrors code INVALID.
+         */
+        get: operations["getPasswordPolicy"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -578,7 +598,7 @@ export interface paths {
         put?: never;
         /**
          * Set a new password with an emailed link
-         * @description For password-reset and invitation links alike. Ends every session of the account and lifts a temporary lock; sign in afterwards. Errors: AUTH_RESET_TOKEN_INVALID, VALIDATION_FAILED.
+         * @description For password-reset and activation (invitation) links alike. Ends every session of the account, spends its other links and lifts a temporary lock; sign in afterwards. After a reset, the account's email address gets a confirmation. Errors: AUTH_RESET_TOKEN_INVALID, VALIDATION_FAILED with fieldErrors[newPassword] TOO_SHORT, TOO_LONG or INVALID (see GET /auth/password/policy).
          */
         post: operations["resetPassword"];
         delete?: never;
@@ -999,7 +1019,7 @@ export interface paths {
         put?: never;
         /**
          * Create an employee and login account
-         * @description onboarding ONE_TIME_PASSWORD (default) returns a one-time password once; INVITATION emails a set-password link instead (email required). Publishes EmployeeAccountCreated. Requires employees.manage.
+         * @description onboarding ONE_TIME_PASSWORD (default) gives the account a temporary password: generated and returned once as oneTimePassword, or the administrator's own temporaryPassword (never returned). It expires after the company's temporaryPasswordHours (temporaryPasswordExpiresAt) and must be changed at the first sign-in. INVITATION emails an activation link instead (email required; temporaryPassword NOT_ALLOWED). A temporaryPassword that breaks the rules (GET /auth/password/policy) is VALIDATION_FAILED with fieldErrors[temporaryPassword]. A taken employee number or email is CONFLICT with fieldErrors[employeeNumber|email] NOT_ALLOWED. Publishes EmployeeAccountCreated. Requires employees.manage.
          */
         post: operations["createEmployee"];
         delete?: never;
@@ -1120,8 +1140,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Send or resend the invitation email
-         * @description A new set-password link replaces any earlier one. Only for accounts that have not signed in yet (CONFLICT otherwise) and have an email (VALIDATION_FAILED otherwise). Requires employees.manage.
+         * Send, resend or copy the activation link
+         * @description A new activation (set-password) link replaces any earlier one, and an unused temporary password stops working. delivery EMAIL (default; also without a body) sends the welcome email (email required: VALIDATION_FAILED otherwise); LINK sends nothing and returns the link once as activationUrl. Only while the employee has not chosen a password (CONFLICT otherwise; reset it instead). RATE_LIMITED (Retry-After) after a few links within an hour. Requires employees.manage.
          */
         post: operations["sendEmployeeInvitation"];
         /**
@@ -1230,8 +1250,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reset an employee's password
-         * @description Returns a one-time password; the employee must change it at next login.
+         * Give an employee a new temporary password
+         * @description Without a body (or without temporaryPassword) a password is generated and returned once as oneTimePassword; with temporaryPassword the administrator's own is set and not returned. Either expires at expiresAt and must be changed at the next sign-in. Open links stop working and every session ends. If the employee had chosen their own password, their email address is told that an administrator reset it (never the password). Only SUPER_ADMIN may reset an administrator. Requires employees.manage.
          */
         post: operations["resetEmployeePassword"];
         delete?: never;
@@ -3491,7 +3511,7 @@ export interface components {
         };
         /** @description Login account of an employee. */
         AccountInfo: {
-            /** @description The latest invitation email, for accounts created or re-invited by invitation. */
+            /** @description The latest activation link, for accounts created or re-invited with one. */
             invitation?: components["schemas"]["InvitationResponse"];
             /** Format: date-time */
             lastLoginAt?: string;
@@ -3505,8 +3525,18 @@ export interface components {
             /** @description Two-step sign-in (authenticator app) is set up. */
             mfaEnabled: boolean;
             mustChangePassword: boolean;
+            /**
+             * @description How far the account is set up: whether the employee can sign in, and what to offer next.
+             * @enum {string}
+             */
+            setupState: "ACTIVE" | "INVITATION_PENDING" | "INVITATION_EXPIRED" | "TEMPORARY_PASSWORD" | "TEMPORARY_PASSWORD_EXPIRED";
             /** @enum {string} */
             status: "ACTIVE" | "DISABLED";
+            /**
+             * Format: date-time
+             * @description While a temporary password waits to be changed: when it stops working.
+             */
+            temporaryPasswordExpiresAt?: string;
             /** Format: uuid */
             userId: string;
         };
@@ -3809,7 +3839,7 @@ export interface components {
              */
             clockSkewSeconds?: number;
             /** @enum {string} */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_TEMPORARY_PASSWORD_EXPIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             deviceId: string;
             employee: components["schemas"]["EmployeeRef"];
             /** Format: uuid */
@@ -3841,7 +3871,7 @@ export interface components {
              * @description Why it was rejected or needs review, when known.
              * @enum {string}
              */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_TEMPORARY_PASSWORD_EXPIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /** @enum {string} */
             status: "ACCEPTED" | "REJECTED" | "NEEDS_REVIEW";
         };
@@ -4068,7 +4098,7 @@ export interface components {
              * @description Why it was rejected or needs review, e.g. ATTENDANCE_INVALID_TRANSITION.
              * @enum {string}
              */
-            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            code?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_TEMPORARY_PASSWORD_EXPIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /**
              * Format: uuid
              * @description Server ID of the stored event.
@@ -4551,7 +4581,7 @@ export interface components {
             /** @example Krasniqi */
             lastName: string;
             /**
-             * @description ONE_TIME_PASSWORD (default when absent) returns a one-time password; INVITATION emails a set-password link to `email` (then required) and returns no password.
+             * @description ONE_TIME_PASSWORD (default when absent): a temporary password, generated and returned once, or chosen in temporaryPassword; it expires (Settings › Security) and must be changed at the first sign-in. INVITATION emails the welcome email with an activation link to `email` (then required) and returns no password.
              * @enum {string}
              */
             onboarding?: "ONE_TIME_PASSWORD" | "INVITATION";
@@ -4560,6 +4590,11 @@ export interface components {
             roles?: string[];
             /** Format: uuid */
             teamId?: string;
+            /**
+             * Format: password
+             * @description ONE_TIME_PASSWORD only: the administrator's own choice instead of a generated one (never returned). The password rules apply: fieldErrors[temporaryPassword] TOO_SHORT, TOO_LONG or INVALID; with INVITATION it is NOT_ALLOWED.
+             */
+            temporaryPassword?: string;
             /** @example Europe/Berlin */
             timeZone?: string;
             /** Format: uuid */
@@ -4849,10 +4884,15 @@ export interface components {
             /** @description onboarding INVITATION only: the invitation email with the set-password link. */
             invitation?: components["schemas"]["InvitationResponse"];
             /**
-             * @description onboarding ONE_TIME_PASSWORD (the default) only. Shown once. The employee must change it at first login.
-             * @example K7m-2pQx-9tRw
+             * @description onboarding ONE_TIME_PASSWORD with a generated password only. Shown once. The employee must change it at first login.
+             * @example K7mP-2qXw-9tRa
              */
             oneTimePassword?: string;
+            /**
+             * Format: date-time
+             * @description onboarding ONE_TIME_PASSWORD only: when the temporary password stops working.
+             */
+            temporaryPasswordExpiresAt?: string;
         };
         /** @description One of an employee's documents, metadata only. Readers who may not open the employee's documents (documents.medical.read in scope) see that a document exists and when it was added, nothing else (restricted). */
         EmployeeDocumentResponse: {
@@ -4957,6 +4997,11 @@ export interface components {
             jobTitle?: string;
             /** @example Krasniqi */
             lastName: string;
+            /**
+             * @description How far the login account is set up; absent without an account.
+             * @enum {string}
+             */
+            setupState?: "ACTIVE" | "INVITATION_PENDING" | "INVITATION_EXPIRED" | "TEMPORARY_PASSWORD" | "TEMPORARY_PASSWORD_EXPIRED";
             /** @description The first supervisor of the employee's active team, by name; absent without one. */
             supervisor?: components["schemas"]["EmployeeRef"];
             team?: components["schemas"]["IdName"];
@@ -5018,12 +5063,30 @@ export interface components {
             /** @example Fibre Crew Leipzig North */
             name: string;
         };
-        /** @description The latest invitation email of an employee account. */
+        /** @description The latest activation link (invitation) of an employee account. */
         InvitationResponse: {
             /** Format: date-time */
             acceptedAt?: string;
-            /** @description True once the mail server accepted the email. False while it is still being sent, when sending failed, or when mail is not configured on the server (the link exists but no email left); resend once mail works. */
+            /**
+             * @description Only in the answer to POST /employees/{id}/invitation with delivery LINK: the activation link, shown once. It is never stored and cannot be read again.
+             * @example https://admin.example.com/accept-invitation#token=…
+             */
+            activationUrl?: string;
+            /**
+             * @deprecated
+             * @description Deprecated, use deliveryStatus: true exactly when deliveryStatus is SENT.
+             */
             delivered: boolean;
+            /**
+             * @description What became of the welcome email. PENDING turns into SENT or FAILED within a few minutes; show FAILED and NOT_SENT as "couldn't send" with resend and copy-link actions.
+             * @enum {string}
+             */
+            deliveryStatus: "PENDING" | "SENT" | "FAILED" | "NOT_SENT" | "MANUAL";
+            /**
+             * Format: date-time
+             * @description When deliveryStatus last changed.
+             */
+            deliveryUpdatedAt?: string;
             /**
              * Format: date-time
              * @example 2026-12-10T08:00:00Z
@@ -5031,14 +5094,15 @@ export interface components {
             expiresAt: string;
             /**
              * Format: date-time
+             * @description When the link was created.
              * @example 2026-12-03T08:00:00Z
              */
             sentAt: string;
             /**
-             * @description Where the invitation went.
+             * @description Where the welcome email went; absent when the link was copied instead (MANUAL).
              * @example anna.weber@example.com
              */
-            sentTo: string;
+            sentTo?: string;
             /** @enum {string} */
             status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED";
         };
@@ -6507,20 +6571,59 @@ export interface components {
              */
             totalPages: number;
         };
+        /** @description The rules for new passwords, for the hints on every form that sets one. Beyond the length, easily guessed passwords are refused with fieldErrors INVALID: common passwords and words (also with digits or symbols around them), one repeated character, runs such as 12345678, and the person's own employee number, email name, first or last name. */
+        PasswordPolicyResponse: {
+            /**
+             * Format: int32
+             * @description Longest password; also at most 72 bytes of UTF-8 (TOO_LONG).
+             * @example 64
+             */
+            maxLength: number;
+            /**
+             * Format: int32
+             * @description Shortest password (Settings › Security).
+             * @example 8
+             */
+            minLength: number;
+            /**
+             * Format: int64
+             * @description How long a password-reset link works, in minutes.
+             * @example 60
+             */
+            resetLinkValidMinutes: number;
+        };
         PasswordResetResponse: {
             /**
-             * @description Shown once. All sessions of the employee are revoked; they must change it at next login.
-             * @example K7m-2pQx-9tRw
+             * Format: date-time
+             * @description When the temporary password stops working (Settings › Security, temporaryPasswordHours).
+             * @example 2026-12-10T08:00:00Z
              */
-            oneTimePassword: string;
+            expiresAt: string;
+            /**
+             * @description The generated temporary password, shown once; absent when the administrator chose it. All sessions of the employee are revoked; they must change it at their next sign-in.
+             * @example K7mP-2qXw-9tRa
+             */
+            oneTimePassword?: string;
         };
         /** @description What a valid set-password link is for, so the page can greet the person before they choose a password. */
         PasswordTokenInfoResponse: {
+            /**
+             * @description The company's name from Settings.
+             * @example fiberglass-aa GmbH
+             */
+            companyName: string;
+            /** @description Whether the account's role opens the dashboard; otherwise the person signs in only in the app. */
+            dashboardAccess: boolean;
             /**
              * @description The account holder's own name.
              * @example Anna Weber
              */
             displayName: string;
+            /**
+             * @description The account's employee number (the app signs in with it).
+             * @example FG-1042
+             */
+            employeeNumber?: string;
             /**
              * Format: date-time
              * @example 2026-12-03T10:00:00Z
@@ -6531,6 +6634,12 @@ export interface components {
              * @example anna.weber@example.com
              */
             login: string;
+            /**
+             * Format: int32
+             * @description Longest password the form accepts.
+             * @example 64
+             */
+            passwordMaxLength: number;
             /**
              * Format: int32
              * @description Shortest password the form accepts.
@@ -6572,7 +6681,7 @@ export interface components {
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_TEMPORARY_PASSWORD_EXPIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /** @description Developer-facing explanation. Never shown to users. */
             detail?: string;
             fieldErrors: components["schemas"]["FieldError"][];
@@ -7182,7 +7291,7 @@ export interface components {
              * @description FAILED only: FORBIDDEN when the caller's access changed, VALIDATION_FAILED, or INTERNAL_ERROR.
              * @enum {string}
              */
-            failureCode?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            failureCode?: "VALIDATION_FAILED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_ACCOUNT_LOCKED" | "AUTH_ACCOUNT_DISABLED" | "AUTH_TOKEN_EXPIRED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_TEMPORARY_PASSWORD_EXPIRED" | "AUTH_MFA_REQUIRED" | "AUTH_MFA_SETUP_REQUIRED" | "AUTH_MFA_INVALID" | "AUTH_RESET_TOKEN_INVALID" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ATTENDANCE_INVALID_TRANSITION" | "ATTENDANCE_SESSION_ALREADY_OPEN" | "ATTENDANCE_NOT_ASSIGNED_TO_JOB_SITE" | "CORRECTION_INVALID" | "CORRECTION_NOT_PENDING" | "LEAVE_INSUFFICIENT_BALANCE" | "LEAVE_OVERLAP" | "LEAVE_INVALID_RANGE" | "LEAVE_NOT_CANCELLABLE" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_NOT_ALLOWED" | "RATE_LIMITED" | "INTERNAL_ERROR";
             /** @example timesheets_2026-11-01_2026-11-30.xlsx */
             fileName?: string;
             /** @enum {string} */
@@ -7468,6 +7577,14 @@ export interface components {
              */
             version?: number;
         };
+        /** @description Issues a new temporary password; without one in the request the server generates it. */
+        ResetEmployeePasswordRequest: {
+            /**
+             * Format: password
+             * @description A temporary password chosen by the administrator. The password rules apply (GET /auth/password/policy): fieldErrors[temporaryPassword] TOO_SHORT, TOO_LONG or INVALID (easily guessed).
+             */
+            temporaryPassword?: string;
+        };
         /** @description Sets a new password with the token from a password-reset or invitation email. */
         ResetPasswordRequest: {
             /** Format: password */
@@ -7556,6 +7673,12 @@ export interface components {
         SecurityPolicySettings: {
             /**
              * Format: int32
+             * @description How long an activation (invitation) link works, in hours. Default 168 (7 days).
+             * @example 168
+             */
+            invitationValidityHours?: number;
+            /**
+             * Format: int32
              * @description Failed sign-ins of one login (employee number or email) before it is locked.
              * @example 5
              */
@@ -7579,10 +7702,24 @@ export interface components {
             passwordMinLength?: number;
             /**
              * Format: int32
+             * @description How long a temporary password from an administrator works, in hours. Signing in with it afterwards answers AUTH_TEMPORARY_PASSWORD_EXPIRED. Default 72.
+             * @example 72
+             */
+            temporaryPasswordHours?: number;
+            /**
+             * Format: int32
              * @description Dashboard sessions only: each refresh is valid this long, so a session idle for longer cannot be refreshed (AUTH_REFRESH_INVALID) and the user signs in again. At least one access-token lifetime (15 min). Default 720 (12 h).
              * @example 720
              */
             webIdleTimeoutMinutes?: number;
+        };
+        /** @description Sends a new activation link; any earlier one stops working. */
+        SendInvitationRequest: {
+            /**
+             * @description EMAIL (default when absent) emails the welcome email; LINK returns the link once as activationUrl, for copying, and sends nothing.
+             * @enum {string}
+             */
+            delivery?: "EMAIL" | "LINK";
         };
         SignInSessionResponse: {
             /** @enum {string} */
@@ -10049,6 +10186,44 @@ export interface operations {
             };
         };
     };
+    getPasswordPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordPolicyResponse"];
+                };
+            };
+            /** @description Client error (see `code`). */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Server error. */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     resetPassword: {
         parameters: {
             query?: never;
@@ -11641,7 +11816,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendInvitationRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -12013,7 +12192,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResetEmployeePasswordRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

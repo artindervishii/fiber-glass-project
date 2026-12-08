@@ -28,6 +28,8 @@ interface SecurityValues {
     webIdleTimeoutMinutes: string;
     lockoutAttempts: string;
     lockoutMinutes: string;
+    temporaryPasswordHours: string;
+    invitationValidityHours: string;
   };
 }
 
@@ -37,6 +39,8 @@ const FIELDS = [
   'security.webIdleTimeoutMinutes',
   'security.lockoutAttempts',
   'security.lockoutMinutes',
+  'security.temporaryPasswordHours',
+  'security.invitationValidityHours',
 ] as const;
 
 /** Text for a stored number; an absent one (not yet set) leaves the field empty for the admin to fill. */
@@ -53,6 +57,8 @@ function toValues(settings: CompanySettings): SecurityValues {
       webIdleTimeoutMinutes: text(s.webIdleTimeoutMinutes),
       lockoutAttempts: text(s.lockoutAttempts),
       lockoutMinutes: text(s.lockoutMinutes),
+      temporaryPasswordHours: text(s.temporaryPasswordHours),
+      invitationValidityHours: text(s.invitationValidityHours),
     },
   };
 }
@@ -96,6 +102,8 @@ function SecurityForm({ settings }: { settings: CompanySettings }) {
           webIdleTimeoutMinutes: wholeNumber(range, 15, 720),
           lockoutAttempts: wholeNumber(range, 3, 20),
           lockoutMinutes: wholeNumber(range, 1, 1440),
+          temporaryPasswordHours: wholeNumber(range, 1, 720),
+          invitationValidityHours: wholeNumber(range, 1, 720),
         }),
       }),
     [range],
@@ -150,6 +158,22 @@ function SecurityForm({ settings }: { settings: CompanySettings }) {
                 unit={tUnits('minutes')}
                 aria-label={`${t('signIn.lockout')} · ${t('signIn.lockFor')}`}
               />
+            </SettingRow>
+          </SettingsCard>
+          <SettingsCard title={t('onboarding.title')}>
+            <SettingRow
+              label={t('onboarding.temporaryPassword')}
+              hint={t('onboarding.temporaryPasswordHint')}
+              error={errors?.temporaryPasswordHours?.message}
+            >
+              <UnitInput {...form.register('security.temporaryPasswordHours')} unit={tUnits('hours')} />
+            </SettingRow>
+            <SettingRow
+              label={t('onboarding.invitation')}
+              hint={t('onboarding.invitationHint')}
+              error={errors?.invitationValidityHours?.message}
+            >
+              <UnitInput {...form.register('security.invitationValidityHours')} unit={tUnits('hours')} />
             </SettingRow>
           </SettingsCard>
           <TwoStepCard

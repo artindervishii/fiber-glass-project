@@ -340,6 +340,13 @@
       "lockoutHint": "Bllokimi mbaron vetë pas kohës së caktuar këtu.",
       "lockFor": "për"
     },
+    "onboarding": {
+      "title": "Llogaritë e reja",
+      "temporaryPassword": "Fjalëkalimet e përkohshme vlejnë për",
+      "temporaryPasswordHint": "Nga momenti kur i jep një administrator. Pas kësaj punonjësi ka nevojë për një të ri. Ndërmjet 1 dhe 720 orësh.",
+      "invitation": "Lidhjet e aktivizimit vlejnë për",
+      "invitationHint": "Për emailet e mirëseardhjes dhe lidhjet e kopjuara. Ndërmjet 1 dhe 720 orësh."
+    },
     "twoStep": {
       "title": "Verifikimi me dy hapa",
       "requirement": "I detyrueshëm për",

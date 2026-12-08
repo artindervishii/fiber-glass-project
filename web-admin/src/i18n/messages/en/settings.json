@@ -340,6 +340,13 @@
       "lockoutHint": "The lock ends by itself after the time set here.",
       "lockFor": "for"
     },
+    "onboarding": {
+      "title": "New accounts",
+      "temporaryPassword": "Temporary passwords work for",
+      "temporaryPasswordHint": "From when an administrator issues one. Afterwards the employee needs a new one. Between 1 and 720 hours.",
+      "invitation": "Activation links work for",
+      "invitationHint": "For welcome emails and copied links. Between 1 and 720 hours."
+    },
     "twoStep": {
       "title": "Two-step verification",
       "requirement": "Required for",

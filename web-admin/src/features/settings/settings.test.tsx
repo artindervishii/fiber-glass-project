@@ -80,6 +80,8 @@ const settings: CompanySettings = {
     lockoutAttempts: 5,
     lockoutMinutes: 15,
     webIdleTimeoutMinutes: 30,
+    temporaryPasswordHours: 72,
+    invitationValidityHours: 168,
   },
   updatedAt: '2026-12-01T08:00:00Z',
   version: 7,
@@ -462,6 +464,35 @@ describe('security settings', () => {
     expect(screen.getByRole('button', { name: 'Sign out all other sessions' })).toBeDisabled();
     expect(screen.queryByLabelText(/Sign out after inactivity/)).not.toBeInTheDocument();
     expect(backend.GET).not.toHaveBeenCalledWith('/api/v1/company-settings', expect.anything());
+  });
+
+  it('sets how long temporary passwords and activation links work, from 1 to 720 hours', async () => {
+    backendWith(sessions);
+    backend.PUT.mockImplementation(async (_path: string, init: { body: Record<string, unknown> }) =>
+      reply({ ...settings, ...init.body, version: 8 }),
+    );
+    const user = userEvent.setup();
+    renderAs(admin, <SecuritySection />);
+    const temporary = await screen.findByLabelText(/Temporary passwords work for/);
+    const invitation = screen.getByLabelText(/Activation links work for/);
+    expect(temporary).toHaveValue('72');
+    expect(invitation).toHaveValue('168');
+
+    await user.clear(invitation);
+    await user.type(invitation, '721');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Enter a whole number from 1 to 720.')).toBeInTheDocument();
+    expect(backend.PUT).not.toHaveBeenCalled();
+
+    await user.clear(invitation);
+    await user.type(invitation, '48');
+    await user.clear(temporary);
+    await user.type(temporary, '24');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(backend.PUT).toHaveBeenCalledTimes(1));
+    expect(backend.PUT.mock.calls[0]![1].body).toMatchObject({
+      security: { temporaryPasswordHours: 24, invitationValidityHours: 48, passwordMinLength: 12 },
+    });
   });
 
   it('keeps the inactivity window within 15 to 720 minutes', async () => {

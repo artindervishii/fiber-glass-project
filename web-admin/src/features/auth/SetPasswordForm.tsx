@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { CircleCheck, KeyRound, Link2Off, UserRound } from 'lucide-react';
+import { CircleCheck, KeyRound, Link2Off, Smartphone, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,12 +14,12 @@ import { Spinner } from '@/components/button/Spinner';
 import { Field } from '@/components/form/Field';
 import { PasswordInput } from '@/components/form/Input';
 import { ApiError } from '@/lib/api/errors';
-import { useErrorMessage, useFieldErrorMessage } from '@/lib/api/messages';
+import { useErrorMessage } from '@/lib/api/messages';
 import { AUTH_ROUTES } from '@/lib/auth/routes';
 import { AuthCard, AuthHeading } from './AuthCard';
 import { postAuthRoute } from './api';
-import { PASSWORD_MAX, PASSWORD_MIN } from './ChangePasswordForm';
 import { type AuthNotice, NoticeBanner } from './NoticeBanner';
+import { newPasswordSchema, type PasswordLimits, usePasswordText } from './passwordPolicy';
 
 type TokenInfo = components['schemas']['PasswordTokenInfoResponse'];
 export type LinkPurpose = TokenInfo['purpose'];
@@ -31,32 +31,51 @@ export function tokenFromHash(hash: string): string | undefined {
 }
 
 /**
- * Reads the link's token once and removes it from the address bar and history, so it isn't bookmarked, shared
- * or kept in the browser history. `null` while reading, `undefined` when the address had none.
+ * Removes the fragment from the address. Without state of our own, Next.js's history integration adopts the new
+ * address too, so a later refresh (a language switch) doesn't write the token back.
+ */
+function clearAddressFragment() {
+  if (!window.location.hash) return;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+/**
+ * Reads the link's token and removes it from the address bar and history, so it isn't bookmarked, shared or kept
+ * in the browser history. A newer link opened in the same tab changes only the fragment and doesn't reload the
+ * page, so it is read when it arrives. `null` while reading, `undefined` when the address had none.
  */
 function useLinkToken(): string | undefined | null {
   const [token, setToken] = useState<string | undefined | null>(null);
   const read = useRef(false);
   useEffect(() => {
-    if (read.current) return;
-    read.current = true;
-    const value = tokenFromHash(window.location.hash);
-    if (window.location.hash) {
-      window.history.replaceState(
-        window.history.state,
-        '',
-        window.location.pathname + window.location.search,
-      );
+    if (!read.current) {
+      read.current = true;
+      setToken(tokenFromHash(window.location.hash));
     }
-    setToken(value);
+    // Next.js hooks into the history in an effect of its own, which runs after this one on the first render: the
+    // address is cleared once that has happened.
+    const clearing = window.setTimeout(clearAddressFragment, 0);
+    const onHashChange = () => {
+      const value = tokenFromHash(window.location.hash);
+      clearAddressFragment();
+      if (value) setToken(value);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.clearTimeout(clearing);
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, []);
   return token;
 }
 
-function setPasswordSchema(m: { tooShort: string; tooLong: string; required: string; mismatch: string }) {
+function setPasswordSchema(
+  limits: PasswordLimits,
+  m: { required: string; tooShort: string; tooLong: string; mismatch: string },
+) {
   return z
     .object({
-      newPassword: z.string().min(PASSWORD_MIN, m.tooShort).max(PASSWORD_MAX, m.tooLong),
+      newPassword: newPasswordSchema(limits, m),
       repeatPassword: z.string().min(1, m.required),
     })
     .refine((v) => v.repeatPassword === v.newPassword, { path: ['repeatPassword'], message: m.mismatch });
@@ -99,34 +118,39 @@ export function SetPasswordForm({ purpose }: { purpose: LinkPurpose }) {
     return (
       <AuthCard>
         <AuthHeading title={t('checkFailedTitle')} />
-        <NoticeBanner notice={{ tone: 'danger', title: errorMessage(error), reference: error.reference }} />
+        <NoticeBanner
+          notice={
+            error.code === 'RATE_LIMITED'
+              ? { tone: 'danger', title: t('rateLimitedTitle'), body: t('rateLimitedBody') }
+              : { tone: 'danger', title: errorMessage(error), reference: error.reference }
+          }
+        />
         <Button variant="primary" size="large" fullWidth onClick={() => void info.refetch()}>
           {t('retry')}
         </Button>
       </AuthCard>
     );
   }
-  return <ChoosePassword token={token} info={info.data} />;
+  // Keyed by the token: a newer link starts with an empty form.
+  return <ChoosePassword key={token} token={token} info={info.data} />;
 }
 
 function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
   const t = useTranslations('auth.setPassword');
   const format = useFormatter();
   const errorMessage = useErrorMessage();
-  const fieldMessage = useFieldErrorMessage();
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [linkSpent, setLinkSpent] = useState(false);
   const invitation = info.purpose === 'INVITATION';
+  const password = usePasswordText({ min: info.passwordMinLength, max: info.passwordMaxLength });
 
   const schema = useMemo(
     () =>
-      setPasswordSchema({
-        tooShort: t('tooShort', { min: PASSWORD_MIN }),
-        tooLong: fieldMessage('TOO_LONG'),
-        required: fieldMessage('REQUIRED'),
-        mismatch: t('mismatch'),
-      }),
-    [t, fieldMessage],
+      setPasswordSchema(
+        { min: info.passwordMinLength, max: info.passwordMaxLength },
+        { ...password.schemaMessages, mismatch: t('mismatch') },
+      ),
+    [info.passwordMinLength, info.passwordMaxLength, password.schemaMessages, t],
   );
   const form = useForm<SetPasswordValues>({
     resolver: zodResolver(schema),
@@ -147,27 +171,42 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
       if (error.code === 'VALIDATION_FAILED' && passwordError) {
         form.setError('newPassword', {
           type: 'server',
-          message:
-            passwordError.code === 'TOO_SHORT'
-              ? t('tooShortServer')
-              : passwordError.code === 'NOT_ALLOWED'
-                ? t('notAllowed')
-                : fieldMessage(passwordError.code),
+          message: password.forCode(passwordError.code, t('notAllowed')),
         });
         setNotice(null);
         return;
       }
-      setNotice({
-        tone: 'danger',
-        title: t('failedTitle'),
-        body: errorMessage(error),
-        reference: error.reference,
-      });
+      setNotice(
+        error.code === 'RATE_LIMITED'
+          ? { tone: 'danger', title: t('rateLimitedTitle'), body: t('rateLimitedBody') }
+          : {
+              tone: 'danger',
+              title: t('failedTitle'),
+              body: errorMessage(error),
+              reference: error.reference,
+            },
+      );
     },
   });
 
   if (linkSpent) return <LinkInvalid purpose={info.purpose} />;
   if (save.isSuccess) {
+    if (invitation && !info.dashboardAccess) {
+      return (
+        <AuthCard>
+          <AuthHeading
+            icon={<Smartphone strokeWidth={1.75} />}
+            tone="success"
+            title={t('invitationDoneTitle')}
+            subtitle={t('invitationDoneAppBody', {
+              company: info.companyName,
+              login: info.employeeNumber ?? info.login,
+            })}
+          />
+          <p className="fga-body-default text-admin-text-tertiary">{t('invitationDoneAppNote')}</p>
+        </AuthCard>
+      );
+    }
     return (
       <AuthCard>
         <AuthHeading
@@ -194,7 +233,7 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
         title={invitation ? t('invitationTitle', { name: info.displayName }) : t('resetTitle')}
         subtitle={
           invitation
-            ? t('invitationBody', { login: info.login })
+            ? t('invitationBody', { company: info.companyName, login: info.login })
             : t('resetBody', { name: info.displayName, login: info.login })
         }
       />
@@ -210,11 +249,7 @@ function ChoosePassword({ token, info }: { token: string; info: TokenInfo }) {
         {/* Lets password managers file the new password under the right account. */}
         <input type="text" name="username" autoComplete="username" value={info.login} readOnly hidden />
         <fieldset disabled={save.isPending} className="flex min-w-0 flex-col gap-20">
-          <Field
-            label={t('new')}
-            hint={t('newHint', { min: PASSWORD_MIN })}
-            error={errors.newPassword?.message}
-          >
+          <Field label={t('new')} hint={password.hint} error={errors.newPassword?.message}>
             <PasswordInput {...form.register('newPassword')} autoComplete="new-password" autoFocus />
           </Field>
           <Field label={t('repeat')} error={errors.repeatPassword?.message}>

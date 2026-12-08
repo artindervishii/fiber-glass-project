@@ -12,6 +12,10 @@ export type CreateEmployee = components['schemas']['CreateEmployeeRequest'];
 export type UpdateEmployee = components['schemas']['UpdateEmployeeRequest'];
 export type EmployeeCreated = components['schemas']['EmployeeCreatedResponse'];
 export type Invitation = components['schemas']['InvitationResponse'];
+export type SendInvitation = components['schemas']['SendInvitationRequest'];
+export type SetupState = NonNullable<EmployeeSummary['setupState']>;
+export type DeliveryStatus = Invitation['deliveryStatus'];
+export type PasswordReset = components['schemas']['PasswordResetResponse'];
 export type Role = components['schemas']['RoleResponse'];
 export type WorkSchedule = components['schemas']['WorkScheduleResponse'];
 export type ActivityEntry = components['schemas']['ActivityEntryResponse'];
@@ -101,44 +105,21 @@ export function useEmployeeCount(active: boolean | undefined, enabled = true) {
   });
 }
 
+/** How often an employee is read again while their welcome email is still on its way (deliveryStatus PENDING). */
+export const DELIVERY_POLL_MS = 3000;
+
+/**
+ * One employee. While the welcome email is still being sent the record is read again every few seconds, so
+ * "Sending…" turns into sent or "couldn't send" without a reload; the backend settles it within minutes.
+ */
 export function useEmployee(employeeId: string) {
   return useQuery({
     queryKey: employeeKeys.detail(employeeId),
     queryFn: ({ signal }) =>
       unwrap(api.GET('/api/v1/employees/{employeeId}', { params: { path: { employeeId } }, signal })),
+    refetchInterval: (query) =>
+      query.state.data?.account?.invitation?.deliveryStatus === 'PENDING' ? DELIVERY_POLL_MS : false,
   });
-}
-
-/** How often and how many times a just-sent invitation is checked before it counts as not delivered. */
-export const DELIVERY_CHECK_MS = 2000;
-export const DELIVERY_CHECKS = 10;
-
-/**
- * Follows a just-sent invitation: the backend hands the email to the mail server after answering, so it reads as
- * not delivered at first. Re-reads the employee until the invitation is delivered or the checks run out.
- */
-export function useInvitationDelivery(employeeId: string, sentAt: string | undefined, enabled: boolean) {
-  const queryClient = useQueryClient();
-  const queryKey = [...employeeKeys.detail(employeeId), 'delivery', sentAt ?? null] as const;
-  const query = useQuery({
-    queryKey,
-    queryFn: ({ signal }) =>
-      unwrap(api.GET('/api/v1/employees/{employeeId}', { params: { path: { employeeId } }, signal })),
-    enabled,
-    refetchInterval: (current) =>
-      current.state.data?.account?.invitation?.delivered || current.state.dataUpdateCount >= DELIVERY_CHECKS
-        ? false
-        : DELIVERY_CHECK_MS,
-  });
-  const invitation = query.data?.account?.invitation;
-  // Each reading re-renders the caller, so the count read here is current.
-  const readings = queryClient.getQueryState(queryKey)?.dataUpdateCount ?? 0;
-  return {
-    /** The backend's latest reading of the invitation, once there is one. */
-    invitation,
-    /** Still waiting for the mail server; "not delivered" only counts once this is false. */
-    checking: enabled && !query.isError && !invitation?.delivered && readings < DELIVERY_CHECKS,
-  };
 }
 
 /** Roles to grant (needs roles.manage or employees.manage). */
@@ -169,9 +150,16 @@ function useInvalidateEmployees() {
   };
 }
 
+/**
+ * Mutations whose answer holds a password or an activation link shown once keep nothing in the mutation cache:
+ * the caller takes the secret into its own state and resets the mutation, which then drops it at once.
+ */
+const SECRET_ANSWER = { gcTime: 0 } as const;
+
 export function useCreateEmployee() {
   const invalidate = useInvalidateEmployees();
   return useMutation({
+    ...SECRET_ANSWER,
     mutationFn: (body: CreateEmployee) => unwrap(api.POST('/api/v1/employees', { body })),
     onSuccess: (created) => invalidate(created.employee),
   });
@@ -213,11 +201,23 @@ export function useActivateEmployee() {
   });
 }
 
+export type InvitationDelivery = NonNullable<SendInvitation['delivery']>;
+
+/**
+ * A new activation link: EMAIL sends the welcome email; LINK sends nothing and answers with the link once
+ * (`activationUrl`), for the administrator to pass on.
+ */
 export function useSendInvitation() {
   const invalidate = useInvalidateEmployees();
   return useMutation({
-    mutationFn: (employeeId: string) =>
-      unwrap(api.POST('/api/v1/employees/{employeeId}/invitation', { params: { path: { employeeId } } })),
+    ...SECRET_ANSWER,
+    mutationFn: ({ employeeId, delivery }: { employeeId: string; delivery: InvitationDelivery }) =>
+      unwrap(
+        api.POST('/api/v1/employees/{employeeId}/invitation', {
+          params: { path: { employeeId } },
+          body: { delivery },
+        }),
+      ),
     onSuccess: () => invalidate(),
   });
 }
@@ -231,12 +231,21 @@ export function useRevokeInvitation() {
   });
 }
 
-/** Returns the one-time password; the caller shows it once and keeps it nowhere. */
+/**
+ * A new temporary password: generated (returned once as `oneTimePassword`) or the administrator's own
+ * (`temporaryPassword`, never returned). The caller shows a generated one once and keeps it nowhere.
+ */
 export function useResetPassword() {
   const invalidate = useInvalidateEmployees();
   return useMutation({
-    mutationFn: (employeeId: string) =>
-      unwrap(api.POST('/api/v1/employees/{employeeId}/reset-password', { params: { path: { employeeId } } })),
+    ...SECRET_ANSWER,
+    mutationFn: ({ employeeId, temporaryPassword }: { employeeId: string; temporaryPassword?: string }) =>
+      unwrap(
+        api.POST('/api/v1/employees/{employeeId}/reset-password', {
+          params: { path: { employeeId } },
+          body: temporaryPassword === undefined ? {} : { temporaryPassword },
+        }),
+      ),
     onSuccess: () => invalidate(),
   });
 }

@@ -8,6 +8,7 @@
     "AUTH_TOKEN_INVALID": "Seanca juaj ka skaduar. Ju lutemi identifikohuni përsëri.",
     "AUTH_REFRESH_INVALID": "Seanca juaj ka skaduar. Ju lutemi identifikohuni përsëri.",
     "AUTH_PASSWORD_CHANGE_REQUIRED": "Ju lutemi zgjidhni një fjalëkalim të ri për të vazhduar.",
+    "AUTH_TEMPORARY_PASSWORD_EXPIRED": "Fjalëkalimi juaj i përkohshëm ka skaduar. Kërkojini administratorit një të ri.",
     "FORBIDDEN": "Nuk keni leje për ta bërë këtë.",
     "NOT_FOUND": "Ky element nuk ekziston më.",
     "CONFLICT": "Dikush e ndryshoi këtë ndërkohë. Ringarkoni dhe provoni përsëri.",

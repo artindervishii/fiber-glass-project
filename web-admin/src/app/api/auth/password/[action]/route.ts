@@ -63,6 +63,28 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   return NextResponse.json(await upstream.json(), { headers: { 'cache-control': 'no-store' } });
 }
 
+/**
+ * The password rules (`policy`) for the hints of every form that sets a password, signed in or not. The backend
+ * answers without a session; nothing personal is in it.
+ */
+export async function GET(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
+  const { action } = await params;
+  if (action !== 'policy') return bffProblem(404, 'NOT_FOUND');
+
+  let upstream: Response;
+  try {
+    upstream = await backendFetch('/api/v1/auth/password/policy', {
+      method: 'GET',
+      forwardedFor: forwardedFor(request.headers),
+    });
+  } catch (error) {
+    if (error instanceof BackendUnavailableError) return unavailableProblem(error, 'Password policy');
+    throw error;
+  }
+  if (!upstream.ok) return forwardProblem(upstream, 'Password policy');
+  return NextResponse.json(await upstream.json(), { headers: { 'cache-control': 'no-store' } });
+}
+
 /** Maps a schema issue to the contract's field error codes; the password's length has its own messages. */
 function fieldErrorCode(issue: z.core.$ZodIssue): 'REQUIRED' | 'TOO_SHORT' | 'TOO_LONG' | 'INVALID' {
   const password = issue.path[0] === 'newPassword';

@@ -19,6 +19,7 @@ import { useLanguage } from '@/i18n/useLanguage';
 import { AuthCard, AuthHeading, authLinkClasses } from './AuthCard';
 import { postAuthRoute } from './api';
 import { type AuthNotice, NoticeBanner } from './NoticeBanner';
+import { usePasswordPolicy } from './passwordPolicy';
 
 /** Seconds before "Send again" works, so a second email isn't requested before the first could arrive. */
 export const RESEND_AFTER_SECONDS = 60;
@@ -42,6 +43,8 @@ export function ForgotPasswordForm() {
   const fieldMessage = useFieldErrorMessage();
   const [sentTo, setSentTo] = useState<string>();
   const [notice, setNotice] = useState<AuthNotice | null>(null);
+  // How long a reset link works, from the backend; the texts stay general until it is known.
+  const minutes = usePasswordPolicy().data?.resetLinkValidMinutes;
 
   const schema = useMemo(
     () =>
@@ -78,6 +81,7 @@ export function ForgotPasswordForm() {
     return (
       <ResetLinkSent
         login={sentTo}
+        minutes={minutes}
         notice={notice}
         resending={send.isPending}
         onResend={() => send.mutate(sentTo)}
@@ -87,7 +91,10 @@ export function ForgotPasswordForm() {
 
   return (
     <AuthCard>
-      <AuthHeading title={t('title')} subtitle={t('subtitle')} />
+      <AuthHeading
+        title={t('title')}
+        subtitle={minutes !== undefined ? t('subtitleMinutes', { minutes }) : t('subtitle')}
+      />
       {notice ? <NoticeBanner notice={notice} /> : null}
       <form
         noValidate
@@ -129,11 +136,13 @@ export function ForgotPasswordForm() {
 
 function ResetLinkSent({
   login,
+  minutes,
   notice,
   resending,
   onResend,
 }: {
   login: string;
+  minutes: number | undefined;
   notice: AuthNotice | null;
   resending: boolean;
   onResend: () => void;
@@ -155,7 +164,7 @@ function ResetLinkSent({
         icon={<Mail strokeWidth={1.75} />}
         tone="success"
         title={t('sentTitle')}
-        subtitle={t('sentBody', { login })}
+        subtitle={minutes !== undefined ? t('sentBodyMinutes', { login, minutes }) : t('sentBody', { login })}
       />
       {notice ? <NoticeBanner notice={notice} /> : null}
       <Button asChild variant="primary" size="large" fullWidth>

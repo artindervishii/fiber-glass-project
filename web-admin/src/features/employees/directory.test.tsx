@@ -50,6 +50,7 @@ const rows: EmployeeSummary[] = [
     active: true,
     workSchedule: { id: 'ws-2', name: 'Apprentice 35 h', weeklyMinutes: 2100 },
     attendanceState: 'NOT_WORKING',
+    setupState: 'TEMPORARY_PASSWORD_EXPIRED',
   },
 ];
 
@@ -120,6 +121,14 @@ describe('the employee directory', () => {
     const florian = screen.getByRole('row', { name: /Florian Keller/ });
     expect(within(florian).getByText('35:00')).toBeInTheDocument();
     expect(within(florian).getByText('Not working')).toBeInTheDocument();
+  });
+
+  it('shows how far an account is set up until the employee chose a password', async () => {
+    renderDirectory();
+    const florian = await screen.findByRole('row', { name: /Florian Keller/ });
+    expect(within(florian).getByText('Temporary password expired')).toBeInTheDocument();
+    const arben = screen.getByRole('row', { name: /Arben Krasniqi/ });
+    expect(within(arben).queryByText(/Temporary password|Invited/)).not.toBeInTheDocument();
   });
 
   it('starts without job title below 1440 px but keeps weekly hours from 1280 px', async () => {
