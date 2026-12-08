@@ -2,7 +2,20 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { ListGroup, Screen, ScreenHeader, showToast, Skeleton, Text, Toggle } from '@/components';
+import {
+  ListGroup,
+  Screen,
+  ScreenHeader,
+  showToast,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonListGroup,
+  SkeletonRow,
+  SkeletonText,
+  Text,
+  Toggle,
+} from '@/components';
+import { QueryView } from '@/features/hours/components/QueryView';
 import { useTheme } from '@/theme';
 
 import { useMyProfile, useUpdatePreferences } from './api';
@@ -15,6 +28,10 @@ const TOPICS: { key: NotificationTopic; caption: `${NotificationTopic}Caption` }
   { key: 'companyNews', caption: 'companyNewsCaption' },
   { key: 'syncProblems', caption: 'syncProblemsCaption' },
 ];
+
+/** The Toggle's track. */
+const TOGGLE_WIDTH = 48;
+const TOGGLE_HEIGHT = 28;
 
 interface ToggleRowProps {
   title: string;
@@ -49,12 +66,10 @@ function ToggleRow({ title, caption, value, onChange, disabled, testID }: Toggle
 
 /** Profile › Notifications: topics and quiet hours, saved with `PUT /me/preferences`. */
 export function NotificationSettingsScreen() {
-  const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation('profile');
-  const { data: profile } = useMyProfile();
+  const profile = useMyProfile();
   const update = useUpdatePreferences();
-  const preferences = profile?.notificationPreferences;
 
   const save = (next: NotificationPreferences) => {
     update.mutate(
@@ -65,42 +80,71 @@ export function NotificationSettingsScreen() {
 
   return (
     <Screen header={<ScreenHeader title={t('notifications.title')} onBack={() => router.back()} />}>
-      {preferences ? (
-        <>
-          <ListGroup title={t('notifications.tellMeAbout')}>
-            {TOPICS.map((topic) => (
+      <QueryView query={profile} loading={<PreferencesSkeleton />} testID="notification-settings">
+        {({ notificationPreferences: preferences }) => (
+          <>
+            <ListGroup title={t('notifications.tellMeAbout')}>
+              {TOPICS.map((topic) => (
+                <ToggleRow
+                  key={topic.key}
+                  title={t(`notifications.${topic.key}`)}
+                  caption={t(`notifications.${topic.caption}`)}
+                  value={preferences[topic.key]}
+                  onChange={(value) => save({ ...preferences, [topic.key]: value })}
+                  testID={`notify-${topic.key}`}
+                />
+              ))}
+            </ListGroup>
+            <ListGroup title={t('notifications.quietHours')}>
               <ToggleRow
-                key={topic.key}
-                title={t(`notifications.${topic.key}`)}
-                caption={t(`notifications.${topic.caption}`)}
-                value={preferences[topic.key]}
-                onChange={(value) => save({ ...preferences, [topic.key]: value })}
-                testID={`notify-${topic.key}`}
+                title={t('notifications.quietHoursLabel', {
+                  start: preferences.quietHours.start,
+                  end: preferences.quietHours.end,
+                })}
+                caption={t('notifications.quietHoursCaption')}
+                value={preferences.quietHours.enabled}
+                onChange={(enabled) =>
+                  save({ ...preferences, quietHours: { ...preferences.quietHours, enabled } })
+                }
+                testID="notify-quietHours"
               />
-            ))}
-          </ListGroup>
-          <ListGroup title={t('notifications.quietHours')}>
-            <ToggleRow
-              title={t('notifications.quietHoursLabel', {
-                start: preferences.quietHours.start,
-                end: preferences.quietHours.end,
-              })}
-              caption={t('notifications.quietHoursCaption')}
-              value={preferences.quietHours.enabled}
-              onChange={(enabled) =>
-                save({ ...preferences, quietHours: { ...preferences.quietHours, enabled } })
-              }
-              testID="notify-quietHours"
-            />
-          </ListGroup>
-        </>
-      ) : (
-        <View style={{ gap: theme.space[12] }}>
-          <Skeleton height={18} width="40%" />
-          <Skeleton height={320} radius={theme.radius.card} />
-        </View>
-      )}
+            </ListGroup>
+          </>
+        )}
+      </QueryView>
     </Screen>
+  );
+}
+
+/** A ToggleRow's place: title and caption, the switch on the right. */
+function ToggleRowSkeleton({ titleWidth }: { titleWidth: `${number}%` }) {
+  const theme = useTheme();
+  return (
+    <SkeletonRow
+      minHeight={0}
+      trailing={<Skeleton width={TOGGLE_WIDTH} height={TOGGLE_HEIGHT} radius={theme.radius.full} />}
+    >
+      <SkeletonText variant="bodyStrong" width={titleWidth} />
+      <SkeletonText variant="labelCaption" width="80%" />
+    </SkeletonRow>
+  );
+}
+
+const TOPIC_WIDTHS: `${number}%`[] = ['45%', '55%', '50%', '40%', '45%'];
+
+function PreferencesSkeleton() {
+  const theme = useTheme();
+  return (
+    <SkeletonGroup gap={theme.space[16]} testID="notification-settings-loading">
+      <SkeletonListGroup title titleWidth="40%">
+        {TOPIC_WIDTHS.map((width, index) => (
+          <ToggleRowSkeleton key={index} titleWidth={width} />
+        ))}
+      </SkeletonListGroup>
+      <SkeletonListGroup title titleWidth="30%">
+        <ToggleRowSkeleton titleWidth="50%" />
+      </SkeletonListGroup>
+    </SkeletonGroup>
   );
 }
 

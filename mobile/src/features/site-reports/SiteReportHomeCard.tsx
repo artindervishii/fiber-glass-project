@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useErrorMessage } from '@/api';
-import { Card, Icon, showToast, Spinner, StatusChip, Text } from '@/components';
+import { Card, Icon, showToast, SkeletonChip, Spinner, StatusChip, Text } from '@/components';
 import { useMyJobSites } from '@/features/attendance/api';
 import { useCurrentUser } from '@/features/auth';
 import { zonedIsoDate } from '@/features/hours/datetime';
@@ -105,6 +105,9 @@ function TodayReportCard({
               icon={chip.icon}
               testID="home-site-report-status"
             />
+          ) : day.isPending && day.isFetching ? (
+            // The chip's place while today's report is looked up, so the card does not grow afterwards.
+            <SkeletonChip width={88} />
           ) : null}
         </View>
         {opening ? (

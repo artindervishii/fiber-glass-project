@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Skeleton, Text } from '@/components';
+import { Card, Skeleton, SkeletonText, Text } from '@/components';
 import { useTheme } from '@/theme';
 
 const AVATAR = 64;
@@ -46,7 +46,7 @@ export function ProfileCard({ name, jobTitle, employeeNumber, loading = false }:
               {jobTitle}
             </Text>
           ) : loading ? (
-            <Skeleton width="60%" height={18} />
+            <SkeletonText variant="bodyDefault" width="60%" />
           ) : null}
           {employeeNumber ? (
             <View

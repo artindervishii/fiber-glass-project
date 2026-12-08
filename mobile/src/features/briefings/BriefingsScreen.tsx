@@ -1,22 +1,19 @@
 import { useRouter } from 'expo-router';
 import { ShieldCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-
-import { EmptyState, ListGroup, Screen, ScreenHeader, Skeleton } from '@/components';
+import { EmptyState, ListGroup, Screen, ScreenHeader } from '@/components';
 import { QueryView } from '@/features/hours/components/QueryView';
 import { usePullToRefresh } from '@/features/hours/components/usePullToRefresh';
 import { useMyProfile } from '@/features/profile/api';
 import { isLanguage } from '@/i18n';
-import { useTheme } from '@/theme';
 
 import { useMyBriefings } from './api';
 import { BriefingRow } from './components/BriefingRow';
+import { BriefingsSkeleton } from './components/BriefingSkeletons';
 import { confirmedBriefings, pendingBriefings } from './presentation';
 
 /** Profile › Safety briefings: the ones to confirm (most urgent first), then the confirmed ones. */
 export function BriefingsScreen() {
-  const theme = useTheme();
   const router = useRouter();
   const { t, i18n } = useTranslation('briefings');
   const language = isLanguage(i18n.language) ? i18n.language : undefined;
@@ -31,16 +28,7 @@ export function BriefingsScreen() {
       refreshControl={refresh}
       testID="briefings-screen"
     >
-      <QueryView
-        query={query}
-        testID="briefings"
-        loading={
-          <View style={{ gap: theme.space[8] }}>
-            <Skeleton height={20} width="40%" />
-            <Skeleton height={96} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={query} testID="briefings" loading={<BriefingsSkeleton />}>
         {(items) => {
           const pending = pendingBriefings(items);
           const confirmed = confirmedBriefings(items);

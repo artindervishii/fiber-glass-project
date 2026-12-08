@@ -13,7 +13,6 @@ import {
   Screen,
   ScreenHeader,
   showToast,
-  Skeleton,
   Text,
 } from '@/components';
 import { useEmployeeTimeZone } from '@/features/hours/api';
@@ -29,6 +28,7 @@ import { useTheme } from '@/theme';
 
 import { useCancelCorrection, useCorrection } from './api';
 import { ApprovalSteps, type ApprovalStep } from './components/ApprovalSteps';
+import { CorrectionStatusSkeleton } from './components/CorrectionSkeletons';
 import type { TimeCorrection } from './types';
 
 /**
@@ -38,7 +38,6 @@ import type { TimeCorrection } from './types';
 export function CorrectionStatusScreen({ id, sent }: { id: string; sent: boolean }) {
   const { t } = useTranslation('corrections');
   const router = useRouter();
-  const theme = useTheme();
   const correction = useCorrection(id);
   const refresh = usePullToRefresh(() => correction.refetch());
   return (
@@ -50,12 +49,7 @@ export function CorrectionStatusScreen({ id, sent }: { id: string; sent: boolean
       <QueryView
         query={correction}
         testID="correction-status"
-        loading={
-          <View style={{ gap: theme.space[16] }}>
-            <Skeleton height={158} radius={theme.radius.card} />
-            <Skeleton height={228} radius={theme.radius.card} />
-          </View>
-        }
+        loading={<CorrectionStatusSkeleton sent={sent} />}
       >
         {(data) => <CorrectionStatus correction={data} sent={sent} />}
       </QueryView>

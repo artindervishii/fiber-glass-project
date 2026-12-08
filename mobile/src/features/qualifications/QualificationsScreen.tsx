@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { EmptyState, Icon, ListGroup, Screen, ScreenHeader, Skeleton, Text } from '@/components';
+import { EmptyState, Icon, ListGroup, Screen, ScreenHeader, Text } from '@/components';
 import { clearViewedFiles } from '@/features/briefings/protectedFile';
 import { QueryView } from '@/features/hours/components/QueryView';
 import { usePullToRefresh } from '@/features/hours/components/usePullToRefresh';
@@ -13,6 +13,7 @@ import { useTheme } from '@/theme';
 
 import { useMyQualifications } from './api';
 import { QualificationRow } from './components/QualificationRow';
+import { QualificationsSkeleton } from './components/QualificationSkeletons';
 import { QualificationSheet } from './components/QualificationSheet';
 import { sortQualifications } from './presentation';
 import type { QualificationResponse } from './types';
@@ -61,16 +62,7 @@ export function QualificationsScreen({ openId }: { openId?: string }) {
           {t('officeNote')}
         </Text>
       </View>
-      <QueryView
-        query={query}
-        testID="qualifications"
-        loading={
-          <View style={{ gap: theme.space[8] }}>
-            <Skeleton height={96} radius={theme.radius.card} />
-            <Skeleton height={96} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={query} testID="qualifications" loading={<QualificationsSkeleton />}>
         {() =>
           items.length === 0 ? (
             <EmptyState icon={Award} title={t('empty')} variant="card" testID="qualifications-empty" />

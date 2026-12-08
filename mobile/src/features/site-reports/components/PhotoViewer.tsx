@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FlatList,
-  Image,
   Modal,
   Pressable,
   StyleSheet,
@@ -15,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useErrorMessage } from '@/api';
-import { AppButton, ConfirmDialog, Icon, showToast, Text } from '@/components';
+import { AppButton, ConfirmDialog, Icon, LoadingImage, showToast, Text } from '@/components';
 import { useMyProfile } from '@/features/profile/api';
 import { formatDateTime } from '@/features/hours/datetime';
 import { isLanguage } from '@/i18n';
@@ -119,10 +118,21 @@ export function PhotoViewer({ report, index, onClose, editable, source, onDelete
             return (
               <View style={[styles.page, { width }]}>
                 {uri ? (
-                  <Image
+                  <LoadingImage
                     source={uri}
                     resizeMode="contain"
                     style={styles.image}
+                    // Until the photo is in, a 4:3 block in the middle of the page (most site photos are
+                    // landscape), in the brand surface's own tone.
+                    placeholderStyle={{
+                      position: 'absolute',
+                      left: 0,
+                      top: '50%',
+                      width,
+                      height: width * PLACEHOLDER_RATIO,
+                      marginTop: (-width * PLACEHOLDER_RATIO) / 2,
+                      backgroundColor: theme.colors.overlayOnBrandChip,
+                    }}
                     accessibilityLabel={
                       item.caption ?? t('photos.position', { number: position + 1, total: photos.length })
                     }
@@ -178,6 +188,9 @@ export function PhotoViewer({ report, index, onClose, editable, source, onDelete
     </Modal>
   );
 }
+
+/** Height ÷ width of the placeholder shown while a photo loads. */
+const PLACEHOLDER_RATIO = 3 / 4;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

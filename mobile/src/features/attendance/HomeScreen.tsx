@@ -18,6 +18,8 @@ import {
 } from '@/components';
 import { useCurrentUser } from '@/features/auth';
 import { BriefingHomeCard } from '@/features/briefings/BriefingHomeCard';
+import { useTimesheetWeek } from '@/features/hours/api';
+import { weekStartOf } from '@/features/hours/period';
 import { notificationKeys, UrgentAnnouncementBanner, useUnreadCount } from '@/features/notifications';
 import { useMyProfile } from '@/features/profile/api';
 import { SiteReportHomeCard } from '@/features/site-reports/SiteReportHomeCard';
@@ -34,6 +36,7 @@ import { useTheme } from '@/theme';
 
 import { attendanceKeys, useAttendanceStatusQuery, useMyJobSites, type AssignedJobSite } from './api';
 import { HomeHero } from './components/HomeHero';
+import { HomeHeroSkeleton, WeekStrandSkeleton } from './components/HomeSkeletons';
 import { JobSitePickerSheet } from './components/JobSitePickerSheet';
 import { GpsUnavailableSheet, LocationPermissionSheet } from './components/LocationSheets';
 import { MissedClockOutCard } from './components/MissedClockOutCard';
@@ -108,7 +111,7 @@ export function HomeScreen() {
   const statusQuery = useAttendanceStatusQuery();
   const unread = useUnreadCount();
   const model = useAttendanceModel();
-  const { sites } = useMyJobSites();
+  const { sites, isLoading: sitesLoading } = useMyJobSites();
   const { jobSite, pick } = useJobSite(userId, sites, model.derived.suggestedJobSite);
   const flow = useWorkFlow({ userId, model, jobSite });
   const { height } = useWindowDimensions();
@@ -142,6 +145,15 @@ export function HomeScreen() {
     hours: (value) => t('week.a11yHours', { value }),
     day: (day, value) => t('week.a11yDay', { day, value }),
   });
+
+  // While the first status of this app start loads and nothing saved describes today (just signed in, or the
+  // saved status is from an earlier day): placeholders rather than a "Not working · 0:00" that may be wrong,
+  // or a week card that appears a moment later. Offline the request waits (not fetching), so what is saved
+  // shows at once; so does anything recorded on the phone today (the hero is then not "not working").
+  const weekQuery = useTimesheetWeek(weekStartOf(parseLocalDate(derived.today)));
+  const firstStatusLoading = !model.statusToday && statusQuery.isPending && statusQuery.isFetching;
+  const heroLoading = firstStatusLoading && phase === 'notWorking' && !flow.starting;
+  const weekLoading = !week && (firstStatusLoading || (weekQuery.isPending && weekQuery.isFetching));
 
   const issue = derived.openIssues.find(
     (i) => i.type === 'MISSING_CLOCK_OUT' && !dismissed.includes(i.sessionId),
@@ -361,14 +373,18 @@ export function HomeScreen() {
               action={{ label: t('statusError.retry'), onPress: () => void statusQuery.refetch() }}
             />
           ) : null}
-          <HomeHero
-            model={model}
-            starting={flow.starting}
-            jobSite={jobSite}
-            jobSiteFromCache={!model.online}
-            onChangeJobSite={() => flow.setSheet({ kind: 'sites' })}
-            onOpenSync={() => router.push('/sync')}
-          />
+          {heroLoading ? (
+            <HomeHeroSkeleton />
+          ) : (
+            <HomeHero
+              model={model}
+              starting={flow.starting}
+              jobSite={jobSite}
+              jobSiteFromCache={!model.online}
+              onChangeJobSite={() => flow.setSheet({ kind: 'sites' })}
+              onOpenSync={() => router.push('/sync')}
+            />
+          )}
           {flags.flags.has('BREAK_DUE') && rules ? (
             <InlineBanner
               tone="warning"
@@ -408,6 +424,8 @@ export function HomeScreen() {
               compact={running && height < COMPACT_WEEK_MAX_HEIGHT}
               onPress={() => router.push('/hours')}
             />
+          ) : weekLoading ? (
+            <WeekStrandSkeleton />
           ) : null}
           <SiteReportHomeCard sessionJobSite={derived.session?.jobSite} timeZone={timeZone} />
           {completedActions}
@@ -466,6 +484,7 @@ export function HomeScreen() {
           visible={sheet?.kind === 'sites'}
           sites={sites}
           selectedId={jobSite?.id}
+          loading={sitesLoading}
           onSelect={(site) => {
             pick(site);
             flow.setSheet(null);

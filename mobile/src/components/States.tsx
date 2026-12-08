@@ -1,15 +1,7 @@
 import { CloudAlert, RefreshCw } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -142,7 +134,9 @@ export function FullScreenError({
   );
 }
 
-// ---------------------------------------------------------------- LoadingState & Skeleton
+// ---------------------------------------------------------------- LoadingState
+
+// Skeletons (placeholders shaped like the content) live in Skeletons.tsx.
 
 const SPINNER_DELAY_MS = 400;
 
@@ -174,43 +168,6 @@ export function LoadingState({ label, testID }: LoadingStateProps) {
         {text}
       </Text>
     </View>
-  );
-}
-
-export interface SkeletonProps {
-  width?: DimensionValue;
-  height: number;
-  /** Default Radius/Chip. */
-  radius?: number;
-  style?: StyleProp<ViewStyle>;
-}
-
-/** Placeholder block that mirrors the final layout; pulses gently unless reduce motion is on. */
-export function Skeleton({ width = '100%', height, radius, style }: SkeletonProps) {
-  const theme = useTheme();
-  const reduceMotion = useReducedMotion();
-  const opacity = useSharedValue(1);
-  useEffect(() => {
-    if (reduceMotion) return;
-    opacity.set(withRepeat(withTiming(0.55, { duration: 800 }), -1, true));
-    return () => cancelAnimation(opacity);
-  }, [reduceMotion, opacity]);
-  const animated = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  return (
-    <Animated.View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[
-        {
-          width,
-          height,
-          borderRadius: radius ?? theme.radius.chip,
-          backgroundColor: theme.colors.actionSecondary,
-        },
-        animated,
-        style,
-      ]}
-    />
   );
 }
 

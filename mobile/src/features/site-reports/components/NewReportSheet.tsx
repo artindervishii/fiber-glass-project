@@ -14,6 +14,11 @@ import {
   ListGroup,
   RadioRow,
   showToast,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonListGroup,
+  SkeletonRow,
+  SkeletonText,
   Text,
 } from '@/components';
 import { useMyJobSites } from '@/features/attendance/api';
@@ -42,7 +47,7 @@ export function NewReportSheet({ visible, onClose, onCreated, timeZone, language
   const client = useQueryClient();
   const userId = useCurrentUser()?.id;
   const online = useOfflineStore((s) => s.online);
-  const { sites } = useMyJobSites();
+  const { sites, isLoading: sitesLoading } = useMyJobSites();
   const ordered = useMemo(
     () =>
       [...sites].sort(
@@ -106,7 +111,21 @@ export function NewReportSheet({ visible, onClose, onCreated, timeZone, language
           testID="site-report-new-offline"
         />
       ) : null}
-      {ordered.length === 0 ? (
+      {ordered.length === 0 && sitesLoading ? (
+        <SkeletonGroup testID="site-report-new-loading">
+          <SkeletonListGroup title titleWidth="30%">
+            {[0, 1, 2].map((key) => (
+              <SkeletonRow
+                key={key}
+                trailing={<Skeleton width={RADIO} height={RADIO} radius={theme.radius.full} />}
+              >
+                <SkeletonText variant="bodyStrong" width="50%" />
+                <SkeletonText variant="labelCaption" width="35%" />
+              </SkeletonRow>
+            ))}
+          </SkeletonListGroup>
+        </SkeletonGroup>
+      ) : ordered.length === 0 ? (
         <EmptyState icon={MapPin} title={t('new.noSites')} testID="site-report-new-empty" />
       ) : (
         <ScrollView style={styles.scroll} contentContainerStyle={{ gap: theme.space[20] }}>
@@ -150,6 +169,9 @@ export function NewReportSheet({ visible, onClose, onCreated, timeZone, language
     </BottomSheet>
   );
 }
+
+/** RadioRow's radio, at the trailing edge. */
+const RADIO = 20;
 
 const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },

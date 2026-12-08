@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AppButton, Card, ListGroup, Screen, Skeleton, StatusChip, Text } from '@/components';
+import { AppButton, Card, ListGroup, Screen, StatusChip, Text } from '@/components';
 import { DetailRow } from '@/features/hours/components/DetailRow';
 import { QueryView } from '@/features/hours/components/QueryView';
 import { ResultHeader } from '@/features/hours/components/ResultHeader';
@@ -13,6 +13,7 @@ import { isLanguage } from '@/i18n';
 import { useTheme } from '@/theme';
 
 import { useLeaveRequest } from './api';
+import { LeaveSubmittedSkeleton } from './components/LeaveSkeletons';
 import { formatDateRange } from './presentation';
 import type { LeaveRequest } from './types';
 
@@ -20,14 +21,19 @@ const AVATAR = 36;
 
 /** Result after sending a leave request (leave/request-submitted). */
 export function LeaveSubmittedScreen({ id }: { id: string }) {
-  const theme = useTheme();
+  const { t } = useTranslation('leave');
   const request = useLeaveRequest(id);
   return (
     <Screen testID="leave-sent">
       <QueryView
         query={request}
         testID="leave-sent"
-        loading={<Skeleton height={220} radius={theme.radius.card} />}
+        loading={
+          <>
+            <ResultHeader title={t('sent.title')} subtitle={t('sent.subtitle')} />
+            <LeaveSubmittedSkeleton />
+          </>
+        }
       >
         {(data) => <Submitted request={data} />}
       </QueryView>

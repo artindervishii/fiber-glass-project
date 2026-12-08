@@ -13,7 +13,6 @@ import {
   Screen,
   ScreenHeader,
   showToast,
-  Skeleton,
   StatusChip,
   Text,
 } from '@/components';
@@ -31,6 +30,7 @@ import {
   timeLabel,
   type NotificationGroup,
 } from './presentation';
+import { NotificationListSkeleton } from './components/NotificationSkeletons';
 import { PushSoftPrompt } from './PushSoftPrompt';
 import { routeForTarget } from './targets';
 import type { AppNotification } from './types';
@@ -113,16 +113,7 @@ export function NotificationCentreScreen() {
       }
       testID="notifications-screen"
     >
-      <QueryView
-        query={notifications}
-        testID="notifications"
-        loading={
-          <View style={{ gap: theme.space[12] }}>
-            <Skeleton height={240} radius={theme.radius.card} />
-            <Skeleton height={160} radius={theme.radius.card} />
-          </View>
-        }
-      >
+      <QueryView query={notifications} testID="notifications" loading={<NotificationListSkeleton />}>
         {() =>
           items.length === 0 ? (
             <View style={{ flex: 1, justifyContent: 'center', gap: theme.space[24] }}>

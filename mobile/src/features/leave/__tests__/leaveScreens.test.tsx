@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { installFetch, jsonResponse, problemResponse } from '@/api/__tests__/testServer';
@@ -145,6 +145,38 @@ describe('leave overview', () => {
 
     await fireEvent.press(screen.getByTestId('leave-row-b'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/leave/[id]', params: { id: 'b' } });
+  });
+
+  it('shows balance and list placeholders until each part arrives, then the content', async () => {
+    let answerBalance: (response: Response) => void = () => {};
+    let answerList: (response: Response) => void = () => {};
+    installFetch({
+      'GET /api/v1/me/leave/balance': () =>
+        new Promise<Response>((resolve) => {
+          answerBalance = resolve;
+        }),
+      'GET /api/v1/me/leave-requests': () =>
+        new Promise<Response>((resolve) => {
+          answerList = resolve;
+        }),
+    });
+    await renderScreen(<LeaveOverviewScreen />);
+    expect(screen.getByTestId('leave-balance-loading')).toBeTruthy();
+    expect(screen.getByTestId('leave-requests-loading')).toBeTruthy();
+
+    await act(async () => answerBalance(jsonResponse(200, balance)));
+    expect(await screen.findByText('days of 28')).toBeTruthy();
+    expect(screen.queryByTestId('leave-balance-loading')).toBeNull();
+    // The list still loads on its own.
+    expect(screen.getByTestId('leave-requests-loading')).toBeTruthy();
+
+    await act(async () =>
+      answerList(
+        jsonResponse(200, { items: [leave({ id: 'b' })], page: 0, size: 50, totalItems: 1, totalPages: 1 }),
+      ),
+    );
+    expect(await screen.findByTestId('leave-row-b')).toBeTruthy();
+    expect(screen.queryByTestId('leave-requests-loading')).toBeNull();
   });
 
   it('shows the empty state (leave/no-requests)', async () => {

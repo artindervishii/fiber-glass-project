@@ -4,17 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { isApiError, useErrorMessage } from '@/api';
-import {
-  AppButton,
-  Card,
-  Icon,
-  InlineBanner,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  StatusChip,
-  Text,
-} from '@/components';
+import { AppButton, Card, Icon, InlineBanner, Screen, ScreenHeader, StatusChip, Text } from '@/components';
 import { QueryView } from '@/features/hours/components/QueryView';
 import { formatDateTime } from '@/features/hours/datetime';
 import { useMyProfile } from '@/features/profile/api';
@@ -23,6 +13,7 @@ import { formatTime, formatWeekdayDate } from '@/i18n/format';
 import { useTheme } from '@/theme';
 
 import { useAnnouncement, useConfirmAnnouncement } from './api';
+import { NewsSkeleton } from './components/NotificationSkeletons';
 import { confirmedCaption, priorityChip } from './presentation';
 import type { Announcement } from './types';
 
@@ -30,7 +21,6 @@ import type { Announcement } from './types';
 export function CompanyNewsScreen({ id }: { id: string }) {
   const { t } = useTranslation('notifications');
   const router = useRouter();
-  const theme = useTheme();
   const announcement = useAnnouncement(id);
   return (
     <Screen
@@ -38,17 +28,7 @@ export function CompanyNewsScreen({ id }: { id: string }) {
       footer={<NewsFooter id={id} announcement={announcement.data} onDone={() => router.back()} />}
       testID="company-news"
     >
-      <QueryView
-        query={announcement}
-        testID="company-news"
-        loading={
-          <View style={{ gap: theme.space[16] }}>
-            <Skeleton height={48} />
-            <Skeleton height={34} width="80%" />
-            <Skeleton height={120} />
-          </View>
-        }
-      >
+      <QueryView query={announcement} testID="company-news" loading={<NewsSkeleton />}>
         {(data) => <News announcement={data} />}
       </QueryView>
     </Screen>
