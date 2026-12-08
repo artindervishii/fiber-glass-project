@@ -60,8 +60,11 @@ export function destinationFor(status: SessionStatus): SplashDestination | null 
   }
 }
 
-/** The sign-in logo's colours (Logo `onLight` in light theme, `onBrand` in dark), for the hand-off. */
-function splashColors(theme: Theme): SplashColors {
+/**
+ * The sign-in logo's colours (Logo `onLight` in light theme, `onBrand` in dark), for the hand-off. Its accent
+ * fibre is orange in both, so the splash's orange core stays orange as it lands.
+ */
+export function splashColors(theme: Theme): SplashColors {
   const c = theme.colors;
   const onBrand = theme.scheme === 'dark';
   const ink = onBrand ? c.textOnBrand : c.brandNavy;
@@ -73,7 +76,7 @@ function splashColors(theme: Theme): SplashColors {
     card: c.surfaceDefault,
     logoInk: ink,
     logoCentre: onBrand ? c.brandFiberCyan : c.accentDefault,
-    logoAccent: onBrand ? c.brandSafetyOrange : ink,
+    logoAccent: c.brandSafetyOrange,
   };
 }
 

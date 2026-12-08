@@ -6,7 +6,10 @@ import { useTheme } from '@/theme';
 import { Text } from './Text';
 
 export interface LogoProps {
-  /** `onBrand`: white mark with a cyan centre for navy backgrounds; `onLight`: navy mark. */
+  /**
+   * `onBrand`: white mark with a cyan centre for navy backgrounds; `onLight`: navy mark. One fibre is always
+   * safety orange (design/assets/logo-lockup-on-light.svg and -on-navy.svg).
+   */
   variant?: 'onBrand' | 'onLight';
   /** Mark size (44 on the login header). */
   size?: number;
@@ -48,7 +51,7 @@ export function Logo({ variant = 'onBrand', size = 44, markOnly = false }: LogoP
             cx={f.cx}
             cy={f.cy}
             r={4.55}
-            fill={f.accent && onBrand ? theme.colors.brandSafetyOrange : ink}
+            fill={f.accent ? theme.colors.brandSafetyOrange : ink}
           />
         ))}
       </Svg>
