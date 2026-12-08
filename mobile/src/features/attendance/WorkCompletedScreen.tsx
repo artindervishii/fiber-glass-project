@@ -102,7 +102,9 @@ export function WorkCompletedScreen() {
           <AppButton
             label={t('completed.viewDetails')}
             variant="ghost"
-            onPress={() => router.push({ pathname: '/hours/day/[date]', params: { date: derived.today } })}
+            onPress={() =>
+              router.push({ pathname: '/hours/day/[date]', params: { date: derived.totalsDay } })
+            }
             testID="completed-details"
           />
         </>
@@ -123,7 +125,10 @@ export function WorkCompletedScreen() {
       </View>
       <HeroCard
         state="completed"
-        label={t('completed.totalWorked', { date: formatWeekdayDate(last?.endMs ?? model.nowMs) })}
+        // A session that crossed midnight counts toward the day it started, so the total is that day's.
+        label={t('completed.totalWorked', {
+          date: formatWeekdayDate(day?.startMs ?? last?.startMs ?? model.nowMs),
+        })}
         value={formatDuration(workedMin)}
         unit={t('hero.hours')}
         stats={

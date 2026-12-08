@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Bell } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useErrorMessage } from '@/api';
 import {
@@ -17,6 +17,7 @@ import {
   Text,
 } from '@/components';
 import { QueryView } from '@/features/hours/components/QueryView';
+import { usePullToRefresh } from '@/features/hours/components/usePullToRefresh';
 import { isLanguage } from '@/i18n';
 import { useTheme } from '@/theme';
 
@@ -50,6 +51,9 @@ export function NotificationCentreScreen() {
     pinnedList.data?.items ?? [],
   );
   const items = [...pinned, ...rest];
+  // The spinner answers a pull only: a refetch on opening the screen, a push or the app returning to the
+  // foreground keeps the list on screen quietly.
+  const refresh = usePullToRefresh(() => Promise.all([notifications.refetch(), pinnedList.refetch()]));
   const unreadIds = items.filter((n) => !n.readAt).map((n) => n.id);
 
   const readAll = () => {
@@ -97,20 +101,7 @@ export function NotificationCentreScreen() {
           }
         />
       }
-      refreshControl={
-        <RefreshControl
-          refreshing={
-            (notifications.isRefetching && !notifications.isFetchingNextPage) || pinnedList.isRefetching
-          }
-          onRefresh={() => {
-            void notifications.refetch();
-            void pinnedList.refetch();
-          }}
-          tintColor={theme.colors.textSecondary}
-          colors={[theme.colors.textPrimary]}
-          progressBackgroundColor={theme.colors.surfaceRaised}
-        />
-      }
+      refreshControl={refresh}
       testID="notifications-screen"
     >
       <QueryView query={notifications} testID="notifications" loading={<NotificationListSkeleton />}>

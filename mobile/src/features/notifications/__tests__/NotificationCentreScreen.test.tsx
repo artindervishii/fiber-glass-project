@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
 import { installFetch, jsonResponse } from '@/api/__tests__/testServer';
 import { useToastStore } from '@/components';
@@ -215,6 +215,36 @@ describe('NotificationCentreScreen', () => {
     await waitFor(() => expect(server.count('POST /api/v1/me/notifications/n1/unread')).toBe(1));
     expect(server.count('POST /api/v1/me/notifications/n2/unread')).toBe(1);
     expect(await screen.findByText('Today · 2 new')).toBeTruthy();
+  });
+
+  it('shows the refresh spinner only for a pull, not while the list refreshes in the background', async () => {
+    const waiting: ((response: Response) => void)[] = [];
+    let hold = false;
+    installFetch({
+      'GET /api/v1/me/notifications': () =>
+        hold ? new Promise<Response>((resolve) => waiting.push(resolve)) : jsonResponse(200, page(items)),
+    });
+    const { client } = await renderScreen(<NotificationCentreScreen />);
+    await screen.findByText('Today · 2 new');
+    // The screen's scroll view holds the RefreshControl.
+    const refreshControl = () =>
+      screen.container.queryAll((node) => node.props.refreshControl != null)[0]?.props.refreshControl.props;
+    const answerAll = () => waiting.splice(0).forEach((answer) => answer(jsonResponse(200, page(items))));
+
+    // A refetch the user did not ask for (opening the screen again, a push, back from the background).
+    hold = true;
+    await act(async () => void client.refetchQueries());
+    await waitFor(() => expect(waiting.length).toBeGreaterThan(0));
+    expect(refreshControl().refreshing).toBe(false);
+    await act(async () => answerAll());
+
+    // A pull shows the spinner until the list and the pinned group have both reloaded.
+    await act(async () => refreshControl().onRefresh());
+    await waitFor(() => expect(waiting).toHaveLength(2));
+    expect(refreshControl().refreshing).toBe(true);
+    await act(async () => answerAll());
+    await waitFor(() => expect(refreshControl().refreshing).toBe(false));
+    expect(screen.getByText('Today · 2 new')).toBeTruthy();
   });
 
   it('shows the empty state with the way to notification settings (notifications/empty)', async () => {

@@ -1,21 +1,26 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
-import type { WeekStrandDay } from '@/components';
 import { useCurrentUser } from '@/features/auth';
 import { useTimesheetWeek } from '@/features/hours/api';
 import { weekStartOf } from '@/features/hours/period';
 import { useMyProfile } from '@/features/profile/api';
-import { formatDuration, formatWeekdayShort, parseLocalDate } from '@/i18n/format';
+import { parseLocalDate } from '@/i18n/format';
 import { UNSENT_STATUSES } from '@/offline/outbox';
 import { useOfflineStore } from '@/offline/store';
 
 import { deriveAttendance, liveTotals, type DerivedAttendance, type LiveTotals } from './derive';
 import { computeFlags, type FlagState } from './flags';
+import {
+  homePhase,
+  homeWeek,
+  type HomePhase,
+  type HomeWeek,
+  type HomeWeekLabels,
+  type WeekDay,
+} from './homeWeek';
 import { deviceTimeZone } from './timeZone';
 import { useNow } from './useNow';
-
-export type HomePhase = 'notWorking' | 'working' | 'onBreak' | 'dayCompleted';
 
 /** How the current day's entries stand with the server. */
 export type SyncBadge = 'none' | 'onDevice' | 'waiting' | 'failed';
@@ -66,10 +71,7 @@ export function useAttendanceModel(): AttendanceModel {
   const totals = liveTotals(derived, nowMs);
   const flags = computeFlags(derived, totals);
 
-  let phase: HomePhase;
-  if (derived.state === 'WORKING') phase = 'working';
-  else if (derived.state === 'ON_BREAK') phase = 'onBreak';
-  else phase = derived.lastCompleted ? 'dayCompleted' : 'notWorking';
+  const phase = homePhase(derived);
 
   const relevantSince = derived.session?.startMs ?? derived.lastCompleted?.startMs;
   const dayEvents = relevantSince
@@ -96,28 +98,11 @@ export function useAttendanceModel(): AttendanceModel {
   };
 }
 
-type WeekDay = { date: string; kind: string; workedMinutes: number; creditedMinutes: number };
-
-export interface HomeWeek {
-  days: WeekStrandDay[];
-  totalMinutes: number;
-  targetMinutes: number;
-}
-
 /**
  * The week strand: `GET /me/timesheets/week` when available (shared with Hours), else the week from
- * the stored snapshot; today's value is live.
+ * the stored snapshot; the totals day's value is live.
  */
-export function useHomeWeek(
-  model: AttendanceModel,
-  labels: {
-    today: string;
-    leave: string;
-    open: string;
-    hours: (value: string) => string;
-    day: (day: string, value: string) => string;
-  },
-): HomeWeek | null {
+export function useHomeWeek(model: AttendanceModel, labels: HomeWeekLabels): HomeWeek | null {
   const user = useCurrentUser();
   const today = model.derived.today;
   // Same cache entry as the Hours tab (keyed by the week's Monday).
@@ -131,63 +116,5 @@ export function useHomeWeek(
         ? snapshotWeek
         : null;
   if (!user || !source) return null;
-
-  const liveTodayMin = Math.floor(model.totals.workedTodaySec / 60);
-  const running = model.phase === 'working' || model.phase === 'onBreak';
-  const totalMinutes = source.days.reduce(
-    (sum, day) =>
-      sum +
-      (day.date === today ? liveTodayMin + day.creditedMinutes : day.workedMinutes + day.creditedMinutes),
-    0,
-  );
-  const days = source.days.map<WeekStrandDay>((day) => {
-    const weekday = formatWeekdayShort(parseLocalDate(day.date));
-    if (day.date === today) {
-      const done = model.phase === 'dayCompleted';
-      const value = running || done || liveTodayMin > 0 ? formatDuration(liveTodayMin) : labels.today;
-      return {
-        key: day.date,
-        label: weekday,
-        kind: done ? 'recorded' : 'today',
-        value,
-        accessibilityLabel: labels.day(
-          weekday,
-          running || done ? labels.hours(formatDuration(liveTodayMin)) : labels.today,
-        ),
-      };
-    }
-    switch (day.kind) {
-      case 'RECORDED':
-        return {
-          key: day.date,
-          label: weekday,
-          kind: 'recorded',
-          value: formatDuration(day.workedMinutes),
-          accessibilityLabel: labels.day(weekday, labels.hours(formatDuration(day.workedMinutes))),
-        };
-      case 'LEAVE':
-        return {
-          key: day.date,
-          label: weekday,
-          kind: 'leave',
-          value: labels.leave,
-          accessibilityLabel: labels.day(weekday, labels.leave),
-        };
-      case 'OPEN':
-        return {
-          key: day.date,
-          label: weekday,
-          kind: 'attention',
-          value: labels.open,
-          accessibilityLabel: labels.day(weekday, labels.open),
-        };
-      case 'OFF':
-        return day.workedMinutes > 0
-          ? { key: day.date, label: weekday, kind: 'recorded', value: formatDuration(day.workedMinutes) }
-          : { key: day.date, label: weekday, kind: 'off' };
-      default:
-        return { key: day.date, label: weekday, kind: 'future' };
-    }
-  });
-  return { days, totalMinutes, targetMinutes: source.targetMinutes };
+  return homeWeek(source, model, labels);
 }

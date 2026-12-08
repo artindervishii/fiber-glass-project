@@ -273,6 +273,101 @@ describe('state from snapshot plus pending events', () => {
     expect(derived.session?.date).toBe('2026-11-27');
     expect(totals.sessionWorkedSec).toBe(2.5 * 3600);
   });
+
+  it('after midnight, a start that is only on this phone keeps its start day’s totals', () => {
+    // Two hours earlier on the 27th (on the server), then an offline start at 22:00 Berlin, still open at 00:30.
+    const { derived, totals } = derive({
+      snapshot: stored(
+        snapshotFixture({
+          serverTime: '2026-11-27T20:00:00Z',
+          today: {
+            date: '2026-11-27',
+            workedMinutes: 120,
+            breakMinutes: 0,
+            targetMinutes: 480,
+            firstStartAt: '2026-11-27T13:00:00Z',
+          },
+        }),
+      ),
+      events: [event('WORK_START', '2026-11-27T21:00:00Z')],
+      now: '2026-11-27T23:30:00Z',
+    });
+    expect(derived.today).toBe('2026-11-28');
+    expect(derived.totalsDay).toBe('2026-11-27');
+    expect(derived.targetMinutes).toBe(480);
+    expect(totals.workedTodaySec).toBe((120 + 150) * 60);
+  });
+
+  it('a session stopped after midnight on this phone stays on its start day until the server has it', () => {
+    // Open on the server since 22:00 Berlin on the 27th; stopped offline at 01:00 Berlin on the 28th.
+    const status = workingSnapshot('2026-11-27T23:00:00Z', {
+      session: { id: 'night', startedAt: '2026-11-27T21:00:00Z', breaks: [] },
+      today: { date: '2026-11-27', workedMinutes: 120, breakMinutes: 0, targetMinutes: 480 },
+    });
+    const { derived, totals } = derive({
+      snapshot: stored(status),
+      events: [event('WORK_STOP', '2026-11-28T00:00:00Z')],
+      now: '2026-11-28T00:10:00Z',
+    });
+    expect(derived.state).toBe('NOT_WORKING');
+    expect(derived.today).toBe('2026-11-28');
+    expect(derived.totalsDay).toBe('2026-11-27');
+    expect(derived.lastCompleted?.workedSec).toBe(3 * 3600);
+    expect(totals.workedTodaySec).toBe(3 * 3600);
+  });
+
+  it('an offline session from 22:00 to 01:00 counts toward the evening it started', () => {
+    const { derived, totals } = derive({
+      snapshot: stored(
+        snapshotFixture({
+          serverTime: '2026-11-27T20:00:00Z',
+          today: { date: '2026-11-27', workedMinutes: 120, breakMinutes: 0, targetMinutes: 480 },
+        }),
+      ),
+      events: [event('WORK_START', '2026-11-27T21:00:00Z'), event('WORK_STOP', '2026-11-28T00:00:00Z')],
+      now: '2026-11-28T00:10:00Z',
+    });
+    expect(derived.totalsDay).toBe('2026-11-27');
+    expect(derived.lastCompleted?.workedSec).toBe(3 * 3600);
+    expect(totals.workedTodaySec).toBe((120 + 180) * 60);
+  });
+
+  it('a session stopped before midnight is yesterday’s: the next morning starts empty', () => {
+    const status = workingSnapshot('2026-11-27T20:00:00Z', {
+      session: { id: 'evening', startedAt: '2026-11-27T19:00:00Z', breaks: [] },
+      today: { date: '2026-11-27', workedMinutes: 60, breakMinutes: 0, targetMinutes: 480 },
+    });
+    const { derived, totals } = derive({
+      snapshot: stored(status),
+      events: [event('WORK_STOP', '2026-11-27T22:00:00Z')], // 23:00 Berlin
+      now: '2026-11-28T06:00:00Z',
+    });
+    expect(derived.totalsDay).toBe('2026-11-28');
+    expect(derived.lastCompleted).toBeUndefined();
+    expect(totals.workedTodaySec).toBe(0);
+  });
+
+  it('decides the day in the employee’s time zone', () => {
+    // 22:00–00:30 in Berlin is 16:00–18:30 in New York: one day there.
+    const status = workingSnapshot('2026-11-27T23:30:00Z', {
+      session: { id: 'night', startedAt: '2026-11-27T21:00:00Z', breaks: [] },
+      today: { date: '2026-11-27', workedMinutes: 150, breakMinutes: 0, targetMinutes: 480 },
+    });
+    const inBerlin = deriveAttendance({
+      snapshot: stored(status),
+      events: [],
+      nowMs: ms('2026-11-27T23:30:00Z'),
+      timeZone: 'Europe/Berlin',
+    });
+    const inNewYork = deriveAttendance({
+      snapshot: stored(status),
+      events: [],
+      nowMs: ms('2026-11-27T23:30:00Z'),
+      timeZone: 'America/New_York',
+    });
+    expect([inBerlin.today, inBerlin.totalsDay]).toEqual(['2026-11-28', '2026-11-27']);
+    expect([inNewYork.today, inNewYork.totalsDay]).toEqual(['2026-11-27', '2026-11-27']);
+  });
 });
 
 describe('offline flags', () => {
