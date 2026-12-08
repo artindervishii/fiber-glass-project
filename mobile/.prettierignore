@@ -8,3 +8,4 @@ src/api/openapi.json
 src/theme/tokens.ts
 package-lock.json
 expo-env.d.ts
+src/features/splash/__tests__/fixtures/engine.reference.js

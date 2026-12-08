@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { TabBar, tabTransition } from '@/components';
+import { SplashReveal } from '@/features/splash';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
@@ -9,7 +10,11 @@ export default function TabsLayout() {
   const reduceMotion = useReducedMotion();
   return (
     <Tabs
-      tabBar={(props) => <TabBar {...props} />}
+      tabBar={(props) => (
+        <SplashReveal track="homeTabBar">
+          <TabBar {...props} />
+        </SplashReveal>
+      )}
       screenOptions={{
         headerShown: false,
         ...tabTransition(reduceMotion),

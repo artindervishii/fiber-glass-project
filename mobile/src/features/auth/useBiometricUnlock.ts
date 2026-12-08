@@ -19,10 +19,11 @@ export interface BiometricUnlock {
 }
 
 /**
- * Biometric unlock of the stored session (unlock mode of the login screen). Prompts once on open; the
- * system prompt's negative button is "Use password instead".
+ * Biometric unlock of the stored session (unlock mode of the login screen). Prompts once on open, or once
+ * `autoPromptAllowed` turns true (after the start splash); the system prompt's negative button is "Use
+ * password instead".
  */
-export function useBiometricUnlock(active: boolean): BiometricUnlock {
+export function useBiometricUnlock(active: boolean, autoPromptAllowed = true): BiometricUnlock {
   const { t } = useTranslation(['auth', 'common']);
   const [kind, setKind] = useState<BiometricKind>('none');
   const [prompting, setPrompting] = useState(false);
@@ -55,7 +56,7 @@ export function useBiometricUnlock(active: boolean): BiometricUnlock {
       (available) => {
         if (!live) return;
         setKind(available);
-        if (available !== 'none' && !autoPrompted.current) {
+        if (available !== 'none' && autoPromptAllowed && !autoPrompted.current) {
           autoPrompted.current = true;
           void start();
         }
@@ -65,7 +66,7 @@ export function useBiometricUnlock(active: boolean): BiometricUnlock {
     return () => {
       live = false;
     };
-  }, [active, start]);
+  }, [active, autoPromptAllowed, start]);
 
   const cancel = useCallback(() => {
     if (Platform.OS === 'android') {

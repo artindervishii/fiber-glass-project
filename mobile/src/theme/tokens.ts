@@ -90,6 +90,8 @@ export const palettes = {
     brandFiberCyan: '#00C2E8',
     /** Logo detail only. */
     brandSafetyOrange: '#FF8A00',
+    /** White of the logo on the splash's navy: the same in both themes (unlike textOnBrand). */
+    brandWhite: '#FFFFFF',
 
     // ---- Text and details on a navy brand surface (sign-in screen, avatars)
     textOnBrand: '#FFFFFF',
@@ -166,6 +168,7 @@ export const palettes = {
     brandNavy: '#0B1426',
     brandFiberCyan: '#00C2E8',
     brandSafetyOrange: '#FF8A00',
+    brandWhite: '#FFFFFF',
 
     textOnBrand: '#E8EDF4',
     textOnBrandSecondary: '#C7D0DE',
