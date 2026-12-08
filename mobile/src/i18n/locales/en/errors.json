@@ -8,6 +8,8 @@
     "AUTH_TOKEN_INVALID": "Your session has expired. Please sign in again.",
     "AUTH_REFRESH_INVALID": "Your session has expired. Please sign in again.",
     "AUTH_PASSWORD_CHANGE_REQUIRED": "Please choose a new password to continue.",
+    "AUTH_TEMPORARY_PASSWORD_EXPIRED": "Your temporary password has expired. Ask your administrator for a new one.",
+    "AUTH_RESET_TOKEN_INVALID": "This link has expired or was already used. Request a new one.",
     "FORBIDDEN": "You don't have access to this.",
     "NOT_FOUND": "This item no longer exists.",
     "CONFLICT": "This was changed in the meantime. Refresh and try again.",

@@ -8,6 +8,8 @@
     "AUTH_TOKEN_INVALID": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "AUTH_REFRESH_INVALID": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "AUTH_PASSWORD_CHANGE_REQUIRED": "Bitte wähle ein neues Passwort, um fortzufahren.",
+    "AUTH_TEMPORARY_PASSWORD_EXPIRED": "Dein vorläufiges Passwort ist abgelaufen. Bitte deine Verwaltung um ein neues.",
+    "AUTH_RESET_TOKEN_INVALID": "Dieser Link ist abgelaufen oder wurde schon verwendet. Fordere einen neuen an.",
     "FORBIDDEN": "Dafür hast du keine Berechtigung.",
     "NOT_FOUND": "Dieser Eintrag existiert nicht mehr.",
     "CONFLICT": "Das wurde inzwischen geändert. Aktualisiere und versuche es erneut.",

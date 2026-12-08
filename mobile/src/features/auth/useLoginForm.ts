@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { isApiError, toApiError, type ApiError } from '@/api';
@@ -27,7 +27,7 @@ export type LoginFieldError = 'loginRequired' | 'loginInvalid' | 'passwordRequir
 
 /**
  * Login form state: validates on blur and on submit (never while typing), signs in and exposes the
- * server error (mapped to a localized message by the screen).
+ * server error (mapped to a localized message by the screen). A failed attempt empties the password.
  */
 export function useLoginForm(defaultLogin = '') {
   const [serverError, setServerError] = useState<ApiError | null>(null);
@@ -46,6 +46,8 @@ export function useLoginForm(defaultLogin = '') {
         haptics.success();
       } catch (error) {
         const apiError = isApiError(error) ? error : toApiError(error);
+        // The password doesn't stay in the form after a failed attempt; the ID does.
+        form.setValue('password', '');
         setServerError(apiError);
         haptics.warning();
       }
@@ -53,8 +55,12 @@ export function useLoginForm(defaultLogin = '') {
     () => haptics.warning(),
   );
 
+  const login = useWatch({ control: form.control, name: 'login' });
+
   return {
     control: form.control,
+    /** The login as typed, e.g. to prefill "Forgot password?". */
+    login,
     errors: form.formState.errors,
     submitting: form.formState.isSubmitting,
     serverError,

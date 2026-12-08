@@ -143,18 +143,72 @@ describe('signIn', () => {
 });
 
 describe('forced password change', () => {
-  it('fetches an unrestricted token before opening the app', async () => {
+  async function signInWithTemporaryPassword(refresh: () => Response | Promise<Response>) {
     const server = installFetch({
       'POST /api/v1/auth/login': () => jsonResponse(200, authResponse({ mustChangePassword: true })),
-      'POST /api/v1/auth/refresh': () => jsonResponse(200, authResponse({ refreshToken: 'refresh-3' })),
+      'POST /api/v1/auth/refresh': refresh,
+      'POST /api/v1/auth/logout': () => jsonResponse(204, undefined),
     });
     await expect(signIn({ login: 'FG-2041', password: 'temporary' })).resolves.toBe('mustChangePassword');
+    return server;
+  }
 
-    await completePasswordChange();
+  it('opens the app only after a refresh without the forced change', async () => {
+    const server = await signInWithTemporaryPassword(() =>
+      jsonResponse(200, authResponse({ refreshToken: 'refresh-3' })),
+    );
+
+    await expect(completePasswordChange()).resolves.toBe('signedIn');
 
     expect(server.count('POST /api/v1/auth/refresh')).toBe(1);
     expect(useSessionStore.getState().status).toBe('signedIn');
     expect(await secure.getItemAsync('auth.refreshToken')).toBe('refresh-3');
+  });
+
+  it('signs out with a message when the server still asks for a change', async () => {
+    const signedOut = jest.fn();
+    onSignedOut(signedOut);
+    const server = await signInWithTemporaryPassword(() =>
+      jsonResponse(200, authResponse({ refreshToken: 'refresh-3', mustChangePassword: true })),
+    );
+
+    await expect(completePasswordChange()).resolves.toBe('signedOut');
+
+    const state = useSessionStore.getState();
+    expect(state.status).toBe('signedOut');
+    expect(state.signedOutReason).toBe('passwordChanged');
+    // The session that is still restricted is revoked on the server, not just dropped.
+    expect(server.count('POST /api/v1/auth/logout')).toBe(1);
+    expect(await secure.getItemAsync('auth.refreshToken')).toBeNull();
+    expect(signedOut).toHaveBeenCalledWith({ userId: 'user-1', reason: 'passwordChanged' });
+  });
+
+  it('signs out with a message when the server ends the session after the change', async () => {
+    const server = await signInWithTemporaryPassword(() => problemResponse(401, 'AUTH_REFRESH_INVALID'));
+
+    await expect(completePasswordChange()).resolves.toBe('signedOut');
+
+    expect(useSessionStore.getState()).toMatchObject({
+      status: 'signedOut',
+      signedOutReason: 'passwordChanged',
+    });
+    expect(server.count('POST /api/v1/auth/logout')).toBe(0);
+  });
+
+  it('stays on the change screen when the server cannot be reached, and opens the app on retry', async () => {
+    let online = false;
+    await signInWithTemporaryPassword(() => {
+      if (!online) throw new TypeError('Network request failed');
+      return jsonResponse(200, authResponse({ refreshToken: 'refresh-3' }));
+    });
+
+    await expect(completePasswordChange()).resolves.toBe('retry');
+    expect(useSessionStore.getState()).toMatchObject({ status: 'mustChangePassword', accessToken: null });
+    expect(await secure.getItemAsync('auth.refreshToken')).toBe('refresh-2');
+
+    online = true;
+    await expect(completePasswordChange()).resolves.toBe('signedIn');
+    expect(useSessionStore.getState().status).toBe('signedIn');
   });
 });
 

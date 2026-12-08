@@ -1,7 +1,9 @@
 import { onlineManager } from '@tanstack/react-query';
 
 import { api, registerAuthHooks, unwrap } from '../client';
-import { ApiError, apiErrorFromResponse, errorMessageKey, toApiError } from '../errors';
+import { LANGUAGES, resources } from '@/i18n/resources';
+
+import { API_ERROR_CODES, ApiError, apiErrorFromResponse, errorMessageKey, toApiError } from '../errors';
 import { createQueryClient, shouldRetry } from '../queryClient';
 import { installFetch, jsonResponse, problemResponse } from './testServer';
 
@@ -152,6 +154,26 @@ describe('authenticated client', () => {
     expect(onSessionExpired).not.toHaveBeenCalled();
   });
 
+  it('hands an expired temporary password to the caller without ending the session', async () => {
+    installFetch({
+      'POST /api/v1/auth/password': () => problemResponse(403, 'AUTH_TEMPORARY_PASSWORD_EXPIRED'),
+    });
+    const onSessionExpired = jest.fn();
+    const onPasswordChangeRequired = jest.fn();
+    registerAuthHooks({
+      getAccessToken: () => 't',
+      refresh: jest.fn(),
+      onSessionExpired,
+      onPasswordChangeRequired,
+    });
+
+    await expect(
+      unwrap(api.POST('/api/v1/auth/password', { body: { currentPassword: 'a', newPassword: 'b' } })),
+    ).rejects.toMatchObject({ status: 403, code: 'AUTH_TEMPORARY_PASSWORD_EXPIRED' });
+    expect(onSessionExpired).not.toHaveBeenCalled();
+    expect(onPasswordChangeRequired).not.toHaveBeenCalled();
+  });
+
   it('tells the user to check their internet when the phone is offline', async () => {
     failConnections();
     signedIn();
@@ -250,6 +272,23 @@ describe('error classification', () => {
 
   it('ignores unknown codes', () => {
     expect(apiErrorFromResponse(400, { code: 'SOMETHING_NEW' }).code).toBeNull();
+  });
+
+  it('knows the onboarding codes and gives each its own text', () => {
+    const expired = apiErrorFromResponse(403, { code: 'AUTH_TEMPORARY_PASSWORD_EXPIRED', reference: 'R' });
+    expect(expired).toMatchObject({ kind: 'http', status: 403, code: 'AUTH_TEMPORARY_PASSWORD_EXPIRED' });
+    expect(errorMessageKey(expired)).toBe('code.AUTH_TEMPORARY_PASSWORD_EXPIRED');
+    expect(errorMessageKey(apiErrorFromResponse(400, { code: 'AUTH_RESET_TOKEN_INVALID' }))).toBe(
+      'code.AUTH_RESET_TOKEN_INVALID',
+    );
+  });
+
+  it('has a text for every code in every language', () => {
+    for (const language of LANGUAGES) {
+      const texts = resources[language].errors.code as Record<string, string>;
+      const missing = API_ERROR_CODES.filter((code) => !texts[code]?.trim());
+      expect({ language, missing }).toEqual({ language, missing: [] });
+    }
   });
 });
 

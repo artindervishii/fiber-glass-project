@@ -74,6 +74,14 @@ export {
 } from './Toast';
 export { Toggle, type ToggleProps } from './Toggle';
 export {
+  KEEP_IN_VIEW_END,
+  revealOffset,
+  useKeepFocusedInView,
+  type KeepFocusedInViewOptions,
+  type RevealInput,
+} from './useKeepFocusedInView';
+export { useKeyboard, type KeyboardState } from './useKeyboard';
+export {
   WeekStrand,
   StrandMarker,
   type StrandDayKind,

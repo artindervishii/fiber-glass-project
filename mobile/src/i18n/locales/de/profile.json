@@ -22,7 +22,8 @@
     "biometricFingerprint": "Mit Fingerabdruck anmelden",
     "on": "An",
     "off": "Aus",
-    "biometricConfirm": "Bestätigen, um die schnelle Anmeldung einzuschalten"
+    "biometricConfirm": "Bestätigen, um die schnelle Anmeldung einzuschalten",
+    "password": "Passwort ändern"
   },
   "support": {
     "help": "Hilfe und Support",
@@ -98,7 +99,7 @@
     "callOffice": "Büro anrufen",
     "emailSupport": "Support schreiben",
     "passwordTitle": "Passwort vergessen?",
-    "passwordBody": "Deine Verwaltung setzt es zurück. Bei der nächsten Anmeldung wählst du ein neues.",
+    "passwordBody": "Tippe bei der Anmeldung auf „Passwort vergessen?“, dann schicken wir dir einen Link für ein neues Passwort. Keine E-Mail-Adresse? Frag deine Verwaltung.",
     "noContact": "Frag deine Vorgesetzten oder das Büro direkt."
   },
   "loadFailed": "Dein Profil konnte nicht geladen werden."

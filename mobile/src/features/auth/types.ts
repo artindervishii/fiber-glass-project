@@ -23,4 +23,10 @@ export interface SessionUser {
  */
 export type SessionStatus = 'booting' | 'signedOut' | 'locked' | 'signedIn' | 'mustChangePassword';
 
-export type SignedOutReason = 'loggedOut' | 'expired';
+/**
+ * - `loggedOut`: the user signed out;
+ * - `expired`: the server ended the session;
+ * - `temporaryPasswordExpired`: the forced change came too late; the administrator issues a new one;
+ * - `passwordChanged`: the forced change succeeded but the session couldn't continue; sign in again.
+ */
+export type SignedOutReason = 'loggedOut' | 'expired' | 'temporaryPasswordExpired' | 'passwordChanged';

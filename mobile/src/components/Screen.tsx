@@ -4,6 +4,8 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type RefreshControlProps,
   type StyleProp,
   type ViewStyle,
@@ -40,6 +42,8 @@ export interface ScreenProps {
   headerDividerOnScroll?: boolean;
   /** The scroll view (with `scroll`), e.g. to bring a marked field into view after a failed submit. */
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
+  /** With `scroll`: the scroll position (e.g. for `useKeepFocusedInView`). */
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   testID?: string;
 }
 
@@ -58,6 +62,7 @@ export function Screen({
   contentStyle,
   headerDividerOnScroll = false,
   scrollRef,
+  onScroll,
   testID,
 }: ScreenProps) {
   const theme = useTheme();
@@ -96,8 +101,10 @@ export function Screen({
       showsVerticalScrollIndicator={false}
       scrollEventThrottle={16}
       onScroll={
-        headerDividerOnScroll
+        headerDividerOnScroll || onScroll
           ? (event) => {
+              onScroll?.(event);
+              if (!headerDividerOnScroll) return;
               const next = event.nativeEvent.contentOffset.y > 0;
               if (next !== scrolled) setScrolled(next);
             }
@@ -150,7 +157,9 @@ export function Screen({
         </View>
       ) : null}
       {keyboardAware ? (
-        <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+        // keyboardVerticalOffset 0: screens draw their own header, so this view's frame is already in window
+        // coordinates.
+        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0} style={styles.flex}>
           {body}
         </KeyboardAvoidingView>
       ) : (

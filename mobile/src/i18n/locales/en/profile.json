@@ -22,7 +22,8 @@
     "biometricFingerprint": "Sign in with fingerprint",
     "on": "On",
     "off": "Off",
-    "biometricConfirm": "Confirm to turn on quick sign-in"
+    "biometricConfirm": "Confirm to turn on quick sign-in",
+    "password": "Change password"
   },
   "support": {
     "help": "Help and support",
@@ -98,7 +99,7 @@
     "callOffice": "Call the office",
     "emailSupport": "Write to support",
     "passwordTitle": "Forgot your password?",
-    "passwordBody": "Your administrator resets it. You choose a new one the next time you sign in.",
+    "passwordBody": "Tap “Forgot password?” on the sign-in screen and we’ll email you a link to choose a new one. No email address? Ask your administrator.",
     "noContact": "Ask your supervisor or the office in person."
   },
   "loadFailed": "We couldn’t load your profile."

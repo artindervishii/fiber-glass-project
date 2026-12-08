@@ -13,7 +13,8 @@ export default function AuthLayout() {
       }}
     >
       <Stack.Screen name="login" />
-      <Stack.Screen name="change-password" />
+      {/* The forced change is left only by changing the password or logging out. */}
+      <Stack.Screen name="change-password" options={{ gestureEnabled: false }} />
     </Stack>
   );
 }
