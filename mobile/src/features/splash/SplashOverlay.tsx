@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet } from 'react-native';
+import { PixelRatio, Platform, Pressable, StyleSheet } from 'react-native';
 import Animated, {
   interpolateColor,
   runOnJS,
@@ -22,7 +22,7 @@ import { ringArcPath, trimmedPath } from './curves';
 import { lerp } from './easing';
 import { splashFrame, type SplashFrame } from './frame';
 import type { SplashGeometry } from './geometry';
-import { StaticLockup, SYMBOL_PAD, type LockupColors } from './Lockup';
+import { FittedSvg, StaticLockup, SYMBOL_PAD, type LockupColors } from './Lockup';
 import { LOCKUP, STRAND, SYMBOL } from './spec';
 import {
   REVEAL_IDLE,
@@ -34,7 +34,7 @@ import {
   splashTick,
 } from './store';
 import type { SplashDestination, SplashTimeline } from './timeline';
-import { WORDMARK_BOX, WORDMARK_LEAD, WORDMARK_TAIL } from './wordmark';
+import { liveWordmarkScale, WORDMARK_BOX, WORDMARK_LEAD, WORDMARK_TAIL } from './wordmark';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -213,11 +213,21 @@ function AnimatedLockup({ frame, G, colors }: LockupViewProps) {
     const sx = LOCKUP.symbolSlide * (1 - frame.value.lockup.slide);
     return { transform: [{ translateX: (sx + LOCKUP.clipFromSymbol) * k }] };
   });
+  // Its own landing (window points) is divided by the lockup's scale, which it sits inside.
   const wordmark = useAnimatedStyle(() => {
     const l = frame.value.lockup;
     const sx = LOCKUP.symbolSlide * (1 - l.slide);
     const wx = LOCKUP.wordmarkX - LOCKUP.wordmarkSlide * (1 - l.slide);
-    return { opacity: l.wordmarkOpacity, transform: [{ translateX: (wx - sx - LOCKUP.clipFromSymbol) * k }] };
+    const c = l.scale / k;
+    const landing = l.wordmarkLanding;
+    return {
+      opacity: l.wordmarkOpacity,
+      transform: [
+        { translateX: (wx - sx - LOCKUP.clipFromSymbol) * k + landing.dx / c },
+        { translateY: landing.dy / c },
+        { scale: landing.scale },
+      ],
+    };
   });
   const lead = useAnimatedProps(() => ({ fill: mix(frame.value.recolour, colors.white, colors.logoInk) }));
   const tail = useAnimatedProps(() => ({ fill: mix(frame.value.recolour, colors.light, colors.logoCentre) }));
@@ -265,19 +275,19 @@ function AnimatedLockup({ frame, G, colors }: LockupViewProps) {
           clip,
         ]}
       >
-        <Animated.View style={[styles.abs, { left: 0, top: 12 * k }, wordmark]}>
-          <Svg
+        <Animated.View style={[styles.abs, styles.origin, { left: 0, top: 12 * k }, wordmark]}>
+          <FittedSvg
             width={WORDMARK_BOX.width * k}
             height={WORDMARK_BOX.height * k}
             viewBox={`0 0 ${WORDMARK_BOX.width} ${WORDMARK_BOX.height}`}
           >
             <AnimatedPath d={WORDMARK_LEAD} animatedProps={lead} />
             <AnimatedPath d={WORDMARK_TAIL} animatedProps={tail} />
-          </Svg>
+          </FittedSvg>
         </Animated.View>
       </Animated.View>
       <Animated.View style={[styles.abs, { left: -SYMBOL_PAD * u, top: -SYMBOL_PAD * u }, symbol]}>
-        <Svg width={box * u} height={box * u} viewBox={`${-SYMBOL_PAD} ${-SYMBOL_PAD} ${box} ${box}`}>
+        <FittedSvg width={box * u} height={box * u} viewBox={`${-SYMBOL_PAD} ${-SYMBOL_PAD} ${box} ${box}`}>
           <Defs>
             <Glow id="lc" color={colors.light} />
             <Glow id="lw" color={colors.white} />
@@ -298,7 +308,7 @@ function AnimatedLockup({ frame, G, colors }: LockupViewProps) {
             <CoreView key={c.a} frame={frame} i={i} gx={c.gx} gy={c.gy} accent={c.accent} colors={colors} />
           ))}
           <AnimatedCircle animatedProps={centre} cx={GRID_C} cy={GRID_C} r={SYMBOL.centreR} />
-        </Svg>
+        </FittedSvg>
       </Animated.View>
     </Animated.View>
   );
@@ -326,6 +336,7 @@ export function SplashOverlay({
   const begun = useSharedValue(false);
   const reported = useSharedValue({ pass: false, status: false, done: false });
   const animated = T.variant === 'first' || T.variant === 'returning';
+  const logoTextScale = liveWordmarkScale(Platform.OS, PixelRatio.get(), PixelRatio.getFontScale());
 
   useFrameCallback((info) => {
     const c = splashClock.value;
@@ -339,7 +350,7 @@ export function SplashOverlay({
   const frame = useDerivedValue(() => {
     const c = splashClock.value;
     return splashFrame(
-      { G, T, dest, target: splashTarget.value, heroRadius },
+      { G, T, dest, target: splashTarget.value, heroRadius, logoTextScale },
       { t: c.t, hold: c.hold, fallbackAt: c.fallbackAt },
     );
   });

@@ -6,6 +6,7 @@ import { strandPoints, type SplashGeometry } from './geometry';
 import { pointAtLength } from './curves';
 import { BREATH, CORE, HALO, LOCKUP, REDUCED, STRAND, TRACKS } from './spec';
 import { exitDuration, type SplashDestination, type SplashTimeline } from './timeline';
+import { WORDMARK_FONT } from './wordmark';
 
 /** Stands for "still waiting for the app" in `hold`. */
 export const HOLD_OPEN = 1e9;
@@ -53,6 +54,24 @@ export interface LockupFrame {
   /** 0: symbol alone at the lockup centre; 1: symbol left with the wordmark beside it. */
   slide: number;
   wordmarkOpacity: number;
+  /**
+   * The wordmark's own move (window points) and scale (about its top left) on top of the lockup's. No change except
+   * while landing on the sign-in logo, whose wordmark is text at a fixed size rather than part of its measured height.
+   */
+  wordmarkLanding: { dx: number; dy: number; scale: number };
+}
+
+const NO_LANDING = { dx: 0, dy: 0, scale: 1 } as const;
+
+/** Window position of the wordmark's top left and its scale (lockup units to points). */
+export function wordmarkPlacement(l: LockupFrame): { x: number; y: number; scale: number } {
+  'worklet';
+  const wx = LOCKUP.wordmarkX - LOCKUP.wordmarkSlide * (1 - l.slide);
+  return {
+    x: l.x + wx * l.scale + l.wordmarkLanding.dx,
+    y: l.y + l.wordmarkLanding.dy,
+    scale: l.scale * l.wordmarkLanding.scale,
+  };
 }
 
 export interface RevealFrame {
@@ -104,6 +123,8 @@ export interface FrameContext {
   target: TargetRect;
   /** Corner radius of the hero card. */
   heroRadius: number;
+  /** Size of the sign-in logo's live wordmark against the outlines (liveWordmarkScale); 1 if left out. */
+  logoTextScale?: number;
 }
 
 function strandFrame(ctx: FrameContext, i: number, t: number): StrandFrame {
@@ -246,6 +267,7 @@ export function splashFrame(ctx: FrameContext, input: FrameInput): SplashFrame {
         opacity: fallingBack ? 1 - pf : 0,
         slide: fallingBack ? progress(ta, T.lock0, V.lock, 'inOut') : 1,
         wordmarkOpacity: fallingBack ? progress(ta, T.lock0 + 0.2 * V.lock, 0.55 * V.lock, 'standard') : 1,
+        wordmarkLanding: NO_LANDING,
       },
       fullLockupOpacity: pf * (1 - pd),
       seedOpacity: T.variant === 'reduced' ? 1 - pf : 0,
@@ -261,7 +283,15 @@ export function splashFrame(ctx: FrameContext, input: FrameInput): SplashFrame {
   const symbol = symbolFrame(ctx, t, hold);
   const slide = progress(t, T.lock0, V.lock, 'inOut');
   const wordmarkOpacity = progress(t, T.lock0 + 0.2 * V.lock, 0.55 * V.lock, 'standard');
-  const lockup: LockupFrame = { x: G.lockX, y: G.lockY, scale: G.k, opacity: 1, slide, wordmarkOpacity };
+  const lockup: LockupFrame = {
+    x: G.lockX,
+    y: G.lockY,
+    scale: G.k,
+    opacity: 1,
+    slide,
+    wordmarkOpacity,
+    wordmarkLanding: NO_LANDING,
+  };
   let surface = full;
   let recolour = 0;
 
@@ -271,6 +301,18 @@ export function splashFrame(ctx: FrameContext, input: FrameInput): SplashFrame {
     lockup.x = lerp(G.lockX, target.x, pe);
     lockup.y = lerp(G.lockY, target.y, pe);
     lockup.scale = lerp(G.k, targetScale, pe);
+    // The logo's wordmark is text beside its symbol at the text's own size (the outlines' at scale 1, as
+    // SIGN_IN_LOGO_SIZE sets the logo, unless the system shrinks it), not at the scale of the logo's height, which is
+    // rounded to pixels. React Native, like CSS, centres the font's ascent and descent in the text's line, which is
+    // centred in the logo: its baseline sits half their difference below the logo's middle.
+    const s = ctx.logoTextScale ?? 1;
+    const F = WORDMARK_FONT;
+    const baselineBelowMiddle = (s * F.size * (F.ascent - F.descent)) / F.unitsPerEm / 2;
+    lockup.wordmarkLanding = {
+      dx: LOCKUP.wordmarkX * (1 - targetScale) * pe,
+      dy: (target.h / 2 + baselineBelowMiddle - s * F.baseline) * pe,
+      scale: lerp(G.k, s, pe) / lockup.scale,
+    };
     surface = { ...full, opacity: 1 - pe };
     recolour = pe;
   } else if (dest === 'home') {
