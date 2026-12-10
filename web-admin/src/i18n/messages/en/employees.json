@@ -79,6 +79,7 @@
     "title": "Activate {name}?",
     "confirm": "Activate",
     "body": "They can sign in again with their existing password.",
+    "bodyNotSetUp": "Their account isn't set up yet: send a new activation link or a temporary password from the Account access card.",
     "failed": "The employee was not activated.",
     "done": "{name} is active again."
   },
@@ -204,7 +205,7 @@
       "invite3": "Their hours start counting from the first clock-in.",
       "password1": "You see the temporary password once, right after adding.",
       "passwordOwn1": "You set the temporary password here; it isn't shown again.",
-      "password2": "Hand it over to {name} in person.",
+      "password2": "{named, select, yes {Hand it over to {name} in person.} other {Hand it over to the employee in person.}}",
       "password3": "{name} chooses their own password at the first sign-in, before the temporary one expires."
     },
     "taken": {

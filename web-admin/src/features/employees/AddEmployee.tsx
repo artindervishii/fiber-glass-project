@@ -457,6 +457,8 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
                     <span className="fga-body-default text-admin-text-secondary">
                       {t(`steps.${step}`, {
                         name: values.firstName?.trim() || t('theEmployee'),
+                        // Mid-sentence the placeholder needs its own grammar, so those steps choose a wording.
+                        named: values.firstName?.trim() ? 'yes' : 'no',
                         email: values.email?.trim() ?? '',
                       })}
                     </span>

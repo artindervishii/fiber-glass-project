@@ -21,6 +21,7 @@ import { useErrorMessage } from '@/lib/api/messages';
 import { type PasswordMode, ShownOnce, TemporaryPasswordChoice } from './AccountSetup';
 import {
   type Employee,
+  type SetupState,
   useActivateEmployee,
   useDeactivateEmployee,
   useEmployee,
@@ -151,10 +152,13 @@ export function DeactivateDialog({
 
 export function ActivateDialog({
   employee,
+  setupState,
   open,
   onOpenChange,
 }: {
   employee: Pick<Employee, 'id' | 'displayName'>;
+  /** The account's setup state when known: only someone who chose a password signs in with it again. */
+  setupState?: SetupState;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -183,7 +187,7 @@ export function ActivateDialog({
       }
     >
       <div className="flex flex-col gap-12">
-        <p>{t('body')}</p>
+        <p>{setupState === undefined || setupState === 'ACTIVE' ? t('body') : t('bodyNotSetUp')}</p>
         {activate.isError ? (
           <Banner tone="danger" title={t('failed')}>
             {errorMessage(activate.error)}

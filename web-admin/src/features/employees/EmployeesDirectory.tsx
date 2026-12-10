@@ -454,6 +454,7 @@ function Directory() {
       {activating ? (
         <ActivateDialog
           employee={activating}
+          setupState={activating.setupState}
           open
           onOpenChange={(open) => (open ? undefined : setActivating(undefined))}
         />

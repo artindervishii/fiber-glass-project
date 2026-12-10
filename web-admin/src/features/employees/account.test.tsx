@@ -330,6 +330,14 @@ describe('adding an employee', () => {
     expect(screen.queryByRole('radio', { name: /Set it myself/ })).not.toBeInTheDocument();
   });
 
+  it('words the next steps for the employee until a first name is typed', async () => {
+    const user = userEvent.setup();
+    renderWith(<AddEmployee />);
+    expect(screen.getByText('Hand it over to the employee in person.')).toBeInTheDocument();
+    await fillIn(user);
+    expect(screen.getByText('Hand it over to Ilir in person.')).toBeInTheDocument();
+  });
+
   it('sends the administrator’s own temporary password as typed', async () => {
     backend.POST.mockResolvedValue(reply(created));
     const user = userEvent.setup();

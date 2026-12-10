@@ -79,6 +79,7 @@
     "title": "Të aktivizohet {name}?",
     "confirm": "Aktivizo",
     "body": "Mund të hyjë sërish me fjalëkalimin ekzistues.",
+    "bodyNotSetUp": "Llogaria nuk është konfiguruar ende: dërgoni një lidhje të re aktivizimi ose një fjalëkalim të përkohshëm nga karta «Qasja në llogari».",
     "failed": "Punonjësi nuk u aktivizua.",
     "done": "{name} është sërish aktiv."
   },
@@ -204,7 +205,7 @@
       "invite3": "Orët numërohen nga regjistrimi i parë i hyrjes.",
       "password1": "Shihni fjalëkalimin e përkohshëm një herë, menjëherë pas shtimit.",
       "passwordOwn1": "E vendosni fjalëkalimin e përkohshëm këtu; nuk shfaqet më.",
-      "password2": "Dorëzojani personalisht {name}.",
+      "password2": "{named, select, yes {Dorëzojani personalisht {name}.} other {Dorëzojani personalisht punonjësit.}}",
       "password3": "{name} zgjedh fjalëkalimin e vet në hyrjen e parë, para se të skadojë i përkohshmi."
     },
     "taken": {

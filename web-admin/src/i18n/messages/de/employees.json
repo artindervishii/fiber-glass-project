@@ -79,6 +79,7 @@
     "title": "{name} aktivieren?",
     "confirm": "Aktivieren",
     "body": "Die Anmeldung ist wieder mit dem bisherigen Passwort möglich.",
+    "bodyNotSetUp": "Das Konto ist noch nicht eingerichtet: Senden Sie in der Karte „Kontozugang“ einen neuen Aktivierungslink oder ein temporäres Passwort.",
     "failed": "Der Mitarbeiter wurde nicht aktiviert.",
     "done": "{name} ist wieder aktiv."
   },
@@ -204,7 +205,7 @@
       "invite3": "Die Stunden zählen ab dem ersten Einstempeln.",
       "password1": "Sie sehen das temporäre Passwort direkt nach dem Hinzufügen einmal.",
       "passwordOwn1": "Sie legen das temporäre Passwort hier fest; es wird nicht noch einmal angezeigt.",
-      "password2": "Übergeben Sie es {name} persönlich.",
+      "password2": "{named, select, yes {Übergeben Sie es {name} persönlich.} other {Übergeben Sie es der Person persönlich.}}",
       "password3": "{name} wählt bei der ersten Anmeldung ein eigenes Passwort, bevor das temporäre abläuft."
     },
     "taken": {
