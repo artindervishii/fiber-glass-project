@@ -2,10 +2,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
+import type { Access } from '@/lib/auth/access';
+import { AccessProvider } from '@/lib/auth/AccessProvider';
 import { renderWithProviders } from '@/test/render';
 import type { DaySummary, WeekReview } from './api';
 import { dayCellVariant } from './DayCell';
 import { ApproveDialog, ClarifyDialog } from './ReviewDialogs';
+import { TimeEntryPage } from './TimeEntryPage';
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+  usePathname: () => '/working-hours/e-2',
+  useSearchParams: () => new URLSearchParams('date=2026-10-07'),
+}));
 
 /** Backend calls through the typed client. */
 const backend = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
@@ -226,5 +236,71 @@ describe('requesting clarification', () => {
       },
     );
     expect(toasts.success).toHaveBeenCalledWith('Clarification requested from Lena Schulz');
+  });
+});
+
+describe('an employee’s week', () => {
+  const reviewer: Access = {
+    userId: 'u-1',
+    employeeId: 'e-9',
+    roles: ['SUPERVISOR'],
+    canUseDashboard: true,
+    permissions: [
+      { code: 'timesheets.read', scope: 'TEAM' },
+      { code: 'timesheets.approve', scope: 'TEAM' },
+    ],
+  };
+  const dardan = review({
+    employee: { id: 'e-3', displayName: 'Dardan Berisha', employeeNumber: 'FG-2042' },
+  });
+
+  it('steps to the previous and next employee of the same week, on the same day', async () => {
+    backend.GET.mockImplementation(async (path: string) => {
+      if (path === '/api/v1/employees/{employeeId}/week-reviews/{weekStart}') return reply(review());
+      if (path === '/api/v1/week-reviews')
+        return reply({ items: [arben, review(), dardan], page: 0, size: 100, totalItems: 3, totalPages: 1 });
+      if (path === '/api/v1/employees/{employeeId}/timesheets/days/{date}')
+        return reply({
+          employeeId: 'e-2',
+          date: '2026-10-07',
+          timeZone: 'Europe/Berlin',
+          dayType: 'WORKDAY',
+          kind: 'RECORDED',
+          sessions: [],
+          corrections: [],
+          statuses: [],
+          workedMinutes: 0,
+          breakMinutes: 0,
+          creditedMinutes: 0,
+          overtimeMinutes: 0,
+          targetMinutes: 480,
+        });
+      return reply({ items: [], page: 0, size: 50, totalItems: 0, totalPages: 0 });
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderWithProviders(
+      <QueryClientProvider client={queryClient}>
+        <AccessProvider access={reviewer}>
+          <TimeEntryPage employeeId="e-2" />
+        </AccessProvider>
+      </QueryClientProvider>,
+    );
+
+    const queue = await screen.findByRole('navigation', { name: 'Employees this week' });
+    expect(queue).toHaveTextContent('2 of 3');
+    expect(within(queue).getByRole('link', { name: /Previous/ })).toHaveAttribute(
+      'href',
+      '/working-hours/e-1?date=2026-10-07',
+    );
+    expect(within(queue).getByRole('link', { name: /Next/ })).toHaveAttribute(
+      'href',
+      '/working-hours/e-3?date=2026-10-07',
+    );
+    expect(backend.GET).toHaveBeenCalledWith(
+      '/api/v1/week-reviews',
+      expect.objectContaining({
+        params: { query: expect.objectContaining({ weekStart: '2026-10-05', page: 0, size: 100 }) },
+      }),
+    );
   });
 });

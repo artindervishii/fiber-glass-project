@@ -129,7 +129,8 @@ export function WeekReviews({ weekStart, isoWeek }: { weekStart: string; isoWeek
               {dayFormat.weekday(date)} {dayFormat.dayOfMonth(date)}
             </span>
           ),
-          meta: { align: 'center' },
+          // Centred day cells need little side padding; it keeps the Review column in view at 1440 px.
+          meta: { align: 'center', className: 'px-4' },
           cell: ({ row }) => {
             const day = row.original.days.find((d) => d.date === date);
             return day ? <DayCell day={day} /> : null;

@@ -212,6 +212,7 @@
     "openEmployee": "Hap punonjësin",
     "clarify": "Kërko sqarim",
     "approve": "Mirato javën",
+    "queueLabel": "Punonjësit e kësaj jave",
     "weekLabel": "Java {week}",
     "weekDays": "Ditët e javës {week}",
     "openAttendance": "Hap te prania",

@@ -212,6 +212,7 @@
     "openEmployee": "Mitarbeiter/in öffnen",
     "clarify": "Rückfrage stellen",
     "approve": "Woche freigeben",
+    "queueLabel": "Mitarbeitende dieser Woche",
     "weekLabel": "Woche {week}",
     "weekDays": "Tage der Woche {week}",
     "openAttendance": "In Anwesenheit öffnen",
