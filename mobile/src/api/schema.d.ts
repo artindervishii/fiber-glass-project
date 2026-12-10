@@ -4491,6 +4491,7 @@ export interface components {
             updatedAt: string;
             /** Format: int64 */
             version: number;
+            workReminders: components["schemas"]["WorkReminderSettings"];
         };
         CorrectionRef: {
             /** Format: uuid */
@@ -5855,6 +5856,8 @@ export interface components {
             quietHours: components["schemas"]["QuietHours"];
             /** @description When an attendance entry cannot be sent. */
             syncProblems: boolean;
+            /** @description Reminders to clock in and out at the start and end times of the work schedule. Always present in responses; absent in a request: unchanged. */
+            workReminders?: boolean;
         };
         /** @description In-app notification. System notifications are localized by the app from type + params. */
         NotificationResponse: {
@@ -8445,6 +8448,8 @@ export interface components {
             supportPhone?: string;
             /** Format: int64 */
             version: number;
+            /** @description Absent: unchanged. */
+            workReminders?: components["schemas"]["WorkReminderSettings"];
         };
         /** @description Replaces the editable employee data. The employee number cannot change. */
         UpdateEmployeeRequest: {
@@ -8820,9 +8825,30 @@ export interface components {
              */
             workedMinutes: number;
         };
+        /** @description Push reminders to clock in and out at the start and end times of each worker's schedule. Days without times in the schedule get no reminders. */
+        WorkReminderSettings: {
+            /** @description Reminders are sent at all. */
+            enabled: boolean;
+            /**
+             * Format: int32
+             * @description One follow-up reminder comes this long after the scheduled time if the worker still has not clocked in or out.
+             * @example 15
+             */
+            followUpMinutes: number;
+        };
         WorkScheduleDay: {
             /** @enum {string} */
             dayOfWeek: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            /**
+             * @description When the shift ends, HH:mm. Earlier than startTime: the shift ends the next day (it still counts toward its start day).
+             * @example 15:30
+             */
+            endTime?: string;
+            /**
+             * @description When the shift starts, HH:mm in the employee's time zone. Only on days with target minutes, together with endTime. Times turn on the clock-in and clock-out reminders.
+             * @example 07:00
+             */
+            startTime?: string;
             /**
              * Format: int32
              * @example 480

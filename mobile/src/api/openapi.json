@@ -14949,9 +14949,12 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "workReminders" : {
+            "$ref" : "#/components/schemas/WorkReminderSettings"
           }
         },
-        "required" : [ "attendance", "companyName", "defaultHolidayRegion", "defaultLanguage", "defaultTimeZone", "leave", "security", "updatedAt", "version" ]
+        "required" : [ "attendance", "companyName", "defaultHolidayRegion", "defaultLanguage", "defaultTimeZone", "leave", "security", "updatedAt", "version", "workReminders" ]
       },
       "CorrectionRef" : {
         "type" : "object",
@@ -17258,6 +17261,10 @@
           "syncProblems" : {
             "type" : "boolean",
             "description" : "When an attendance entry cannot be sent."
+          },
+          "workReminders" : {
+            "type" : "boolean",
+            "description" : "Reminders to clock in and out at the start and end times of the work schedule. Always present in responses; absent in a request: unchanged."
           }
         },
         "required" : [ "clockOutReminders", "companyNews", "correctionUpdates", "leaveUpdates", "quietHours", "syncProblems" ]
@@ -21548,6 +21555,10 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "workReminders" : {
+            "$ref" : "#/components/schemas/WorkReminderSettings",
+            "description" : "Absent: unchanged."
           }
         },
         "required" : [ "attendance", "companyName", "defaultHolidayRegion", "defaultLanguage", "defaultTimeZone", "leave", "version" ]
@@ -22183,12 +22194,43 @@
         },
         "required" : [ "creditedMinutes", "days", "isoWeek", "isoYear", "targetMinutes", "workedMinutes" ]
       },
+      "WorkReminderSettings" : {
+        "type" : "object",
+        "description" : "Push reminders to clock in and out at the start and end times of each worker's schedule. Days without times in the schedule get no reminders.",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "Reminders are sent at all."
+          },
+          "followUpMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "One follow-up reminder comes this long after the scheduled time if the worker still has not clocked in or out.",
+            "example" : 15,
+            "maximum" : 120,
+            "minimum" : 5
+          }
+        },
+        "required" : [ "enabled", "followUpMinutes" ]
+      },
       "WorkScheduleDay" : {
         "type" : "object",
         "properties" : {
           "dayOfWeek" : {
             "type" : "string",
             "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "endTime" : {
+            "type" : "string",
+            "description" : "When the shift ends, HH:mm. Earlier than startTime: the shift ends the next day (it still counts toward its start day).",
+            "example" : "15:30",
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "startTime" : {
+            "type" : "string",
+            "description" : "When the shift starts, HH:mm in the employee's time zone. Only on days with target minutes, together with endTime. Times turn on the clock-in and clock-out reminders.",
+            "example" : "07:00",
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$"
           },
           "targetMinutes" : {
             "type" : "integer",
