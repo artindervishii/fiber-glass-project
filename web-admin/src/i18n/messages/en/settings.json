@@ -1,6 +1,7 @@
 {
   "title": "Settings",
   "description": "Company policies for working time, leave, location and access",
+  "descriptionOwn": "Your password, two-step verification and sessions",
   "sectionsLabel": "Settings sections",
   "sections": {
     "company": {
@@ -346,6 +347,15 @@
       "temporaryPasswordHint": "From when an administrator issues one. Afterwards the employee needs a new one. Between 1 and 720 hours.",
       "invitation": "Activation links work for",
       "invitationHint": "For welcome emails and copied links. Between 1 and 720 hours."
+    },
+    "password": {
+      "title": "Password",
+      "label": "Your password",
+      "hint": "Changing it signs you out everywhere else, including the mobile app.",
+      "change": "Change password",
+      "dialogTitle": "Change password",
+      "submit": "Change password",
+      "done": "Password changed. Your other sessions were signed out."
     },
     "twoStep": {
       "title": "Two-step verification",

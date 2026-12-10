@@ -29,7 +29,7 @@ import {
 /** The longest current password the backend reads (ChangePasswordRequest); the new one follows the policy. */
 const CURRENT_PASSWORD_MAX = 128;
 
-function changePasswordSchema(
+export function changePasswordSchema(
   limits: PasswordLimits,
   m: {
     required: string;
@@ -50,7 +50,7 @@ function changePasswordSchema(
     .refine((v) => v.repeatPassword === v.newPassword, { path: ['repeatPassword'], message: m.mismatch });
 }
 
-type ChangePasswordValues = z.infer<ReturnType<typeof changePasswordSchema>>;
+export type ChangePasswordValues = z.infer<ReturnType<typeof changePasswordSchema>>;
 
 /**
  * "Choose a new password" after an administrator reset the password (not drawn; built from the sign-in card).

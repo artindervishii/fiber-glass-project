@@ -107,6 +107,7 @@
     "themeDark": "Dunkel",
     "themeSystem": "System",
     "languageButton": "Sprache: {language}",
+    "security": "Passwort und Sicherheit",
     "signOut": "Abmelden",
     "signingOut": "Abmeldung läuft …",
     "signOutFailed": "Die Abmeldung ist fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",

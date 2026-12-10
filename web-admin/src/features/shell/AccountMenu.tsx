@@ -1,6 +1,8 @@
 'use client';
 
-import { ChevronsUpDown, Globe, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronsUpDown, Globe, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { DropdownMenu as MenuPrimitive } from 'radix-ui';
 import { useId } from 'react';
@@ -27,7 +29,7 @@ const THEMES = ['light', 'dark', 'system'] as const satisfies readonly ThemePref
 const THEME_LABEL = { light: 'themeLight', dark: 'themeDark', system: 'themeSystem' } as const;
 
 /**
- * The account menu: who is signed in, language, appearance and sign out. Its trigger is the avatar in the top bar,
+ * The account menu: who is signed in, language, appearance, their own password and security, and sign out. Its trigger is the avatar in the top bar,
  * or a row with avatar, name and role at the bottom of the navigation drawer.
  */
 export function AccountMenu({ variant = 'avatar' }: { variant?: 'avatar' | 'row' }) {
@@ -122,6 +124,12 @@ export function AccountMenu({ variant = 'avatar' }: { variant?: 'avatar' | 'row'
           </MenuPrimitive.RadioGroup>
         </div>
         <MenuSeparator />
+        <MenuItem asChild>
+          <Link href={'/settings/security' as Route}>
+            <KeyRound aria-hidden strokeWidth={1.75} />
+            <span className="min-w-0 flex-1 truncate">{t('account.security')}</span>
+          </Link>
+        </MenuItem>
         <MenuItem
           icon={pending ? <Spinner /> : <LogOut aria-hidden strokeWidth={1.75} />}
           disabled={pending}

@@ -107,6 +107,7 @@
     "themeDark": "Dark",
     "themeSystem": "System",
     "languageButton": "Language: {language}",
+    "security": "Password and security",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "signOutFailed": "You could not be signed out. Check your connection and try again.",
