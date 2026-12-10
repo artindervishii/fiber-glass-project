@@ -1,3 +1,4 @@
+import { dismissStaleWorkReminders } from '@/features/notifications/workReminders';
 import { appendEvent, type LocationInput, type OutboxEvent } from '@/offline/outbox';
 import { loadOfflineUser, reloadOfflineEvents, useOfflineStore } from '@/offline/store';
 import { requestSync } from '@/offline/sync';
@@ -24,10 +25,14 @@ export function currentAttendance(userId: string, nowMs: number = Date.now()): D
   return deriveAttendance({ snapshot, events, nowMs, timeZone: employeeTimeZone() });
 }
 
-/** Reschedules reminders and updates the ongoing notification. Never throws. */
+/**
+ * Reschedules reminders, updates the ongoing notification and takes the server's clock-in or clock-out
+ * reminder out of the tray once the worker acted on it. Never throws.
+ */
 export async function refreshLocalNotifications(userId: string, nowMs: number = Date.now()): Promise<void> {
   try {
     const derived = currentAttendance(userId, nowMs);
+    void dismissStaleWorkReminders(derived.state !== 'NOT_WORKING');
     const totals = liveTotals(derived, nowMs);
     await scheduleReminders(userId, activeReminders(derived, totals, nowMs), nowMs);
     const content = ongoingContent(derived, totals, employeeTimeZone());

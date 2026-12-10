@@ -9,6 +9,8 @@ import { Platform } from 'react-native';
 import { api, toApiError, unwrap } from '@/api';
 import { getDeviceId } from '@/features/auth';
 
+import { isWorkReminder, WORK_REMINDERS_CHANNEL_ID } from './workReminders';
+
 /**
  * Push registration. The device is registered with `PUT /me/devices/{deviceId}` whenever notifications
  * are allowed (on sign-in, on returning to the app, right after the permission is granted) and removed
@@ -56,15 +58,15 @@ export interface Presentation {
 /**
  * How a notification shows while the app is open. Attendance's local notifications (contract with
  * Home: `data.source === 'attendance'`) stay quiet when they are the ongoing "Working / On break"
- * notice and alert for reminders; pushes show as a banner without badge, with sound only for Urgent
- * announcements (`data.priority`).
+ * notice and alert for reminders, and so do the server's work reminders (clock in / clock out); other
+ * pushes show as a banner without badge, with sound only for Urgent announcements (`data.priority`).
  */
 export function presentationFor(data: unknown): Presentation {
   const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
   if (record.source === 'attendance' && record.presentation === 'ongoing') {
     return { shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false };
   }
-  if (record.source === 'attendance' && record.presentation === 'reminder') {
+  if ((record.source === 'attendance' && record.presentation === 'reminder') || isWorkReminder(record)) {
     return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
   }
   return {
@@ -85,7 +87,8 @@ export function configureForegroundPresentation(): void {
 /**
  * Android needs its channels before the first notification; their names show in the system settings.
  * `default` rings (Urgent announcements, decisions); `quiet` pops up the same way without sound or
- * vibration (Important announcements).
+ * vibration (Important announcements); `work-reminders` rings for the clock-in and clock-out reminders
+ * of the worker's schedule, so they can be turned off on their own.
  */
 export async function ensureAndroidChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
@@ -102,6 +105,13 @@ export async function ensureAndroidChannels(): Promise<void> {
     showBadge: true,
     sound: null,
     enableVibrate: false,
+  });
+  await Notifications.setNotificationChannelAsync(WORK_REMINDERS_CHANNEL_ID, {
+    name: t('notifications:channel.workRemindersName'),
+    description: t('notifications:channel.workRemindersDescription'),
+    importance: AndroidImportance.HIGH,
+    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
+    showBadge: false,
   });
 }
 

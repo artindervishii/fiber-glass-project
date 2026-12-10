@@ -25,6 +25,7 @@ export function profileFixture(overrides: Partial<MyProfile> = {}): MyProfile {
       clockOutReminders: true,
       companyNews: true,
       syncProblems: true,
+      workReminders: true,
       quietHours: { enabled: false, start: '20:00', end: '05:30' },
     },
     ...overrides,

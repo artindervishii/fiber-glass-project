@@ -24,6 +24,7 @@ import type { NotificationPreferences, NotificationTopic } from './types';
 const TOPICS: { key: NotificationTopic; caption: `${NotificationTopic}Caption` }[] = [
   { key: 'leaveUpdates', caption: 'leaveUpdatesCaption' },
   { key: 'correctionUpdates', caption: 'correctionUpdatesCaption' },
+  { key: 'workReminders', caption: 'workRemindersCaption' },
   { key: 'clockOutReminders', caption: 'clockOutRemindersCaption' },
   { key: 'companyNews', caption: 'companyNewsCaption' },
   { key: 'syncProblems', caption: 'syncProblemsCaption' },
@@ -89,7 +90,7 @@ export function NotificationSettingsScreen() {
                   key={topic.key}
                   title={t(`notifications.${topic.key}`)}
                   caption={t(`notifications.${topic.caption}`)}
-                  value={preferences[topic.key]}
+                  value={preferences[topic.key] ?? true}
                   onChange={(value) => save({ ...preferences, [topic.key]: value })}
                   testID={`notify-${topic.key}`}
                 />
@@ -130,7 +131,7 @@ function ToggleRowSkeleton({ titleWidth }: { titleWidth: `${number}%` }) {
   );
 }
 
-const TOPIC_WIDTHS: `${number}%`[] = ['45%', '55%', '50%', '40%', '45%'];
+const TOPIC_WIDTHS: `${number}%`[] = ['45%', '55%', '50%', '50%', '40%', '45%'];
 
 function PreferencesSkeleton() {
   const theme = useTheme();

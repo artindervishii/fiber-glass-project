@@ -17,8 +17,8 @@
     "earlier": "Earlier",
     "pinned": "Pinned"
   },
-  "workingDays_one": "{{count}}\u00a0working day",
-  "workingDays_other": "{{count}}\u00a0working days",
+  "workingDays_one": "{{count}} working day",
+  "workingDays_other": "{{count}} working days",
   "approvedBy": "Approved by {{name}}",
   "type": {
     "LEAVE_APPROVED": {
@@ -67,7 +67,9 @@
   },
   "channel": {
     "name": "Updates",
-    "quietName": "Silent updates"
+    "quietName": "Silent updates",
+    "workRemindersName": "Work reminders",
+    "workRemindersDescription": "Reminders to clock in and out at your scheduled times"
   },
   "softPrompt": {
     "leave": "Get notified when it’s decided",

@@ -11,7 +11,7 @@
     "supervisor": "Vorgesetzte",
     "company": "Firma",
     "contractedHours": "Vertragsstunden",
-    "contractedValue": "{{hours}}\u00a0Std. pro Woche · {{days}}",
+    "contractedValue": "{{hours}} Std. pro Woche · {{days}}",
     "notAssigned": "Nicht zugeordnet"
   },
   "settings": {
@@ -61,9 +61,11 @@
     "companyNewsCaption": "Unterweisungen und Mitteilungen",
     "syncProblems": "Sync-Probleme",
     "syncProblemsCaption": "Wenn ein Eintrag abgelehnt oder zur Prüfung markiert wird",
+    "workReminders": "Arbeitsbeginn und -ende",
+    "workRemindersCaption": "Erinnerung zum Ein- und Ausstempeln zu deinen geplanten Zeiten",
     "quietHours": "Ruhezeiten",
     "quietHoursLabel": "Stumm von {{start}} bis {{end}}",
-    "quietHoursCaption": "Timer-Erinnerungen kommen trotzdem",
+    "quietHoursCaption": "Timer- und Arbeitszeit-Erinnerungen kommen trotzdem",
     "saveFailed": "Die Änderung wurde nicht gespeichert. Prüfe deine Verbindung und versuche es erneut."
   },
   "privacy": {
