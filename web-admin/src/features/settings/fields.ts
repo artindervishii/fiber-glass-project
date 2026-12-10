@@ -50,3 +50,48 @@ export function duration(messages: RangeMessages, min: number, max: number) {
     }, message)
     .transform((text) => parseDuration(text) ?? min);
 }
+
+export interface ShiftTimeMessages {
+  /** "Enter a time such as 07:30." */
+  time: string;
+  /** "Enter both start and end, or leave both empty." */
+  pair: string;
+  /** "Start and end can't be the same." */
+  differ: string;
+}
+
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * One weekday of a working schedule: the target (h:mm) and an optional start and end (HH:mm, the employee's local
+ * time; an end before the start ends the next day). Times count only on working days, so a day set to 0:00 sends
+ * none. Parses to the request's day without `dayOfWeek`.
+ */
+export function scheduleDay(range: RangeMessages, messages: ShiftTimeMessages) {
+  return z
+    .object({
+      target: duration(range, 0, 1440),
+      start: z.string().trim().default(''),
+      end: z.string().trim().default(''),
+    })
+    .superRefine((day, ctx) => {
+      if (day.target === 0) return;
+      for (const key of ['start', 'end'] as const) {
+        if (day[key] !== '' && !CLOCK_TIME.test(day[key])) {
+          ctx.addIssue({ code: 'custom', path: [key], message: messages.time });
+        }
+      }
+      if (day.start === '' && day.end !== '')
+        ctx.addIssue({ code: 'custom', path: ['start'], message: messages.pair });
+      if (day.end === '' && day.start !== '')
+        ctx.addIssue({ code: 'custom', path: ['end'], message: messages.pair });
+      if (day.start !== '' && day.start === day.end) {
+        ctx.addIssue({ code: 'custom', path: ['end'], message: messages.differ });
+      }
+    })
+    .transform((day): { targetMinutes: number; startTime?: string; endTime?: string } =>
+      day.target > 0 && day.start !== '' && day.end !== ''
+        ? { targetMinutes: day.target, startTime: day.start, endTime: day.end }
+        : { targetMinutes: day.target },
+    );
+}

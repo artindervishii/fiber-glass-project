@@ -7,7 +7,7 @@ import { AccessProvider } from '@/lib/auth/AccessProvider';
 import { renderWithProviders } from '@/test/render';
 import type { CompanySettings, Permission, Role } from './api';
 import { CompanySection } from './CompanySection';
-import { durationText, parseDuration, parseWholeNumber } from './fields';
+import { durationText, parseDuration, parseWholeNumber, scheduleDay } from './fields';
 import { cellValue, changeCount, scopesFor, setCell, visibleAreas } from './permissionMatrix';
 import { RolesSection } from './RolesSection';
 import { SecuritySection } from './SecuritySection';
@@ -83,6 +83,7 @@ const settings: CompanySettings = {
     temporaryPasswordHours: 72,
     invitationValidityHours: 168,
   },
+  workReminders: { enabled: true, followUpMinutes: 15 },
   updatedAt: '2026-12-01T08:00:00Z',
   version: 7,
 };
@@ -124,6 +125,42 @@ describe('settings fields', () => {
     expect(parseWholeNumber('26')).toBe(26);
     expect(parseWholeNumber('2.5')).toBeUndefined();
     expect(parseWholeNumber('')).toBeUndefined();
+  });
+
+  describe('a schedule day with start and end', () => {
+    const day = scheduleDay(
+      { number: () => 'number', duration: () => 'duration' },
+      { time: 'time', pair: 'pair', differ: 'differ' },
+    );
+    const issues = (input: { target: string; start?: string; end?: string }) =>
+      (day.safeParse(input).error?.issues ?? []).map((issue) => `${issue.path.join('.')}:${issue.message}`);
+
+    it('sends both times with the target, an end before the start included (next day)', () => {
+      expect(day.parse({ target: '8:00', start: '07:00', end: '15:30' })).toEqual({
+        targetMinutes: 480,
+        startTime: '07:00',
+        endTime: '15:30',
+      });
+      expect(day.parse({ target: '8', start: '22:00', end: '06:00' })).toEqual({
+        targetMinutes: 480,
+        startTime: '22:00',
+        endTime: '06:00',
+      });
+    });
+
+    it('sends no times when both are empty or the day is not a working day', () => {
+      expect(day.parse({ target: '8:00', start: '', end: '' })).toEqual({ targetMinutes: 480 });
+      expect(day.parse({ target: '8:00' })).toEqual({ targetMinutes: 480 });
+      expect(day.parse({ target: '0:00', start: '07:00', end: '' })).toEqual({ targetMinutes: 0 });
+    });
+
+    it('asks for both times, different times and HH:mm', () => {
+      expect(issues({ target: '8:00', start: '07:00', end: '' })).toEqual(['end:pair']);
+      expect(issues({ target: '8:00', start: '', end: '15:30' })).toEqual(['start:pair']);
+      expect(issues({ target: '8:00', start: '07:00', end: '07:00' })).toEqual(['end:differ']);
+      expect(issues({ target: '8:00', start: '7:00', end: '24:00' })).toEqual(['start:time', 'end:time']);
+      expect(issues({ target: '25:00', start: '07:00', end: '15:30' })).toEqual(['target:duration']);
+    });
   });
 });
 
@@ -544,6 +581,109 @@ describe('working time settings', () => {
     });
   });
 
+  it('saves the work reminder settings and keeps the follow-up within 5 to 120 minutes', async () => {
+    backend.GET.mockImplementation(async (path: string) =>
+      path === '/api/v1/work-schedules' ? reply([]) : reply(settings),
+    );
+    backend.PUT.mockImplementation(async (_path: string, init: { body: Record<string, unknown> }) =>
+      reply({ ...settings, ...init.body, version: 8 }),
+    );
+    const user = userEvent.setup();
+    renderAs(admin, <WorkingTimeSection />);
+    const reminders = await screen.findByRole('switch', { name: 'Clock-in and clock-out reminders' });
+    expect(reminders).toBeChecked();
+    const followUp = screen.getByLabelText('Follow-up reminder');
+    expect(followUp).toHaveValue('15');
+
+    await user.clear(followUp);
+    await user.type(followUp, '2');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Enter a whole number from 5 to 120.')).toBeInTheDocument();
+    expect(backend.PUT).not.toHaveBeenCalled();
+
+    await user.clear(followUp);
+    await user.type(followUp, '30');
+    await user.click(reminders);
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(backend.PUT).toHaveBeenCalled());
+    const body = backend.PUT.mock.calls[0]![1].body;
+    expect(body.workReminders).toEqual({ enabled: false, followUpMinutes: 30 });
+    expect(body.attendance).toEqual(settings.attendance);
+  });
+
+  it('keeps the work reminder settings when another section saves', async () => {
+    backend.GET.mockResolvedValue(
+      reply({ ...settings, workReminders: { enabled: false, followUpMinutes: 45 } }),
+    );
+    backend.PUT.mockImplementation(async (_path: string, init: { body: Record<string, unknown> }) =>
+      reply({ ...settings, ...init.body, version: 8 }),
+    );
+    const user = userEvent.setup({ delay: null });
+    renderAs(admin, <CompanySection />);
+    const name = await screen.findByLabelText('Company name');
+    await user.type(name, ' Bau');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(backend.PUT).toHaveBeenCalled());
+    expect(backend.PUT.mock.calls[0]![1].body.workReminders).toEqual({ enabled: false, followUpMinutes: 45 });
+  });
+
+  it('adds a schedule with start and end times only on the days that have them', async () => {
+    backend.GET.mockImplementation(async (path: string) =>
+      path === '/api/v1/work-schedules' ? reply([]) : reply(settings),
+    );
+    backend.POST.mockImplementation(async (_path: string, init: { body: Record<string, unknown> }) =>
+      reply({ id: 's-9', active: true, version: 0, weeklyMinutes: 960, ...init.body }),
+    );
+    const user = userEvent.setup({ delay: null });
+    renderAs(admin, <WorkingTimeSection />);
+    await user.click(await screen.findByRole('button', { name: 'Add schedule' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Name'), 'Early shift');
+    for (const day of ['Monday', 'Tuesday']) {
+      const target = within(dialog).getByLabelText(`${day} · Target`);
+      await user.clear(target);
+      await user.type(target, '8:00');
+    }
+    await user.type(within(dialog).getByLabelText('Monday · Start'), '07:00');
+    await user.click(within(dialog).getByRole('button', { name: 'Add schedule' }));
+    expect(
+      await within(dialog).findByText('Enter both start and end, or leave both empty.'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Monday · End')).toHaveAttribute('aria-invalid', 'true');
+    expect(backend.POST).not.toHaveBeenCalled();
+
+    await user.type(within(dialog).getByLabelText('Monday · End'), '15:30');
+    await user.click(within(dialog).getByRole('button', { name: 'Add schedule' }));
+    await waitFor(() => expect(backend.POST).toHaveBeenCalled());
+    const days = backend.POST.mock.calls[0]![1].body.days;
+    expect(days[0]).toEqual({
+      dayOfWeek: 'MONDAY',
+      targetMinutes: 480,
+      startTime: '07:00',
+      endTime: '15:30',
+    });
+    expect(days[1]).toEqual({ dayOfWeek: 'TUESDAY', targetMinutes: 480 });
+    expect(days[2]).toEqual({ dayOfWeek: 'WEDNESDAY', targetMinutes: 0 });
+  });
+
+  it('shows the backend’s verdict on a day’s times next to that day', async () => {
+    backend.GET.mockImplementation(async (path: string) =>
+      path === '/api/v1/work-schedules' ? reply([]) : reply(settings),
+    );
+    backend.POST.mockResolvedValue(
+      problem(400, 'VALIDATION_FAILED', [{ field: 'days[2].endTime', code: 'INVALID' }]),
+    );
+    const user = userEvent.setup({ delay: null });
+    renderAs(admin, <WorkingTimeSection />);
+    await user.click(await screen.findByRole('button', { name: 'Add schedule' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Name'), 'Late shift');
+    await user.click(within(dialog).getByRole('button', { name: 'Add schedule' }));
+    expect(await within(dialog).findByText('This value is not valid.')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Wednesday · End')).toHaveAttribute('aria-invalid', 'true');
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
   it('lists the schedules with their days and hours', async () => {
     backend.GET.mockImplementation(async (path: string) =>
       path === '/api/v1/work-schedules'
@@ -557,7 +697,20 @@ describe('working time settings', () => {
               days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].map((dayOfWeek) => ({
                 dayOfWeek,
                 targetMinutes: 480,
+                startTime: '07:00',
+                endTime: '15:30',
               })),
+            },
+            {
+              id: 's-2',
+              name: 'Part time',
+              active: true,
+              version: 1,
+              weeklyMinutes: 960,
+              days: [
+                { dayOfWeek: 'MONDAY', targetMinutes: 480, startTime: '07:00', endTime: '15:30' },
+                { dayOfWeek: 'TUESDAY', targetMinutes: 480 },
+              ],
             },
           ])
         : reply(settings),
@@ -566,6 +719,9 @@ describe('working time settings', () => {
     const row = (await screen.findByText('Full time')).closest('tr')!;
     expect(within(row).getByText('Default')).toBeInTheDocument();
     expect(within(row).getByText('Mon – Fri')).toBeInTheDocument();
+    expect(within(row).getByText('07:00 – 15:30')).toBeInTheDocument();
+    const partTime = screen.getByText('Part time').closest('tr')!;
+    expect(within(partTime).getByText('Different times')).toBeInTheDocument();
     expect(within(row).getByText('8 h')).toBeInTheDocument();
     expect(within(row).getByText('40 h')).toBeInTheDocument();
   });
