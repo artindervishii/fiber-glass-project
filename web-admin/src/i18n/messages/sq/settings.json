@@ -331,6 +331,7 @@
   "security": {
     "title": "Siguria dhe llogaria",
     "description": "Rregullat e identifikimit, verifikimi me dy hapa dhe seancat",
+    "descriptionOwn": "Ndryshoni fjalëkalimin, konfiguroni verifikimin me dy hapa dhe mbyllni seancat në pajisjet e tjera.",
     "signIn": {
       "title": "Identifikimi dhe fjalëkalimet",
       "passwordMinLength": "Gjatësia minimale e fjalëkalimit",

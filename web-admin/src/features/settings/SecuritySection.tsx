@@ -79,7 +79,8 @@ export function SecuritySection() {
   if (!can('settings.manage')) {
     return (
       <div className="flex flex-col gap-16">
-        {header}
+        {/* Without the company sign-in rules, the section is only about the own account. */}
+        <SettingsSectionHeader title={t('title')} description={t('descriptionOwn')} />
         <PasswordCard />
         <TwoStepCard />
         <SessionsCard />

@@ -331,6 +331,7 @@
   "security": {
     "title": "Sicherheit und Konto",
     "description": "Anmelderegeln, Bestätigung in zwei Schritten und Sitzungen",
+    "descriptionOwn": "Ändern Sie Ihr Passwort, richten Sie die Bestätigung in zwei Schritten ein und melden Sie andere Geräte ab.",
     "signIn": {
       "title": "Anmeldung und Passwörter",
       "passwordMinLength": "Mindestlänge des Passworts",

@@ -331,6 +331,7 @@
   "security": {
     "title": "Security and account",
     "description": "Sign-in rules, two-step verification and sessions",
+    "descriptionOwn": "Change your password, set up two-step verification and sign out other devices.",
     "signIn": {
       "title": "Sign-in and passwords",
       "passwordMinLength": "Minimum password length",
