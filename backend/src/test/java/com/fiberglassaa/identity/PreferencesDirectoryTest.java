@@ -59,7 +59,7 @@ class PreferencesDirectoryTest {
         assertThat(batch).containsOnlyKeys(withoutPreferences.employeeId(), withoutAccount);
         for (EmployeePreferences prefs : batch.values()) {
             assertThat(prefs.language()).isEqualTo("de");
-            assertThat(prefs.notifications()).isEqualTo(new NotificationSettings(true, true, true, true, true,
+            assertThat(prefs.notifications()).isEqualTo(new NotificationSettings(true, true, true, true, true, true,
                     new QuietHoursWindow(false, LocalTime.of(20, 0), LocalTime.of(5, 30))));
         }
         assertThat(jdbc.queryForObject("select count(*) from user_preferences where user_id = ?", Integer.class,

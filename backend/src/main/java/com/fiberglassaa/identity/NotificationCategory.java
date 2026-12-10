@@ -7,5 +7,7 @@ public enum NotificationCategory {
     /** Timer reminders: they still come through during quiet hours. */
     CLOCK_OUT_REMINDERS,
     COMPANY_NEWS,
-    SYNC_PROBLEMS
+    SYNC_PROBLEMS,
+    /** Clock-in and clock-out reminders at the start and end times of the worker's schedule. */
+    WORK_REMINDERS
 }

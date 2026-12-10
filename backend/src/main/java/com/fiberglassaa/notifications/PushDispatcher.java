@@ -74,7 +74,8 @@ class PushDispatcher {
         for (PushOutboxItem item : due) {
             Map<String, String> data = json.readValue(item.getData(), new TypeReference<Map<String, String>>() { });
             for (PushDevice device : devicesByEmployee.getOrDefault(item.getEmployeeId(), List.of())) {
-                messages.add(Message.of(device.getPushToken(), item.getTitle(), item.getBody(), data, item.isSilent()));
+                messages.add(Message.of(device.getPushToken(), item.getTitle(), item.getBody(), data, item.isSilent(),
+                        item.getChannelId()));
                 recipients.add(device);
             }
         }

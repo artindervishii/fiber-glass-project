@@ -35,6 +35,9 @@ public class UserPreferences {
     @Column(name = "notify_sync_problems", nullable = false)
     private boolean syncProblems = true;
 
+    @Column(name = "notify_work_reminders", nullable = false)
+    private boolean workReminders = true;
+
     @Column(name = "quiet_hours_enabled", nullable = false)
     private boolean quietHoursEnabled;
 
@@ -60,7 +63,7 @@ public class UserPreferences {
     }
 
     public void update(String language, boolean leaveUpdates, boolean correctionUpdates, boolean clockOutReminders,
-                       boolean companyNews, boolean syncProblems, boolean quietHoursEnabled,
+                       boolean companyNews, boolean syncProblems, boolean workReminders, boolean quietHoursEnabled,
                        LocalTime quietHoursStart, LocalTime quietHoursEnd, Instant now) {
         this.language = language;
         this.leaveUpdates = leaveUpdates;
@@ -68,6 +71,7 @@ public class UserPreferences {
         this.clockOutReminders = clockOutReminders;
         this.companyNews = companyNews;
         this.syncProblems = syncProblems;
+        this.workReminders = workReminders;
         this.quietHoursEnabled = quietHoursEnabled;
         this.quietHoursStart = quietHoursStart;
         this.quietHoursEnd = quietHoursEnd;
@@ -100,6 +104,10 @@ public class UserPreferences {
 
     public boolean isSyncProblems() {
         return syncProblems;
+    }
+
+    public boolean isWorkReminders() {
+        return workReminders;
     }
 
     public boolean isQuietHoursEnabled() {

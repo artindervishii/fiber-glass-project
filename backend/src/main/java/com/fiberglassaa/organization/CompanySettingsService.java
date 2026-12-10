@@ -22,6 +22,10 @@ public class CompanySettingsService {
         return load().leavePolicy();
     }
 
+    public WorkReminderPolicy workReminderPolicy() {
+        return load().workReminderPolicy();
+    }
+
     public SecurityPolicy securityPolicy() {
         return load().securityPolicy();
     }

@@ -79,6 +79,7 @@ public class MeService {
         NotificationPreferences wanted = request.notificationPreferences();
         prefs.update(request.language(), wanted.leaveUpdates(), wanted.correctionUpdates(),
                 wanted.clockOutReminders(), wanted.companyNews(), wanted.syncProblems(),
+                wanted.workReminders() != null ? wanted.workReminders() : prefs.isWorkReminders(),
                 wanted.quietHours().enabled(), LocalTime.parse(wanted.quietHours().start()),
                 LocalTime.parse(wanted.quietHours().end()), clock.instant());
         return new PreferencesResponse(prefs.getLanguage(), IdentityMapper.preferences(prefs));

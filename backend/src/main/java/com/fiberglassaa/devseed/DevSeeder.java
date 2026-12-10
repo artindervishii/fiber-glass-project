@@ -31,6 +31,8 @@ public class DevSeeder implements ApplicationRunner {
     /** Development-only password of every seeded account. */
     static final String DEV_PASSWORD = "fiberglass-dev";
     private static final UUID DEFAULT_SCHEDULE = UUID.fromString("0193a000-0000-7000-8000-000000000001");
+    /** An example schedule with start and end times (clock-in/out reminders); assigned to nobody. */
+    private static final UUID EARLY_SHIFT_SCHEDULE = UUID.fromString("0193a0de-0000-7000-8000-000000000601");
     private static final LocalDate ASSIGNED_FROM = LocalDate.of(2026, 11, 1);
 
     private record Account(String suffix, String number, String first, String last, String email, String jobTitle,
@@ -112,6 +114,15 @@ public class DevSeeder implements ApplicationRunner {
     }
 
     private void seedOrganisation() {
+        jdbc.update("insert into work_schedules (id, name, description) values (?, ?, ?) on conflict do nothing",
+                EARLY_SHIFT_SCHEDULE, "Early shift 07:00–15:30 (Mon–Fri)",
+                "Example with start and end times: workers on it get clock-in and clock-out reminders");
+        jdbc.update("""
+                insert into work_schedule_days (work_schedule_id, day_of_week, target_minutes, start_time, end_time)
+                select s.id, d, 480, time '07:00', time '15:30'
+                from work_schedules s cross join generate_series(1, 5) as d
+                where s.id = ?
+                on conflict do nothing""", EARLY_SHIFT_SCHEDULE);
         jdbc.update("insert into teams (id, name, description) values (?, 'Crew 4 · Underground North', ?) on conflict do nothing",
                 CREW_4, "FTTH civil works and splicing, Leipzig north");
         for (Account member : List.of(ARBEN, DARDAN, LENA)) {

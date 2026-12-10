@@ -48,12 +48,22 @@ public class PushOutboxItem {
     @Column(nullable = false)
     private boolean silent;
 
+    /** The Android channel; absent for the app's default one (or {@code quiet} when silent). */
+    @Column(name = "channel_id", length = 40)
+    private @Nullable String channelId;
+
     protected PushOutboxItem() {
     }
 
     PushOutboxItem(UUID employeeId, @Nullable UUID notificationId, String title, String body, String data,
                    boolean silent, Instant now) {
+        this(employeeId, notificationId, title, body, data, silent, null, now);
+    }
+
+    PushOutboxItem(UUID employeeId, @Nullable UUID notificationId, String title, String body, String data,
+                   boolean silent, @Nullable String channelId, Instant now) {
         this.silent = silent;
+        this.channelId = channelId;
         this.employeeId = employeeId;
         this.notificationId = notificationId;
         this.title = title;
@@ -67,6 +77,10 @@ public class PushOutboxItem {
     void failed(Instant nextAttemptAt) {
         attempts++;
         this.nextAttemptAt = nextAttemptAt;
+    }
+
+    public @Nullable String getChannelId() {
+        return channelId;
     }
 
     public UUID getId() {
