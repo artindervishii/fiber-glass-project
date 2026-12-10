@@ -3,6 +3,7 @@
 // them and they froze at whatever the last render showed.)
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { renderWithProviders } from '@/components/__tests__/renderWithProviders';
 import { buildTheme, palettes } from '@/theme';
@@ -10,10 +11,13 @@ import { buildTheme, palettes } from '@/theme';
 import { CLOCK_START } from '../clock';
 import { HOLD_OPEN, splashFrame } from '../frame';
 import { splashGeometry } from '../geometry';
+import { svgFit, SYMBOL_PAD } from '../Lockup';
+import { SYMBOL } from '../spec';
 import { splashColors } from '../SplashHost';
 import { splashClock, splashTarget } from '../store';
 import { SplashOverlay, strandLayer, type SplashColors, type StrandLayer } from '../SplashOverlay';
 import { splashTimeline } from '../timeline';
+import { WORDMARK_BOX } from '../wordmark';
 
 // The test sets the clock itself; Reanimated's test environment has no frame callbacks.
 jest.mock('react-native-reanimated', () => ({
@@ -122,6 +126,76 @@ it('starts the skip when the splash is tapped', async () => {
 
   expect(splashClock.value.skipping).toBe(true);
   expect(splashClock.value.t).toBe(300);
+});
+
+type Node = ReturnType<typeof screen.container.queryAll>[number];
+
+/** The splash drawings with a viewBox (wordmark and symbol), with the View that sizes them. */
+function viewBoxDrawings(): { svg: Node; frame: Node }[] {
+  return screen.container
+    .queryAll(
+      (node) => typeof node.type === 'string' && node.type.startsWith('RNSVGSvg') && 'vbWidth' in node.props,
+    )
+    .map((svg) => {
+      let frame = svg.parent;
+      while (frame && frame.type !== 'View') frame = frame.parent;
+      return { svg, frame: frame! };
+    });
+}
+
+it('lays the splash drawings out at whole points and scales them to their exact size', async () => {
+  // react-native-svg parseInt()s a numeric width and height, so a drawing laid out at 224.2 points was drawn at
+  // 224 and the viewBox shrank into it. At 390 points wide the lockup's scale (1.18) makes every size fractional.
+  await renderOverlay();
+  const box = SYMBOL.grid + 2 * SYMBOL_PAD;
+  const exact: Record<number, [number, number]> = {
+    [WORDMARK_BOX.width]: [WORDMARK_BOX.width * G.k, WORDMARK_BOX.height * G.k],
+    [box]: [box * G.u, box * G.u],
+  };
+  const drawings = viewBoxDrawings();
+  // The animated lockup and the static one each have a wordmark and a symbol.
+  expect(drawings.map(({ svg }) => svg.props.vbWidth).sort()).toEqual(
+    [WORDMARK_BOX.width, WORDMARK_BOX.width, box, box].sort(),
+  );
+  for (const { svg, frame } of drawings) {
+    const [width, height] = exact[svg.props.vbWidth as number]!;
+    expect(Number.isInteger(width) && Number.isInteger(height)).toBe(false);
+    const { bbWidth, bbHeight } = svg.props as { bbWidth: number; bbHeight: number };
+    expect([Number.isInteger(bbWidth), Number.isInteger(bbHeight)]).toEqual([true, true]);
+    expect(StyleSheet.flatten(svg.props.style)).toMatchObject({ width: bbWidth, height: bbHeight });
+    expect(svg.props.align).toBe('none');
+    const style = StyleSheet.flatten(frame.props.style);
+    expect(style).toMatchObject({ width: bbWidth, height: bbHeight, transformOrigin: 'left top' });
+    const [{ scaleX }, { scaleY }] = style.transform as [{ scaleX: number }, { scaleY: number }];
+    expect(bbWidth * scaleX).toBeCloseTo(width, 9);
+    expect(bbHeight * scaleY).toBeCloseTo(height, 9);
+  }
+});
+
+it('fits a drawing at the next whole size up, so it is only ever made smaller', () => {
+  for (const [W, H] of [
+    [390, 844],
+    [360, 800],
+    [320, 568],
+    [393, 873],
+  ] as const) {
+    const { k, u } = splashGeometry(W, H);
+    for (const size of [
+      WORDMARK_BOX.width * k,
+      WORDMARK_BOX.height * k,
+      (SYMBOL.grid + 2 * SYMBOL_PAD) * u,
+      44,
+      52,
+    ]) {
+      const fit = svgFit(size, size / 2);
+      expect([Number.isInteger(fit.width), Number.isInteger(fit.height)]).toEqual([true, true]);
+      expect(fit.width * fit.scaleX).toBeCloseTo(size, 9);
+      expect(fit.height * fit.scaleY).toBeCloseTo(size / 2, 9);
+      expect(fit.scaleX).toBeLessThanOrEqual(1);
+      expect(fit.scaleX).toBeGreaterThan(1 - 1 / fit.width);
+      if (Number.isInteger(size)) expect(fit).toMatchObject({ width: size, scaleX: 1 });
+    }
+  }
 });
 
 /** The six fibre cores in render order: animated circles with a radius and a fill (blooms have no fill). */

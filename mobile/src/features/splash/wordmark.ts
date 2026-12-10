@@ -13,3 +13,27 @@ export const WORDMARK_TAIL =
 
 /** Width and height of the box the wordmark paths are drawn in (lockup units, x from 0). */
 export const WORDMARK_BOX = { width: 190, height: 44 } as const;
+
+/**
+ * The font the outlines were made from, as the sign-in logo's live wordmark uses it (the theme's `wordmark` text
+ * style): size in points, Manrope ExtraBold's ascent and descent in font units, and the outlines' baseline.
+ */
+export const WORDMARK_FONT = {
+  size: 30,
+  unitsPerEm: 2000,
+  ascent: 2132,
+  descent: 600,
+  baseline: 33,
+} as const;
+
+/**
+ * Size of the sign-in logo's live wordmark against these outlines. Its text follows a smaller system font size
+ * (maxFontSizeMultiplier only caps a larger one), and Android rounds a font size up to whole pixels: 30 pt at
+ * 2.625 pixels per point is drawn at 79 pixels, 0.3 % larger.
+ */
+export function liveWordmarkScale(os: string, pixelRatio: number, fontScale: number): number {
+  const scale = Math.min(fontScale, 1);
+  if (os !== 'android') return scale;
+  const pixels = WORDMARK_FONT.size * pixelRatio;
+  return Math.ceil(pixels * scale - 1e-6) / pixels;
+}

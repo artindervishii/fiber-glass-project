@@ -5,10 +5,10 @@
 
 import engine from './fixtures/engine.reference';
 import { splashGeometry, strandPoints, type SplashGeometry } from '../geometry';
-import { HOLD_OPEN, splashFrame, type SplashFrame, type TargetRect } from '../frame';
+import { HOLD_OPEN, splashFrame, wordmarkPlacement, type SplashFrame, type TargetRect } from '../frame';
 import { REDUCED, STRAND } from '../spec';
 import { splashTimeline, type SplashDestination, type SplashVariant } from '../timeline';
-import { WORDMARK_LEAD, WORDMARK_TAIL } from '../wordmark';
+import { liveWordmarkScale, WORDMARK_LEAD, WORDMARK_TAIL } from '../wordmark';
 
 const R2 = 0.0051;
 const R4 = 0.000051;
@@ -429,6 +429,74 @@ describe('hand-off details of the app', () => {
     expect([end.recolour, end.surface.opacity]).toEqual([1, 0]);
     const start = splashFrame(ctx, { t: T.settle1, hold: 0, fallbackAt: -1 });
     expect([start.lockup.x, start.lockup.y, start.lockup.scale]).toEqual([G.lockX, G.lockY, G.k]);
+  });
+
+  it('lands the wordmark on the sign-in logo text as measured on a phone', () => {
+    // Measured on Android at 360 × 800 dp, 2.625 pixels per point: the logo's height is rounded to whole pixels
+    // (44.19). Its text sits 56 points right of the logo, drawn at 79 pixels (30.095 pt) on a 36 pt line centred in
+    // that height, with the font's ascent and descent centred in the line: baseline 11.53 pt below the middle.
+    const target = { x: 20.19, y: 112, w: 243.048, h: 44.19 };
+    const G = splashGeometry(360, 800);
+    const logoTextScale = liveWordmarkScale('android', 2.625, 1);
+    const ctx = { G, T, dest: 'signIn' as const, target, heroRadius: 12, logoTextScale };
+    const frameAt = (t: number) => splashFrame(ctx, { t, hold: 0, fallbackAt: -1 });
+    const end = frameAt(T.settle1 + T.params.exit);
+    expect(end.lockup.scale).toBeCloseTo(target.h / 44, 9);
+    const landed = wordmarkPlacement(end.lockup);
+    expect(landed.x).toBeCloseTo(target.x + 56, 9);
+    expect(landed.scale).toBeCloseTo(79 / 78.75, 9);
+    // The outlines' baseline, 33 down their box, on the text's.
+    expect(landed.y + 33 * landed.scale).toBeCloseTo(112 + 44.19 / 2 + 11.5265, 3);
+
+    const start = wordmarkPlacement(frameAt(T.settle1).lockup);
+    expect(start.x).toBeCloseTo(G.lockX + 56 * G.k, 9);
+    expect(start.y).toBeCloseTo(G.lockY, 9);
+    expect(start.scale).toBeCloseTo(G.k, 9);
+    // On its way it moves and shrinks steadily, without overshooting the text.
+    let last = start;
+    for (let i = 1; i <= 40; i++) {
+      const now = wordmarkPlacement(frameAt(T.settle1 + (T.params.exit * i) / 40).lockup);
+      expect(now.x).toBeLessThanOrEqual(last.x + EXACT);
+      expect(now.scale).toBeLessThanOrEqual(last.scale + EXACT);
+      expect(now.x).toBeGreaterThanOrEqual(landed.x - EXACT);
+      last = now;
+    }
+  });
+
+  it('moves the wordmark on its own only as it lands on the sign-in logo', () => {
+    const cases = [
+      { dest: 'signIn' as const, target: { x: 24, y: 128, w: 241, h: 44 }, drop: 0.49 },
+      { dest: 'home' as const, target: { x: 20, y: 118, w: 350, h: 253 }, drop: 0 },
+      { dest: 'none' as const, target: { x: 0, y: 0, w: 0, h: 0 }, drop: 0 },
+    ];
+    for (const { dest, target, drop } of cases) {
+      const ctx = { G, T, dest, target, heroRadius: 12 };
+      const times = [0, T.settle1, T.settle1 + T.params.exit / 2, T.settle1 + T.params.exit];
+      const landings = times.map(
+        (t) => splashFrame(ctx, { t, hold: 0, fallbackAt: -1 }).lockup.wordmarkLanding,
+      );
+      // On a logo of the lockup's own height, with text at 30 pt, only the text's lower baseline is left to cover:
+      // it sits (30 × 1532 / 2000) / 2 = 11.49 below the logo's middle, the outlines' 33 − 22 = 11.
+      expect({ dest, dx: landings.map((l) => l.dx), scale: landings.map((l) => l.scale) }).toEqual({
+        dest,
+        dx: [0, 0, 0, 0],
+        scale: [1, 1, 1, 1],
+      });
+      expect({ dest, start: landings.slice(0, 2).map((l) => l.dy) }).toEqual({ dest, start: [0, 0] });
+      expect(landings[2]!.dy).toBeGreaterThanOrEqual(0);
+      expect(landings[2]!.dy).toBeLessThanOrEqual(drop);
+      expect(landings[3]!.dy).toBeCloseTo(drop, 9);
+    }
+  });
+
+  it('sizes the live wordmark as the system draws it', () => {
+    // Android rounds 30 pt up to whole pixels; a larger system font size is capped, a smaller one shrinks the text.
+    expect(liveWordmarkScale('android', 2.625, 1)).toBeCloseTo(79 / 78.75, 12);
+    expect(liveWordmarkScale('android', 3, 1)).toBe(1);
+    expect(liveWordmarkScale('android', 2.625, 1.3)).toBeCloseTo(79 / 78.75, 12);
+    expect(liveWordmarkScale('android', 2.625, 0.85)).toBeCloseTo(67 / 78.75, 12);
+    expect(liveWordmarkScale('ios', 3, 1.3)).toBe(1);
+    expect(liveWordmarkScale('ios', 3, 0.85)).toBe(0.85);
   });
 
   it('contracts the navy onto the measured hero card with the card radius', () => {
