@@ -56,6 +56,7 @@
     "attached": "Bescheinigung",
     "notRequired": "Nicht verlangt",
     "dueOn": "Fällig {date}",
+    "overdueSince": "Überfällig seit {date}",
     "missing": "Nicht hochgeladen",
     "title": "Ärztliche Bescheinigung",
     "medicalBadge": "Medizinisch · eingeschränkt",

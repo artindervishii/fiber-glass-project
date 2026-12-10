@@ -56,6 +56,7 @@
     "attached": "Raporti",
     "notRequired": "Nuk kërkohet",
     "dueOn": "Afati {date}",
+    "overdueSince": "Me vonesë që nga {date}",
     "missing": "Nuk është ngarkuar",
     "title": "Raporti mjekësor",
     "medicalBadge": "Mjekësor · i kufizuar",

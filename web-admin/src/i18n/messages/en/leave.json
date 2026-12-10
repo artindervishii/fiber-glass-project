@@ -56,6 +56,7 @@
     "attached": "Certificate",
     "notRequired": "Not required",
     "dueOn": "Due {date}",
+    "overdueSince": "Overdue since {date}",
     "missing": "Not uploaded",
     "title": "Doctor's certificate",
     "medicalBadge": "Medical · restricted",
