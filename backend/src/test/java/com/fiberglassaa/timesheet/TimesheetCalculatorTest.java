@@ -42,6 +42,45 @@ class TimesheetCalculatorTest {
     private final Map<LocalDate, String> holidays = new HashMap<>();
     private final Set<LocalDate> pendingCorrections = new HashSet<>();
 
+    /** Someone employed from Thursday: Monday to Wednesday have no target but stay working days, not weekend. */
+    @Test
+    void scheduledDaysBeforeEmploymentAreWorkdaysWithoutTarget() {
+        LocalDate monday = LocalDate.of(2026, 12, 7);
+        fullTimeWeek(monday);
+        Set<LocalDate> scheduled = TimesheetCalculator.Input.workdaysOf(targets);
+        for (int i = 0; i < 3; i++) {
+            targets.put(monday.plusDays(i), 0);
+        }
+
+        List<TimesheetCalculator.Day> days = TimesheetCalculator.days(new TimesheetCalculator.Input(BERLIN,
+                LocalDate.of(2026, 12, 10), at("2026-12-10T12:00"), monday, monday.plusDays(6), targets, holidays,
+                sessions, leave, pendingCorrections, WEEKLY, scheduled));
+
+        assertThat(days).extracting(TimesheetCalculator.Day::dayType).containsExactly(DayType.WORKDAY,
+                DayType.WORKDAY, DayType.WORKDAY, DayType.WORKDAY, DayType.WORKDAY, DayType.WEEKEND, DayType.WEEKEND);
+        assertThat(days).extracting(TimesheetCalculator.Day::kind).containsExactly(DayKind.OFF, DayKind.OFF,
+                DayKind.OFF, DayKind.TODAY, DayKind.FUTURE, DayKind.OFF, DayKind.OFF);
+        assertThat(days.subList(0, 3)).allSatisfy(day -> {
+            assertThat(day.targetMinutes()).isZero();
+            assertThat(day.statuses()).isEmpty();
+        });
+        assertThat(TimesheetCalculator.totals(days).targetMinutes()).isEqualTo(2 * 480);
+    }
+
+    /** Without a schedule of its own, the input treats the days with a target as the working days. */
+    @Test
+    void daysWithATargetAreTheWorkdaysByDefault() {
+        LocalDate monday = LocalDate.of(2026, 12, 7);
+        fullTimeWeek(monday);
+        targets.put(monday, 0);
+
+        List<TimesheetCalculator.Day> days = TimesheetCalculator.days(input(monday, monday.plusDays(6),
+                "2026-12-14", "2026-12-14T08:00", WEEKLY));
+
+        assertThat(days.getFirst().dayType()).isEqualTo(DayType.WEEKEND);
+        assertThat(days.get(1).dayType()).isEqualTo(DayType.WORKDAY);
+    }
+
     /** The drawn week KW 48: 8:27, 8:52, annual leave 8:00, missing clock-out, today working since 07:12. */
     @Test
     void computesTheDrawnWeek() {

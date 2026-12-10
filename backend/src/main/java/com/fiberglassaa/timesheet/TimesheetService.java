@@ -298,7 +298,8 @@ public class TimesheetService {
         LocalDate from = first.with(DayOfWeek.MONDAY);
         LocalDate to = last.with(DayOfWeek.SUNDAY);
         WorkCalendar calendar = workCalendar.calendarOf(employee.id(), from, to);
-        Map<LocalDate, Integer> targets = new LinkedHashMap<>(calendar.targetMinutes(from, to));
+        Map<LocalDate, Integer> scheduled = calendar.targetMinutes(from, to);
+        Map<LocalDate, Integer> targets = new LinkedHashMap<>(scheduled);
         targets.replaceAll((date, minutes) -> employee.employedOn(date) ? minutes : 0);
         Map<LocalDate, String> holidays = new HashMap<>();
         for (DayOff dayOff : calendar.workingDays(from, to).daysOff()) {
@@ -309,7 +310,7 @@ public class TimesheetService {
         TimesheetCalculator.Input input = new TimesheetCalculator.Input(employee.timeZone(), employee.today(clock),
                 clock.instant(), from, to, targets, holidays, records.sessions(employee.id(), from, to),
                 leaveDays(employee.id(), from, to), corrections.pendingDates(employee.id(), from, to),
-                TimesheetCalculator.Rules.of(policy()));
+                TimesheetCalculator.Rules.of(policy()), TimesheetCalculator.Input.workdaysOf(scheduled));
         return TimesheetCalculator.days(input).stream()
                 .filter(day -> !day.date().isBefore(first) && !day.date().isAfter(last))
                 .toList();
