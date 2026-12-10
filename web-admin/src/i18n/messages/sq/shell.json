@@ -42,6 +42,13 @@
     "inputPlaceholder": "Kërko punonjës, ekipe, projekte, kërkesa…",
     "inputLabel": "Kërko punonjës, ekipe, projekte, kërkesa dhe faqe",
     "jumpTo": "Shko te",
+    "pages": {
+      "leaveBalances": "Bilancet e lejeve",
+      "qualificationMatrix": "Matrica e kualifikimeve",
+      "qualificationTypes": "Llojet e kualifikimeve",
+      "systemAlerts": "Sinjalizimet e sistemit",
+      "exportHistory": "Historiku i eksporteve"
+    },
     "quickActions": "Veprime të shpejta",
     "noResultsTitle": "Asnjë rezultat për “{query}”",
     "noResultsBody": "Kontrolloni drejtshkrimin ose kërkoni me numrin e punonjësit. Punonjësit, ekipet dhe kantieret joaktive si dhe projektet e arkivuara nuk përfshihen.",

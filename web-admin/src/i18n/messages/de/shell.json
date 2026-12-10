@@ -42,6 +42,13 @@
     "inputPlaceholder": "Mitarbeitende, Teams, Projekte, Anträge suchen…",
     "inputLabel": "Mitarbeitende, Teams, Projekte, Anträge und Seiten suchen",
     "jumpTo": "Springen zu",
+    "pages": {
+      "leaveBalances": "Urlaubskonten",
+      "qualificationMatrix": "Qualifikationsmatrix",
+      "qualificationTypes": "Qualifikationsarten",
+      "systemAlerts": "Systemhinweise",
+      "exportHistory": "Exportverlauf"
+    },
     "quickActions": "Schnellaktionen",
     "noResultsTitle": "Keine Ergebnisse für „{query}“",
     "noResultsBody": "Prüfen Sie die Schreibweise oder suchen Sie nach der Personalnummer. Inaktive Mitarbeitende, Teams und Baustellen sowie archivierte Projekte sind nicht enthalten.",

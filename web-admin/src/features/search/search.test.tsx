@@ -169,6 +169,30 @@ describe('global search', () => {
     });
   });
 
+  it('jumps to pages inside sections the account may open, such as leave balances and its own security', async () => {
+    answer(() => []);
+    const { input, onOpenChange } = renderSearch();
+    await userEvent.type(input, 'balances');
+    const pages = await screen.findByRole('group', { name: 'Jump to' });
+    expect(
+      within(pages).getByRole('option', { name: /Leave balances.*Leave Management/ }),
+    ).toBeInTheDocument();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, 'security');
+    await userEvent.click(await screen.findByRole('option', { name: /Security and account.*Settings/ }));
+    expect(router.push).toHaveBeenCalledWith('/settings/security');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    // Without qualifications or company-settings permissions those pages stay out of the results.
+    await userEvent.clear(input);
+    await userEvent.type(input, 'matrix');
+    expect(await screen.findByText('No results for “matrix”')).toBeInTheDocument();
+    await userEvent.clear(input);
+    await userEvent.type(input, 'company');
+    expect(await screen.findByText('No results for “company”')).toBeInTheDocument();
+  });
+
   it('offers archived records when nothing matches', async () => {
     answer((q, archived) => (archived ? groups.slice(0, 1) : []));
     const { input } = renderSearch();
