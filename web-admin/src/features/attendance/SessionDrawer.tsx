@@ -229,6 +229,40 @@ export function DayDetails({
         </div>
       ) : null}
 
+      {/* What waits for a decision comes first: the review queue opens the drawer here to resolve it. */}
+      {canReview && (events.length > 0 || reviews.isError) ? (
+        <section className="flex flex-col gap-8" aria-labelledby="drawer-review">
+          <h4 id="drawer-review" className="fga-heading-card text-text-primary">
+            {t('reviewTitle')}
+          </h4>
+          {reviews.isError ? (
+            <ErrorState
+              error={reviews.error}
+              title={t('reviewFailed')}
+              onRetry={() => void reviews.refetch()}
+            />
+          ) : (
+            <ul className="flex flex-col divide-y divide-admin-border-default rounded-card border border-admin-border-default">
+              {events.map((event) => (
+                <EventRow
+                  key={event.id}
+                  event={event}
+                  date={day.date}
+                  highlighted={event.id === highlightEvent?.id}
+                  action={
+                    canResolve && event.status === 'NEEDS_REVIEW' ? (
+                      <Button size="small" onClick={() => setResolving(event)}>
+                        {t('resolve')}
+                      </Button>
+                    ) : null
+                  }
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
       <dl className="grid grid-cols-3 divide-x divide-admin-border-default rounded-card border border-admin-border-default">
         <Figure label={t('worked')} value={duration(day.workedMinutes)} />
         <Figure label={t('breaks')} value={duration(day.breakMinutes)} />
@@ -268,39 +302,6 @@ export function DayDetails({
         </section>
       ) : day.sessions.length > 0 ? (
         <p className="fga-caption text-admin-text-tertiary">{t('noPositions')}</p>
-      ) : null}
-
-      {canReview && (events.length > 0 || reviews.isError) ? (
-        <section className="flex flex-col gap-8" aria-labelledby="drawer-review">
-          <h4 id="drawer-review" className="fga-heading-card text-text-primary">
-            {t('reviewTitle')}
-          </h4>
-          {reviews.isError ? (
-            <ErrorState
-              error={reviews.error}
-              title={t('reviewFailed')}
-              onRetry={() => void reviews.refetch()}
-            />
-          ) : (
-            <ul className="flex flex-col divide-y divide-admin-border-default rounded-card border border-admin-border-default">
-              {events.map((event) => (
-                <EventRow
-                  key={event.id}
-                  event={event}
-                  date={day.date}
-                  highlighted={event.id === highlightEvent?.id}
-                  action={
-                    canResolve && event.status === 'NEEDS_REVIEW' ? (
-                      <Button size="small" onClick={() => setResolving(event)}>
-                        {t('resolve')}
-                      </Button>
-                    ) : null
-                  }
-                />
-              ))}
-            </ul>
-          )}
-        </section>
       ) : null}
 
       {day.corrections.length > 0 ? (
