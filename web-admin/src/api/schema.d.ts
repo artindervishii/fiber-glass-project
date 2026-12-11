@@ -7265,6 +7265,12 @@ export interface components {
             format: "CSV" | "XLSX" | "PDF";
             /** @description Adds a totals row per employee (reports with one row per employee and day or week) and one for everyone at the end; minutes and days are summed. Default false. */
             includeTotals?: boolean;
+            /**
+             * @description Language of the file's words: sheet names, headers, status and leave words, totals rows, PDF text and the file name. The dashboard sends its current language; absent means the caller's saved language, else the company's default language.
+             * @example sq
+             * @enum {string}
+             */
+            language?: "en" | "de" | "sq";
             parameters: components["schemas"]["ReportParameters"];
             /** @enum {string} */
             report: "TIMESHEET_SUMMARY" | "ATTENDANCE_SESSIONS" | "LEAVE_REQUESTS" | "LEAVE_BALANCES" | "WORKING_HOURS" | "OVERTIME" | "BREAK_DURATIONS" | "MONTHLY_TIMESHEETS" | "ABSENCES" | "TEAM_HOURS" | "PROJECT_HOURS" | "PAYROLL_PREPARATION";

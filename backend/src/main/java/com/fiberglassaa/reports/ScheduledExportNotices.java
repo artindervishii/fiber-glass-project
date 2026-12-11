@@ -32,10 +32,11 @@ class ScheduledExportNotices {
     private final MailTemplates templates;
     private final ReportProperties properties;
     private final ApplicationEventPublisher events;
+    private final ReportMessages messages;
 
     ScheduledExportNotices(ReportScheduleRepository schedules, UserAccountService accounts,
                            MailBranding branding, MailService mail, MailTemplates templates,
-                           ReportProperties properties, ApplicationEventPublisher events) {
+                           ReportProperties properties, ApplicationEventPublisher events, ReportMessages messages) {
         this.schedules = schedules;
         this.accounts = accounts;
         this.branding = branding;
@@ -43,6 +44,7 @@ class ScheduledExportNotices {
         this.templates = templates;
         this.properties = properties;
         this.events = events;
+        this.messages = messages;
     }
 
     /** Called in the transaction that stored the outcome; alert and email follow its commit. */
@@ -63,7 +65,7 @@ class ScheduledExportNotices {
             return;
         }
         String name = schedules.findById(scheduleId).map(ReportSchedule::getName)
-                .orElseGet(() -> ReportCatalog.title(export.getReport()));
+                .orElseGet(() -> messages.text(owner.language()).title(export.getReport()));
         MailContent content = templates.scheduledExport(branding.current(), owner.language(), owner.displayName(),
                 name, ready, mail.webAdminLink(properties.historyPath()), properties.retention().toDays());
         mail.sendAfterCommit(new OutgoingMail(address.get(), content, "SCHEDULED_EXPORT", export.getId()));

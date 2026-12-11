@@ -25,6 +25,14 @@ import org.jspecify.annotations.Nullable;
  */
 final class ReportLayout {
 
+    /** The label of a totals row; files write it in their language ({@link ReportText#total}). */
+    enum TotalLabel {
+        /** One employee's rows. */
+        GROUP,
+        /** Everyone's rows. */
+        COMPANY
+    }
+
     /** Columns that name the group a totals row belongs to; they are kept in an employee's totals row. */
     private static final Set<String> IDENTITY = Set.of("employeeNumber", "employeeName", "team");
 
@@ -100,7 +108,7 @@ final class ReportLayout {
 
     /**
      * Adds a totals row after each group (employee) and one for everyone at the end: minutes and days are summed,
-     * the group's name columns kept, and "Total" / "Company total" goes in the first other column left empty.
+     * the group's name columns kept, and the {@link TotalLabel} goes in the first other column left empty.
      */
     private static final class TotalsSink implements ReportRowSink {
 
@@ -162,20 +170,21 @@ final class ReportLayout {
                 if (grouped) {
                     target.endGroups();
                 }
-                target.row(totalsRow(companySums, null, "Company total"));
+                target.row(totalsRow(companySums, null, TotalLabel.COMPANY));
             }
             target.flush();
         }
 
         private void closeGroup() throws IOException {
             if (grouped && groupRows > 0) {
-                target.row(totalsRow(groupSums, lastRow, "Total"));
+                target.row(totalsRow(groupSums, lastRow, TotalLabel.GROUP));
             }
             Arrays.fill(groupSums, BigDecimal.ZERO);
             groupRows = 0;
         }
 
-        private List<@Nullable Object> totalsRow(BigDecimal[] sums, @Nullable List<?> identityFrom, String label) {
+        private List<@Nullable Object> totalsRow(BigDecimal[] sums, @Nullable List<?> identityFrom,
+                                                 TotalLabel label) {
             List<@Nullable Object> cells = new ArrayList<>(columns.size());
             boolean labelled = false;
             for (int c = 0; c < columns.size(); c++) {

@@ -99,9 +99,9 @@ class ReportExportService {
     }
 
     /**
-     * The first rows, exactly as the files hold them (chosen columns included; totals rows are added to files only),
-     * and the summary of the whole report for the preview's tiles, so the report runs in full. Not audited: nothing
-     * leaves the dashboard.
+     * The first rows with the files' figures (chosen columns included; totals rows are added to files only), and the
+     * summary of the whole report for the preview's tiles, so the report runs in full. Codes and dates stay as data:
+     * the dashboard writes them in its language, as files do in theirs. Not audited: nothing leaves the dashboard.
      */
     ReportPreviewResponse preview(ReportPreviewRequest request) {
         List<String> columns = ReportLayout.validColumns(request.report(), request.columns());
@@ -161,7 +161,8 @@ class ReportExportService {
         PreparedReport report = runner.prepare(request.report(), parameters);
         Instant now = clock.instant();
         ReportExport export = exports.saveAndFlush(new ReportExport(userId, report.key(), request.format(),
-                json.writeValueAsString(parameters), columns == null ? null : json.writeValueAsString(columns),
+                StoredParameters.write(json, parameters, request.language()),
+                columns == null ? null : json.writeValueAsString(columns),
                 Boolean.TRUE.equals(request.includeTotals()), now, now.plus(properties.retention())));
         audit.recordAccess("REPORT_EXPORTED", "REPORT_EXPORT", export.getId(), parameters.employeeId(),
                 details(export, parameters));
@@ -171,8 +172,8 @@ class ReportExportService {
 
     /**
      * Queues one run of a schedule as an export owned by the schedule's owner, in the caller's transaction (the
-     * schedule runner's). The worker checks the owner's current access when it generates the file. Audited as
-     * REPORT_EXPORTED with the schedule.
+     * schedule runner's). The worker checks the owner's current access when it generates the file, and writes it in
+     * the owner's saved language (else the company's). Audited as REPORT_EXPORTED with the schedule.
      */
     UUID queueScheduled(ReportSchedule schedule, ReportParameters parameters, Instant now) {
         ReportExport export = exports.saveAndFlush(new ReportExport(schedule.getUserId(), schedule.getReport(),
@@ -257,7 +258,7 @@ class ReportExportService {
 
     private ReportExportResponse toResponse(ReportExport export) {
         return new ReportExportResponse(export.getId(), export.getReport(), export.getFormat(), export.getStatus(),
-                json.readValue(export.getParameters(), ReportParameters.class), export.getCreatedAt(),
+                StoredParameters.parameters(json, export.getParameters()), export.getCreatedAt(),
                 export.getStartedAt(), export.getCompletedAt(), export.getExpiresAt(), export.getFileName(),
                 export.getSizeBytes(), export.getRowCount(), export.getFailureCode(), columns(export),
                 export.isIncludeTotals(), export.getRowsWritten(), export.getExpectedRows(), export.getScheduleId());
@@ -267,8 +268,8 @@ class ReportExportService {
         return export.getColumns() == null ? null : json.readValue(export.getColumns(), COLUMN_LIST);
     }
 
-    /** Which report and filters, never the search text itself. */
-    private static Map<String, Object> details(ReportExport export, ReportParameters parameters) {
+    /** Which report, filters and language, never the search text itself. */
+    private Map<String, Object> details(ReportExport export, ReportParameters parameters) {
         Map<String, Object> details = new LinkedHashMap<>();
         details.put("report", export.getReport().name());
         details.put("format", export.getFormat().name());
@@ -282,6 +283,7 @@ class ReportExportService {
         putIfPresent(details, "projectId", parameters.projectId());
         putIfPresent(details, "approval", parameters.approval());
         putIfPresent(details, "search", parameters.search() == null || parameters.search().isBlank() ? null : true);
+        putIfPresent(details, "language", StoredParameters.language(json, export.getParameters()));
         if (export.getColumns() != null) {
             details.put("columns", export.getColumns());
         }

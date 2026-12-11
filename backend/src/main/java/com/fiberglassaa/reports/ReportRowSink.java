@@ -5,7 +5,8 @@ import java.util.List;
 
 /**
  * Receives the rows of a report run, cells in column order: text, {@link Integer}, {@link Long}, {@link Double},
- * {@link Boolean} or null for an empty cell.
+ * {@link java.math.BigDecimal}, {@link Boolean}, a {@link ReportLayout.TotalLabel} in totals rows, or null for an
+ * empty cell. Codes, dates and times are text; files put them into words and formats ({@link ReportFiles}).
  */
 interface ReportRowSink {
 

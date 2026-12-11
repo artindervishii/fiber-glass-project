@@ -6,6 +6,8 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -23,12 +25,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * An A4 landscape table: title, subtitle and the company logo (top right, if there is one) on the first page, the
- * header of English column names repeated on every page, page numbers in the footer. Documents per employee (monthly
- * timesheets) are A4 portrait instead: each employee starts a page with the title block, headed with their number and
- * name (which leaves the table), and their rows end with lines for the date and the signatures of employee and
- * supervisor. Dates, times and numbers always get the width they need; text columns share the rest and wrap onto two
- * lines before they are cut with an ellipsis. Text the standard PDF font cannot show is replaced by '?'. Pages are
- * cached in temporary files, not in memory.
+ * header of column names repeated on every page, page numbers in the footer, all in the file's language
+ * ({@link FileWords}); with a {@link FileWords.DateStyle} dates and times read in the language's format. Documents
+ * per employee (monthly timesheets) are A4 portrait instead: each employee starts a page with the title block, headed
+ * with their number and name (which leaves the table), and their rows end with lines for the date and the signatures
+ * of employee and supervisor. Dates, times, numbers and header words always get the width they need (the font gets
+ * smaller when they would not fit); text columns share the rest and wrap onto two lines before they are cut with an
+ * ellipsis. Text the standard PDF font cannot show is replaced by '?'. Pages are cached in temporary files, not in
+ * memory.
  */
 final class PdfReportWriter implements ReportRowSink, Closeable {
 
@@ -41,6 +45,8 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     private static final float MARGIN = 28;
     private static final float PADDING = 2;
     private static final int MAX_LINES = 2;
+    /** The table's font gets smaller, down to this size, before any column is narrower than it needs. */
+    private static final float MIN_FONT_SIZE = 4.5f;
     private static final String ELLIPSIS = "…";
 
     private final PDDocument document;
@@ -49,6 +55,9 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     private final boolean perEmployee;
     private final int[] visible;
     private final List<ReportColumn> columns;
+    private final List<String> headers;
+    private final List<String> samples;
+    private final FileWords words;
     private final String title;
     private final String subtitle;
     private final byte @Nullable [] logoContent;
@@ -66,7 +75,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     private boolean groupOpen;
 
     PdfReportWriter(OutputStream out, String title, String subtitle, List<ReportColumn> allColumns,
-                    boolean perEmployee, byte @Nullable [] logo) throws IOException {
+                    boolean perEmployee, byte @Nullable [] logo, FileWords words) throws IOException {
         this.document = new PDDocument(IOUtils.createTempFileOnlyStreamCache());
         this.out = out;
         this.perEmployee = perEmployee;
@@ -84,15 +93,20 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         }
         this.visible = shown.stream().mapToInt(Integer::intValue).toArray();
         this.columns = shown.stream().map(allColumns::get).toList();
+        this.headers = shown.stream().map(words.headers()::get).map(PdfReportWriter::safe).toList();
+        this.samples = shown.stream().map(words.samples()::get).map(PdfReportWriter::safe).toList();
+        this.words = words;
         this.title = title;
         this.subtitle = subtitle;
         this.logoContent = logo;
-        this.fontSize = columns.size() <= 10 ? 8 : columns.size() <= 16 ? 7 : 5.5f;
+        float available = pageSize.getWidth() - 2 * MARGIN;
+        float[] natural = naturalWidths();
+        this.fontSize = fontSize(natural, available);
         this.lineHeight = fontSize * 1.2f;
-        this.widths = widths(pageSize.getWidth() - 2 * MARGIN);
+        this.widths = widths(natural, available);
         List<List<String>> labels = new ArrayList<>();
         for (int c = 0; c < columns.size(); c++) {
-            labels.add(wrap(bold, ReportCatalog.label(columns.get(c)), widths[c]));
+            labels.add(wrap(bold, headers.get(c), widths[c]));
         }
         this.header = List.copyOf(labels);
     }
@@ -101,7 +115,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     public void row(List<?> cells) throws IOException {
         List<List<String>> lines = new ArrayList<>(columns.size());
         for (int c = 0; c < columns.size(); c++) {
-            String value = text(visible[c] < cells.size() ? cells.get(visible[c]) : null);
+            String value = text(columns.get(c).type(), visible[c] < cells.size() ? cells.get(visible[c]) : null);
             lines.add(columns.get(c).type() == ReportColumnType.TEXT ? wrap(regular, value, widths[c])
                     : List.of(fit(regular, value, widths[c])));
         }
@@ -133,7 +147,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     public void endGroups() throws IOException {
         if (perEmployee) {
             closeGroup();
-            heading = "Company total";
+            heading = words.companyTotal();
             newPage();
         }
     }
@@ -150,7 +164,7 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         for (int i = 0; i < total; i++) {
             try (PDPageContentStream footer = new PDPageContentStream(document, document.getPage(i),
                     PDPageContentStream.AppendMode.APPEND, true, true)) {
-                String label = (i + 1) + " / " + total;
+                String label = safe(words.pages().of(i + 1, total));
                 float width = regular.getStringWidth(label) / 1000 * 7;
                 show(footer, regular, 7, label, pageSize.getWidth() - MARGIN - width, MARGIN / 2);
             }
@@ -219,15 +233,15 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         }
         PDPageContentStream page = current();
         float line = y - SIGNATURE_HEIGHT + 18;
-        float half = (pageSize.getWidth() - 2 * MARGIN) / 2;
-        String[] labels = {"Date, signature of the employee", "Date, signature of the supervisor"};
+        List<String> labels = words.signatures();
+        float half = (pageSize.getWidth() - 2 * MARGIN) / Math.max(1, labels.size());
         page.setLineWidth(0.5f);
-        for (int i = 0; i < labels.length; i++) {
+        for (int i = 0; i < labels.size(); i++) {
             float left = MARGIN + i * half;
             page.moveTo(left, line);
             page.lineTo(left + half - 24, line);
             page.stroke();
-            show(page, regular, 7, labels[i], left, line - 10);
+            show(page, regular, 7, safe(labels.get(i)), left, line - 10);
         }
         y -= SIGNATURE_HEIGHT;
     }
@@ -340,22 +354,48 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
     }
 
     /**
-     * Every column is at least as wide as its longest header word and, for dates, times and numbers, as their
-     * longest usual value. Text columns share what is left; if nothing is left, all columns shrink alike.
+     * What each column needs at a font size of 1: its longest header word, the longest word of its codes and, for
+     * dates, times and numbers, their longest usual value.
      */
-    private float[] widths(float total) throws IOException {
+    private float[] naturalWidths() throws IOException {
+        float[] natural = new float[columns.size()];
+        for (int c = 0; c < columns.size(); c++) {
+            float widest = Math.max(regular.getStringWidth(sample(columns.get(c).type())),
+                    regular.getStringWidth(samples.get(c))) / 1000;
+            for (String word : headers.get(c).split(" ")) {
+                widest = Math.max(widest, bold.getStringWidth(word) / 1000);
+            }
+            natural[c] = widest;
+        }
+        return natural;
+    }
+
+    /**
+     * 8 pt for up to 10 columns, 7 pt for up to 16, else 5.5 pt; smaller (down to {@link #MIN_FONT_SIZE}) when the
+     * columns would not fit the page otherwise, as long German or Albanian header words can make them.
+     */
+    private float fontSize(float[] natural, float available) {
+        float preferred = columns.size() <= 10 ? 8 : columns.size() <= 16 ? 7 : 5.5f;
+        float needed = 0;
+        for (float width : natural) {
+            needed += width;
+        }
+        float fits = needed == 0 ? preferred : (available - 2 * PADDING * natural.length) / needed;
+        return Math.max(MIN_FONT_SIZE, Math.min(preferred, fits));
+    }
+
+    /**
+     * Every column gets what it needs at the table's font size; text columns share what is left. Only if even the
+     * smallest font does not fit do all columns shrink alike.
+     */
+    private float[] widths(float[] natural, float total) {
         float[] widths = new float[columns.size()];
         float fixed = 0;
         int texts = 0;
         for (int c = 0; c < columns.size(); c++) {
-            ReportColumn column = columns.get(c);
-            float widest = width(regular, sample(column.type()));
-            for (String word : ReportCatalog.label(column).split(" ")) {
-                widest = Math.max(widest, width(bold, word));
-            }
-            widths[c] = widest + 2 * PADDING;
+            widths[c] = natural[c] * fontSize + 2 * PADDING;
             fixed += widths[c];
-            if (column.type() == ReportColumnType.TEXT) {
+            if (columns.get(c).type() == ReportColumnType.TEXT) {
                 texts++;
             }
         }
@@ -384,7 +424,21 @@ final class PdfReportWriter implements ReportRowSink, Closeable {
         };
     }
 
-    private static String text(@Nullable Object cell) {
+    private String text(ReportColumnType type, @Nullable Object cell) {
+        FileWords.DateStyle dates = words.dates();
+        if (dates != null && cell != null) {
+            if (type == ReportColumnType.DATE) {
+                LocalDate day = FileWords.DateStyle.date(cell);
+                if (day != null) {
+                    return dates.date().format(day);
+                }
+            } else if (type == ReportColumnType.DATETIME) {
+                LocalDateTime time = FileWords.DateStyle.dateTime(cell);
+                if (time != null) {
+                    return dates.dateTime().format(time);
+                }
+            }
+        }
         return switch (cell) {
             case null -> "";
             case Double number -> BigDecimal.valueOf(number).stripTrailingZeros().toPlainString();

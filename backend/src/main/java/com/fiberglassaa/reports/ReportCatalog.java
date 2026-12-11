@@ -8,6 +8,7 @@ import static com.fiberglassaa.reports.api.ReportColumnType.MINUTES;
 import static com.fiberglassaa.reports.api.ReportColumnType.NUMBER;
 import static com.fiberglassaa.reports.api.ReportColumnType.TEXT;
 
+import com.fiberglassaa.attendance.api.LocationStatus;
 import com.fiberglassaa.leave.api.LeaveRequestStatus;
 import com.fiberglassaa.leave.api.LeaveType;
 import com.fiberglassaa.reports.api.ReportApproval;
@@ -20,6 +21,10 @@ import com.fiberglassaa.reports.api.ReportKey;
 import com.fiberglassaa.reports.api.ReportParameterDefinition;
 import com.fiberglassaa.reports.api.ReportParameterType;
 import com.fiberglassaa.timesheet.TimesheetSummaryService;
+import com.fiberglassaa.timesheet.api.DayStatus;
+import com.fiberglassaa.timesheet.api.DayType;
+import com.fiberglassaa.timesheet.api.SessionFlag;
+import com.fiberglassaa.weekreview.api.WeekReviewStatus;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,9 +35,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
-/** The reports of the catalog: columns (in file order), filters and the English names files use. */
+/**
+ * The reports of the catalog: columns (in file order), filters, which columns hold codes and the English names of
+ * files ({@link ReportText} turns them into the file's language).
+ */
 final class ReportCatalog {
 
     static final int PREVIEW_ROW_LIMIT = 50;
@@ -105,6 +116,31 @@ final class ReportCatalog {
 
     private static final List<ReportFormat> FORMATS = List.of(ReportFormat.CSV, ReportFormat.XLSX, ReportFormat.PDF);
 
+    /**
+     * Columns whose cells hold codes, by the group of words that names them (the same groups as the dashboard's
+     * preview): day types, week approvals, day and session marks, session and leave statuses, leave types, absences
+     * and location states.
+     */
+    private static final Map<String, String> VALUE_GROUPS = Map.ofEntries(
+            Map.entry("dayType", "dayType"), Map.entry("approvalStatus", "approval"), Map.entry("statuses", "marks"),
+            Map.entry("flags", "marks"), Map.entry("status", "status"), Map.entry("leaveStatus", "status"),
+            Map.entry("type", "leaveType"), Map.entry("leaveType", "leaveType"), Map.entry("absence", "absence"),
+            Map.entry("startLocationStatus", "location"), Map.entry("stopLocationStatus", "location"));
+
+    /** Columns whose cells hold a comma-separated list of codes. */
+    private static final Set<String> LIST_COLUMNS = Set.of("statuses", "flags");
+
+    /** Every code a value group names: enum names, and the words the reports write for derived states. */
+    private static final Map<String, List<String>> GROUP_CODES = Map.of(
+            "dayType", names(DayType.values()),
+            "approval", concat(names(WeekReviewStatus.values()), List.of("PARTLY_APPROVED", "NOT_APPROVED")),
+            "marks", concat(names(DayStatus.values()), names(SessionFlag.values())),
+            "status", concat(List.of("COMPLETE", "IN_PROGRESS", "MISSING_CLOCK_OUT"),
+                    names(LeaveRequestStatus.values())),
+            "leaveType", names(LeaveType.values()),
+            "absence", concat(names(LeaveType.values()), List.of("NO_RECORD")),
+            "location", names(LocationStatus.values()));
+
     private ReportCatalog() {
     }
 
@@ -146,22 +182,22 @@ final class ReportCatalog {
                 period ? TimesheetSummaryService.MAX_PERIOD_DAYS : null, PREVIEW_ROW_LIMIT, lastExportedAt);
     }
 
-    /** The English title of PDF files. */
-    static String title(ReportKey key) {
-        return switch (key) {
-            case TIMESHEET_SUMMARY -> "Hours summary";
-            case ATTENDANCE_SESSIONS -> "Attendance sessions";
-            case LEAVE_REQUESTS -> "Leave requests";
-            case LEAVE_BALANCES -> "Leave balances";
-            case WORKING_HOURS -> "Working hours";
-            case OVERTIME -> "Overtime";
-            case BREAK_DURATIONS -> "Break durations";
-            case MONTHLY_TIMESHEETS -> "Monthly timesheets";
-            case ABSENCES -> "Absence report";
-            case TEAM_HOURS -> "Team hours";
-            case PROJECT_HOURS -> "Project working hours";
-            case PAYROLL_PREPARATION -> "Payroll preparation";
-        };
+    /** The group of words for the codes a column holds, or null for columns of figures, dates or data. */
+    static @Nullable String valueGroup(String columnKey) {
+        return VALUE_GROUPS.get(columnKey);
+    }
+
+    static boolean listColumn(String columnKey) {
+        return LIST_COLUMNS.contains(columnKey);
+    }
+
+    /** The codes of a value group (see {@link #valueGroup}). */
+    static List<String> codes(String group) {
+        return GROUP_CODES.getOrDefault(group, List.of());
+    }
+
+    private static List<String> concat(List<String> first, List<String> second) {
+        return Stream.concat(first.stream(), second.stream()).distinct().toList();
     }
 
     /**
@@ -172,7 +208,7 @@ final class ReportCatalog {
         return key == ReportKey.MONTHLY_TIMESHEETS;
     }
 
-    /** The report's part of file names, e.g. {@code monthly-timesheets}. */
+    /** The report's part of English file names, e.g. {@code monthly-timesheets}. */
     static String slug(ReportKey key) {
         return switch (key) {
             case TIMESHEET_SUMMARY -> "timesheets";
@@ -231,7 +267,10 @@ final class ReportCatalog {
                 date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
     }
 
-    /** The English header of a column in XLSX and PDF files: the key in words ("workedMinutes" → "Worked minutes"). */
+    /**
+     * A column key in English words ("workedMinutes" → "Worked minutes"): the headers of other modules' tables
+     * ({@link FileWords#table}); catalog reports take theirs from {@link ReportText#header}.
+     */
     static String label(ReportColumn column) {
         String key = column.key();
         StringBuilder label = new StringBuilder();

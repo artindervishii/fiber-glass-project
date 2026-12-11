@@ -1,18 +1,21 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactElement } from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ReactElement, ReactNode } from 'react';
 import { notify } from '@/components/feedback/Toaster';
+import { FORMAT_LOCALES, type Locale } from '@/i18n/config';
 import type { Access } from '@/lib/auth/access';
 import { AccessProvider } from '@/lib/auth/AccessProvider';
-import { renderWithProviders } from '@/test/render';
-import type {
-  ApprovalWeek,
-  ApprovalWeeks,
-  ReportDefinition,
-  ReportExport,
-  ReportPreview,
-  ReportSchedule,
+import { messages, renderWithProviders } from '@/test/render';
+import {
+  type ApprovalWeek,
+  type ApprovalWeeks,
+  type ReportDefinition,
+  type ReportExport,
+  type ReportPreview,
+  type ReportSchedule,
+  useStartExport,
 } from './api';
 import { ReportCatalog } from './Catalog';
 import { ConfigureReport } from './Configure';
@@ -590,6 +593,7 @@ describe('report preview', () => {
           parameters: { from: '2026-11-01', to: '2026-11-30', approval: 'ALL_RECORDED' },
           format: 'XLSX',
           includeTotals: true,
+          language: 'en',
         },
       }),
     );
@@ -642,6 +646,7 @@ describe('export history', () => {
           columns: ['employeeName', 'workedMinutes'],
           format: 'XLSX',
           includeTotals: true,
+          language: 'en',
         },
       }),
     );
@@ -683,4 +688,42 @@ describe('scheduled exports', () => {
     );
     await waitFor(() => expect(paused).toHaveBeenCalledWith('“Payroll month” paused'));
   });
+});
+
+describe('export language', () => {
+  /** The hook under the formatting locale next-intl gets for an app language (en → en-GB). */
+  function startExportIn(language: Locale) {
+    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider
+          locale={FORMAT_LOCALES[language]}
+          messages={messages}
+          timeZone="Europe/Berlin"
+        >
+          {children}
+        </NextIntlClientProvider>
+      </QueryClientProvider>
+    );
+    return renderHook(() => useStartExport(), { wrapper }).result;
+  }
+
+  it.each(['sq', 'de', 'en'] as const)(
+    'asks for the file in the dashboard language (%s)',
+    async (language) => {
+      backend.POST.mockResolvedValue(reply(exportOf({ status: 'QUEUED' }), 201));
+      const result = startExportIn(language);
+
+      await act(() =>
+        result.current.mutateAsync({
+          report: 'TIMESHEET_SUMMARY',
+          format: 'XLSX',
+          parameters: { year: 2026 },
+        }),
+      );
+      expect(backend.POST).toHaveBeenCalledWith('/api/v1/reports/exports', {
+        body: { report: 'TIMESHEET_SUMMARY', format: 'XLSX', parameters: { year: 2026 }, language },
+      });
+    },
+  );
 });

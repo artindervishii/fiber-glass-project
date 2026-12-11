@@ -91,6 +91,7 @@ class ReportColumnsAndTemplatesTest extends AttendanceIntegrationTestBase {
         request.put("parameters", week());
         request.put("columns", List.of("employeeNumber", "date", "workedMinutes"));
         request.put("includeTotals", true);
+        request.put("language", "en");
         String started = api.postRaw(reviewer, "/api/v1/reports/exports", request).andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.columns.length()").value(3))
                 .andExpect(jsonPath("$.includeTotals").value(true))
@@ -101,7 +102,7 @@ class ReportColumnsAndTemplatesTest extends AttendanceIntegrationTestBase {
                 .andReturn().getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
         String number = worker.employeeNumber();
         // Monday and Tuesday worked, Wednesday to Friday have a target (rows), then the totals.
-        assertThat(csv.lines().toList()).containsExactly("﻿employeeNumber;date;workedMinutes",
+        assertThat(csv.lines().toList()).containsExactly("﻿Employee ID;Date;Recorded",
                 number + ";2026-11-23;480", number + ";2026-11-24;480", number + ";2026-11-25;0",
                 number + ";2026-11-26;0", number + ";2026-11-27;0", number + ";Total;960", "Company total;;960");
 
