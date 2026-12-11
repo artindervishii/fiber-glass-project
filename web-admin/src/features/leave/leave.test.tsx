@@ -248,6 +248,31 @@ describe('Leave Management list', () => {
     expect(navigation.push).toHaveBeenCalledWith('/leave/l-1');
   });
 
+  it('tells a certificate that is overdue from one still to come', async () => {
+    const late = { ...sick, id: 'l-3', documents: [], certificateDueOn: '2020-01-06' };
+    const coming = {
+      ...sick,
+      id: 'l-4',
+      employee: { id: 'e-1', displayName: 'Dardan Berisha', employeeNumber: 'FG-2042' },
+      documents: [],
+      certificateDueOn: '2099-01-05',
+    };
+    backend.GET.mockImplementation(
+      async (path: string, init: { params: { query: Record<string, unknown> } }) => {
+        if (path === '/api/v1/dashboard/overview') return reply({ generatedAt: '2026-12-01T10:00:00Z' });
+        if (path === '/api/v1/teams') return reply(page([]));
+        if (init.params.query.size === 1) return reply({ ...page([]), totalItems: 2 });
+        return reply(page([late, coming]));
+      },
+    );
+    renderAs(hr, <LeaveRequests />);
+
+    const lateRow = (await screen.findByText('Lena Schulz')).closest('tr')!;
+    expect(within(lateRow).getByText(/^Overdue since /)).toBeInTheDocument();
+    const comingRow = screen.getByText('Dardan Berisha').closest('tr')!;
+    expect(within(comingRow).getByText(/^Due /)).toBeInTheDocument();
+  });
+
   it('opens the view, filters, page and sort of a shared link and keeps changes in the address', async () => {
     navigation.search =
       'view=APPROVED&team=t-4&type=SICK&employee=e-3&from=2026-12-01&to=2026-12-31&page=1&sort=startDate,asc';

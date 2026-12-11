@@ -220,19 +220,26 @@ describe('settings sections', () => {
       'leave',
       'security',
     ]);
-    expect(visibleSections(access([{ code: 'leave.approve', scope: 'TEAM' }]))).toEqual([]);
+    expect(visibleSections(access([{ code: 'leave.approve', scope: 'TEAM' }])).map((s) => s.slug)).toEqual([
+      'security',
+    ]);
   });
 
-  it('explains a missing permission instead of showing an empty page', () => {
+  it('gives an account without company settings only its own security', () => {
     renderAs(
       access([{ code: 'leave.approve', scope: 'TEAM' }], ['SUPERVISOR']),
       <SettingsLayout>
         <p>content</p>
       </SettingsLayout>,
     );
-    expect(screen.getByRole('heading', { name: 'You do not have access to Settings' })).toBeInTheDocument();
-    expect(screen.queryByText('content')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to Dashboard' })).toHaveAttribute('href', '/');
+    expect(screen.getByText('Your password, two-step verification and sessions')).toBeInTheDocument();
+    const nav = screen.getAllByRole('navigation', { name: 'Settings sections' })[1]!;
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/settings/security']);
+    expect(screen.getByText('content')).toBeInTheDocument();
   });
 
   it('lists the permitted sections and marks the open one', () => {
@@ -501,6 +508,44 @@ describe('security settings', () => {
     expect(screen.getByRole('button', { name: 'Sign out all other sessions' })).toBeDisabled();
     expect(screen.queryByLabelText(/Sign out after inactivity/)).not.toBeInTheDocument();
     expect(backend.GET).not.toHaveBeenCalledWith('/api/v1/company-settings', expect.anything());
+  });
+
+  it('lets every account change its own password and reloads its sessions', async () => {
+    backendWith([sessions[1]!]);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ minLength: 12, maxLength: 64, resetLinkValidMinutes: 60 })),
+    );
+    backend.POST.mockResolvedValueOnce(
+      problem(400, 'VALIDATION_FAILED', [{ field: 'currentPassword', code: 'INVALID' }]),
+    );
+    const user = userEvent.setup();
+    renderAs(access([]), <SecuritySection />);
+
+    await user.click(await screen.findByRole('button', { name: 'Change password' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change password' });
+    await user.type(within(dialog).getByLabelText('Current password'), 'old-password-1');
+    await user.type(within(dialog).getByLabelText('New password'), 'a-new-password-1');
+    await user.type(within(dialog).getByLabelText('Repeat new password'), 'a-new-password-1');
+    await user.click(within(dialog).getByRole('button', { name: 'Change password' }));
+    expect(await within(dialog).findByText('The current password is not correct.')).toBeInTheDocument();
+
+    backend.POST.mockResolvedValueOnce(reply(undefined, 204));
+    const sessionLoads = backend.GET.mock.calls.filter(([path]) => path === '/api/v1/me/sessions').length;
+    await user.click(within(dialog).getByRole('button', { name: 'Change password' }));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Password changed. Your other sessions were signed out.'),
+    );
+    expect(backend.POST).toHaveBeenLastCalledWith('/api/v1/auth/password', {
+      body: { currentPassword: 'old-password-1', newPassword: 'a-new-password-1' },
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        backend.GET.mock.calls.filter(([path]) => path === '/api/v1/me/sessions').length,
+      ).toBeGreaterThan(sessionLoads),
+    );
+    vi.unstubAllGlobals();
   });
 
   it('sets how long temporary passwords and activation links work, from 1 to 720 hours', async () => {

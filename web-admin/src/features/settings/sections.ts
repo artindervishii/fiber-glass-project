@@ -17,7 +17,7 @@ const schedules = (a: Pick<Access, 'permissions'>) => can(a, 'settings.manage') 
 
 /**
  * The Settings sections in drawn order. Notifications and Mobile app have no screens and are left out; Security
- * is open to everyone who reaches Settings because it holds their own two-step sign-in.
+ * is open to every account because it holds their own password, two-step sign-in and sessions.
  */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { slug: 'company', href: '/settings/company' as Route, icon: Building2, visible: policies },
@@ -28,12 +28,11 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { slug: 'security', href: '/settings/security' as Route, icon: Lock, visible: () => true },
 ];
 
-/** Whether the account reaches Settings at all (the sidebar's rule). */
+/** Whether the sidebar lists Settings: company policies. Everyone reaches their own Security from the account menu. */
 export function canOpenSettings(access: Pick<Access, 'permissions'>): boolean {
   return can(access, 'settings.manage') || can(access, 'schedules.manage') || can(access, 'roles.manage');
 }
 
 export function visibleSections(access: Pick<Access, 'permissions'>): SettingsSection[] {
-  if (!canOpenSettings(access)) return [];
   return SETTINGS_SECTIONS.filter((section) => section.visible(access));
 }

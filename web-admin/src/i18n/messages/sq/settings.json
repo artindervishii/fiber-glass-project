@@ -1,6 +1,7 @@
 {
   "title": "Cilësimet",
   "description": "Rregullat e kompanisë për orarin e punës, pushimet, vendndodhjen dhe qasjen",
+  "descriptionOwn": "Fjalëkalimi juaj, verifikimi me dy hapa dhe seancat tuaja",
   "sectionsLabel": "Seksionet e cilësimeve",
   "sections": {
     "company": {
@@ -347,6 +348,7 @@
   "security": {
     "title": "Siguria dhe llogaria",
     "description": "Rregullat e identifikimit, verifikimi me dy hapa dhe seancat",
+    "descriptionOwn": "Ndryshoni fjalëkalimin, konfiguroni verifikimin me dy hapa dhe mbyllni seancat në pajisjet e tjera.",
     "signIn": {
       "title": "Identifikimi dhe fjalëkalimet",
       "passwordMinLength": "Gjatësia minimale e fjalëkalimit",
@@ -363,6 +365,15 @@
       "temporaryPasswordHint": "Nga momenti kur i jep një administrator. Pas kësaj punonjësi ka nevojë për një të ri. Ndërmjet 1 dhe 720 orësh.",
       "invitation": "Lidhjet e aktivizimit vlejnë për",
       "invitationHint": "Për emailet e mirëseardhjes dhe lidhjet e kopjuara. Ndërmjet 1 dhe 720 orësh."
+    },
+    "password": {
+      "title": "Fjalëkalimi",
+      "label": "Fjalëkalimi juaj",
+      "hint": "Pas ndryshimit do të dilni nga kudo tjetër, edhe nga aplikacioni celular.",
+      "change": "Ndrysho fjalëkalimin",
+      "dialogTitle": "Ndrysho fjalëkalimin",
+      "submit": "Ndrysho fjalëkalimin",
+      "done": "Fjalëkalimi u ndryshua. Seancat e tjera u mbyllën."
     },
     "twoStep": {
       "title": "Verifikimi me dy hapa",

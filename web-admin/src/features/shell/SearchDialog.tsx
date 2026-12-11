@@ -23,10 +23,12 @@ import {
 } from '@/features/search/api';
 import { RESULT_ICONS, RESULT_TYPES, resultHref } from '@/features/search/resultView';
 import { useResultText } from '@/features/search/useResultText';
+import { visibleSections } from '@/features/settings/sections';
 import { useAccess } from '@/lib/auth/AccessProvider';
 import { cn } from '@/lib/cn';
 import { visibleNavigation } from './navigation';
 import { visibleQuickActions } from './quickActions';
+import { visibleSubPages } from './subPages';
 import { filterSearchItems, type SearchItem } from './searchItems';
 
 export interface SearchDialogProps {
@@ -93,6 +95,7 @@ const arrow = <ArrowRight aria-hidden className="size-16 shrink-0 text-text-disa
 
 function SearchPanel({ onClose }: { onClose: () => void }) {
   const t = useTranslations('shell');
+  const tSettings = useTranslations('settings');
   const format = useFormatter();
   const now = useNow();
   const router = useRouter();
@@ -129,6 +132,23 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
         icon: item.icon,
       })),
     );
+    // Pages inside sections (leave balances, settings sections, …) are found by name too, hinted with their section.
+    const subPages = visibleSubPages(access).map((page) => ({
+      id: `subpage-${page.key}`,
+      section: 'pages' as const,
+      label: t(`search.pages.${page.key}`),
+      hint: t(`nav.${page.parent}`),
+      href: page.href,
+      icon: page.icon,
+    }));
+    const settingsPages = visibleSections(access).map((section) => ({
+      id: `settings-${section.slug}`,
+      section: 'pages' as const,
+      label: tSettings(`sections.${section.slug}.nav`),
+      hint: t('nav.settings'),
+      href: section.href,
+      icon: section.icon,
+    }));
     const month = format.dateTime(now, { month: 'long', year: 'numeric' });
     const actions = visibleQuickActions(access).map((action) => ({
       id: `action-${action.key}`,
@@ -138,8 +158,8 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
       href: action.href,
       icon: action.icon,
     }));
-    return [...pages, ...actions];
-  }, [access, format, now, t]);
+    return [...pages, ...subPages, ...settingsPages, ...actions];
+  }, [access, format, now, t, tSettings]);
 
   // Rebuilt each render: a few dozen rows at most.
   const options = ((): Option[] => {

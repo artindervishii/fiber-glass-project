@@ -10,23 +10,18 @@ import { PageCrumbs } from '@/features/shell/PageMeta';
 import { PermissionDenied } from '@/features/shell/PermissionDenied';
 import { useAccess } from '@/lib/auth/AccessProvider';
 import { cn } from '@/lib/cn';
-import { SETTINGS_SECTIONS, type SettingsSlug, visibleSections } from './sections';
+import { canOpenSettings, SETTINGS_SECTIONS, type SettingsSlug, visibleSections } from './sections';
 
-/** Settings (15 Settings): the page title, the list of sections the account may open, and the open section. */
+/**
+ * Settings (15 Settings): the page title, the list of sections the account may open, and the open section. Every
+ * account has at least Security, for its own password, two-step sign-in and sessions.
+ */
 export function SettingsLayout({ children }: { children: ReactNode }) {
   const t = useTranslations('settings');
-  const tNav = useTranslations('shell.nav');
   const access = useAccess();
   const pathname = usePathname();
+  // Security is open to every account; without company policies the page is just their own account.
   const sections = visibleSections(access);
-
-  if (sections.length === 0) {
-    return (
-      <PageBody>
-        <PermissionDenied area={tNav('settings')} />
-      </PageBody>
-    );
-  }
 
   const items = sections.map((section) => ({
     ...section,
@@ -36,7 +31,10 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
 
   return (
     <PageBody>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader
+        title={t('title')}
+        description={canOpenSettings(access) ? t('description') : t('descriptionOwn')}
+      />
       <div className="flex flex-col gap-16 laptop:flex-row laptop:items-start laptop:gap-32">
         <TabLinks
           aria-label={t('sectionsLabel')}

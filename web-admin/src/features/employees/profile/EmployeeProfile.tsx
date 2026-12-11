@@ -232,6 +232,7 @@ function ProfileHeader({ employee, onEdit }: { employee: Employee; onEdit: () =>
           />
           <ActivateDialog
             employee={employee}
+            setupState={employee.account?.setupState}
             open={dialog === 'activate'}
             onOpenChange={(open) => setDialog(open ? 'activate' : undefined)}
           />

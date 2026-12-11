@@ -19,6 +19,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,10 +58,32 @@ public final class TimesheetCalculator {
      * @param holidays               public holiday names per date
      * @param sessions               sessions whose work day is in the range
      * @param pendingCorrectionDates dates with a pending correction request
+     * @param scheduledWorkdays      dates the work schedule has as working days, whether or not they carry a target
+     *                               (a day before the first day of employment has none but is still no weekend)
      */
     public record Input(ZoneId zone, LocalDate today, Instant now, LocalDate from, LocalDate to,
                         Map<LocalDate, Integer> targets, Map<LocalDate, String> holidays, List<SessionView> sessions,
-                        List<LeaveEntry> leave, Set<LocalDate> pendingCorrectionDates, Rules rules) {
+                        List<LeaveEntry> leave, Set<LocalDate> pendingCorrectionDates, Rules rules,
+                        Set<LocalDate> scheduledWorkdays) {
+
+        /** Every day with a target is a scheduled working day, and only those. */
+        public Input(ZoneId zone, LocalDate today, Instant now, LocalDate from, LocalDate to,
+                     Map<LocalDate, Integer> targets, Map<LocalDate, String> holidays, List<SessionView> sessions,
+                     List<LeaveEntry> leave, Set<LocalDate> pendingCorrectionDates, Rules rules) {
+            this(zone, today, now, from, to, targets, holidays, sessions, leave, pendingCorrectionDates, rules,
+                    workdaysOf(targets));
+        }
+
+        /** The dates with a positive target. */
+        public static Set<LocalDate> workdaysOf(Map<LocalDate, Integer> targets) {
+            Set<LocalDate> workdays = new HashSet<>();
+            targets.forEach((date, minutes) -> {
+                if (minutes != null && minutes > 0) {
+                    workdays.add(date);
+                }
+            });
+            return Set.copyOf(workdays);
+        }
     }
 
     public record SessionResult(SessionView session, int workedMinutes, int breakMinutes, List<SessionFlag> flags) {
@@ -220,7 +243,9 @@ public final class TimesheetCalculator {
         Rules rules = input.rules();
         int target = Math.max(0, input.targets().getOrDefault(date, 0));
         String holiday = input.holidays().get(date);
-        DayType dayType = holiday != null ? DayType.HOLIDAY : target > 0 ? DayType.WORKDAY : DayType.WEEKEND;
+        // The type comes from the calendar: a working day without a target (before employment) is no weekend.
+        boolean workday = target > 0 || input.scheduledWorkdays().contains(date);
+        DayType dayType = holiday != null ? DayType.HOLIDAY : workday ? DayType.WORKDAY : DayType.WEEKEND;
         boolean approvedLeave = leave != null && leave.status() == LeaveRequestStatus.APPROVED;
         int credited = approvedLeave && leave.paid() ? target : 0;
 

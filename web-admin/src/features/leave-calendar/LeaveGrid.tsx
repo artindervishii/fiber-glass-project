@@ -322,11 +322,14 @@ function Bar({
       title={full}
       className={cn(
         'flex h-24 min-w-0 items-center rounded-cell px-6 fga-caption outline-none focus-visible:shadow-focus-ring',
-        current
+        // The request on screen keeps a strong outline; like every bar, dashed only while it is pending.
+        current && pending
           ? 'border border-dashed border-text-primary bg-surface-default text-text-primary'
-          : pending
-            ? 'border border-dashed border-status-warning bg-surface-default text-status-warning-text'
-            : BAR_TONE[bar.type],
+          : current
+            ? cn('border border-text-primary', BAR_TONE[bar.type])
+            : pending
+              ? 'border border-dashed border-status-warning bg-surface-default text-status-warning-text'
+              : BAR_TONE[bar.type],
       )}
     >
       <span aria-hidden className="truncate">

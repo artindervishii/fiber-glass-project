@@ -42,6 +42,13 @@
     "inputPlaceholder": "Search employees, teams, projects, requests…",
     "inputLabel": "Search employees, teams, projects, requests and pages",
     "jumpTo": "Jump to",
+    "pages": {
+      "leaveBalances": "Leave balances",
+      "qualificationMatrix": "Qualification matrix",
+      "qualificationTypes": "Qualification types",
+      "systemAlerts": "System alerts",
+      "exportHistory": "Export history"
+    },
     "quickActions": "Quick actions",
     "noResultsTitle": "No results for “{query}”",
     "noResultsBody": "Check the spelling, or search by employee ID. Inactive employees, teams and job sites and archived projects are not included.",
@@ -107,6 +114,7 @@
     "themeDark": "Dark",
     "themeSystem": "System",
     "languageButton": "Language: {language}",
+    "security": "Password and security",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "signOutFailed": "You could not be signed out. Check your connection and try again.",

@@ -212,6 +212,7 @@
     "openEmployee": "Open employee",
     "clarify": "Request clarification",
     "approve": "Approve week",
+    "queueLabel": "Employees this week",
     "weekLabel": "Week {week}",
     "weekDays": "Days of week {week}",
     "openAttendance": "Open in attendance",

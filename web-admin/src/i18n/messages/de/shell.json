@@ -42,6 +42,13 @@
     "inputPlaceholder": "Mitarbeitende, Teams, Projekte, Anträge suchen…",
     "inputLabel": "Mitarbeitende, Teams, Projekte, Anträge und Seiten suchen",
     "jumpTo": "Springen zu",
+    "pages": {
+      "leaveBalances": "Urlaubskonten",
+      "qualificationMatrix": "Qualifikationsmatrix",
+      "qualificationTypes": "Qualifikationsarten",
+      "systemAlerts": "Systemhinweise",
+      "exportHistory": "Exportverlauf"
+    },
     "quickActions": "Schnellaktionen",
     "noResultsTitle": "Keine Ergebnisse für „{query}“",
     "noResultsBody": "Prüfen Sie die Schreibweise oder suchen Sie nach der Personalnummer. Inaktive Mitarbeitende, Teams und Baustellen sowie archivierte Projekte sind nicht enthalten.",
@@ -107,6 +114,7 @@
     "themeDark": "Dunkel",
     "themeSystem": "System",
     "languageButton": "Sprache: {language}",
+    "security": "Passwort und Sicherheit",
     "signOut": "Abmelden",
     "signingOut": "Abmeldung läuft …",
     "signOutFailed": "Die Abmeldung ist fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",

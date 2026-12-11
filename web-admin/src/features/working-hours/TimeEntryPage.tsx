@@ -13,13 +13,14 @@ import { Banner } from '@/components/feedback/Banner';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { EmptyState, ErrorState } from '@/components/feedback/States';
 import { PageBody, PageHeader } from '@/components/navigation/PageHeader';
+import { QueueNav } from '@/features/reports/parts';
 import { PageCrumbs, PermissionDenied } from '@/features/shell';
 import { ApiError } from '@/lib/api/errors';
 import { useCan } from '@/lib/auth/AccessProvider';
 import { recordRoutes } from '@/lib/routes/records';
 import { DayDetails } from '../attendance/SessionDrawer';
 import { useQueryParams } from '../employees/useQueryParams';
-import { useEmployeeDay, useWeekReview, type WeekReview, weekStartOf } from './api';
+import { useEmployeeDay, useWeekReview, useWeekReviews, type WeekReview, weekStartOf } from './api';
 import { useDayFormat, useDurationFormat } from './format';
 import { ApproveDialog, ClarifyDialog } from './ReviewDialogs';
 import { ReviewStatus } from './ReviewStatus';
@@ -95,6 +96,9 @@ export function TimeEntryPage({ employeeId }: { employeeId: string }) {
   return <Entry review={review.data} date={date} today={today} />;
 }
 
+/** The most employees of one week the previous/next control steps through (the list's largest page). */
+const WEEK_QUEUE_SIZE = 100;
+
 function Entry({ review, date, today }: { review: WeekReview; date: string; today: string }) {
   const t = useTranslations('hours.entry');
   const tNav = useTranslations('shell.nav');
@@ -105,6 +109,14 @@ function Entry({ review, date, today }: { review: WeekReview; date: string; toda
   const day = useEmployeeDay(employeeId, date);
   const [dialog, setDialog] = useState<'approve' | 'clarify'>();
   const isoWeek = getISOWeek(toDate(review.weekStart));
+  // The week's employees in the list's order, so a reviewer goes from one week to the next without the list.
+  const week = useWeekReviews({ weekStart: review.weekStart, page: 0, size: WEEK_QUEUE_SIZE });
+  const others = week.data?.items ?? [];
+  const position = others.findIndex((item) => item.employee.id === employeeId);
+  const neighbour = (offset: number) => {
+    const item = position >= 0 ? others[position + offset] : undefined;
+    return item ? recordRoutes.employeeHours(item.employee.id, date) : undefined;
+  };
   const timeZone = day.data?.timeZone ?? 'Europe/Berlin';
 
   const goTo = (next: string) => params.set({ date: next === today ? undefined : next });
@@ -123,6 +135,15 @@ function Entry({ review, date, today }: { review: WeekReview; date: string; toda
         description={[review.employee.employeeNumber, review.team?.name].filter(Boolean).join(' · ')}
         actions={
           <>
+            {position >= 0 ? (
+              <QueueNav
+                label={t('queueLabel')}
+                index={position}
+                total={week.data?.totalItems ?? 0}
+                previous={neighbour(-1)}
+                next={neighbour(1)}
+              />
+            ) : null}
             <Button asChild>
               <Link href={recordRoutes.employee(employeeId)}>
                 <UserRound strokeWidth={1.75} />

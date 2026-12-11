@@ -163,22 +163,6 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
           breadcrumbs={[{ label: tNav('employees'), href: '/employees' }, { label: tEmployees('add') }]}
           title={tEmployees('add')}
           description={t('description')}
-          actions={
-            <>
-              <Button asChild size="large">
-                <Link href="/employees">{t('cancel')}</Link>
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                size="large"
-                loading={create.isPending}
-                icon={invite ? <Mail strokeWidth={1.75} /> : <UserPlus strokeWidth={1.75} />}
-              >
-                {invite ? t('submitInvite') : t('submitPassword')}
-              </Button>
-            </>
-          }
         />
         {failure ? (
           <Banner tone="danger" title={t('failed')}>
@@ -457,6 +441,8 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
                     <span className="fga-body-default text-admin-text-secondary">
                       {t(`steps.${step}`, {
                         name: values.firstName?.trim() || t('theEmployee'),
+                        // Mid-sentence the placeholder needs its own grammar, so those steps choose a wording.
+                        named: values.firstName?.trim() ? 'yes' : 'no',
                         email: values.email?.trim() ?? '',
                       })}
                     </span>
@@ -464,6 +450,22 @@ function EmployeeForm({ onCreated }: { onCreated: (created: EmployeeCreated) => 
                 ))}
               </ol>
             </Card>
+            {/* The actions end the summary: in view while the long form scrolls (sticky from 1280 px), and after
+                the form below that. */}
+            <div className="flex flex-wrap items-center justify-end gap-8">
+              <Button asChild size="large">
+                <Link href="/employees">{t('cancel')}</Link>
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="large"
+                loading={create.isPending}
+                icon={invite ? <Mail strokeWidth={1.75} /> : <UserPlus strokeWidth={1.75} />}
+              >
+                {invite ? t('submitInvite') : t('submitPassword')}
+              </Button>
+            </div>
           </aside>
         </div>
       </form>

@@ -14,6 +14,7 @@ import { wholeNumber } from './fields';
 import { CompanySettingsLoader } from './SettingsLoader';
 import { RowText, SaveBar, SettingRow, SettingsCard, SettingsSectionHeader, UnitInput } from './SettingsUi';
 import { OwnTwoStepDialog, ResetTwoStepDialog } from './TwoStepDialogs';
+import { PasswordCard } from './PasswordCard';
 import { SessionsCard } from './SessionsCard';
 import { usePolicyForm } from './usePolicyForm';
 import { useRangeMessages } from './useRangeMessages';
@@ -67,7 +68,10 @@ function toChanges(values: { security: Required<SecurityPolicy> }) {
   return { security: values.security };
 }
 
-/** Settings · Security and account: sign-in rules, two-step verification and its resets, own sessions. */
+/**
+ * Settings · Security and account: sign-in rules, two-step verification and its resets, and for every account its
+ * own password, two-step sign-in and sessions.
+ */
 export function SecuritySection() {
   const t = useTranslations('settings.security');
   const can = useCan();
@@ -75,7 +79,9 @@ export function SecuritySection() {
   if (!can('settings.manage')) {
     return (
       <div className="flex flex-col gap-16">
-        {header}
+        {/* Without the company sign-in rules, the section is only about the own account. */}
+        <SettingsSectionHeader title={t('title')} description={t('descriptionOwn')} />
+        <PasswordCard />
         <TwoStepCard />
         <SessionsCard />
       </div>
@@ -197,6 +203,7 @@ function SecurityForm({ settings }: { settings: CompanySettings }) {
         </fieldset>
         <SaveBar visible={form.formState.isDirty} saving={saving} onDiscard={discard} />
       </form>
+      <PasswordCard />
       <SessionsCard />
       <RecordChangedDialog {...conflict} />
     </>

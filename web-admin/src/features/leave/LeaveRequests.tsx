@@ -4,13 +4,13 @@ import { CalendarDays, CircleCheck, Lock, Paperclip, Scale } from 'lucide-react'
 import Link from 'next/link';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTimeZone, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/button/Button';
 import { Card } from '@/components/data/Card';
 import { StatCard } from '@/components/data/Stat';
 import { DateRangePicker } from '@/components/date/DateRangePicker';
-import { type DateRange, isIsoDate } from '@/components/date/dates';
+import { type DateRange, isIsoDate, todayIn } from '@/components/date/dates';
 import { EmptyState, NoResults } from '@/components/feedback/States';
 import { Badge, StatusBadge } from '@/components/feedback/StatusBadge';
 import { FilterChip, FilterChipClear } from '@/components/form/FilterChip';
@@ -28,6 +28,7 @@ import { PermissionDenied } from '@/features/shell';
 import { ApiError } from '@/lib/api/errors';
 import { DEFAULT_PAGE_SIZE, fromSortParam, type SortState } from '@/lib/api/pagination';
 import { useCan } from '@/lib/auth/AccessProvider';
+import { cn } from '@/lib/cn';
 import { recordRoutes } from '@/lib/routes/records';
 import {
   LEAVE_STATUSES,
@@ -83,6 +84,7 @@ function Requests() {
   const can = useCan();
   const canRead = can('leave.read', 'TEAM');
   const canMedical = can('documents.medical.read');
+  const today = todayIn(useTimeZone() ?? 'Europe/Berlin');
   // The view, filters, page and sort live in the address, so Back, reload and shared links show the same list.
   const params = useQueryParams();
   const view = oneOf(params.get('view'), VIEWS) ?? 'PENDING';
@@ -199,10 +201,15 @@ function Requests() {
             );
           }
           if (!request.certificateRequired) return <EmptyValue label={t('certificate.notRequired')} />;
+          const due = request.certificateDueOn;
+          // A date that has passed reads as overdue; nothing else changes when it passes.
+          const overdue = due !== undefined && due < today;
           return (
-            <span className="fga-caption text-status-warning-text">
-              {request.certificateDueOn
-                ? t('certificate.dueOn', { date: format.day(request.certificateDueOn) })
+            <span
+              className={cn('fga-caption', overdue ? 'text-status-danger-text' : 'text-status-warning-text')}
+            >
+              {due
+                ? t(overdue ? 'certificate.overdueSince' : 'certificate.dueOn', { date: format.day(due) })
                 : t('certificate.missing')}
             </span>
           );
@@ -224,7 +231,7 @@ function Requests() {
         cell: ({ row }) => <StatusBadge status={row.original.status} />,
       }),
     ]);
-  }, [canMedical, format, t]);
+  }, [canMedical, format, t, today]);
 
   const notAllowed = list.error instanceof ApiError && list.error.status === 403;
   if (notAllowed) {
