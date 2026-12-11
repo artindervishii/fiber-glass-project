@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/api/schema';
+import { useLanguage } from '@/i18n/useLanguage';
 import { api, unwrap } from '@/lib/api/client';
 
 export type ReportDefinition = components['schemas']['ReportDefinitionResponse'];
@@ -140,10 +141,13 @@ export function useExport(id: string | undefined) {
   });
 }
 
+/** Starts an export whose file is written in the language the dashboard shows right now. */
 export function useStartExport() {
   const client = useQueryClient();
+  const language = useLanguage();
   return useMutation({
-    mutationFn: (body: ExportRequest) => unwrap(api.POST('/api/v1/reports/exports', { body })),
+    mutationFn: (body: ExportRequest) =>
+      unwrap(api.POST('/api/v1/reports/exports', { body: { ...body, language } })),
     onSuccess: (started) => {
       client.setQueryData(reportKeys.export(started.id), started);
       void client.invalidateQueries({ queryKey: reportKeys.exports });
