@@ -9,7 +9,6 @@ import com.fiberglassaa.identity.UserAccountService;
 import com.fiberglassaa.organization.CompanyLogoService;
 import com.fiberglassaa.organization.CompanySettingsService;
 import com.fiberglassaa.reports.api.ReportFormat;
-import com.fiberglassaa.reports.api.ReportKey;
 import com.fiberglassaa.reports.api.ReportParameters;
 import jakarta.annotation.PreDestroy;
 import java.io.BufferedOutputStream;
@@ -21,7 +20,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -54,7 +52,6 @@ import tools.jackson.databind.json.JsonMapper;
 class ReportExportWorker {
 
     private static final Logger log = LoggerFactory.getLogger(ReportExportWorker.class);
-    private static final DateTimeFormatter LOCAL_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     /** A queued export not started within this time was missed (e.g. by a restart) and is submitted again. */
     private static final Duration MISSED_AFTER = Duration.ofMinutes(1);
 
@@ -68,6 +65,7 @@ class ReportExportWorker {
     private final CompanyLogoService logos;
     private final TransactionTemplate transactions;
     private final ScheduledExportNotices notices;
+    private final ReportMessages messages;
     private final JsonMapper json;
     private final Clock clock;
     private final ExecutorService executor;
@@ -75,7 +73,7 @@ class ReportExportWorker {
     ReportExportWorker(ReportExportRepository exports, ReportRunner runner, ReportStorage storage,
                        ReportProperties properties, UserAccountService accounts, RolePermissionLookup rolePermissions,
                        CompanySettingsService settings, CompanyLogoService logos, TransactionTemplate transactions,
-                       ScheduledExportNotices notices, JsonMapper json, Clock clock) {
+                       ScheduledExportNotices notices, ReportMessages messages, JsonMapper json, Clock clock) {
         this.exports = exports;
         this.runner = runner;
         this.storage = storage;
@@ -86,6 +84,7 @@ class ReportExportWorker {
         this.logos = logos;
         this.transactions = transactions;
         this.notices = notices;
+        this.messages = messages;
         this.json = json;
         this.clock = clock;
         this.executor = Executors.newFixedThreadPool(Math.max(1, properties.workers()),
@@ -128,7 +127,10 @@ class ReportExportWorker {
                 return;
             }
             actAs(account);
-            ReportParameters parameters = json.readValue(export.getParameters(), ReportParameters.class);
+            ReportParameters parameters = StoredParameters.parameters(json, export.getParameters());
+            // The language the export was started in, else the owner's saved one (or the company's default).
+            ReportText text = messages.text(ReportMessages.resolve(
+                    StoredParameters.language(json, export.getParameters()), account.language()));
             List<String> columns = export.getColumns() == null ? null
                     : json.readValue(export.getColumns(), ReportExportService.COLUMN_LIST);
             PreparedReport report = tracked(export.getId(), ReportLayout.apply(
@@ -136,12 +138,14 @@ class ReportExportWorker {
             Path part = storage.temporary(export.getId(), export.getFormat());
             long rows;
             try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(part))) {
-                rows = ReportFiles.write(report, export.getFormat(), out, subtitle(export.getReport(), parameters),
+                rows = ReportFiles.write(report, export.getFormat(), out, text,
+                        text.subtitle(export.getReport(), parameters, clock.instant(),
+                                ZoneId.of(settings.profile().defaultTimeZone())),
                         logo(export.getFormat()));
             }
             long size = Files.size(part);
             storage.publish(part, export.getId(), export.getFormat());
-            String fileName = properties.filePrefix() + "_" + report.baseName() + "."
+            String fileName = properties.filePrefix() + "_" + text.baseName(report) + "."
                     + ReportCatalog.extension(export.getFormat());
             Integer completed = transactions.execute(status -> {
                 int updated = exports.complete(export.getId(), fileName, size, rows, clock.instant());
@@ -291,18 +295,5 @@ class ReportExportWorker {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, authorities));
         SecurityContextHolder.setContext(context);
-    }
-
-    /** The PDF subtitle: the period or year, and when the file was made (company time zone). */
-    private String subtitle(ReportKey report, ReportParameters parameters) {
-        ZoneId zone = ZoneId.of(settings.profile().defaultTimeZone());
-        String generated = "Generated " + LOCAL_TIME.format(clock.instant().atZone(zone)) + " (" + zone.getId() + ")";
-        if (report == ReportKey.LEAVE_BALANCES && parameters.year() != null) {
-            return "Year " + parameters.year() + " · " + generated;
-        }
-        if (parameters.from() != null && parameters.to() != null) {
-            return parameters.from() + " – " + parameters.to() + " · " + generated;
-        }
-        return generated;
     }
 }

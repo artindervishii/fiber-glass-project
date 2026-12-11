@@ -16,7 +16,8 @@ import org.springframework.stereotype.Component;
 /**
  * Small tables other modules export directly (the qualification list, a briefing's proof of instruction), written
  * with the reports module's CSV, XLSX and PDF writers: CSV headers are the column keys, XLSX and PDF headers the
- * English labels, and the PDF carries the company logo. The caller checks permissions and audits the export before
+ * keys in English words ({@link FileWords#table}), and the PDF carries the company logo. Titles and cells come from the
+ * caller as they are. The caller checks permissions and audits the export before
  * anything is sent.
  */
 @Component
@@ -61,7 +62,8 @@ public class TableExports {
                 csv.flush();
             }
             case XLSX -> {
-                XlsxReportWriter xlsx = new XlsxReportWriter(out, table.title(), table.columns(), false);
+                XlsxReportWriter xlsx = new XlsxReportWriter(out, table.title(), table.columns(), false,
+                        FileWords.table(table.columns()));
                 for (List<?> row : table.rows()) {
                     xlsx.row(row);
                 }
@@ -70,7 +72,7 @@ public class TableExports {
             case PDF -> {
                 byte[] logo = logos.current().map(CompanyLogoService.Logo::content).orElse(null);
                 try (PdfReportWriter pdf = new PdfReportWriter(out, table.title(), table.subtitle(), table.columns(),
-                        false, logo)) {
+                        false, logo, FileWords.table(table.columns()))) {
                     for (List<?> row : table.rows()) {
                         pdf.row(row);
                     }

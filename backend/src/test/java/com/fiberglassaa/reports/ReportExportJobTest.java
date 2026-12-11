@@ -7,6 +7,7 @@ import static com.fiberglassaa.attendance.api.AttendanceEventType.BREAK_START;
 import static com.fiberglassaa.attendance.api.AttendanceEventType.WORK_START;
 import static com.fiberglassaa.attendance.api.AttendanceEventType.WORK_STOP;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,14 +29,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,14 +147,15 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
 
     @Test
     void exportsAreGeneratedInTheBackgroundAndOnlyTheirOwnerDownloadsThem() throws Exception {
-        String csvExport = start(supervisor, "TIMESHEET_SUMMARY", "CSV", NOVEMBER)
+        String csvExport = start(supervisor, "TIMESHEET_SUMMARY", "CSV", NOVEMBER, "en")
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("QUEUED"))
                 .andExpect(jsonPath("$.parameters.from").value("2026-11-01"))
+                .andExpect(jsonPath("$.parameters.language").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         UUID csvId = UUID.fromString(AttendanceTestClient.read(csvExport, "$.id"));
-        UUID xlsxId = startedId(supervisor, "TIMESHEET_SUMMARY", "XLSX", NOVEMBER);
-        UUID pdfId = startedId(supervisor, "ATTENDANCE_SESSIONS", "PDF", NOVEMBER);
+        UUID xlsxId = startedId(supervisor, "TIMESHEET_SUMMARY", "XLSX", NOVEMBER, "en");
+        UUID pdfId = startedId(supervisor, "ATTENDANCE_SESSIONS", "PDF", NOVEMBER, "en");
 
         String ready = awaitDone(supervisor, csvId);
         assertThat(AttendanceTestClient.<String>read(ready, "$.status")).isEqualTo("READY");
@@ -163,7 +169,16 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
                 .andReturn().getResponse().getContentAsByteArray();
         byte[] direct = api.getRaw(bearer(supervisor), "/api/v1/reports/timesheets.csv?from=2026-11-01&to=2026-11-30")
                 .andReturn().getResponse().getContentAsByteArray();
-        assertThat(csv).isEqualTo(direct);
+        // The same rows as the API's CSV, under the headers people read instead of the column keys.
+        String[] lines = new String(csv, StandardCharsets.UTF_8).split("\r\n");
+        String[] directLines = new String(direct, StandardCharsets.UTF_8).split("\r\n");
+        assertThat(lines[0]).isEqualTo("\uFEFFEmployee ID;Name;Team;From;To;Contracted;Recorded;Credited;Breaks;"
+                + "Overtime;Remaining;Missing;Working days;Days worked;Days with open issues;Missing clock-outs;"
+                + "Corrections pending;Days to review;Incomplete days");
+        assertThat(directLines[0]).startsWith("\uFEFFemployeeNumber;employeeName;");
+        assertThat(lines).hasSameSizeAs(directLines).hasSizeGreaterThan(1);
+        assertThat(Arrays.copyOfRange(lines, 1, lines.length))
+                .containsExactly(Arrays.copyOfRange(directLines, 1, directLines.length));
 
         assertThat(AttendanceTestClient.<String>read(awaitDone(supervisor, xlsxId), "$.status")).isEqualTo("READY");
         byte[] xlsx = download(supervisor, xlsxId)
@@ -171,7 +186,7 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .andReturn().getResponse().getContentAsByteArray();
         String sheets = unzipped(xlsx);
-        assertThat(sheets).contains(worker1.employeeNumber()).contains("Worked minutes");
+        assertThat(sheets).contains(worker1.employeeNumber()).contains("Recorded");
 
         String pdfDone = awaitDone(supervisor, pdfId);
         assertThat(AttendanceTestClient.<String>read(pdfDone, "$.status")).isEqualTo("READY");
@@ -180,8 +195,8 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
                 .andReturn().getResponse().getContentAsByteArray();
         try (PDDocument document = Loader.loadPDF(pdf)) {
             String text = new PDFTextStripper().getText(document);
-            assertThat(text).contains("Attendance sessions").contains("2026-11-24 06:58")
-                    .contains("2026-11-24 16:35").contains("COMPLETE");
+            assertThat(text).contains("Employee attendance").contains("24/11/2026 06:58")
+                    .contains("24/11/2026 16:35").contains("Complete").contains("Captured").doesNotContain("COMPLETE");
         }
 
         assertThat(count("select count(*) from audit_events where action = 'REPORT_EXPORTED' and actor_user_id = ? "
@@ -204,6 +219,63 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
         perform(get("/api/v1/reports/exports/{id}", csvId), supervisor).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/reports/exports")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/reports/exports/{id}/file", xlsxId)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theFileIsInTheRequestedLanguageElseTheSavedOneElseTheCompanyDefault() throws Exception {
+        // The dashboard sends the language it shows: everything in the file is Albanian, except people's data.
+        String started = start(supervisor, "TIMESHEET_SUMMARY", "XLSX", NOVEMBER, "sq")
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.parameters.language").doesNotExist())
+                .andReturn().getResponse().getContentAsString();
+        UUID albanian = UUID.fromString(AttendanceTestClient.read(started, "$.id"));
+        String done = awaitDone(supervisor, albanian);
+        assertThat(AttendanceTestClient.<String>read(done, "$.fileName"))
+                .isEqualTo("fiberglass-aa_permbledhje-e-oreve_2026-11.xlsx");
+        String workbook = decoded(unzipped(download(supervisor, albanian)
+                .andExpect(header().string("Content-Disposition",
+                        containsString("fiberglass-aa_permbledhje-e-oreve_2026-11.xlsx")))
+                .andReturn().getResponse().getContentAsByteArray()));
+        assertThat(workbook).contains("name=\"Përmbledhje e orëve\"", "Nr. i punonjësit", "Të regjistruara",
+                "Sipas kontratës", worker1.employeeNumber()).doesNotContain("Recorded", "workedMinutes");
+
+        // Anything but en, de or sq (lower case) is refused before anything is queued.
+        for (String language : new String[] {"fr", "SQ", ""}) {
+            start(supervisor, "TIMESHEET_SUMMARY", "XLSX", NOVEMBER, language)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("language"))
+                    .andExpect(jsonPath("$.fieldErrors[0].code").value("INVALID_FORMAT"));
+        }
+        assertThat(count("select count(*) from report_exports where user_id = ?", supervisor.userId())).isEqualTo(1);
+
+        // Without one: the company's default language while the user saved none ...
+        assertThat(jdbc.queryForObject("select default_language from company_settings", String.class))
+                .isEqualTo("de");
+        assertThat(count("select count(*) from user_preferences where user_id = ?", supervisor.userId())).isZero();
+        UUID german = startedId(supervisor, "ATTENDANCE_SESSIONS", "CSV", NOVEMBER);
+        assertThat(AttendanceTestClient.<String>read(awaitDone(supervisor, german), "$.fileName"))
+                .isEqualTo("fiberglass-aa_anwesenheit_2026-11.csv");
+        String[] germanLines = downloadedText(supervisor, german).split("\r\n");
+        assertThat(germanLines[0]).startsWith("\uFEFFPersonalnummer;Name;Team;Datum;Zeitzone;Beginn;Ende;Status;"
+                + "Erfasst;Pausen;Baustelle;Hinweise;Standort Beginn;");
+        assertThat(germanLines[1]).contains(";2026-11-24 06:58;2026-11-24 16:35;Vollständig;547;30;")
+                .doesNotContain("COMPLETE", "CAPTURED");
+
+        // ... then the language they saved.
+        jdbc.update("insert into user_preferences (user_id, language) values (?, 'sq')", supervisor.userId());
+        UUID saved = startedId(supervisor, "ATTENDANCE_SESSIONS", "CSV", NOVEMBER);
+        assertThat(AttendanceTestClient.<String>read(awaitDone(supervisor, saved), "$.fileName"))
+                .isEqualTo("fiberglass-aa_prania-e-punonjesve_2026-11.csv");
+        String[] savedLines = downloadedText(supervisor, saved).split("\r\n");
+        assertThat(savedLines[0]).startsWith("\uFEFFNr. i punonjësit;Emri;Ekipi;Data;Zona kohore;Fillimi;Mbarimi;");
+        assertThat(savedLines[1]).contains(";E plotë;547;30;").contains(";U regjistrua;");
+
+        // An explicit language still wins over the saved one.
+        UUID english = startedId(supervisor, "ATTENDANCE_SESSIONS", "CSV", NOVEMBER, "en");
+        assertThat(AttendanceTestClient.<String>read(awaitDone(supervisor, english), "$.fileName"))
+                .isEqualTo("fiberglass-aa_attendance_2026-11.csv");
+        assertThat(downloadedText(supervisor, english)).contains(";Complete;").contains(";Captured;");
     }
 
     @Test
@@ -244,7 +316,7 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
 
     @Test
     void filesAreDeletedWhenTheyExpire() throws Exception {
-        UUID id = startedId(supervisor, "LEAVE_REQUESTS", "XLSX", Map.of());
+        UUID id = startedId(supervisor, "LEAVE_REQUESTS", "XLSX", Map.of(), "en");
         String done = awaitDone(supervisor, id);
         assertThat(AttendanceTestClient.<String>read(done, "$.status")).isEqualTo("READY");
         assertThat(AttendanceTestClient.<String>read(done, "$.fileName")).isEqualTo("fiberglass-aa_leave-requests.xlsx");
@@ -304,16 +376,38 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
 
     private UUID startedId(Account account, String report, String format, Map<String, Object> parameters)
             throws Exception {
-        String body = start(account, report, format, parameters).andExpect(status().isAccepted())
+        return startedId(account, report, format, parameters, null);
+    }
+
+    private UUID startedId(Account account, String report, String format, Map<String, Object> parameters,
+                           @Nullable String language) throws Exception {
+        String body = start(account, report, format, parameters, language).andExpect(status().isAccepted())
                 .andReturn().getResponse().getContentAsString();
         return UUID.fromString(AttendanceTestClient.read(body, "$.id"));
     }
 
     private ResultActions start(Account account, String report, String format, Map<String, Object> parameters)
             throws Exception {
+        return start(account, report, format, parameters, null);
+    }
+
+    /** Starts an export; {@code language} is sent only when given, as the dashboard sends its current one. */
+    private ResultActions start(Account account, String report, String format, Map<String, Object> parameters,
+                                @Nullable String language) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("report", report);
+        body.put("format", format);
+        body.put("parameters", parameters);
+        if (language != null) {
+            body.put("language", language);
+        }
         return perform(post("/api/v1/reports/exports").contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("report", report, "format", format,
-                        "parameters", parameters))), account);
+                .content(json.writeValueAsString(body)), account);
+    }
+
+    private String downloadedText(Account account, UUID exportId) throws Exception {
+        return download(account, exportId).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
     }
 
     private ResultActions preview(Account account, String report, Map<String, Object> parameters) throws Exception {
@@ -348,6 +442,12 @@ class ReportExportJobTest extends AttendanceIntegrationTestBase {
             return api.bearer(account, "SUPERVISOR", "EMPLOYEE");
         }
         return api.bearer(account, "EMPLOYEE");
+    }
+
+    /** XML text with character references ({@code &#xeb;}) read as the characters they stand for. */
+    private static String decoded(String xml) {
+        return Pattern.compile("&#x([0-9a-fA-F]+);").matcher(xml)
+                .replaceAll(reference -> Character.toString(Integer.parseInt(reference.group(1), 16)));
     }
 
     /** The XML parts of a workbook, read through the zip's central directory as spreadsheet programs do. */
