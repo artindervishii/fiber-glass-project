@@ -21,6 +21,7 @@ public record CompanySettingsResponse(
         AttendancePolicySettings attendance,
         LeavePolicySettings leave,
         SecurityPolicySettings security,
+        WorkReminderSettings workReminders,
         @Schema(description = "The logo, if one was uploaded (GET /company-settings/logo).")
         @Nullable CompanyLogoResponse logo,
         Instant updatedAt,

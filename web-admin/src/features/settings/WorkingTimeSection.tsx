@@ -10,6 +10,7 @@ import { Badge } from '@/components/feedback/StatusBadge';
 import { EmptyState } from '@/components/feedback/States';
 import { RecordChangedDialog } from '@/components/feedback/RecordChangedDialog';
 import { notify } from '@/components/feedback/Toaster';
+import { Switch } from '@/components/form/Choice';
 import { Select } from '@/components/form/Select';
 import { MenuItem } from '@/components/overlay/Menu';
 import { DataTable, dataTableColumns } from '@/components/table/DataTable';
@@ -24,6 +25,7 @@ import {
   useCompanySettings,
   useSaveCompanySettings,
   useWorkSchedules,
+  type WorkReminderSettings,
   type WorkSchedule,
 } from './api';
 import { duration, durationText, wholeNumber } from './fields';
@@ -48,6 +50,7 @@ interface WorkingTimeValues {
     nearLimitMinutes: string;
     dailyLimitMinutes: string;
   };
+  workReminders: { enabled: boolean; followUpMinutes: string };
 }
 
 const FIELDS = [
@@ -59,6 +62,8 @@ const FIELDS = [
   'attendance.overtimeRule',
   'attendance.nearLimitMinutes',
   'attendance.dailyLimitMinutes',
+  'workReminders.enabled',
+  'workReminders.followUpMinutes',
 ] as const;
 
 function toValues(settings: CompanySettings): WorkingTimeValues {
@@ -73,6 +78,10 @@ function toValues(settings: CompanySettings): WorkingTimeValues {
       overtimeRule: a.overtimeRule,
       nearLimitMinutes: durationText(a.nearLimitMinutes),
       dailyLimitMinutes: durationText(a.dailyLimitMinutes),
+    },
+    workReminders: {
+      enabled: settings.workReminders.enabled,
+      followUpMinutes: String(settings.workReminders.followUpMinutes),
     },
   };
 }
@@ -89,11 +98,17 @@ type WorkingTimeChanges = Pick<
   | 'dailyLimitMinutes'
 >;
 
-function toChanges(values: { attendance: WorkingTimeChanges }, settings: CompanySettings) {
-  return { attendance: { ...settings.attendance, ...values.attendance } };
+function toChanges(
+  values: { attendance: WorkingTimeChanges; workReminders: WorkReminderSettings },
+  settings: CompanySettings,
+) {
+  return {
+    attendance: { ...settings.attendance, ...values.attendance },
+    workReminders: values.workReminders,
+  };
 }
 
-/** Settings · Working time: the working schedules, break rules, overtime and the daily limit. */
+/** Settings · Working time: the working schedules, break rules, overtime, the daily limit and work reminders. */
 export function WorkingTimeSection() {
   const t = useTranslations('settings.workingTime');
   const can = useCan();
@@ -107,7 +122,7 @@ export function WorkingTimeSection() {
     );
   }
   return (
-    <CompanySettingsLoader header={header} cards={3}>
+    <CompanySettingsLoader header={header} cards={4}>
       {(settings) => <WorkingTimeForm settings={settings} />}
     </CompanySettingsLoader>
   );
@@ -145,6 +160,10 @@ function WorkingTimeForm({ settings }: { settings: CompanySettings }) {
             path: ['nearLimitMinutes'],
             message: tValidation('nearLimit'),
           }),
+        workReminders: z.object({
+          enabled: z.boolean(),
+          followUpMinutes: wholeNumber(range, 5, 120),
+        }),
       }),
     [range, tValidation],
   );
@@ -156,6 +175,7 @@ function WorkingTimeForm({ settings }: { settings: CompanySettings }) {
     fields: FIELDS,
   });
   const errors = form.formState.errors.attendance;
+  const reminderErrors = form.formState.errors.workReminders;
   const { register } = form;
   const breakRequiredId = useId();
   const extendedRequiredId = useId();
@@ -237,6 +257,23 @@ function WorkingTimeForm({ settings }: { settings: CompanySettings }) {
               <UnitInput {...register('attendance.dailyLimitMinutes')} unit={tUnits('hours')} />
             </SettingRow>
           </SettingsCard>
+          <SettingsCard title={t('reminders.title')}>
+            <SettingRow label={t('reminders.enabled')} hint={t('reminders.enabledHint')}>
+              <Controller
+                control={form.control}
+                name="workReminders.enabled"
+                render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} />}
+              />
+            </SettingRow>
+            <SettingRow
+              label={t('reminders.followUp')}
+              hint={t('reminders.followUpHint')}
+              error={reminderErrors?.followUpMinutes?.message}
+            >
+              <RowText>{t('breaks.after')}</RowText>
+              <UnitInput {...register('workReminders.followUpMinutes')} unit={tUnits('minutes')} />
+            </SettingRow>
+          </SettingsCard>
         </fieldset>
         <SaveBar visible={form.formState.isDirty} saving={saving} onDiscard={discard} />
       </form>
@@ -274,7 +311,10 @@ function SchedulesCard({ settings }: { settings?: CompanySettings }) {
       helper.display({
         id: 'days',
         header: t('columns.days'),
-        cell: ({ row }) => scheduleText(row.original).days,
+        cell: ({ row }) => {
+          const text = scheduleText(row.original);
+          return <TwoLineCell primary={text.days} secondary={text.times} />;
+        },
       }),
       helper.display({
         id: 'daily',

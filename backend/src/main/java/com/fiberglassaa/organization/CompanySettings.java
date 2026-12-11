@@ -140,6 +140,12 @@ public class CompanySettings {
     @Column(name = "invitation_validity_hours", nullable = false)
     private int invitationValidityHours;
 
+    @Column(name = "work_reminders_enabled", nullable = false)
+    private boolean workRemindersEnabled;
+
+    @Column(name = "work_reminder_follow_up_minutes", nullable = false)
+    private int workReminderFollowUpMinutes;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -198,6 +204,16 @@ public class CompanySettings {
         this.temporaryPasswordHours = policy.temporaryPasswordHours();
         this.invitationValidityHours = policy.invitationValidityHours();
         this.updatedAt = now;
+    }
+
+    public void updateWorkReminderPolicy(WorkReminderPolicy policy, Instant now) {
+        this.workRemindersEnabled = policy.enabled();
+        this.workReminderFollowUpMinutes = policy.followUpMinutes();
+        this.updatedAt = now;
+    }
+
+    public WorkReminderPolicy workReminderPolicy() {
+        return new WorkReminderPolicy(workRemindersEnabled, workReminderFollowUpMinutes);
     }
 
     public SecurityPolicy securityPolicy() {

@@ -57,7 +57,7 @@ final class IdentityMapper {
     static NotificationPreferences preferences(UserPreferences preferences) {
         return new NotificationPreferences(preferences.isLeaveUpdates(), preferences.isCorrectionUpdates(),
                 preferences.isClockOutReminders(), preferences.isCompanyNews(), preferences.isSyncProblems(),
-                new QuietHours(preferences.isQuietHoursEnabled(), preferences.getQuietHoursStart().format(HH_MM),
+                preferences.isWorkReminders(), new QuietHours(preferences.isQuietHoursEnabled(), preferences.getQuietHoursStart().format(HH_MM),
                         preferences.getQuietHoursEnd().format(HH_MM)));
     }
 

@@ -6,6 +6,7 @@ import com.fiberglassaa.organization.api.CompanyLogoResponse;
 import com.fiberglassaa.organization.api.AssignedJobSiteResponse;
 import com.fiberglassaa.organization.api.AssignmentResponse;
 import com.fiberglassaa.organization.api.AttendancePolicySettings;
+import com.fiberglassaa.organization.api.WorkReminderSettings;
 import com.fiberglassaa.organization.api.CompanySettingsResponse;
 import com.fiberglassaa.organization.api.SecurityPolicySettings;
 import com.fiberglassaa.organization.api.JobSiteResponse;
@@ -73,6 +74,10 @@ final class OrganizationMapper {
                 policy.temporaryPasswordHours(), policy.invitationValidityHours());
     }
 
+    static WorkReminderSettings workReminders(WorkReminderPolicy policy) {
+        return new WorkReminderSettings(policy.enabled(), policy.followUpMinutes());
+    }
+
     static CompanySettingsResponse settings(CompanySettings settings, @Nullable CompanyLogoResponse logo) {
         CompanyProfile profile = settings.profile();
         AttendancePolicy attendance = settings.attendancePolicy();
@@ -89,7 +94,7 @@ final class OrganizationMapper {
                 new LeavePolicySettings(leave.annualLeaveDays(), leave.carryOverExpiryMonth(),
                         leave.carryOverExpiryDay(), leave.halfDaysAllowed(), leave.sickCertificateRequiredFromDay(),
                         leave.sickCertificateMaxBytes(), leave.sickCertificateDueWorkingDays()),
-                security(settings.securityPolicy()), logo,
+                security(settings.securityPolicy()), workReminders(settings.workReminderPolicy()), logo,
                 settings.getUpdatedAt(), settings.getVersion());
     }
 }

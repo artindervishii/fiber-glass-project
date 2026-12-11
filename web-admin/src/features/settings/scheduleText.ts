@@ -25,7 +25,7 @@ export function hoursText(minutes: number, unit: string): string {
   return minutes % 60 === 0 ? `${minutes / 60} ${unit}` : `${durationText(minutes)} ${unit}`;
 }
 
-/** How a schedule reads in the table: its working days and the target of each. */
+/** How a schedule reads in the table: its working days, their start and end, and the target of each. */
 export function useScheduleText() {
   const t = useTranslations('settings.workingTime.schedules');
   const tUnits = useTranslations('settings.units');
@@ -45,11 +45,20 @@ export function useScheduleText() {
           : contiguous && working.length >= 3
             ? t('dayRange', { from: weekday(first, 'short'), to: weekday(last, 'short') })
             : working.map((day) => weekday(day, 'short')).join(', ');
-      const targets = new Set(schedule.days.filter((d) => d.targetMinutes > 0).map((d) => d.targetMinutes));
+      const workingDays = schedule.days.filter((d) => d.targetMinutes > 0);
+      const shifts = new Set(
+        workingDays.map((d) =>
+          d.startTime && d.endTime ? t('timeRange', { start: d.startTime, end: d.endTime }) : '',
+        ),
+      );
+      const [onlyShift] = [...shifts];
+      // Absent when no day has times; "Different times" when the days differ (or only some have times).
+      const times = shifts.size > 1 ? t('timesVary') : onlyShift || undefined;
+      const targets = new Set(workingDays.map((d) => d.targetMinutes));
       const [only] = [...targets];
       const daily =
         only === undefined ? '—' : targets.size === 1 ? hoursText(only, tUnits('hours')) : t('varies');
-      return { days, daily, weekly: hoursText(schedule.weeklyMinutes, tUnits('hours')) };
+      return { days, times, daily, weekly: hoursText(schedule.weeklyMinutes, tUnits('hours')) };
     },
     [t, tUnits, weekday],
   );

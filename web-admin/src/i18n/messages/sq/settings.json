@@ -47,7 +47,10 @@
     "duration": "Shkruani një kohë nga {min} deri në {max}, në formatin h:mm.",
     "extendedBreakAfter": "Pushimi më i gjatë nuk mund të jetë para pushimit të parë.",
     "extendedBreakRequired": "Pushimi më i gjatë nuk mund të jetë më i shkurtër se pushimi i parë.",
-    "nearLimit": "Njoftimi duhet të vijë para kufirit ditor."
+    "nearLimit": "Njoftimi duhet të vijë para kufirit ditor.",
+    "clockTime": "Shkruani një orë si 07:30.",
+    "shiftPair": "Shkruani fillimin dhe mbarimin, ose lërini të dyja bosh.",
+    "shiftDiffer": "Fillimi dhe mbarimi nuk mund të jenë të njëjta."
   },
   "units": {
     "hours": "orë",
@@ -113,6 +116,8 @@
       "inactive": "Joaktiv",
       "noDays": "Pa ditë pune",
       "varies": "Ndryshon",
+      "timeRange": "{start} – {end}",
+      "timesVary": "Orare të ndryshme",
       "dayRange": "{from} – {to}",
       "edit": "Ndrysho orarin",
       "makeDefault": "Bëje të paracaktuar për punonjësit e rinj",
@@ -123,7 +128,12 @@
         "subtitle": "Koha e kontratës për çdo ditë të javës. Ditët me 0:00 nuk janë ditë pune.",
         "name": "Emri",
         "description": "Përshkrimi",
-        "days": "Synimi për ditë",
+        "days": "Ditët e punës",
+        "timesHint": "Opsionale: me fillim dhe mbarim, punonjësve u kujtohet të regjistrojnë hyrjen dhe daljen në këto orë. Një mbarim para fillimit bie në ditën tjetër.",
+        "day": "Dita",
+        "target": "Synimi",
+        "start": "Fillimi",
+        "end": "Mbarimi",
         "active": "Aktiv",
         "activeHint": "Oraret joaktive nuk mund t'u caktohen punonjësve.",
         "create": "Shto orarin",
@@ -154,6 +164,13 @@
       "nearLimitHint": "Punonjësit shohin një njoftim kur arrijnë këtë kohë pune.",
       "dailyLimit": "Kufiri ditor · pyetja „Ende në punë?“",
       "dailyLimitHint": "Aplikacioni pyet nëse punonjësi është ende në punë."
+    },
+    "reminders": {
+      "title": "Kujtesat e punës",
+      "enabled": "Kujtesat për hyrjen dhe daljen",
+      "enabledHint": "Një njoftim në orën e fillimit dhe të mbarimit sipas orarit të punonjësit. Asnjë në ditë pushimi, festa zyrtare ose leje të miratuar.",
+      "followUp": "Kujtesa e dytë",
+      "followUpHint": "Dërgohet një herë kur punonjësi ende nuk ka regjistruar hyrjen ose daljen."
     }
   },
   "leave": {

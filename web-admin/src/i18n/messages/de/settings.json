@@ -47,7 +47,10 @@
     "duration": "Geben Sie eine Zeit von {min} bis {max} im Format h:mm ein.",
     "extendedBreakAfter": "Die längere Pause kann nicht vor der ersten Pause fällig sein.",
     "extendedBreakRequired": "Die längere Pause kann nicht kürzer als die erste Pause sein.",
-    "nearLimit": "Der Hinweis muss vor der Tageshöchstgrenze kommen."
+    "nearLimit": "Der Hinweis muss vor der Tageshöchstgrenze kommen.",
+    "clockTime": "Geben Sie eine Uhrzeit wie 07:30 ein.",
+    "shiftPair": "Geben Sie Beginn und Ende ein oder lassen Sie beide leer.",
+    "shiftDiffer": "Beginn und Ende dürfen nicht gleich sein."
   },
   "units": {
     "hours": "Std.",
@@ -113,6 +116,8 @@
       "inactive": "Inaktiv",
       "noDays": "Keine Arbeitstage",
       "varies": "Unterschiedlich",
+      "timeRange": "{start} – {end}",
+      "timesVary": "Unterschiedliche Zeiten",
       "dayRange": "{from} – {to}",
       "edit": "Modell bearbeiten",
       "makeDefault": "Als Standard für neue Mitarbeitende festlegen",
@@ -123,7 +128,12 @@
         "subtitle": "Vertragliche Arbeitszeit pro Wochentag. Tage mit 0:00 sind keine Arbeitstage.",
         "name": "Name",
         "description": "Beschreibung",
-        "days": "Soll pro Tag",
+        "days": "Arbeitstage",
+        "timesHint": "Optional: Mit Beginn und Ende werden Mitarbeitende zu diesen Zeiten ans Ein- und Ausstempeln erinnert. Ein Ende vor dem Beginn liegt am nächsten Tag.",
+        "day": "Tag",
+        "target": "Soll",
+        "start": "Beginn",
+        "end": "Ende",
         "active": "Aktiv",
         "activeHint": "Inaktive Modelle können keinen Mitarbeitenden zugewiesen werden.",
         "create": "Modell hinzufügen",
@@ -154,6 +164,13 @@
       "nearLimitHint": "Mitarbeitende sehen einen Hinweis, wenn sie diese Arbeitszeit erreichen.",
       "dailyLimit": "Tageshöchstgrenze · Abfrage „Arbeiten Sie noch?“",
       "dailyLimitHint": "Die App fragt, ob die Person noch arbeitet."
+    },
+    "reminders": {
+      "title": "Arbeitszeit-Erinnerungen",
+      "enabled": "Erinnerung zum Ein- und Ausstempeln",
+      "enabledHint": "Eine Push-Nachricht zu Beginn und Ende laut Arbeitszeitmodell der Person. Keine an freien Tagen, Feiertagen oder bei genehmigter Abwesenheit.",
+      "followUp": "Zweite Erinnerung",
+      "followUpHint": "Wird einmal gesendet, wenn die Person noch nicht ein- oder ausgestempelt hat."
     }
   },
   "leave": {

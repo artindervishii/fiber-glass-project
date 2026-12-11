@@ -18,7 +18,10 @@ import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 import org.jspecify.annotations.Nullable;
 
-/** Contracted minutes per ISO weekday (1 = Monday). Days without a row have no target. */
+/**
+ * Contracted minutes per ISO weekday (1 = Monday), optionally with the shift's start and end. Days without a row
+ * have no target (and no times).
+ */
 @Entity
 @Table(name = "work_schedules")
 public class WorkSchedule {
@@ -39,8 +42,7 @@ public class WorkSchedule {
     @ElementCollection
     @CollectionTable(name = "work_schedule_days", joinColumns = @JoinColumn(name = "work_schedule_id"))
     @MapKeyColumn(name = "day_of_week")
-    @Column(name = "target_minutes", nullable = false)
-    private Map<Integer, Integer> minutesByIsoDay = new HashMap<>();
+    private Map<Integer, ScheduledDay> daysByIsoDay = new HashMap<>();
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -54,28 +56,30 @@ public class WorkSchedule {
     protected WorkSchedule() {
     }
 
-    public WorkSchedule(String name, @Nullable String description, Map<DayOfWeek, Integer> minutes, Instant now) {
+    public WorkSchedule(String name, @Nullable String description, Map<DayOfWeek, Integer> minutes,
+                        Map<DayOfWeek, ShiftTimes> times, Instant now) {
         this.name = name;
         this.description = description;
-        replaceDays(minutes);
+        replaceDays(minutes, times);
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     public void update(String name, @Nullable String description, boolean active, Map<DayOfWeek, Integer> minutes,
-                       Instant now) {
+                       Map<DayOfWeek, ShiftTimes> times, Instant now) {
         this.name = name;
         this.description = description;
         this.active = active;
-        replaceDays(minutes);
+        replaceDays(minutes, times);
         this.updatedAt = now;
     }
 
-    private void replaceDays(Map<DayOfWeek, Integer> minutes) {
-        minutesByIsoDay.clear();
+    /** Times are kept only on days with a target; callers refuse times on other days. */
+    private void replaceDays(Map<DayOfWeek, Integer> minutes, Map<DayOfWeek, ShiftTimes> times) {
+        daysByIsoDay.clear();
         minutes.forEach((day, value) -> {
             if (value > 0) {
-                minutesByIsoDay.put(day.getValue(), value);
+                daysByIsoDay.put(day.getValue(), new ScheduledDay(value, times.get(day)));
             }
         });
     }
@@ -84,8 +88,21 @@ public class WorkSchedule {
     public Map<DayOfWeek, Integer> minutesByDay() {
         Map<DayOfWeek, Integer> result = new EnumMap<>(DayOfWeek.class);
         for (DayOfWeek day : DayOfWeek.values()) {
-            result.put(day, minutesByIsoDay.getOrDefault(day.getValue(), 0));
+            ScheduledDay scheduled = daysByIsoDay.get(day.getValue());
+            result.put(day, scheduled == null ? 0 : scheduled.targetMinutes());
         }
+        return result;
+    }
+
+    /** Start and end of the days that have them. */
+    public Map<DayOfWeek, ShiftTimes> timesByDay() {
+        Map<DayOfWeek, ShiftTimes> result = new EnumMap<>(DayOfWeek.class);
+        daysByIsoDay.forEach((isoDay, scheduled) -> {
+            ShiftTimes times = scheduled.times();
+            if (times != null) {
+                result.put(DayOfWeek.of(isoDay), times);
+            }
+        });
         return result;
     }
 

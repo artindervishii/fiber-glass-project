@@ -47,7 +47,10 @@
     "duration": "Enter a time from {min} to {max}, as h:mm.",
     "extendedBreakAfter": "The longer break can't be due before the first break.",
     "extendedBreakRequired": "The longer break can't be shorter than the first break.",
-    "nearLimit": "The notice must come before the daily limit."
+    "nearLimit": "The notice must come before the daily limit.",
+    "clockTime": "Enter a time such as 07:30.",
+    "shiftPair": "Enter both start and end, or leave both empty.",
+    "shiftDiffer": "Start and end can't be the same."
   },
   "units": {
     "hours": "h",
@@ -113,6 +116,8 @@
       "inactive": "Inactive",
       "noDays": "No working days",
       "varies": "Varies",
+      "timeRange": "{start} – {end}",
+      "timesVary": "Different times",
       "dayRange": "{from} – {to}",
       "edit": "Edit schedule",
       "makeDefault": "Make default for new employees",
@@ -123,7 +128,12 @@
         "subtitle": "Contracted hours per weekday. Days set to 0:00 are not working days.",
         "name": "Name",
         "description": "Description",
-        "days": "Target per day",
+        "days": "Working days",
+        "timesHint": "Optional: with a start and end, employees are reminded to clock in and out at these times. An end before the start is on the next day.",
+        "day": "Day",
+        "target": "Target",
+        "start": "Start",
+        "end": "End",
         "active": "Active",
         "activeHint": "Inactive schedules can't be assigned to employees.",
         "create": "Add schedule",
@@ -154,6 +164,13 @@
       "nearLimitHint": "Employees see a notice when they reach this working time.",
       "dailyLimit": "Daily limit · “Still working?” check",
       "dailyLimitHint": "The app asks whether the employee is still working."
+    },
+    "reminders": {
+      "title": "Work reminders",
+      "enabled": "Clock-in and clock-out reminders",
+      "enabledHint": "A push at the start and end times set in each employee's schedule. None on days off, public holidays or approved leave.",
+      "followUp": "Follow-up reminder",
+      "followUpHint": "Sent once when the employee still hasn't clocked in or out."
     }
   },
   "leave": {

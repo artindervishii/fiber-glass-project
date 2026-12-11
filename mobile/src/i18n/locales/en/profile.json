@@ -11,7 +11,7 @@
     "supervisor": "Supervisor",
     "company": "Company",
     "contractedHours": "Contracted hours",
-    "contractedValue": "{{hours}}\u00a0h per week · {{days}}",
+    "contractedValue": "{{hours}} h per week · {{days}}",
     "notAssigned": "Not assigned"
   },
   "settings": {
@@ -61,9 +61,11 @@
     "companyNewsCaption": "Briefings and announcements",
     "syncProblems": "Sync problems",
     "syncProblemsCaption": "When an entry is rejected or flagged for review",
+    "workReminders": "Work reminders",
+    "workRemindersCaption": "Clock in and out at your scheduled start and end",
     "quietHours": "Quiet hours",
     "quietHoursLabel": "Mute from {{start}} to {{end}}",
-    "quietHoursCaption": "Timer reminders still come through",
+    "quietHoursCaption": "Timer and work reminders still come through",
     "saveFailed": "Couldn’t save the change. Check your connection and try again."
   },
   "privacy": {

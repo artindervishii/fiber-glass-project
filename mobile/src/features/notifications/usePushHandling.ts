@@ -18,6 +18,7 @@ import {
   type TargetRoute,
 } from './targets';
 import type { AppNotification, NotificationPage } from './types';
+import { isWorkReminder } from './workReminders';
 
 function invalidateAll(client: QueryClient, queryKeys: readonly (readonly string[])[]): void {
   for (const queryKey of queryKeys) void client.invalidateQueries({ queryKey: [...queryKey] });
@@ -81,7 +82,9 @@ export function usePushRegistration(): void {
 /**
  * Opens the screen a tapped push is about, on a warm start (listener) and a cold start (last
  * response), once someone is signed in and the navigator is ready. Arriving pushes refresh the unread
- * count and the list, and a push about leave or a correction the screens that show its status.
+ * count and the list, and a push about leave or a correction the screens that show its status. A work
+ * reminder opens Home and refreshes the attendance status (it has no entry in the list). If the worker
+ * already clocked in offline, Home shows that from the outbox; the server just did not know yet.
  */
 export function usePushResponses(): void {
   const router = useRouter();
@@ -123,6 +126,11 @@ export function usePushResponses(): void {
     if (last) handle(last);
     const responses = Notifications.addNotificationResponseReceivedListener(handle);
     const received = Notifications.addNotificationReceivedListener((notification) => {
+      if (isWorkReminder(notification.request.content.data)) {
+        // Home's status (and job sites) come fresh: the reminder means the schedule's start or end is now.
+        void client.invalidateQueries({ queryKey: ['attendance'] });
+        return;
+      }
       void client.invalidateQueries({ queryKey: notificationKeys.all });
       invalidateAll(
         client,

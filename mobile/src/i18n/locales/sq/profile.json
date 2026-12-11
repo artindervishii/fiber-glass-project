@@ -11,7 +11,7 @@
     "supervisor": "Përgjegjësi",
     "company": "Kompania",
     "contractedHours": "Orët sipas kontratës",
-    "contractedValue": "{{hours}}\u00a0orë në javë · {{days}}",
+    "contractedValue": "{{hours}} orë në javë · {{days}}",
     "notAssigned": "Pa caktuar"
   },
   "settings": {
@@ -61,9 +61,11 @@
     "companyNewsCaption": "Udhëzime dhe njoftime",
     "syncProblems": "Probleme sinkronizimi",
     "syncProblemsCaption": "Kur një regjistrim refuzohet ose shënohet për kontroll",
+    "workReminders": "Kujtesat e punës",
+    "workRemindersCaption": "Për fillimin dhe mbarimin e punës sipas orarit tënd",
     "quietHours": "Orët e qeta",
     "quietHoursLabel": "Pa zë nga {{start}} deri {{end}}",
-    "quietHoursCaption": "Kujtesat e kohëmatësit vijnë gjithsesi",
+    "quietHoursCaption": "Kujtesat e kohëmatësit dhe të punës vijnë gjithsesi",
     "saveFailed": "Ndryshimi nuk u ruajt. Kontrollo lidhjen dhe provo përsëri."
   },
   "privacy": {

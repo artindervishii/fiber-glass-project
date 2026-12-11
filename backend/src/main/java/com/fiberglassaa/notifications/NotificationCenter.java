@@ -125,6 +125,26 @@ class NotificationCenter {
         }
     }
 
+    /**
+     * Queues a push that has no in-app notification behind it, such as a work reminder (they would only pile up in
+     * the app's list). Devices, the employee's preferences and quiet hours decide as for any other push; the kind
+     * chooses the Android channel. Returns whether a push was queued.
+     *
+     * @param data where the app goes when the push is tapped; never text, names or other personal values
+     */
+    @Transactional
+    boolean pushOnly(UUID employeeId, PushKind kind, Map<String, String> data) {
+        Instant now = clock.instant();
+        EmployeePreferences prefs = pushable(Set.of(employeeId)).wanting(employeeId, kind, now);
+        if (prefs == null) {
+            return false;
+        }
+        PushKind.Text text = kind.text(prefs.language());
+        outbox.save(new PushOutboxItem(employeeId, null, text.title(), text.body(), json.writeValueAsString(data),
+                false, kind.channelId(), now));
+        return true;
+    }
+
     private Pushable pushable(Set<UUID> employeeIds) {
         if (!push.enabled()) {
             return new Pushable(Map.of(), Set.of());
@@ -145,12 +165,21 @@ class NotificationCenter {
             this.withDevice = withDevice;
         }
 
-        void enqueue(Draft draft, UUID notificationId, Map<String, String> data, Instant now) {
-            UUID employeeId = draft.employeeId();
-            PushKind kind = draft.push();
+        /** The employee's preferences when a push of this kind may go out now; absent when it may not. */
+        @Nullable EmployeePreferences wanting(UUID employeeId, PushKind kind, Instant now) {
             EmployeePreferences prefs = preferencesByEmployee.get(employeeId);
             if (!withDevice.contains(employeeId) || prefs == null || !prefs.notifications().wants(kind.category())
                     || (!kind.ignoresQuietHours() && prefs.inQuietHours(now))) {
+                return null;
+            }
+            return prefs;
+        }
+
+        void enqueue(Draft draft, UUID notificationId, Map<String, String> data, Instant now) {
+            UUID employeeId = draft.employeeId();
+            PushKind kind = draft.push();
+            EmployeePreferences prefs = wanting(employeeId, kind, now);
+            if (prefs == null) {
                 return;
             }
             PushKind.Text text = kind.text(prefs.language());

@@ -30,5 +30,7 @@ public record UpdateCompanySettingsRequest(
         @NotNull @Valid LeavePolicySettings leave,
         @Schema(description = "Absent: unchanged.")
         @Nullable @Valid SecurityPolicySettings security,
+        @Schema(description = "Absent: unchanged.")
+        @Nullable @Valid WorkReminderSettings workReminders,
         @NotNull Long version) {
 }

@@ -72,8 +72,14 @@ class ExpoPushClient {
                    @Nullable String channelId, String priority) {
 
         static Message of(String to, String title, String body, Map<String, String> data, boolean silent) {
-            return new Message(to, title, body, data, silent ? null : "default", silent ? QUIET_CHANNEL : null,
-                    "high");
+            return of(to, title, body, data, silent, null);
+        }
+
+        /** A push on a channel of its own (e.g. work reminders); silent pushes always use {@code quiet}. */
+        static Message of(String to, String title, String body, Map<String, String> data, boolean silent,
+                          @Nullable String channelId) {
+            return new Message(to, title, body, data, silent ? null : "default",
+                    silent ? QUIET_CHANNEL : channelId, "high");
         }
     }
 

@@ -34,7 +34,7 @@ class QuietHoursWindowTest {
     @Test
     void quietHoursAreCheckedInTheEmployeesTimeZone() {
         EmployeePreferences berlin = new EmployeePreferences(UUID.randomUUID(), "de", ZoneId.of("Europe/Berlin"),
-                new NotificationSettings(true, true, true, true, true, overnight));
+                new NotificationSettings(true, true, true, true, true, true, overnight));
 
         // 19:30 UTC is 20:30 in Berlin in winter.
         assertThat(berlin.inQuietHours(Instant.parse("2026-11-30T19:30:00Z"))).isTrue();

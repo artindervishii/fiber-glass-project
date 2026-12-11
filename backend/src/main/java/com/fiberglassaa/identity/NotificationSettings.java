@@ -7,6 +7,7 @@ public record NotificationSettings(
         boolean clockOutReminders,
         boolean companyNews,
         boolean syncProblems,
+        boolean workReminders,
         QuietHoursWindow quietHours) {
 
     public boolean wants(NotificationCategory category) {
@@ -16,13 +17,14 @@ public record NotificationSettings(
             case CLOCK_OUT_REMINDERS -> clockOutReminders;
             case COMPANY_NEWS -> companyNews;
             case SYNC_PROBLEMS -> syncProblems;
+            case WORK_REMINDERS -> workReminders;
         };
     }
 
     static NotificationSettings of(UserPreferences preferences) {
         return new NotificationSettings(preferences.isLeaveUpdates(), preferences.isCorrectionUpdates(),
                 preferences.isClockOutReminders(), preferences.isCompanyNews(), preferences.isSyncProblems(),
-                new QuietHoursWindow(preferences.isQuietHoursEnabled(), preferences.getQuietHoursStart(),
+                preferences.isWorkReminders(), new QuietHoursWindow(preferences.isQuietHoursEnabled(), preferences.getQuietHoursStart(),
                         preferences.getQuietHoursEnd()));
     }
 }

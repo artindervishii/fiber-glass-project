@@ -12,6 +12,7 @@ import com.fiberglassaa.organization.api.CompanySettingsResponse;
 import com.fiberglassaa.organization.api.LeavePolicySettings;
 import com.fiberglassaa.organization.api.SecurityPolicySettings;
 import com.fiberglassaa.organization.api.UpdateCompanySettingsRequest;
+import com.fiberglassaa.organization.api.WorkReminderSettings;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -93,6 +94,12 @@ public class CompanySettingsAdminService {
                     orElse(security.temporaryPasswordHours(), before.temporaryPasswordHours()),
                     orElse(security.invitationValidityHours(), before.invitationValidityHours())), now);
             details.put("security", request.security());
+        }
+        if (request.workReminders() != null) {
+            WorkReminderSettings reminders = request.workReminders();
+            current.updateWorkReminderPolicy(new WorkReminderPolicy(reminders.enabled(),
+                    reminders.followUpMinutes()), now);
+            details.put("workReminders", reminders);
         }
         audit.record("COMPANY_SETTINGS_UPDATED", "COMPANY_SETTINGS", null, null, details);
         return OrganizationMapper.settings(settings.flush(current), logos.details().orElse(null));

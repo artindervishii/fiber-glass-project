@@ -10,11 +10,11 @@ import org.springframework.data.repository.query.Param;
 
 public interface WorkScheduleRepository extends JpaRepository<WorkSchedule, UUID> {
 
-    @EntityGraph(attributePaths = "minutesByIsoDay")
+    @EntityGraph(attributePaths = "daysByIsoDay")
     @Query("select s from WorkSchedule s order by s.name")
     List<WorkSchedule> findAllWithDays();
 
-    @EntityGraph(attributePaths = "minutesByIsoDay")
+    @EntityGraph(attributePaths = "daysByIsoDay")
     @Query("select s from WorkSchedule s where s.id in :ids")
     List<WorkSchedule> findWithDaysByIdIn(@Param("ids") Collection<UUID> ids);
 

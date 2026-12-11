@@ -9,6 +9,7 @@ export type UpdateCompanySettings = components['schemas']['UpdateCompanySettings
 export type AttendancePolicy = components['schemas']['AttendancePolicySettings'];
 export type LeavePolicy = components['schemas']['LeavePolicySettings'];
 export type SecurityPolicy = components['schemas']['SecurityPolicySettings'];
+export type WorkReminderSettings = components['schemas']['WorkReminderSettings'];
 export type WorkSchedule = components['schemas']['WorkScheduleResponse'];
 export type WorkScheduleDay = components['schemas']['WorkScheduleDay'];
 export type DayOfWeek = WorkScheduleDay['dayOfWeek'];
@@ -68,6 +69,7 @@ export function settingsUpdate(
     attendance: current.attendance,
     leave: current.leave,
     security: current.security,
+    workReminders: current.workReminders,
     ...changes,
     version: current.version,
   };
