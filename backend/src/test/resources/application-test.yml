@@ -1,4 +1,4 @@
-# The datasource comes from the shared Testcontainers PostgreSQL (@ServiceConnection).
+# The datasource comes from the shared Testcontainers PostgreSQL (TestcontainersConfiguration).
 springdoc:
   api-docs:
     enabled: true

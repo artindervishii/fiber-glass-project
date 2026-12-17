@@ -71,6 +71,9 @@ class AlertFlowTest {
 
     @BeforeEach
     void crew() {
+        // Compliance alerts reach every holder of their global permission (supervisors read site reports), whichever
+        // test class raised them. Clearing them leaves the fresh readers here only the alerts this class raises.
+        jdbc.update("delete from admin_alerts where global_permission is not null");
         me = account("EMPLOYEE");
         supervisor = account("SUPERVISOR", "EMPLOYEE");
         otherSupervisor = account("SUPERVISOR", "EMPLOYEE");
