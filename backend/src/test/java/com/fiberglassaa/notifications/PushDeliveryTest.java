@@ -225,10 +225,11 @@ class PushDeliveryTest {
         dispatcher.dispatch();
         assertThat(count("select attempts from push_outbox where employee_id = ?", me.employeeId())).isEqualTo(1);
 
-        jdbc.update("update push_outbox set next_attempt_at = now() - interval '1 second'");
+        // The database's now() can run seconds ahead of the dispatcher's clock (Docker VM), so the margin is a minute.
+        jdbc.update("update push_outbox set next_attempt_at = now() - interval '1 minute'");
         dispatcher.dispatch();
         assertThat(count("select attempts from push_outbox where employee_id = ?", me.employeeId())).isEqualTo(2);
-        jdbc.update("update push_outbox set next_attempt_at = now() - interval '1 second'");
+        jdbc.update("update push_outbox set next_attempt_at = now() - interval '1 minute'");
         dispatcher.dispatch();
         assertThat(count("select count(*) from push_outbox where employee_id = ?", me.employeeId())).isZero();
     }

@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,9 @@ import org.springframework.test.web.servlet.MvcResult;
 class ReportExportTest extends AttendanceIntegrationTestBase {
 
     private static final String NOVEMBER = "?from=2026-11-01&to=2026-11-30";
+
+    /** Seven digits: apart from the app's yearly counter (four digits) and other tests' random six-digit numbers. */
+    private static final AtomicInteger LEAVE_NUMBERS = new AtomicInteger(7_000_000);
 
     @Autowired
     RolePermissionService rolePermissions;
@@ -196,7 +200,7 @@ class ReportExportTest extends AttendanceIntegrationTestBase {
 
     private void leave(Account employee, String type, LocalDate day) {
         UUID request = UUID.randomUUID();
-        String number = "L-2026-" + (100000 + ThreadLocalRandom.current().nextInt(900000));
+        String number = "L-2026-" + LEAVE_NUMBERS.incrementAndGet();
         Timestamp now = Timestamp.from(clock.instant());
         jdbc.update("""
                 insert into leave_requests (id, request_number, employee_id, type, start_date, end_date, working_days,
