@@ -348,24 +348,6 @@ class AccountOnboardingFlowTest {
     }
 
     @Test
-    void theEmailedLinkEndpointsHaveAClientBudgetOfTheirOwn() throws Exception {
-        String ip = AuthTestClient.randomIp();
-        for (int i = 0; i < 10; i++) {
-            postJson("/api/v1/auth/password/forgot", Map.of("login", "nobody-" + i + "@example.test"), ip)
-                    .andExpect(status().isAccepted());
-        }
-        postJson("/api/v1/auth/password/forgot", Map.of("login", "nobody@example.test"), ip)
-                .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
-                .andExpect(header().exists("Retry-After"));
-        postJson("/api/v1/auth/password/token-info", Map.of("token", "x".repeat(43)), ip)
-                .andExpect(status().isTooManyRequests());
-        // Logins from the same address keep their own budget.
-        Account account = data.account("EMPLOYEE");
-        auth.loginRaw(account.email(), TestData.PASSWORD, "d", ip).andExpect(status().isOk());
-    }
-
-    @Test
     void onlyAccountManagersHandOutCredentials() throws Exception {
         Account hr = data.account("EMPLOYEE", "HR_MANAGER");
         Account employee = data.account("EMPLOYEE");

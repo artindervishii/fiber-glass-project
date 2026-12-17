@@ -7,13 +7,19 @@ import com.fiberglassaa.TestData;
 import com.fiberglassaa.TestTokens;
 import com.fiberglassaa.TestcontainersConfiguration;
 import com.fiberglassaa.common.web.ForwardedHeadersTestSupport.Echo;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -26,9 +32,20 @@ import org.springframework.test.context.ActiveProfiles;
         properties = "server.tomcat.remoteip.internal-proxies=192\\.0\\.2\\.1")
 @ActiveProfiles("test")
 @Import({TestcontainersConfiguration.class, GreenMailConfiguration.class, TestTokens.class, TestData.class,
-        ForwardedHeadersTestSupport.EchoConfiguration.class})
+        ForwardedHeadersTestSupport.EchoConfiguration.class, UntrustedClientHeadersTest.StoppedClock.class})
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class UntrustedClientHeadersTest {
+
+    /** The sign-in throttle counts whole clock minutes: a clock that stands still keeps every attempt in one. */
+    @TestConfiguration(proxyBeanMethods = false)
+    static class StoppedClock {
+
+        @Bean
+        @Primary
+        Clock stoppedClock() {
+            return Clock.fixed(Instant.now(), ZoneOffset.UTC);
+        }
+    }
 
     @LocalServerPort
     int port;
